@@ -1,5 +1,12 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 4: Mauryan Empire benchmark extension (branch academy-v2)
+- New `content/gs-plus/anc-mauryas-plus.js` extends the imported NCERT-based lesson `anc-mauryas` (sections 1–7 unchanged) with sections A–I: rise of Magadha; Chandragupta, Bindusara and Ashoka with foreign contacts; every class of Ashokan inscription (major and minor rock and pillar edicts, Kalinga, cave and bilingual inscriptions); administration from the Arthashastra and Megasthenes (officials, mandala and six-fold policy, city council diagram, taxes); economy and the Sudarshana lake; Bihar's Mauryan sites by district; court and popular art and the Persian-influence debate; the decline debate by historian; real BPSC questions from the PYQ library with their key status.
+- Adds 4 solved examples, 21 practice questions (AI-generated, labelled), 3 Mains questions (2 with model answers), 16 flashcards, a city-council SVG, two trees and a dynasty flow. Sources named; facts beyond the NCERT pages are marked "added".
+- `app/js/core.js`: an extension may now add `prereq`, `outcomes` and `summaryPoints` to an imported lesson (it fills `prereq` only when the lesson has none).
+- Validator: prints scores for extended chapters too, and flags an `intro.prereq` that is not a list. Test reader: Mauryan checks; a chapter that opens without tabs now fails the sweep instead of being skipped silently. New `scripts/dev/tab-count.js` lists every chapter's tabs so two runs can be compared.
+- Proxy score for anc-mauryas: 67 → 92.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 4: CPU Scheduling benchmark chapter (branch academy-v2)
 - New full chapter `content/cs/os-cpu-scheduling.js` "Processes, Threads and CPU Scheduling" (covers OS.2; quick notes stay as the summary): 12 topics from program/process/PCB to MLFQ, 18 solved examples, 3 SVG diagrams, 26 practice questions (AI-generated, labelled), 22 flashcards, formula sheet, Hinglish notes.
 - Scheduling engine: HRRN, LJF and LRTF added to `E.schedule`; new `E.mlfq` (multilevel feedback queue). The CPU lab offers the three new algorithms and two new samples.

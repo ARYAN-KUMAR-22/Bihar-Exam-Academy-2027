@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T14:47:19.295Z",
+ "generated": "2026-12-17T15:04:14.921Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -1610,8 +1610,8 @@
       {
        "id": "anc-mauryas",
        "kind": "imported",
-       "score": 67,
-       "band": "Usable, needs work"
+       "score": 92,
+       "band": "Exceptional"
       },
       {
        "id": "anc-post-mauryan",
@@ -1788,7 +1788,7 @@
        "band": "Good"
       }
      ],
-     "avgScore": 68
+     "avgScore": 69
     },
     {
      "n": 4,
@@ -2692,6 +2692,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -2726,6 +2727,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -2760,6 +2762,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -2794,6 +2797,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -2828,6 +2832,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -2862,6 +2867,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -2896,6 +2902,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -2930,6 +2937,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -2964,6 +2972,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -2998,6 +3007,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3032,6 +3042,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3066,6 +3077,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -3100,6 +3112,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3134,6 +3147,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3168,6 +3182,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -3202,6 +3217,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3236,6 +3252,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3270,6 +3287,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3304,6 +3322,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3338,6 +3357,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3372,6 +3392,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3406,6 +3427,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3440,6 +3462,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3474,6 +3497,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -3508,6 +3532,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -3542,6 +3567,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -3576,6 +3602,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3610,6 +3637,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3644,6 +3672,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3678,6 +3707,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3712,6 +3742,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -3746,6 +3777,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3780,6 +3812,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -3814,6 +3847,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3848,6 +3882,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 54,
    "band": "Weak",
    "parts": {
@@ -3882,6 +3917,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -3916,6 +3952,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -3950,6 +3987,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -3984,6 +4022,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 54,
    "band": "Weak",
    "parts": {
@@ -4018,6 +4057,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4052,6 +4092,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4086,6 +4127,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -4120,6 +4162,7 @@
    "diagrams": 23,
    "hinglish": 12,
    "pyqIds": 0,
+   "plus": false,
    "score": 100,
    "band": "Exceptional",
    "parts": {
@@ -4154,6 +4197,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 54,
    "band": "Weak",
    "parts": {
@@ -4188,6 +4232,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 54,
    "band": "Weak",
    "parts": {
@@ -4222,6 +4267,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4256,6 +4302,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -4290,6 +4337,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -4324,6 +4372,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -4358,6 +4407,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -4392,6 +4442,7 @@
    "diagrams": 1,
    "hinglish": 5,
    "pyqIds": 0,
+   "plus": false,
    "score": 91,
    "band": "Exceptional",
    "parts": {
@@ -4426,6 +4477,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -4460,6 +4512,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -4494,6 +4547,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -4528,6 +4582,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -4562,6 +4617,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4596,6 +4652,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4630,6 +4687,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -4664,6 +4722,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -4698,6 +4757,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -4732,6 +4792,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -4766,6 +4827,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -4800,6 +4862,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4834,6 +4897,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -4868,6 +4932,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -4902,6 +4967,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -4936,6 +5002,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -4970,6 +5037,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -5004,6 +5072,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 60,
    "band": "Usable, needs work",
    "parts": {
@@ -5038,6 +5107,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -5072,6 +5142,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 54,
    "band": "Weak",
    "parts": {
@@ -5106,6 +5177,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -5139,6 +5211,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -5172,6 +5245,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -5205,6 +5279,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -5238,6 +5313,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -5272,6 +5348,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 61,
    "band": "Usable, needs work",
    "parts": {
@@ -5306,6 +5383,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -5340,6 +5418,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -5374,6 +5453,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -5408,6 +5488,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5442,6 +5523,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5476,6 +5558,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5510,6 +5593,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5544,6 +5628,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 51,
    "band": "Weak",
    "parts": {
@@ -5578,6 +5663,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 52,
    "band": "Weak",
    "parts": {
@@ -5612,6 +5698,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -5646,6 +5733,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 53,
    "band": "Weak",
    "parts": {
@@ -5679,6 +5767,7 @@
    "diagrams": 0,
    "hinglish": 0,
    "pyqIds": 0,
+   "plus": false,
    "score": 66,
    "band": "Usable, needs work",
    "parts": {
@@ -5712,6 +5801,7 @@
    "diagrams": 9,
    "hinglish": 5,
    "pyqIds": 0,
+   "plus": false,
    "score": 73,
    "band": "Usable, needs work",
    "parts": {
@@ -5746,6 +5836,7 @@
    "diagrams": 5,
    "hinglish": 4,
    "pyqIds": 3,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -5780,6 +5871,7 @@
    "diagrams": 3,
    "hinglish": 3,
    "pyqIds": 1,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -5814,6 +5906,7 @@
    "diagrams": 2,
    "hinglish": 2,
    "pyqIds": 3,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -5848,6 +5941,7 @@
    "diagrams": 4,
    "hinglish": 3,
    "pyqIds": 4,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -5873,24 +5967,25 @@
     "CCE",
     "TRE"
    ],
-   "topics": 7,
-   "words": 1651,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 16,
-   "flashcards": 21,
-   "diagrams": 4,
-   "hinglish": 2,
+   "topics": 16,
+   "words": 6311,
+   "examples": 4,
+   "workedWithSteps": 4,
+   "practice": 37,
+   "flashcards": 37,
+   "diagrams": 8,
+   "hinglish": 10,
    "pyqIds": 4,
-   "score": 67,
-   "band": "Usable, needs work",
+   "plus": true,
+   "score": 92,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.9,
-    "beginner": 3,
+    "theory": 13.1,
+    "beginner": 10,
     "numerical": "n/a",
-    "examples": 4.3,
-    "practice": 7,
+    "examples": 10,
+    "practice": 10,
     "accuracy": 5,
     "diagrams": 5,
     "revision": 5
@@ -5916,6 +6011,7 @@
    "diagrams": 2,
    "hinglish": 1,
    "pyqIds": 2,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5950,6 +6046,7 @@
    "diagrams": 3,
    "hinglish": 2,
    "pyqIds": 5,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -5984,6 +6081,7 @@
    "diagrams": 4,
    "hinglish": 2,
    "pyqIds": 3,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -6018,6 +6116,7 @@
    "diagrams": 3,
    "hinglish": 2,
    "pyqIds": 4,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -6052,6 +6151,7 @@
    "diagrams": 3,
    "hinglish": 2,
    "pyqIds": 1,
+   "plus": false,
    "score": 66,
    "band": "Usable, needs work",
    "parts": {
@@ -6086,6 +6186,7 @@
    "diagrams": 5,
    "hinglish": 1,
    "pyqIds": 5,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -6120,6 +6221,7 @@
    "diagrams": 4,
    "hinglish": 11,
    "pyqIds": 0,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -6154,6 +6256,7 @@
    "diagrams": 4,
    "hinglish": 9,
    "pyqIds": 4,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -6188,6 +6291,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 5,
+   "plus": false,
    "score": 73,
    "band": "Usable, needs work",
    "parts": {
@@ -6222,6 +6326,7 @@
    "diagrams": 3,
    "hinglish": 8,
    "pyqIds": 2,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -6256,6 +6361,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 2,
+   "plus": false,
    "score": 64,
    "band": "Usable, needs work",
    "parts": {
@@ -6290,6 +6396,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 2,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -6324,6 +6431,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 2,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -6358,6 +6466,7 @@
    "diagrams": 3,
    "hinglish": 6,
    "pyqIds": 6,
+   "plus": false,
    "score": 68,
    "band": "Usable, needs work",
    "parts": {
@@ -6392,6 +6501,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 4,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -6426,6 +6536,7 @@
    "diagrams": 6,
    "hinglish": 7,
    "pyqIds": 3,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -6460,6 +6571,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 9,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -6494,6 +6606,7 @@
    "diagrams": 4,
    "hinglish": 8,
    "pyqIds": 11,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -6528,6 +6641,7 @@
    "diagrams": 4,
    "hinglish": 6,
    "pyqIds": 8,
+   "plus": false,
    "score": 63,
    "band": "Usable, needs work",
    "parts": {
@@ -6562,6 +6676,7 @@
    "diagrams": 3,
    "hinglish": 6,
    "pyqIds": 5,
+   "plus": false,
    "score": 62,
    "band": "Usable, needs work",
    "parts": {
@@ -6596,6 +6711,7 @@
    "diagrams": 10,
    "hinglish": 10,
    "pyqIds": 5,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -6630,6 +6746,7 @@
    "diagrams": 10,
    "hinglish": 9,
    "pyqIds": 3,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -6665,6 +6782,7 @@
    "diagrams": 4,
    "hinglish": 7,
    "pyqIds": 14,
+   "plus": false,
    "score": 66,
    "band": "Usable, needs work",
    "parts": {
@@ -6700,6 +6818,7 @@
    "diagrams": 5,
    "hinglish": 6,
    "pyqIds": 20,
+   "plus": false,
    "score": 68,
    "band": "Usable, needs work",
    "parts": {
@@ -6735,6 +6854,7 @@
    "diagrams": 13,
    "hinglish": 7,
    "pyqIds": 12,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -6770,6 +6890,7 @@
    "diagrams": 2,
    "hinglish": 6,
    "pyqIds": 4,
+   "plus": false,
    "score": 68,
    "band": "Usable, needs work",
    "parts": {
@@ -6805,6 +6926,7 @@
    "diagrams": 6,
    "hinglish": 5,
    "pyqIds": 2,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -6840,6 +6962,7 @@
    "diagrams": 4,
    "hinglish": 5,
    "pyqIds": 3,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -6874,6 +6997,7 @@
    "diagrams": 3,
    "hinglish": 6,
    "pyqIds": 6,
+   "plus": false,
    "score": 75,
    "band": "Good",
    "parts": {
@@ -6908,6 +7032,7 @@
    "diagrams": 4,
    "hinglish": 9,
    "pyqIds": 4,
+   "plus": true,
    "score": 82,
    "band": "Good",
    "parts": {
@@ -6942,6 +7067,7 @@
    "diagrams": 2,
    "hinglish": 5,
    "pyqIds": 3,
+   "plus": false,
    "score": 73,
    "band": "Usable, needs work",
    "parts": {
@@ -6976,6 +7102,7 @@
    "diagrams": 2,
    "hinglish": 9,
    "pyqIds": 8,
+   "plus": false,
    "score": 80,
    "band": "Good",
    "parts": {
@@ -7010,6 +7137,7 @@
    "diagrams": 8,
    "hinglish": 7,
    "pyqIds": 6,
+   "plus": false,
    "score": 88,
    "band": "Good",
    "parts": {
@@ -7044,6 +7172,7 @@
    "diagrams": 2,
    "hinglish": 7,
    "pyqIds": 4,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -7078,6 +7207,7 @@
    "diagrams": 3,
    "hinglish": 6,
    "pyqIds": 1,
+   "plus": false,
    "score": 73,
    "band": "Usable, needs work",
    "parts": {
@@ -7112,6 +7242,7 @@
    "diagrams": 2,
    "hinglish": 5,
    "pyqIds": 3,
+   "plus": false,
    "score": 73,
    "band": "Usable, needs work",
    "parts": {
@@ -7146,6 +7277,7 @@
    "diagrams": 2,
    "hinglish": 6,
    "pyqIds": 3,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -7180,6 +7312,7 @@
    "diagrams": 2,
    "hinglish": 6,
    "pyqIds": 2,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -7214,6 +7347,7 @@
    "diagrams": 3,
    "hinglish": 6,
    "pyqIds": 5,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -7248,6 +7382,7 @@
    "diagrams": 3,
    "hinglish": 8,
    "pyqIds": 3,
+   "plus": false,
    "score": 77,
    "band": "Good",
    "parts": {
@@ -7282,6 +7417,7 @@
    "diagrams": 14,
    "hinglish": 8,
    "pyqIds": 7,
+   "plus": false,
    "score": 75,
    "band": "Good",
    "parts": {
@@ -7316,6 +7452,7 @@
    "diagrams": 11,
    "hinglish": 7,
    "pyqIds": 4,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -7350,6 +7487,7 @@
    "diagrams": 8,
    "hinglish": 6,
    "pyqIds": 8,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -7384,6 +7522,7 @@
    "diagrams": 9,
    "hinglish": 7,
    "pyqIds": 3,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -7418,6 +7557,7 @@
    "diagrams": 9,
    "hinglish": 7,
    "pyqIds": 6,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -7452,6 +7592,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 2,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -7486,6 +7627,7 @@
    "diagrams": 8,
    "hinglish": 5,
    "pyqIds": 7,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -7520,6 +7662,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 6,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7554,6 +7697,7 @@
    "diagrams": 7,
    "hinglish": 6,
    "pyqIds": 6,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -7588,6 +7732,7 @@
    "diagrams": 8,
    "hinglish": 5,
    "pyqIds": 3,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -7622,6 +7767,7 @@
    "diagrams": 10,
    "hinglish": 9,
    "pyqIds": 12,
+   "plus": false,
    "score": 81,
    "band": "Good",
    "parts": {
@@ -7656,6 +7802,7 @@
    "diagrams": 13,
    "hinglish": 5,
    "pyqIds": 3,
+   "plus": false,
    "score": 82,
    "band": "Good",
    "parts": {
@@ -7690,6 +7837,7 @@
    "diagrams": 5,
    "hinglish": 7,
    "pyqIds": 3,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -7724,6 +7872,7 @@
    "diagrams": 7,
    "hinglish": 5,
    "pyqIds": 8,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7758,6 +7907,7 @@
    "diagrams": 4,
    "hinglish": 5,
    "pyqIds": 2,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7792,6 +7942,7 @@
    "diagrams": 4,
    "hinglish": 5,
    "pyqIds": 7,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7826,6 +7977,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 2,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -7860,6 +8012,7 @@
    "diagrams": 5,
    "hinglish": 5,
    "pyqIds": 1,
+   "plus": false,
    "score": 66,
    "band": "Usable, needs work",
    "parts": {
@@ -7894,6 +8047,7 @@
    "diagrams": 5,
    "hinglish": 6,
    "pyqIds": 6,
+   "plus": false,
    "score": 65,
    "band": "Usable, needs work",
    "parts": {
@@ -7928,6 +8082,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 5,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7962,6 +8117,7 @@
    "diagrams": 4,
    "hinglish": 5,
    "pyqIds": 6,
+   "plus": false,
    "score": 67,
    "band": "Usable, needs work",
    "parts": {
@@ -7996,6 +8152,7 @@
    "diagrams": 7,
    "hinglish": 5,
    "pyqIds": 7,
+   "plus": false,
    "score": 79,
    "band": "Good",
    "parts": {
@@ -8031,6 +8188,7 @@
    "diagrams": 9,
    "hinglish": 9,
    "pyqIds": 18,
+   "plus": false,
    "score": 75,
    "band": "Good",
    "parts": {
@@ -8066,6 +8224,7 @@
    "diagrams": 10,
    "hinglish": 8,
    "pyqIds": 20,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -8101,6 +8260,7 @@
    "diagrams": 9,
    "hinglish": 8,
    "pyqIds": 15,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -8136,6 +8296,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 11,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -8171,6 +8332,7 @@
    "diagrams": 6,
    "hinglish": 6,
    "pyqIds": 7,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -8206,6 +8368,7 @@
    "diagrams": 9,
    "hinglish": 7,
    "pyqIds": 13,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -8240,6 +8403,7 @@
    "diagrams": 7,
    "hinglish": 5,
    "pyqIds": 6,
+   "plus": false,
    "score": 75,
    "band": "Good",
    "parts": {
@@ -8274,6 +8438,7 @@
    "diagrams": 7,
    "hinglish": 4,
    "pyqIds": 4,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -8308,6 +8473,7 @@
    "diagrams": 6,
    "hinglish": 4,
    "pyqIds": 3,
+   "plus": false,
    "score": 71,
    "band": "Usable, needs work",
    "parts": {
@@ -8342,6 +8508,7 @@
    "diagrams": 6,
    "hinglish": 5,
    "pyqIds": 14,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -8376,6 +8543,7 @@
    "diagrams": 6,
    "hinglish": 5,
    "pyqIds": 11,
+   "plus": false,
    "score": 74,
    "band": "Usable, needs work",
    "parts": {
@@ -8410,6 +8578,7 @@
    "diagrams": 10,
    "hinglish": 5,
    "pyqIds": 15,
+   "plus": false,
    "score": 76,
    "band": "Good",
    "parts": {
@@ -8445,6 +8614,7 @@
    "diagrams": 11,
    "hinglish": 5,
    "pyqIds": 25,
+   "plus": false,
    "score": 68,
    "band": "Usable, needs work",
    "parts": {
@@ -8480,6 +8650,7 @@
    "diagrams": 10,
    "hinglish": 5,
    "pyqIds": 2,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -8515,6 +8686,7 @@
    "diagrams": 9,
    "hinglish": 4,
    "pyqIds": 3,
+   "plus": false,
    "score": 70,
    "band": "Usable, needs work",
    "parts": {
@@ -8548,6 +8720,7 @@
    "diagrams": 8,
    "hinglish": 6,
    "pyqIds": 0,
+   "plus": false,
    "score": 69,
    "band": "Usable, needs work",
    "parts": {
@@ -8581,6 +8754,7 @@
    "diagrams": 6,
    "hinglish": 5,
    "pyqIds": 0,
+   "plus": false,
    "score": 72,
    "band": "Usable, needs work",
    "parts": {
@@ -8614,6 +8788,7 @@
    "diagrams": 6,
    "hinglish": 7,
    "pyqIds": 0,
+   "plus": false,
    "score": 83,
    "band": "Good",
    "parts": {
@@ -8649,6 +8824,7 @@
    "diagrams": 3,
    "hinglish": 3,
    "pyqIds": 4,
+   "plus": false,
    "score": 85,
    "band": "Good",
    "parts": {

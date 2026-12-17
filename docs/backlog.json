@@ -243,15 +243,20 @@
       "title": "Benchmark: Mauryan Empire full chapter",
       "priority": "P1",
       "files": [
-        "content/gs-plus/anc-mauryas-plus.js"
+        "content/gs-plus/anc-mauryas-plus.js",
+        "content/index/new-chapters.js",
+        "app/js/core.js",
+        "scripts/dev/test-reader.js",
+        "scripts/dev/validate-content.js",
+        "scripts/dev/tab-count.js"
       ],
       "deps": [
         "P2-02"
       ],
       "accept": "Extends anc-mauryas (1,651 words today); sources named; proxy 90+",
-      "status": "todo",
-      "verification": "none",
-      "remaining": "all"
+      "status": "done",
+      "verification": "script: validate-content proxy 92 for anc-mauryas (was 67), 0 errors; 5,900+ words (was 1,651); test-reader 59/59 with 992 tabs opened, none empty; engine tests 109/109",
+      "remaining": "Human review of the added facts against the named textbooks; the 70th re-exam questions have no official key in the library yet; the PYQ-to-chapter map is still AI-made"
     },
     {
       "id": "P4-05",

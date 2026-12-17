@@ -17,6 +17,7 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   let emptyTabs = [], checked = 0;
   for (const c of (process.env.QUICK ? [] : Object.values(BEA.cat.chapters))) {
     await go('#/learn/' + encodeURIComponent(c.id) + '?t=0');
+    if (!doc.querySelector('.tabs a')) { emptyTabs.push(c.id + ' (no tabs: ' + doc.getElementById('main').textContent.slice(0, 80) + ')'); continue; }
     const views = [...doc.querySelectorAll('.tabs a')].map(a => new URL(a.href, 'http://x/').hash || a.getAttribute('href'));
     for (const h of views) {
       if (/view=learn|view=notes/.test(h)) continue;
@@ -46,6 +47,20 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const presetNames = [...new Set((await BEA.getLesson('OS.2')).topics.flatMap(t => t.blocks).filter(b => b.t === 'lab').map(b => b.preset))];
   for (const p of presetNames) { m = await go('#/labs/cpu?preset=' + encodeURIComponent(p)); ok(m.querySelector('.gantt') && !/Unknown|Error/.test(m.querySelector('.gantt').textContent), 'CPU lab preset loads and runs: ' + p); }
   m = await go('#/labs/cpu'); ok(/HRRN/.test(m.textContent) && /LRTF/.test(m.textContent), 'CPU lab offers HRRN, LJF and LRTF');
+
+  // Mauryan Empire benchmark extension: sections A–I appended to the imported lesson
+  const LM = await BEA.getLesson('anc-mauryas');
+  ok(LM.topics.length >= 16 && LM.topics.some(x => /^I\. What BPSC has asked/.test(x.title)) && LM.intro.prereq, 'anc-mauryas extended (topics ' + LM.topics.length + ', prereq set)');
+  m = await go('#/learn/anc-mauryas?t=0');
+  ok(tabs().includes('Solved examples') && tabs().includes('Methods') && /Before you start:/.test(m.textContent), 'anc-mauryas opens at topic 1 with Before-you-start line and new tabs: ' + tabs().join('|'));
+  m = await go('#/learn/anc-mauryas?view=visual');
+  ok(m.querySelectorAll('.svg-fig svg, .tree-fig, figure.flow').length >= 4, 'anc-mauryas visualize shows city-board SVG, trees and dynasty flow');
+  m = await go('#/learn/anc-mauryas?t=' + LM.topics.findIndex(x => /^I\./.test(x.title)));
+  ok(/63rd \(2018\) Q52/.test(m.textContent) && /No official key in library/.test(m.textContent) && m.querySelectorAll('.example').length === 3, 'anc-mauryas section I lists real BPSC questions with key status');
+  m = await go('#/learn/anc-mauryas?view=mains');
+  ok(/highly centralised bureaucracy/.test(m.textContent) && /Dhamma the same as Buddhism/.test(m.textContent), 'anc-mauryas answer-writing tab has the Mains questions');
+  m = await go('#/learn/anc-mauryas?view=revision');
+  ok(/Lauriya Nandangarh, Lauriya Araraj, Rampurwa/.test(m.textContent), 'anc-mauryas revision includes extension summary points');
 
   // 3. reading time
   m = await go('#/learn/DB.5?t=2');

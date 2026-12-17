@@ -49,6 +49,7 @@ const band = s => BANDS.find(b => s >= b[0])[1];
 
     // ---- rule checks
     topics.forEach(t => { const w = words(t.blocks); if (w < 40) issue('warn', c.id, `Topic "${t.title}" has only ${w} words`); });
+    if (L.intro && L.intro.prereq && !Array.isArray(L.intro.prereq)) issue('error', c.id, 'intro.prereq must be a list (the reader calls .map on it)');
     if (PLACEHOLDER.test(JSON.stringify(L))) issue('error', c.id, 'Placeholder wording found (TODO / coming soon / not written)');
     examples.forEach((e, i) => {
       if (!(e.steps && e.steps.length)) issue('error', c.id, `Worked example ${e.n || i + 1} has no steps`);
@@ -94,7 +95,7 @@ const band = s => BANDS.find(b => s >= b[0])[1];
     const score = Math.round(100 * got / max);
     rows.push({ id: c.id, title: c.title, academy: c.academy, subject: c.subjectName, kind: c.kind, exams: c.exams, topics: topics.length, words: words(topics.map(t => t.blocks)),
       examples: examples.length, workedWithSteps: nWorked, practice: pr.length, flashcards: (L.flashcards || []).length, diagrams, hinglish: by('hinglish').length,
-      pyqIds: (L.exam && L.exam.pyqIds || []).length, score, band: band(score), parts: sc, numerical });
+      pyqIds: (L.exam && L.exam.pyqIds || []).length, plus: !!c.plus, score, band: band(score), parts: sc, numerical });
   }
 
   // ---- official syllabus mapping
@@ -155,7 +156,7 @@ const band = s => BANDS.find(b => s >= b[0])[1];
   fs.writeFileSync(path.join(ROOT, 'docs', 'curriculum-matrix.json'), JSON.stringify(matrix, null, 1));
   console.log('chapters', rows.length, 'errors', n('error'), 'warn', n('warn'), 'info', n('info'), 'bootErrors', errors.length);
   console.log(Object.entries(kinds).map(([k, v]) => k + ' avg ' + Math.round(v.sum / v.n) + ' ' + JSON.stringify(v.bands)).join('\n'));
-  console.log(rows.filter(r => r.kind === 'full').map(r => r.id + ' ' + r.score + ' ' + JSON.stringify(r.parts)).join('\n'));
+  console.log(rows.filter(r => r.kind === 'full' || r.plus).map(r => r.id + ' ' + r.score + ' ' + JSON.stringify(r.parts)).join('\n'));
   console.log(errs.slice(0, 20).map(i => i.ch + ': ' + i.msg).join('\n'));
   process.exit(errs.length ? 2 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

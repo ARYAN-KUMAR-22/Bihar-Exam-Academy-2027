@@ -11,7 +11,7 @@ The live, per-topic version of this register is in the app: **Syllabus coverage*
 ## 1. Totals (17 Dec 2026)
 | State | Chapters | Notes |
 |---|---|---|
-| Full (benchmark) | 4 | DBMS Normalization (`cs-dbms-normalization`, covers DB.5); Processes, Threads and CPU Scheduling (`cs-os-cpu-scheduling`, covers OS.2, every chart and numerical answer re-checked by tests/tests.html); Fundamental Rights extension (`pol-fr-plus`, extends imported `pol-fr`); Bihar Rivers & Drainage (`bih-rivers`, new) |
+| Full (benchmark) | 5 | DBMS Normalization (`cs-dbms-normalization`, covers DB.5); Processes, Threads and CPU Scheduling (`cs-os-cpu-scheduling`, covers OS.2, every chart and numerical answer re-checked by tests/tests.html); Fundamental Rights extension (`pol-fr-plus`, extends imported `pol-fr`); Maurya Empire extension (`anc-mauryas-plus`, extends imported `anc-mauryas`: sections A–I, proxy 92); Bihar Rivers & Drainage (`bih-rivers`, new) |
 | Full (imported) | 86 | BPSC-Saral chapters: history, geography, polity, economy, science, culture, Bihar, maths & mental ability, Mains/exam |
 | Quick notes | 87 | STET-TRE chapters, i.e. all 89 except DB.5 and OS.2 |
 | Not written | 0 topics known | Any topic without text shows a "Not written yet" notice in the app |

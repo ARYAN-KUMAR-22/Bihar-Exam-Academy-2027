@@ -1,7 +1,7 @@
 # Next steps
 
 ## Academy 2.0 (branch academy-v2) — exact next task
-1. Phase 4 (in progress): Mauryan Empire extension [P4-04], then Bihar Rivers depth [P4-05], Fundamental Rights review [P4-03], DBMS review with diagrams [P4-01]. CPU Scheduling [P4-02] is done.
+1. Phase 4 (in progress): Bihar Rivers depth [P4-05] next, then Fundamental Rights review [P4-03] (proxy 82: add a prereq list, more depth per topic, link PYQs), DBMS review with diagrams [P4-01]. CPU Scheduling [P4-02] and Mauryan Empire [P4-04] are done.
 2. Phase 3 remainder: design tokens everywhere and code-colour contrast [P3-01]; official-unit coverage on the Syllabus page [P3-05].
 3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.
