@@ -236,6 +236,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/No E-Commerce chapter/.test(m.textContent), 'syllabus page no longer lists the E-Commerce gap');
 
+  // Phase 5 (P2-03): Multimedia chapter (STET unit 15 gaps: audio, text, animation, video, project design, tools), its lab and the Syllabus page
+  m = await go('#/learn/cs-multimedia?t=0');
+  ok(/Multimedia: Text, Audio, Images/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'Multimedia chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-multimedia?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /Multimedia size calculator/.test(m.textContent), 'Multimedia visualize shows diagrams and its lab');
+  const mmEmgIds = Object.values(BEA.cat.subjects).find(s => s.code === 'EMG').chapters.map(c => c.id);
+  ok(mmEmgIds.indexOf('cs-multimedia') === mmEmgIds.indexOf('EMG.3') + 1, 'Multimedia chapter sits right after EMG.3: ' + mmEmgIds.join(','));
+  m = await go('#/labs/multimedia');
+  ok(/1411\.2 kbit\/s/.test(m.textContent) && /3,000 Hz/.test(m.textContent) && /1244\.16 Mbit\/s/.test(m.textContent) && /12W1B12W3B/.test(m.textContent) && /20, 30, 40, 50, 60, 70, 80/.test(m.textContent), 'Multimedia lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/Multimedia project design and authoring tools/.test(m.textContent), 'syllabus page no longer lists the Multimedia gaps');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

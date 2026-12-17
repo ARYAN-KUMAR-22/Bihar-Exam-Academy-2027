@@ -57,8 +57,8 @@ BEA.reg.data('official-syllabus', {
           maps: ['WEB.1', 'SEC.2', 'SEC.3', 'DB.7', 'cs-ecommerce'], coverage: 'covered',
           gaps: [] },
         { n: 15, name: 'Multimedia', areas: 'Basics and applications; audio; graphics; text; animation; video; project design; tools; trends',
-          maps: ['EMG.3'], coverage: 'partial',
-          gaps: ['Audio (sampling, bit depth, MIDI, file size numericals)', 'Text and fonts in multimedia', 'Animation and video (frame rate, codecs, video file size numericals)', 'Multimedia project design and authoring tools'] }
+          maps: ['EMG.3', 'cs-multimedia'], coverage: 'covered',
+          gaps: [] }
       ],
       notInOfficialList: ['CD (Compiler Design) and DM (Discrete Mathematics) are not units of the reported 2026 list; they stay as optional support chapters.']
     },

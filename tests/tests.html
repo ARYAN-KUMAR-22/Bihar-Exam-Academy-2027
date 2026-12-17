@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -26,6 +26,7 @@
 <script src="../content/cs/iot.js"></script>
 <script src="../content/cs/ai-search-knowledge.js"></script>
 <script src="../content/cs/ecommerce.js"></script>
+<script src="../content/cs/multimedia.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -300,6 +301,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('E-Commerce chapter', 'count', function () { eq('E-Commerce chapter', 'Engine-checked items found in the chapter (at least 20)', n >= 20, true); });
+  })();
+
+  run('Multimedia', 'CD audio', function () { eq('Multimedia', '44.1 kHz × 16 bit × 2 = 1,411.2 kbit/s; 1 minute = 10,584,000 bytes', [E.audioSize(44100, 16, 2, 60).kbps, E.audioSize(44100, 16, 2, 60).bytes], [1411.2, 10584000]); });
+  run('Multimedia', 'Quantisation', function () { eq('Multimedia', '16 bits: 65,536 levels, SNR 98.08 dB', [E.audioQuant(16).levels, E.audioQuant(16).snrDb], [65536, 98.08]); });
+  run('Multimedia', 'Aliasing', function () { eq('Multimedia', '5 kHz sampled at 8 kHz is heard at 3 kHz', [E.sampling(5000, 8000).ok, E.sampling(5000, 8000).heardAt, E.sampling(5000, 11025).ok], [false, 3000, true]); });
+  run('Multimedia', 'RLE', function () { eq('Multimedia', 'AAAABBBCCD → 4A3B2C1D', E.rle('AAAABBBCCD').encoded, '4A3B2C1D'); });
+  run('Multimedia', 'Raw video', function () { eq('Multimedia', '1080p, 24 bpp, 25 fps = 1,244.16 Mbit/s', E.videoSize(1920, 1080, 24, 25, 60).mbps, 1244.16); });
+  run('Multimedia', 'Bad input', function () { var m = ''; try { E.tween(0, 10, 1); } catch (e) { m = e.message; } eq('Multimedia', 'Tweening needs at least 2 frames', /at least 2/.test(m), true); });
+
+  (function () {
+    var L = window.__mmLesson; if (!L) { run('Multimedia chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Multimedia chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Multimedia chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Multimedia chapter', 'count', function () { eq('Multimedia chapter', 'Engine-checked items found in the chapter (at least 20)', n >= 20, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

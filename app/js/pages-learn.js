@@ -50,7 +50,7 @@
   /* Virtual labs that teach each chapter (shown in the Visualize tab). */
   var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], kmap: ['DL.3'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], paging: ['OS.4'], disk: ['OS.5'],
     fd: ['DB.5'], decomp: ['DB.5'], subnet: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
-    cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
+    cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], multimedia: ['cs-multimedia'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
   function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
   BEA.labsFor = labsFor;
   var VISUAL = ['svg', 'tree', 'flow', 'bars', 'gantt', 'lab'], METHOD_CALLOUTS = ['recognise', 'shortcut', 'limit', 'mistake', 'exception'];

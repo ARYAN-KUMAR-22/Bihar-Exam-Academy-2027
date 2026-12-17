@@ -495,6 +495,34 @@
       }, S);
     } });
 
+  /* ---------- 18c. Multimedia size calculator (chapter cs-multimedia) ---------- */
+  lab({ id: 'multimedia', name: 'Multimedia size calculator', group: 'Multimedia', exams: ['STET', 'TRE'], desc: 'Size and bitrate of uncompressed audio, quantisation levels and SNR, the Nyquist check with the aliased frequency, image and raw video size, compressed size and ratio, run-length encoding and linear tweening.',
+    render: function (el) {
+      var S = [{ name: 'CD audio and Full HD (Examples 5.3, 8.1)', v: { rate: '44100', bits: '16', ch: '2', sec: '60', f: '5000', fs: '8000', w: '1920', h: '1080', bpp: '24', fps: '25', vsec: '60', kbps: '5000', csec: '600', rle: 'WWWWWWWWWWWWBWWWWWWWWWWWWBBB', t0: '20', t1: '80', tn: '7' } },
+        { name: 'Telephone speech, phone video', v: { rate: '8000', bits: '8', ch: '1', sec: '180', f: '3000', fs: '8000', w: '1920', h: '1080', bpp: '12', fps: '30', vsec: '10', kbps: '64', csec: '1800', rle: 'AAAABBBCCD', t0: '0', t1: '100', tn: '5' } },
+        { name: 'Studio song, MP3 copy', v: { rate: '48000', bits: '24', ch: '2', sec: '180', f: '25000', fs: '44100', w: '640', h: '480', bpp: '8', fps: '24', vsec: '5', kbps: '128', csec: '240', rle: 'ABABAB', t0: '10', t1: '-50', tn: '4' } }];
+      el.innerHTML = shell(input('rate', 'Sampling rate (Hz)', '44100', 'number') + input('bits', 'Bit depth (bits per sample)', '16', 'number') + input('ch', 'Channels (1 = mono, 2 = stereo)', '2', 'number') + input('sec', 'Audio duration (seconds)', '60', 'number') +
+        input('f', 'Highest frequency in the sound (Hz)', '5000', 'number') + input('fs', 'Sampling rate to check (Hz)', '8000', 'number') +
+        input('w', 'Width (pixels)', '1920', 'number') + input('h', 'Height (pixels)', '1080', 'number') + input('bpp', 'Bits per pixel (24 = 4:4:4, 16 = 4:2:2, 12 = 4:2:0)', '24', 'number') + input('fps', 'Frames per second', '25', 'number') + input('vsec', 'Video duration (seconds)', '60', 'number') +
+        input('kbps', 'Compressed bitrate (kbit/s)', '5000', 'number') + input('csec', 'Compressed media duration (seconds)', '600', 'number') +
+        input('rle', 'Symbols to run-length encode', 'WWWWWWWWWWWWBWWWWWWWWWWWWBBB') +
+        input('t0', 'Tween: value in the first key frame', '20', 'number') + input('t1', 'Tween: value in the last key frame', '80', 'number') + input('tn', 'Tween: number of frames (both key frames included)', '7', 'number'), S,
+        'Audio: bits per second = rate × bits × channels; bytes = that × seconds ÷ 8. Levels = 2ⁿ; SNR ≈ 6.02n + 1.76 dB. Nyquist rate = 2 × highest frequency; if the sampling rate is not more than that, the tone is heard at |f − k·fs| for the nearest whole k. Image or frame bytes = width × height × bits per pixel ÷ 8; video bytes = frame bytes × fps × seconds. Compressed bytes = bitrate × seconds ÷ 8; compression ratio = raw video data rate ÷ compressed data rate. RLE writes each run as count + symbol. Tween step = (last − first) ÷ (frames − 1). Sizes use 1 MB = 10⁶ bytes and 1 GB = 10⁹ bytes.');
+      wire(el, function () {
+        var a = E.audioSize(v(el, 'rate'), v(el, 'bits'), v(el, 'ch'), v(el, 'sec')), q = E.audioQuant(v(el, 'bits')), sm = E.sampling(v(el, 'f'), v(el, 'fs')),
+          vd = E.videoSize(v(el, 'w'), v(el, 'h'), v(el, 'bpp'), v(el, 'fps'), v(el, 'vsec')), im = E.imageSize(v(el, 'w'), v(el, 'h'), v(el, 'bpp')),
+          cs = E.streamSize(v(el, 'kbps'), v(el, 'csec')), rawPerSec = vd.bytesPerSecond, cr = E.compression(rawPerSec, +v(el, 'kbps') * 1000 / 8),
+          r = E.rle(v(el, 'rle')), tw = E.tween(v(el, 't0'), v(el, 't1'), v(el, 'tn'));
+        function n(x) { return (+x).toLocaleString('en-IN'); }
+        return '<h3>Uncompressed audio</h3>' + table(['Measure', 'Working', 'Value'], [['Bitrate', esc(v(el, 'rate')) + ' × ' + esc(v(el, 'bits')) + ' × ' + esc(v(el, 'ch')), '<strong>' + n(a.bitsPerSecond) + ' bit/s = ' + a.kbps + ' kbit/s</strong>'], ['Size', n(a.bitsPerSecond) + ' × ' + esc(v(el, 'sec')) + ' ÷ 8', '<strong>' + n(a.bytes) + ' bytes ≈ ' + f2(a.mb) + ' MB</strong>'], ['Levels', '2^' + esc(v(el, 'bits')), n(q.levels)], ['SNR (full-scale sine)', '6.02 × ' + esc(v(el, 'bits')) + ' + 1.76', f2(q.snrDb) + ' dB']]) +
+          '<h3>Sampling check</h3><p>Nyquist rate = 2 × ' + n(v(el, 'f')) + ' = <strong>' + n(sm.nyquistRate) + ' Hz</strong>. ' + (sm.ok ? 'A sampling rate of ' + n(v(el, 'fs')) + ' Hz is enough: the tone is recorded correctly.' : 'A sampling rate of ' + n(v(el, 'fs')) + ' Hz is too low: aliasing. The tone is heard at <strong>' + n(sm.heardAt) + ' Hz</strong>.') + '</p>' +
+          '<h3>Image and raw video</h3>' + table(['Measure', 'Working', 'Value'], [['One image or frame', esc(v(el, 'w')) + ' × ' + esc(v(el, 'h')) + ' × ' + esc(v(el, 'bpp')) + ' ÷ 8', '<strong>' + n(im.bytes) + ' bytes ≈ ' + f2(im.mb) + ' MB</strong>'], ['Colours possible', '2^' + esc(v(el, 'bpp')), n(im.colours)], ['Raw video data rate', n(vd.frameBytes) + ' × ' + esc(v(el, 'fps')), n(vd.bytesPerSecond) + ' bytes/s = ' + f2(vd.mbps) + ' Mbit/s'], ['Raw video size', esc(v(el, 'fps')) + ' × ' + esc(v(el, 'vsec')) + ' = ' + n(vd.frames) + ' frames', '<strong>' + n(vd.totalBytes) + ' bytes ≈ ' + f2(vd.gb) + ' GB</strong>']]) +
+          '<h3>Compressed media</h3><p>' + esc(v(el, 'kbps')) + ' kbit/s × ' + esc(v(el, 'csec')) + ' s ÷ 8 = <strong>' + n(cs.bytes) + ' bytes ≈ ' + f2(cs.mb) + ' MB</strong>. Compared with the raw video above (per second), the compression ratio is about <strong>' + f2(cr.ratio) + ' : 1</strong> (' + f2(cr.savedPct) + ' % saved).</p>' +
+          '<h3>Run-length encoding</h3><p>' + esc(v(el, 'rle')) + ' → <strong>' + esc(r.encoded) + '</strong> (' + r.runs + ' runs). ' + r.originalLength + ' symbols become ' + r.encodedLength + ': ratio ' + f2(r.ratio) + (r.ratio < 1 ? ' — the encoded form is longer, because the runs are short.' : '.') + '</p>' +
+          '<h3>Linear tweening</h3><p>Step = (' + esc(v(el, 't1')) + ' − ' + esc(v(el, 't0')) + ') ÷ (' + esc(v(el, 'tn')) + ' − 1) = <strong>' + f2(tw.step) + '</strong>. Frames: ' + tw.values.map(function (x) { return f2(x); }).join(', ') + ' (' + tw.inBetweens + ' in-betweens).</p>';
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

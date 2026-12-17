@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T16:41:42.493Z",
+ "generated": "2026-12-17T16:56:24.847Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -635,22 +635,23 @@
     {
      "n": 15,
      "name": "Multimedia",
-     "coverage": "partial",
-     "gaps": [
-      "Audio (sampling, bit depth, MIDI, file size numericals)",
-      "Text and fonts in multimedia",
-      "Animation and video (frame rate, codecs, video file size numericals)",
-      "Multimedia project design and authoring tools"
-     ],
+     "coverage": "covered",
+     "gaps": [],
      "chapters": [
       {
        "id": "EMG.3",
        "kind": "quick",
        "score": 52,
        "band": "Weak"
+      },
+      {
+       "id": "cs-multimedia",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 52
+     "avgScore": 76
     }
    ]
   },
@@ -1233,6 +1234,12 @@
        "kind": "quick",
        "score": 52,
        "band": "Weak"
+      },
+      {
+       "id": "cs-multimedia",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
       }
      ],
      "avgScore": 61
@@ -8931,6 +8938,41 @@
    "numerical": true
   },
   {
+   "id": "cs-multimedia",
+   "title": "Multimedia: Text, Audio, Images, Animation, Video, Project Design and Authoring Tools",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 8106,
+   "examples": 25,
+   "workedWithSteps": 25,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 2,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 99,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
    "id": "cs-iot",
    "title": "Internet of Things: Architecture, Protocols, Industrial IoT and Security",
    "academy": "cs",
@@ -9586,6 +9628,11 @@
   {
    "sev": "info",
    "ch": "cs-ecommerce",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-multimedia",
    "msg": "No linked PYQs (PYQ tab will be empty)"
   },
   {

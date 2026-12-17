@@ -1006,6 +1006,61 @@
     return { dimensions: L.length, cuboids: L.reduce(function (a, x) { return a * (x + 1); }, 1), withoutHierarchies: Math.pow(2, L.length) };
   };
 
+  /* =============== Multimedia (chapter "cs-multimedia") =============== */
+  // Uncompressed (PCM) audio: bits per second = sample rate × bit depth × channels; size = that × seconds ÷ 8 bytes (1 MB = 10^6 B).
+  E.audioSize = function (rate, bits, channels, seconds) {
+    rate = +rate; bits = +bits; channels = +channels; seconds = +seconds;
+    if (!(rate > 0 && bits > 0 && channels >= 1 && seconds >= 0)) throw new Error('Rate, bit depth and channels must be more than 0.');
+    var bps = rate * bits * channels;
+    return { bitsPerSecond: bps, kbps: rnd(bps / 1000), bytes: rnd(bps * seconds / 8), mb: rnd(bps * seconds / 8 / 1e6) };
+  };
+  // Quantisation: 2^n levels; SNR of a full-scale sine ≈ 6.02n + 1.76 dB; dynamic range ≈ 20·log10(2^n) ≈ 6.02n dB.
+  E.audioQuant = function (bits) {
+    bits = +bits; if (!(bits >= 1 && bits <= 32 && bits % 1 === 0)) throw new Error('Bit depth must be a whole number from 1 to 32.');
+    return { levels: Math.pow(2, bits), snrDb: rnd(6.02 * bits + 1.76), dynamicRangeDb: rnd(20 * Math.log10(Math.pow(2, bits))) };
+  };
+  // Sampling check: Nyquist rate = 2 × highest frequency; if fs is too low, a tone f appears at the alias frequency |f − k·fs| (nearest k).
+  E.sampling = function (f, fs) {
+    f = +f; fs = +fs; if (!(f >= 0 && fs > 0)) throw new Error('Frequencies must be positive.');
+    var alias = Math.abs(f - fs * Math.round(f / fs));
+    return { nyquistRate: 2 * f, ok: fs > 2 * f, heardAt: fs > 2 * f ? f : rnd(alias) };
+  };
+  // Bitmap image: bytes = width × height × bits per pixel ÷ 8; colours = 2^bpp.
+  E.imageSize = function (w, h, bpp) {
+    w = +w; h = +h; bpp = +bpp; if (!(w > 0 && h > 0 && bpp > 0)) throw new Error('Width, height and bits per pixel must be more than 0.');
+    return { pixels: w * h, bytes: rnd(w * h * bpp / 8), mb: rnd(w * h * bpp / 8 / 1e6), colours: Math.pow(2, bpp) };
+  };
+  // Uncompressed video: frame = w × h × bpp ÷ 8 bytes (bpp 24 = 4:4:4, 16 = 4:2:2, 12 = 4:2:0 at 8 bits per sample).
+  E.videoSize = function (w, h, bpp, fps, seconds) {
+    w = +w; h = +h; bpp = +bpp; fps = +fps; seconds = +seconds;
+    if (!(w > 0 && h > 0 && bpp > 0 && fps > 0 && seconds >= 0)) throw new Error('All values must be more than 0.');
+    var fb = w * h * bpp / 8, bps = fb * fps;
+    return { frameBytes: rnd(fb), frames: rnd(fps * seconds), bytesPerSecond: rnd(bps), mbps: rnd(bps * 8 / 1e6), totalBytes: rnd(bps * seconds), gb: rnd(bps * seconds / 1e9) };
+  };
+  // Compressed stream: size from bitrate; compression ratio and space saved.
+  E.streamSize = function (kbps, seconds) {
+    kbps = +kbps; seconds = +seconds; if (!(kbps > 0 && seconds >= 0)) throw new Error('Bitrate must be more than 0.');
+    return { bytes: rnd(kbps * 1000 * seconds / 8), mb: rnd(kbps * 1000 * seconds / 8 / 1e6) };
+  };
+  E.compression = function (original, compressed) {
+    original = +original; compressed = +compressed; if (!(original > 0 && compressed > 0)) throw new Error('Sizes must be more than 0.');
+    return { ratio: rnd(original / compressed), savedPct: rnd((1 - compressed / original) * 100) };
+  };
+  // Run-length encoding: each run becomes count + symbol ("AAAB" → "3A1B"); sizes in symbols (counts written as digits).
+  E.rle = function (s) {
+    s = String(s); if (!s.length) throw new Error('Enter some symbols.');
+    var out = '', runs = [], i = 0;
+    while (i < s.length) { var j = i; while (j < s.length && s[j] === s[i]) j++; runs.push([j - i, s[i]]); out += (j - i) + s[i]; i = j; }
+    return { encoded: out, runs: runs.length, originalLength: s.length, encodedLength: out.length, ratio: rnd(s.length / out.length) };
+  };
+  // Linear tweening between two key values over n frames (key frames included): value_k = start + k·(end − start)/(n − 1).
+  E.tween = function (start, end, n) {
+    start = +start; end = +end; n = +n; if (!(n >= 2 && n % 1 === 0)) throw new Error('Need at least 2 frames.');
+    var step = (end - start) / (n - 1), v = [];
+    for (var k = 0; k < n; k++) v.push(rnd(start + k * step));
+    return { step: rnd(step), values: v, inBetweens: n - 2 };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
