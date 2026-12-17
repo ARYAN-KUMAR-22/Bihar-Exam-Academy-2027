@@ -315,6 +315,20 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const dl3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
   ok(dl3Ids.filter(id => id === 'DL.3').length === 1 && !dl3Ids.includes('cs-dl-boolean-algebra'), 'DL.3 is upgraded in place, not added twice: ' + dl3Ids.join(','));
 
+  // Phase 5 (P5-01): DL.4 combinational circuits is now a full chapter (same id), with the new combinational circuits lab and the ALU lab
+  m = await go('#/learn/DL.4?t=0');
+  ok(/Combinational Circuits: Adders, Subtractors, MUX/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'DL.4 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/DL.4?view=visual');
+  ok(m.querySelectorAll('svg').length >= 6 && /Combinational circuits lab/.test(m.textContent) && /ALU/.test(m.textContent), 'DL.4 visualize shows diagrams and both labs');
+  m = await go('#/learn/DL.4?t=6');
+  ok(/I0 = C, I1 = C, I2 = C, I3 = C′/.test(m.textContent) && /5 MUXes/.test(m.textContent), 'DL.4 MUX topic shows its worked answers');
+  m = await go('#/labs/combo');
+  ok(/1 0001/.test(m.textContent) && /Carry out/.test(m.textContent), 'Combinational circuits lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 10 && !outs.some(o => o.startsWith('ERR')) && /0001 0010 0101/.test(outs[1]) && /I3\s*C′/.test(outs[2]) && /D5/.test(outs[3]) && /101/.test(outs[4]) && /A > B/.test(outs[5]) && /1110/.test(outs[6]) && /1000 1100/.test(outs[7]) && /a, b, d, e, g/.test(outs[8]) && /Parity bit to send: 0/.test(outs[9]), 'Combinational circuits lab: all 10 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const dl4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
+  ok(dl4Ids.filter(id => id === 'DL.4').length === 1 && !dl4Ids.includes('cs-dl-combinational'), 'DL.4 is upgraded in place, not added twice: ' + dl4Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

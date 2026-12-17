@@ -139,6 +139,61 @@
       }, S);
     } });
 
+  /* ---------- 3c. Combinational circuits lab ---------- */
+  lab({ id: 'combo', name: 'Combinational circuits lab', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Trace a ripple-carry addition, add in BCD, implement a function with a MUX, read decoder, priority-encoder and comparator outputs, convert codes, and find seven-segment and parity bits.',
+    render: function (el) {
+      var S = [{ name: '1011 + 0110 ripple trace', v: { op: 'ripple', a: '1011', b: '0110', c: '0' } }, { name: 'BCD 58 + 67', v: { op: 'bcd', a: '58', b: '67', c: '' } },
+        { name: 'MUX for Σm(1,3,5,6)', v: { op: 'mux', a: '3', b: '1,3,5,6', c: '' } }, { name: 'Decoder input 101', v: { op: 'dec', a: '101', b: '', c: '0' } },
+        { name: 'Priority encoder 00101100', v: { op: 'prio', a: '00101100', b: '', c: '' } }, { name: 'Compare 1011 and 1001', v: { op: 'cmp', a: '1011', b: '1001', c: '' } },
+        { name: 'Binary 1011 → Gray', v: { op: 'conv', a: '1011', b: 'bin', c: 'gray' } }, { name: 'Decimal 59 → Excess-3', v: { op: 'conv', a: '59', b: 'dec', c: 'xs3' } },
+        { name: 'Seven segments for 2', v: { op: 'seg', a: '2', b: '', c: '' } }, { name: 'Even parity for 1011001', v: { op: 'par', a: '1011001', b: '', c: 'even' } }];
+      var ops = [['ripple', 'Ripple-carry addition (A, B binary; C = carry in)'], ['bcd', 'BCD addition (A, B decimal)'], ['mux', 'MUX implementation (A = number of variables, B = minterms, C = don’t-cares)'], ['dec', 'Decoder outputs (A = binary input; C = 1 for active-low)'], ['prio', 'Priority encoder (A = inputs written Dn−1 … D0)'], ['cmp', 'Magnitude comparator (A, B binary)'], ['conv', 'Code conversion (A = value, B = from, C = to: dec, bin, gray, bcd, xs3, w2421)'], ['seg', 'Seven-segment pattern (A = digit 0–9)'], ['par', 'Parity bit and check (A = bits, C = even or odd)']];
+      el.innerHTML = shell(select('op', 'Circuit', ops, 'ripple') + input('a', 'A', '1011') + input('b', 'B', '0110') + input('c', 'C', '0'), S,
+        'Full adder: S = A ⊕ B ⊕ Cin, Cout = AB + Cin(A ⊕ B). BCD: add 0110 when a digit sum is above 9 or carries. A 2ⁿ:1 MUX makes any function of n + 1 variables (inputs 0, 1, the last variable or its complement). A decoder output is one minterm. A priority encoder gives the highest active input. A comparator decides at the first unequal bit from the MSB. Binary → Gray: copy the MSB, then XOR neighbours.');
+      function list(s) { s = String(s).trim(); if (!s) return []; return s.split(/[\s,]+/).map(function (x) { if (!/^\d+$/.test(x)) throw new Error('Give minterms as whole numbers separated by commas.'); return +x; }); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r;
+        if (op === 'ripple') {
+          r = E.rippleAdd(a, b, c === '1' ? 1 : 0);
+          return '<h3>Result</h3><p style="font-size:1.25em"><code>' + esc(a) + ' + ' + esc(b) + (c === '1' ? ' + 1' : '') + ' = ' + r.cout + ' ' + r.sum + '</code> = ' + r.value + '</p>' +
+            table(['Stage', 'Ai', 'Bi', 'Carry in', 'Sum', 'Carry out'], r.stages.map(function (s) { return [String(s.stage), String(s.a), String(s.b), String(s.cin), '<strong>' + s.sum + '</strong>', String(s.cout)]; })) + '<p class="small">Stage 0 is the least significant bit. Each carry out is the next stage’s carry in.</p>';
+        }
+        if (op === 'bcd') {
+          r = E.bcdAdd(a, b);
+          return '<h3>' + esc(a) + ' + ' + esc(b) + ' in BCD = <code>' + r.bcd + '</code> (' + r.decimal + ')</h3>' + table(['Digit A', 'Digit B', 'Carry in', 'Binary sum', 'Correct?', 'Digit out', 'Carry out'], r.steps.map(function (s) { return ['<code>' + s.a + '</code>', '<code>' + s.b + '</code>', String(s.cin), '<code>' + s.binarySum + '</code>', s.correction ? 'yes: + 0110 → <code>' + s.corrected + '</code>' : 'no', '<strong><code>' + s.digit + '</code></strong>', String(s.cout)]; })) + '<p class="small">Digits are listed from the most significant. ' + r.corrections + ' correction(s) needed.</p>';
+        }
+        if (op === 'mux') {
+          r = E.muxImplement(+a, list(b), list(c));
+          return '<h3>Use a ' + r.size + ' MUX</h3><p>Select lines: <strong>' + r.select.join(', ') + '</strong> (first is the most significant); data variable: <strong>' + r.dataVar + '</strong>.</p>' + table(['Input', 'Connect to'], r.inputs.map(function (x, i) { return ['I' + i, '<strong>' + x.replace(/'/g, '′') + '</strong>']; }));
+        }
+        if (op === 'dec') {
+          r = E.decoder(a, 1, c === '1');
+          return '<h3>' + a.length + '-to-' + r.lines + ' decoder, input ' + esc(a) + '</h3><p>Active output: <strong>' + r.active + '</strong></p><p>Outputs D' + (r.lines - 1) + ' … D0 (' + (c === '1' ? 'active-low' : 'active-high') + '): <code>' + r.outputs + '</code></p>';
+        }
+        if (op === 'prio') {
+          r = E.priorityEncode(a);
+          return '<h3>Priority encoder</h3><p>Highest active input: <strong>' + r.winner + '</strong></p><p>Code: <code>' + r.code + '</code> · Valid V = ' + r.valid + '</p>' + (r.valid ? '' : '<p class="small">No input is active, so the code is meaningless and V = 0.</p>');
+        }
+        if (op === 'cmp') {
+          r = E.magCompare(a, b);
+          return '<h3>Result: ' + r.result + '</h3><p>Bit-equal signals x (MSB first): <code>' + r.x + '</code></p><p>' + (r.eq ? 'Every bit pair is equal.' : 'Decided at bit ' + r.decidedAtBit + ' (0 = least significant), the first unequal bit from the top.') + '</p>';
+        }
+        if (op === 'conv') {
+          var names = { dec: 'decimal', bin: 'binary', gray: 'Gray', bcd: 'BCD 8421', xs3: 'Excess-3', w2421: '2421' };
+          if (!names[b] || !names[c]) throw new Error('B and C must each be one of: dec, bin, gray, bcd, xs3, w2421.');
+          r = E.codeConvert(a, b, c);
+          return '<h3>' + names[b] + ' ' + esc(a) + ' → ' + names[c] + '</h3><p style="font-size:1.25em"><code>' + r.result + '</code></p><p class="small">Decimal value: ' + r.decimal + '.</p>';
+        }
+        if (op === 'seg') {
+          r = E.sevenSeg(a);
+          return '<h3>Digit ' + esc(a) + '</h3><p>Segments on: <strong>' + r.segments.split('').join(', ') + '</strong> (' + r.count + ')</p><p>abcdefg common cathode (1 = on): <code>' + r.bits + '</code><br>abcdefg common anode (0 = on): <code>' + r.commonAnode + '</code></p>';
+        }
+        var ev = c.toLowerCase() !== 'odd';
+        r = E.parity(a, ev); var k = E.parityCheck(a, ev);
+        return '<h3>' + (ev ? 'Even' : 'Odd') + ' parity</h3><p>Number of 1s: ' + r.ones + '. Parity bit to send: <strong>' + r.parityBit + '</strong>; word sent: <code>' + r.sent + '</code></p><p class="small">If ' + esc(a) + ' is a received word (parity bit included), the checker says: ' + k.verdict + '.</p>';
+      }, S);
+    } });
+
   /* ---------- 3b. D/A and A/D converter calculator ---------- */
   lab({ id: 'converter', name: 'D/A and A/D converter calculator', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'DAC step size, output and % resolution; ADC output code and quantisation error; a successive-approximation trace; flash, SAR and counter conversion times.',
     render: function (el) {

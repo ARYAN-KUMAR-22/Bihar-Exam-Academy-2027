@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -32,6 +32,7 @@
 <script src="../content/cs/cn-network-layer.js"></script>
 <script src="../content/cs/dl-number-systems.js"></script>
 <script src="../content/cs/dl-boolean-algebra.js"></script>
+<script src="../content/cs/dl-combinational.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -499,6 +500,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Boolean algebra chapter', 'count', function () { eq('Boolean algebra chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+
+  /* ---------- Combinational circuits: adders, BCD, MUX, decoders, encoders, comparators, codes ---------- */
+  run('Combinational circuits', 'Adders and subtractors', function () { eq('Combinational circuits', 'FA(1,1,1) = 11; HA(1,1) carry 1; FS(0,1,1) = D0 B1; 1011 + 0110 = 1 0001; 4-bit delay 80/90 ns', [E.fullAdder(1, 1, 1), E.halfAdder(1, 1).carry, E.fullSub(0, 1, 1), E.rippleAdd('1011', '0110', 0).sum, E.rippleAdd('1111', '0001', 0).cout, E.rippleDelay(4, 20, 30).coutDelay, E.rippleDelay(4, 20, 30).lastSumDelay], [{ sum: 1, cout: 1 }, 1, { diff: 0, bout: 1 }, '0001', 1, 80, 90]); });
+  run('Combinational circuits', 'Look-ahead and BCD', function () { eq('Combinational circuits', 'C2 = G1 + P1G0 + P1P0C0; BCD 58 + 67 = 125 with 2 corrections; 8 + 9 = 0001 0111', [E.claExpr(2).last, E.bcdAdd('58', '67').bcd, E.bcdAdd('58', '67').corrections, E.bcdAdd('8', '9').bcd, E.bcdAdd('3', '4').corrections], ['C2 = G1 + P1G0 + P1P0C0', '0001 0010 0101', 2, '0001 0111', 0]); });
+  run('Combinational circuits', 'MUX and decoder', function () { eq('Combinational circuits', 'Σm(1,3,5,6) on 4:1 MUX = C, C, C, C′; trees 16:1 from 4:1 = 5, from 2:1 = 15; decoder 101 → D5; active-low 011', [E.muxImplement(3, [1, 3, 5, 6]).inputs, E.muxImplement(3, [0, 1], [6, 7]).inputs, E.treeCount(16, 4).count, E.treeCount(16, 2).count, E.decoder('101', 1).outputs, E.decoder('011', 1, true).outputs, E.decoder('011', 0).active], [['C', 'C', 'C', "C'"], ['1', '0', '0', '0'], 5, 15, '00100000', '11110111', 'none']); });
+  run('Combinational circuits', 'Encoder and comparator', function () { eq('Combinational circuits', 'Priority 00101100 → 101; none → V = 0; low-first 0110 → D1; 1011 vs 1001 → A > B at bit 1; equal numbers', [E.priorityEncode('00101100').code, E.priorityEncode('0000').valid, E.priorityEncode('0110', true).winner, E.magCompare('1011', '1001').result, E.magCompare('1011', '1001').decidedAtBit, E.magCompare('0110', '110').eq], ['101', 0, 'D1', 'A > B', 1, 1]); });
+  run('Combinational circuits', 'Codes, segments and parity', function () { eq('Combinational circuits', 'Gray 1011 ↔ 1110; 0110 Gray → 0100; 59 → XS-3 1000 1100; 47 → 2421 0100 1101; bad BCD refused; digit 7 = abc; segment e = Σm(0,2,6,8); parity', [E.codeConvert('1011', 'bin', 'gray').result, E.codeConvert('1110', 'gray', 'bin').result, E.codeConvert('0110', 'gray', 'bin').result, E.codeConvert('59', 'dec', 'xs3').result, E.codeConvert('47', 'dec', 'w2421').result, (function () { try { E.codeConvert('1010', 'bcd', 'dec'); return 'no error'; } catch (e) { return 'error'; } })(), E.sevenSeg(7).segments, E.segmentMinterms('e').minterms, E.parity('1011001', true).parityBit, E.parityCheck('10110011', true).error], ['1110', '1011', '0100', '1000 1100', '0100 1101', 'error', 'abc', [0, 2, 6, 8], 0, 1]); });
+
+  (function () {
+    var L = window.__combLesson; if (!L) { run('Combinational circuits chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Combinational circuits chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Combinational circuits chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Combinational circuits chapter', 'count', function () { eq('Combinational circuits chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

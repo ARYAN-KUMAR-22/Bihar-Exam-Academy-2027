@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T18:19:30.520Z",
+ "generated": "2026-12-17T18:41:47.211Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -36,9 +36,9 @@
       },
       {
        "id": "DL.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "DL.5",
@@ -59,7 +59,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 71
+     "avgScore": 77
     },
     {
      "n": 2,
@@ -819,9 +819,9 @@
       },
       {
        "id": "DL.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "DL.5",
@@ -1250,7 +1250,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 63
+     "avgScore": 64
     },
     {
      "n": 2,
@@ -3064,33 +3064,33 @@
    "title": "Combinational circuits",
    "academy": "cs",
    "subject": "Digital Logic and Number Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 847,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 13,
+   "words": 8909,
+   "examples": 38,
+   "workedWithSteps": 38,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 13,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.1,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },

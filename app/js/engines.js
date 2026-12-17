@@ -1576,6 +1576,125 @@
     return { maxterms: M, sop: minterms.map(function (m) { return mtTerm(m, vars, 'min'); }).join(' + ') || '0', pos: M.map(function (m) { return mtTerm(m, vars, 'max'); }).join('') || '1', functions: Math.pow(2, lim) };
   };
 
+  /* =============== Combinational circuits (DL.4) =============== */
+  function cbits(s, what) { s = String(s).trim(); if (!/^[01]+$/.test(s)) throw new Error((what || 'Input') + ' must be binary (0 and 1 only).'); return s; }
+  function cpad(n, w) { var b = n.toString(2); while (b.length < w) b = '0' + b; return b; }
+  // Half/full adder and subtractor outputs for single bits.
+  E.halfAdder = function (a, b) { a = +a ? 1 : 0; b = +b ? 1 : 0; return { sum: a ^ b, carry: a & b }; };
+  E.fullAdder = function (a, b, c) { a = +a ? 1 : 0; b = +b ? 1 : 0; c = +c ? 1 : 0; return { sum: a ^ b ^ c, cout: (a & b) | (c & (a ^ b)) }; };
+  E.halfSub = function (a, b) { a = +a ? 1 : 0; b = +b ? 1 : 0; return { diff: a ^ b, borrow: (1 - a) & b }; };
+  E.fullSub = function (a, b, bin) { a = +a ? 1 : 0; b = +b ? 1 : 0; bin = +bin ? 1 : 0; return { diff: a ^ b ^ bin, bout: ((1 - a) & b) | ((1 - a) & bin) | (b & bin) }; };
+  // Ripple-carry addition traced stage by stage (stage 0 = least significant bit).
+  E.rippleAdd = function (a, b, cin) {
+    a = cbits(a, 'A'); b = cbits(b, 'B'); var n = Math.max(a.length, b.length); while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+    var c = +cin ? 1 : 0, carries = [c], sum = '', stages = [];
+    for (var i = 0; i < n; i++) { var ai = +a[n - 1 - i], bi = +b[n - 1 - i], f = E.fullAdder(ai, bi, c); stages.push({ stage: i, a: ai, b: bi, cin: c, sum: f.sum, cout: f.cout }); sum = f.sum + sum; c = f.cout; carries.push(c); }
+    return { sum: sum, cout: c, carries: carries, stages: stages, value: parseInt(a, 2) + parseInt(b, 2) + (+cin ? 1 : 0), check: parseInt((c ? '1' : '') + sum, 2) };
+  };
+  // Worst-case delay of an n-bit ripple-carry adder: each full adder has carry delay tc and sum delay ts.
+  E.rippleDelay = function (n, tc, ts) {
+    n = +n; tc = +tc; ts = ts === undefined || ts === '' ? tc : +ts; if (!(n >= 1) || !(tc > 0) || !(ts > 0)) throw new Error('Give n ≥ 1 and positive delays.');
+    var cout = n * tc, lastSum = (n - 1) * tc + ts; return { coutDelay: rnd(cout), lastSumDelay: rnd(lastSum), worst: rnd(Math.max(cout, lastSum)), maxRateMHz: rnd(1000 / Math.max(cout, lastSum)) };
+  };
+  // Carry look-ahead carries as Boolean expressions C1..Cn.
+  E.claExpr = function (n) {
+    n = +n; if (!(n >= 1 && n <= 8)) throw new Error('n must be 1–8.');
+    var out = [];
+    for (var i = 1; i <= n; i++) { var terms = []; for (var j = i - 1; j >= -1; j--) { var t = j >= 0 ? 'G' + j : 'C0', ps = ''; for (var k = i - 1; k > j; k--) ps += 'P' + k; terms.push(ps + t); } out.push('C' + i + ' = ' + terms.join(' + ')); }
+    return { carries: out, last: out[n - 1], andGates: n * (n + 1) / 2, terms: n + 1 };
+  };
+  // BCD addition digit by digit: add 6 (0110) when a digit sum exceeds 9 or produces a carry.
+  E.bcdAdd = function (x, y) {
+    x = String(x).trim(); y = String(y).trim(); if (!/^\d+$/.test(x) || !/^\d+$/.test(y)) throw new Error('Give two decimal whole numbers.');
+    var n = Math.max(x.length, y.length); while (x.length < n) x = '0' + x; while (y.length < n) y = '0' + y;
+    var c = 0, digits = [], steps = [];
+    for (var i = n - 1; i >= 0; i--) {
+      var s = +x[i] + +y[i] + c, raw = cpad(s, 5), fix = s > 9; var d = fix ? s - 10 : s;
+      steps.unshift({ a: cpad(+x[i], 4), b: cpad(+y[i], 4), cin: c, binarySum: raw, correction: fix, corrected: fix ? cpad(s + 6, 5) : raw, digit: cpad(d, 4), cout: fix ? 1 : 0 });
+      digits.unshift(cpad(d, 4)); c = fix ? 1 : 0;
+    }
+    if (c) digits.unshift('0001');
+    return { bcd: digits.join(' '), decimal: String(+x + +y), steps: steps, corrections: steps.filter(function (s) { return s.correction; }).length };
+  };
+  // Implement f(minterms) of nv variables with a 2^(nv-1):1 MUX: the first nv-1 variables are the select lines, the last variable feeds the data inputs.
+  E.muxImplement = function (nv, minterms, dc) {
+    nv = +nv; if (!(nv >= 2 && nv <= 5)) throw new Error('Use 2 to 5 variables.');
+    var m = (minterms || []).map(Number), d = (dc || []).map(Number), V = 'ABCDE'.slice(0, nv), last = V[nv - 1], ins = [];
+    m.concat(d).forEach(function (x) { if (!(x >= 0 && x < (1 << nv))) throw new Error('Minterm ' + x + ' is out of range.'); });
+    for (var k = 0; k < (1 << (nv - 1)); k++) {
+      var m0 = 2 * k, m1 = 2 * k + 1, f0 = m.indexOf(m0) >= 0 ? 1 : d.indexOf(m0) >= 0 ? 'x' : 0, f1 = m.indexOf(m1) >= 0 ? 1 : d.indexOf(m1) >= 0 ? 'x' : 0, v;
+      if (f0 === 'x' && f1 === 'x') v = '0'; else if (f0 === 'x') v = f1 ? '1' : '0'; else if (f1 === 'x') v = f0 ? '1' : '0';
+      else v = f0 && f1 ? '1' : !f0 && !f1 ? '0' : f1 ? last : last + "'";
+      ins.push(v);
+    }
+    return { select: V.slice(0, nv - 1).split(''), dataVar: last, size: (1 << (nv - 1)) + ':1', inputs: ins, list: ins.map(function (v, i) { return 'I' + i + ' = ' + v; }).join(', ') };
+  };
+  // Tree of small MUXes (or decoders) to make a big one: N inputs from k:1 blocks, level by level.
+  E.treeCount = function (N, k) {
+    N = +N; k = +k; if (!(N >= 2 && k >= 2)) throw new Error('Give sizes of at least 2.');
+    var per = [], c = N; while (c > 1) { c = Math.ceil(c / k); per.push(c); }
+    return { count: per.reduce(function (s, x) { return s + x; }, 0), levels: per.length, perLevel: per };
+  };
+  // n-to-2^n decoder with enable; activeLow gives 74138-style outputs (selected output 0).
+  E.decoder = function (input, enable, activeLow) {
+    input = cbits(input, 'Input'); var n = input.length, k = parseInt(input, 2), en = enable === undefined ? 1 : (+enable ? 1 : 0), out = '';
+    for (var i = (1 << n) - 1; i >= 0; i--) { var on = en && i === k ? 1 : 0; out += activeLow ? 1 - on : on; }
+    return { active: en ? 'D' + k : 'none', index: en ? k : -1, outputs: out, lines: 1 << n };
+  };
+  // Priority encoder: input written D(n-1)…D0; the highest-numbered 1 wins (lowPriority = true makes D0 win).
+  E.priorityEncode = function (input, lowFirst) {
+    input = cbits(input, 'Input'); var n = input.length, w = Math.max(1, Math.ceil(Math.log2(n))), idx = -1;
+    if (lowFirst) { for (var i = 0; i < n; i++) if (input[n - 1 - i] === '1') { idx = i; break; } }
+    else { for (var j = n - 1; j >= 0; j--) if (input[n - 1 - j] === '1') { idx = j; break; } }
+    return { code: idx < 0 ? cpad(0, w) : cpad(idx, w), valid: idx < 0 ? 0 : 1, winner: idx < 0 ? 'none' : 'D' + idx, bits: w };
+  };
+  // Magnitude comparator: scan from the MSB; the first unequal bit decides.
+  E.magCompare = function (a, b) {
+    a = cbits(a, 'A'); b = cbits(b, 'B'); var n = Math.max(a.length, b.length); while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+    var x = [], at = -1;
+    for (var i = 0; i < n; i++) { x.push(a[i] === b[i] ? 1 : 0); if (at < 0 && a[i] !== b[i]) at = i; }
+    var gt = at >= 0 && a[at] === '1' ? 1 : 0, lt = at >= 0 && b[at] === '1' ? 1 : 0;
+    return { gt: gt, lt: lt, eq: at < 0 ? 1 : 0, decidedAtBit: at < 0 ? null : n - 1 - at, x: x.join(''), result: at < 0 ? 'A = B' : gt ? 'A > B' : 'A < B' };
+  };
+  // Code conversion among binary, Gray, decimal, BCD 8421, Excess-3 and 2421.
+  var W2421 = ['0000', '0001', '0010', '0011', '0100', '1011', '1100', '1101', '1110', '1111'];
+  function toDec(v, from) {
+    v = String(v).replace(/\s+/g, '');
+    if (from === 'dec') { if (!/^\d+$/.test(v)) throw new Error('Give a decimal whole number.'); return v; }
+    if (from === 'bin') return String(parseInt(cbits(v, 'Binary'), 2));
+    if (from === 'gray') { cbits(v, 'Gray code'); var b = v[0], s = b; for (var i = 1; i < v.length; i++) { b = String(+b ^ +v[i]); s += b; } return String(parseInt(s, 2)); }
+    cbits(v, 'Code'); if (v.length % 4) throw new Error('A BCD-type code needs groups of 4 bits.');
+    var out = ''; for (var j = 0; j < v.length; j += 4) { var g = v.slice(j, j + 4), dgt;
+      if (from === 'bcd') dgt = parseInt(g, 2); else if (from === 'xs3') dgt = parseInt(g, 2) - 3; else dgt = W2421.indexOf(g);
+      if (!(dgt >= 0 && dgt <= 9)) throw new Error('Group ' + g + ' is not a valid ' + ({ bcd: 'BCD', xs3: 'Excess-3', w2421: '2421' })[from] + ' digit.'); out += dgt; }
+    return String(+out);
+  }
+  E.codeConvert = function (value, from, to) {
+    var d = toDec(value, from), n = +d, b = n.toString(2), r, iw = String(value).replace(/\s+/g, '').length;
+    if ((from === 'gray' || from === 'bin') && b.length < iw) b = cpad(n, iw);
+    if (to === 'dec') r = d; else if (to === 'bin') r = b;
+    else if (to === 'gray') { var w = b.length; var bb = cpad(n, w), g = bb[0]; for (var i = 1; i < bb.length; i++) g += String(+bb[i - 1] ^ +bb[i]); r = g; }
+    else r = d.split('').map(function (c) { return to === 'bcd' ? cpad(+c, 4) : to === 'xs3' ? cpad(+c + 3, 4) : W2421[+c]; }).join(' ');
+    return { result: r, decimal: d };
+  };
+  // Seven-segment patterns (a top, b top-right, c bottom-right, d bottom, e bottom-left, f top-left, g middle); 6 with a, 9 with d.
+  var SEG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+  E.sevenSeg = function (digit) {
+    digit = +digit; if (!(digit >= 0 && digit <= 9) || digit % 1) throw new Error('Give one decimal digit 0–9.');
+    var on = SEG[digit], bits = 'abcdefg'.split('').map(function (s) { return on.indexOf(s) >= 0 ? 1 : 0; }).join('');
+    return { segments: on, count: on.length, bits: bits, commonAnode: bits.split('').map(function (x) { return 1 - x; }).join('') };
+  };
+  E.segmentMinterms = function (seg) { var m = []; for (var i = 0; i < 10; i++) if (SEG[i].indexOf(seg) >= 0) m.push(i); return { minterms: m, dontCares: [10, 11, 12, 13, 14, 15] }; };
+  // Parity generator / checker.
+  E.parity = function (data, even) {
+    data = cbits(data, 'Data'); var ones = data.split('').filter(function (c) { return c === '1'; }).length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    var p = ev ? ones % 2 : 1 - ones % 2; return { ones: ones, parityBit: p, sent: data + p };
+  };
+  E.parityCheck = function (word, even) {
+    word = cbits(word, 'Received word'); var ones = word.split('').filter(function (c) { return c === '1'; }).length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    var err = ev ? ones % 2 : 1 - ones % 2; return { ones: ones, error: err, verdict: err ? 'error detected' : 'no error detected' };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
