@@ -347,6 +347,45 @@
       }, S);
     } });
 
+  /* ---------- 6b. Synchronization and deadlock ---------- */
+  lab({ id: 'sync', name: 'Synchronization and deadlock lab', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'List every result of a race on a shared variable, trace a semaphore, find a cycle in a resource-allocation or wait-for graph, run the deadlock-detection algorithm and find the minimum resources that make deadlock impossible.',
+    render: function (el) {
+      var S = [{ name: 'Race: x = 5, +1 and −1', v: { op: 'race', a: '5', b: '+1', c: '-1' } }, { name: 'Semaphore 10, 6 P and 4 V', v: { op: 'sem', a: '10', b: 'P P P P P P V V V V', c: '' } },
+        { name: 'Semaphore 3, five waits', v: { op: 'sem', a: '3', b: 'P P P P P', c: '' } }, { name: 'RAG cycle P1, P2', v: { op: 'cycle', a: 'P1->R1, R1->P2, P2->R2, R2->P1', b: '', c: '' } },
+        { name: 'Wait-for chain (no cycle)', v: { op: 'cycle', a: 'P1->P2, P2->P3, P3->P4', b: '', c: '' } },
+        { name: 'Detection: no deadlock', v: { op: 'detect', a: '0 1 0\n2 0 0\n3 0 3\n2 1 1\n0 0 2', b: '0 0 0\n2 0 2\n0 0 0\n1 0 0\n0 0 2', c: '0 0 0' } },
+        { name: 'Detection: deadlock', v: { op: 'detect', a: '0 1 0\n2 0 0\n3 0 3\n2 1 1\n0 0 2', b: '0 0 0\n2 0 2\n0 0 1\n1 0 0\n0 0 2', c: '0 0 0' } },
+        { name: 'Minimum units for needs 3, 3, 3', v: { op: 'min', a: '3 3 3', b: '', c: '' } }];
+      var ops = [['race', 'Race outcomes (A = starting x, B and C = each thread’s operation such as +1, -2, *2)'], ['sem', 'Semaphore trace (A = initial value, B = P and V operations)'], ['cycle', 'Cycle in a graph (A = edges such as P1->R1, R1->P2)'], ['detect', 'Deadlock detection (A = Allocation, B = Request, one process per line; C = Available)'], ['min', 'Minimum resources (A = each process’s maximum need)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'race') + '<label class="f">A</label><textarea name="a" rows="5">5</textarea><label class="f">B</label><textarea name="b" rows="5">+1</textarea>' + input('c', 'C', '-1'), S,
+        'A race tries every order of the two threads’ load, change and store steps. A semaphore value is initial − P + V, and −k means k processes are blocked. With one instance per resource, a cycle in the graph means deadlock. Detection works like the Banker’s safety check but compares the current Request with Work; a process holding nothing counts as finished. Deadlock is impossible when the units are at least Σ(need − 1) + 1.');
+      function mat(s) { return String(s).trim().split(/\n+/).map(nums); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r;
+        if (op === 'race') {
+          r = E.raceValues(+a, b, c);
+          return '<h3>Possible final values: ' + r.values.join(', ') + '</h3><p>Correct (serial) result' + (r.serialResults.length > 1 ? 's' : '') + ': <strong>' + r.serialResults.join(' or ') + '</strong>. ' + r.interleavings + ' interleavings were tried.</p>' +
+            table(['Final x', 'One order that gives it', 'Correct?'], r.values.map(function (x) { return [String(x), '<code>' + esc(r.example[x]) + '</code>', r.serialResults.indexOf(x) >= 0 ? 'yes' : 'no: an update was lost']; }));
+        }
+        if (op === 'sem') {
+          r = E.semaphoreTrace(+a, b);
+          return '<h3>Final value: ' + r.final + '</h3><p>' + r.p + ' P (wait) and ' + r.v + ' V (signal): ' + esc(a) + ' − ' + r.p + ' + ' + r.v + ' = ' + r.final + '. Blocked at the end: <strong>' + r.blocked + '</strong>.</p>' +
+            table(['Step', 'Operation', 'Value', 'Blocked'], r.steps.map(function (s, i) { return [String(i + 1), s.op, String(s.value), String(s.blocked)]; }));
+        }
+        if (op === 'cycle') {
+          r = E.graphCycle(a);
+          return r.cycle ? '<h3>Cycle found: ' + esc(r.path) + '</h3><p>If every resource in it has one instance, the processes ' + esc(r.processes.join(', ') || 'in it') + ' are deadlocked. With several instances, deadlock is possible but not certain.</p>' : '<h3>No cycle</h3><p>No cycle means no deadlock.</p>';
+        }
+        if (op === 'detect') {
+          var al = mat(a), rq = mat(b); if (al.length !== rq.length) throw new Error('Allocation and Request must have the same number of rows.');
+          r = E.deadlockDetect(al, rq, nums(c));
+          return '<h3>' + (r.deadlock ? 'Deadlock: ' + r.deadlocked.map(function (i) { return 'P' + i; }).join(', ') : 'No deadlock') + '</h3><p>Finishing order found: ' + (r.order.map(function (i) { return 'P' + i; }).join(', ') || 'none') + '. Final Work: (' + r.finalWork.join(' ') + ').</p>';
+        }
+        r = E.deadlockFreeMin(a);
+        return '<h3>Minimum units: ' + r.minimum + '</h3><p>Worst case: every process holds one unit fewer than its maximum, ' + r.worstHold + ' units in all. One more unit lets some process finish, so ' + r.worstHold + ' + 1 = ' + r.minimum + '.</p>';
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {

@@ -1695,6 +1695,63 @@
     var err = ev ? ones % 2 : 1 - ones % 2; return { ones: ones, error: err, verdict: err ? 'error detected' : 'no error detected' };
   };
 
+  /* =============== Synchronization and deadlock (OS.3) =============== */
+  // Race condition: two threads each run "load r; r = r op k; store r" on a shared x. Every interleaving of the 3 + 3 steps is tried.
+  E.raceValues = function (x0, opA, opB) {
+    function parse(o) { var m = String(o).replace(/\s+/g, '').match(/^([+\-*])(\d+)$/); if (!m) throw new Error('Write each operation as +k, -k or *k, such as +1.'); return { op: m[1], k: +m[2] }; }
+    function ap(r, o) { return o.op === '+' ? r + o.k : o.op === '-' ? r - o.k : r * o.k; }
+    var A = parse(opA), B = parse(opB), seen = {}, count = 0, serial = [ap(ap(+x0, A), B), ap(ap(+x0, B), A)];
+    (function go(i, j, x, ra, rb, trace) {
+      if (i === 3 && j === 3) { count++; if (!(x in seen)) seen[x] = trace.join(' '); return; }
+      if (i < 3) { if (i === 0) go(1, j, x, x, rb, trace.concat('A:load')); else if (i === 1) go(2, j, x, ap(ra, A), rb, trace.concat('A:op')); else go(3, j, ra, ra, rb, trace.concat('A:store')); }
+      if (j < 3) { if (j === 0) go(i, 1, x, ra, x, trace.concat('B:load')); else if (j === 1) go(i, 2, x, ra, ap(rb, B), trace.concat('B:op')); else go(i, 3, rb, ra, rb, trace.concat('B:store')); }
+    })(0, 0, +x0, null, null, []);
+    var vals = Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+    return { values: vals, interleavings: count, serialResults: serial.filter(function (v, i, s) { return s.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), lostUpdate: vals.some(function (v) { return serial.indexOf(v) < 0; }), example: seen };
+  };
+  // Counting semaphore trace. ops: a string such as "P P V P" (P = wait, V = signal). The value may go negative: −k means k processes are blocked.
+  E.semaphoreTrace = function (init, ops) {
+    var s = +init, list = String(ops).trim().toUpperCase().split(/[\s,]+/).filter(Boolean), steps = [], blocked = 0, maxBlocked = 0;
+    list.forEach(function (o) {
+      if (o === 'P' || o === 'WAIT' || o === 'DOWN') { s--; if (s < 0) blocked++; }
+      else if (o === 'V' || o === 'SIGNAL' || o === 'UP') { s++; if (blocked > 0) blocked--; }
+      else throw new Error('Use P (wait) and V (signal) only.');
+      maxBlocked = Math.max(maxBlocked, blocked); steps.push({ op: o, value: s, blocked: blocked });
+    });
+    return { final: s, blocked: blocked, maxBlocked: maxBlocked, steps: steps, p: list.filter(function (o) { return /^(P|WAIT|DOWN)$/.test(o); }).length, v: list.filter(function (o) { return /^(V|SIGNAL|UP)$/.test(o); }).length };
+  };
+  // Cycle in a wait-for graph or a single-instance resource-allocation graph. edges: "P1->R1, R1->P2, ..." (process names start with P).
+  E.graphCycle = function (edges) {
+    var adj = {}, nodes = [];
+    String(edges).split(/[,;\n]+/).map(function (e) { return e.trim(); }).filter(Boolean).forEach(function (e) {
+      var m = e.match(/^([A-Za-z]\w*)\s*(?:->|→)\s*([A-Za-z]\w*)$/); if (!m) throw new Error('Write each edge as X->Y, such as P1->R1.');
+      [m[1], m[2]].forEach(function (n) { if (nodes.indexOf(n) < 0) { nodes.push(n); adj[n] = []; } }); adj[m[1]].push(m[2]);
+    });
+    var color = {}, stack = [], cycle = null;
+    function dfs(u) { color[u] = 1; stack.push(u);
+      for (var i = 0; i < adj[u].length && !cycle; i++) { var w = adj[u][i]; if (color[w] === 1) { cycle = stack.slice(stack.indexOf(w)).concat(w); } else if (!color[w]) dfs(w); }
+      stack.pop(); color[u] = 2; }
+    nodes.forEach(function (n) { if (!color[n] && !cycle) dfs(n); });
+    var procs = cycle ? cycle.slice(0, -1).filter(function (n) { return /^P/i.test(n); }) : [];
+    return { cycle: !!cycle, path: cycle ? cycle.join(' → ') : '', processes: procs, nodes: nodes.length };
+  };
+  // Deadlock detection (multiple instances): like the safety check but with the current Request matrix; a process holding nothing is finished at once.
+  E.deadlockDetect = function (alloc, request, avail) {
+    var n = alloc.length, work = avail.slice(), finish = alloc.map(function (r) { return r.every(function (x) { return x === 0; }); }), seq = [], progress = true;
+    while (progress) { progress = false;
+      for (var i = 0; i < n; i++) { if (finish[i]) continue;
+        if (request[i].every(function (v, j) { return v <= work[j]; })) { work = work.map(function (w, j) { return w + alloc[i][j]; }); finish[i] = true; seq.push(i); progress = true; } } }
+    var dl = []; finish.forEach(function (f, i) { if (!f) dl.push(i); });
+    return { deadlock: dl.length > 0, deadlocked: dl, order: seq, finalWork: work };
+  };
+  // Minimum units of one resource that guarantee no deadlock when process i may need up to k[i] units: Σ(k[i] − 1) + 1.
+  E.deadlockFreeMin = function (needs) {
+    var k = String(needs).split(/[\s,]+/).filter(Boolean).map(Number); if (!k.length || k.some(function (x) { return !(x >= 1) || x % 1; })) throw new Error('Give each process’s maximum need as a whole number ≥ 1.');
+    var worst = k.reduce(function (s, x) { return s + x - 1; }, 0); return { worstHold: worst, minimum: worst + 1 };
+  };
+  // With R units and every process needing up to k units, the largest number of processes that can never deadlock: floor((R − 1) / (k − 1)).
+  E.deadlockFreeMaxProcs = function (R, k) { R = +R; k = +k; if (!(k >= 2) || !(R >= 1)) throw new Error('Need k ≥ 2 and R ≥ 1.'); return { maxProcesses: Math.floor((R - 1) / (k - 1)) }; };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

@@ -329,6 +329,22 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const dl4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
   ok(dl4Ids.filter(id => id === 'DL.4').length === 1 && !dl4Ids.includes('cs-dl-combinational'), 'DL.4 is upgraded in place, not added twice: ' + dl4Ids.join(','));
 
+  // Phase 5 (P5-01): OS.3 synchronization and deadlock is now a full chapter (same id), with the new synchronization lab and the Banker's lab
+  m = await go('#/learn/OS.3?t=0');
+  ok(/Process Synchronization and Deadlock/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'OS.3 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/OS.3?view=visual');
+  ok(m.querySelectorAll('svg').length >= 6 && /Synchronization and deadlock lab/.test(m.textContent) && /Banker/.test(m.textContent), 'OS.3 visualize shows diagrams and both labs');
+  m = await go('#/learn/OS.3?t=3');
+  ok(/S = −2; 2 processes are blocked/.test(m.textContent) && /Initial value 7/.test(m.textContent), 'OS.3 semaphore topic shows its worked answers');
+  m = await go('#/learn/OS.3?t=10');
+  ok(/⟨P1, P3, P4, P0, P2⟩/.test(m.textContent) && /Unsafe/.test(m.textContent), 'OS.3 Banker topic shows the safe sequence and the unsafe example');
+  m = await go('#/labs/sync');
+  ok(/Possible final values: 4, 5, 6/.test(m.textContent), 'Synchronization lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 8 && !outs.some(o => o.startsWith('ERR')) && /4, 5, 6/.test(outs[0]) && /Final value: 8/.test(outs[1]) && /Blocked at the end:\s*2/.test(outs[2]) && /Cycle found/.test(outs[3]) && /No cycle/.test(outs[4]) && /No deadlock/.test(outs[5]) && /Deadlock: P1, P2, P3, P4/.test(outs[6]) && /Minimum units: 7/.test(outs[7]), 'Synchronization lab: all 8 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const os3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'OS').chapters.map(c => c.id);
+  ok(os3Ids.filter(id => id === 'OS.3').length === 1 && !os3Ids.includes('cs-os-synchronization-deadlock'), 'OS.3 is upgraded in place, not added twice: ' + os3Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
