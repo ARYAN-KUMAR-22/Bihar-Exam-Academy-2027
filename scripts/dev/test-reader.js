@@ -275,6 +275,18 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/Node\.js beyond a one-line overview|Sessions and cookies, GET vs POST form handling/.test(m.textContent), 'syllabus page no longer lists the web tools gaps');
 
+  // Phase 5 (P5-01): CN.4 network layer is now a full chapter (same id), with the subnet lab and the new network layer planner
+  m = await go('#/learn/CN.4?t=0');
+  ok(/The Network Layer: IPv4 Addressing, Subnetting/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'CN.4 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/CN.4?view=visual');
+  ok(m.querySelectorAll('svg').length >= 7 && /Network layer planner/.test(m.textContent) && /Subnetting & CIDR calculator|Subnetting &amp; CIDR calculator/.test(m.textContent), 'CN.4 visualize shows diagrams and both labs');
+  m = await go('#/learn/CN.4?t=5');
+  ok(/192\.168\.1\.191/.test(m.textContent) && /172\.20\.79\.255/.test(m.textContent), 'CN.4 host-range topic shows its worked answers');
+  m = await go('#/labs/iproute');
+  ok(/192\.168\.10\.224/.test(m.textContent) && /192\.168\.1\.228\/30/.test(m.textContent) && /172\.16\.12\.0\/22/.test(m.textContent) && /2001:db8::ff00:42:8329/.test(m.textContent) && /Send to R3/.test(m.textContent.replace(/\s+/g, ' ')) && /A: 2 \+ 0|B: 2 \+ 1 = 3/.test(m.textContent), 'Network layer planner computes the default sample');
+  const cnIds = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
+  ok(cnIds.filter(id => id === 'CN.4').length === 1 && !cnIds.includes('cs-cn-network-layer'), 'CN.4 is upgraded in place, not added twice: ' + cnIds.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

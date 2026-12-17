@@ -87,7 +87,7 @@
       "accept": "No STET unit marked missing; each gap in official-syllabus.js has a topic with theory, examples and practice",
       "status": "doing",
       "verification": "script",
-      "remaining": "STET pedagogy unit is quick notes only",
+      "remaining": "none in Phase 5; the STET pedagogy unit (quick notes) moved to P7-01",
       "done": "A/D and D/A conversion and logic families: content/cs/dl-converters-families.js (proxy 98, 21 engine-checked answers, lab #/labs/converter); STET unit 1 now covered. ALU design and 8051 microcontroller: content/cs/coa-alu-microcontrollers.js (proxy 95, 19 engine-checked answers, lab #/labs/alu); STET unit 2 now covered. OS protection, security and recovery: content/cs/os-protection-security.js (proxy 95, 20 engine-checked answers, lab #/labs/protection); STET unit 5 now covered. Internet of Things: content/cs/iot.js (proxy 95, 19 engine-checked answers, lab #/labs/iot); STET unit 12 now covered. Artificial Intelligence (search, games, KR, logic, Bayesian networks, planning, decision trees, expert systems): content/cs/ai-search-knowledge.js (proxy 100, 35 engine-checked answers, lab #/labs/ai-search); STET unit 13 now covered. Fundamentals of E-Commerce: content/cs/ecommerce.js (proxy 100, 24 engine-checked answers, lab #/labs/ecommerce); STET unit 14 now covered. Multimedia: content/cs/multimedia.js (proxy 99, 29 engine-checked answers, lab #/labs/multimedia); STET unit 15 now covered. Theory of Computation extras: new full chapter cs-toc-cfg-tm after TOC.2 (CNF/GNF, CYK, PDA and TM traces, recursive vs RE, halting problem, Rice, PCP), 8 new engines, lab #/labs/toc, 33 answers engine-checked; unit 11 now covered. Server-side web tools: new full chapter cs-web-server-tools after WEB.3 (GET vs POST and form encoding, Node.js, modules, npm and semver, http/Express servers, Git branches/merges/remotes, PHP forms, PHP with MySQL and paging, cookies and sessions, XML DOM), 7 new engines, lab #/labs/webtools, 26 answers engine-checked; unit 10 now covered."
     },
     {
@@ -289,9 +289,10 @@
         "P4-02"
       ],
       "accept": "88 quick chapters replaced (covers) by full chapters scoring 75+; numerical topics have worked examples verified by engine tests",
-      "status": "todo",
-      "verification": "none",
-      "remaining": "88 chapters; order by STET weight"
+      "status": "in_progress",
+      "verification": "engine tests + validator + reader tests per chapter",
+      "remaining": "86 quick chapters; next DL.1, DL.3, DL.4, OS.3, OS.4, CN.3, COA.3, COA.5, ALG.1, ALG.2, DS.4",
+      "done": " CN.4 network layer: full chapter cs-cn-network-layer (covers CN.4), 6 new engines, lab #/labs/iproute, 40 answers engine-checked, proxy 97."
     },
     {
       "id": "P5-02",
@@ -341,7 +342,7 @@
       "accept": "PED full chapters; interview chapter; language basics",
       "status": "todo",
       "verification": "none",
-      "remaining": "all"
+      "remaining": "all, including the STET pedagogy unit PED.1–PED.3 (moved here from P2-03)"
     },
     {
       "id": "P8-01",

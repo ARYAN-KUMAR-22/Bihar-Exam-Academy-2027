@@ -299,6 +299,43 @@
       }, S);
     } });
 
+  /* ---------- 10b. Network layer planner ---------- */
+  lab({ id: 'iproute', name: 'Network layer planner', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Equal subnets (FLSM) with every range listed, a VLSM plan for different-sized LANs, the summary route for several blocks, IPv6 expansion and compression, longest-prefix match on a routing table, and one distance-vector update.',
+    render: function (el) {
+      var T1 = '10.0.0.0/8 -> R1\n10.1.0.0/16 -> R2\n10.1.5.0/24 -> R3\n0.0.0.0/0 -> ISP', V1 = 'B: A=2, B=0, C=1, D=7\nC: A=5, B=1, C=0, D=2';
+      var S = [{ name: 'Chapter examples 8.1, 9.1, 10.1, 11.1, 13.1, 14.1', v: { base: '192.168.10.0/24', np: '27', vbase: '192.168.1.0/24', needs: 'LAN-A: 100\nLAN-B: 50\nLAN-C: 25\nLink-1: 2\nLink-2: 2', blocks: '172.16.12.0/24 172.16.13.0/24 172.16.14.0/24 172.16.15.0/24', v6: '2001:0db8:0000:0000:0000:ff00:0042:8329', rt: T1, dest: '10.1.5.9', self: 'A', links: 'B=2, C=5', vec: V1 } },
+        { name: 'Smaller office: /26 split, needs 60/30/10, inexact summary, link-local, default route', v: { base: '10.0.0.0/24', np: '26', vbase: '10.0.0.0/24', needs: '60, 30, 10', blocks: '192.168.1.0/24 192.168.2.0/24', v6: 'fe80::1', rt: T1, dest: '8.8.8.8', self: 'X', links: 'Y=1, Z=4', vec: 'Y: W=6\nZ: W=1' } },
+        { name: 'Edge cases: plan too big for the block, address that is not a network, two zero runs', v: { base: '172.16.0.0/16', np: '20', vbase: '192.168.5.0/26', needs: 'Lab: 40\nOffice: 30', blocks: '10.1.4.5/24 10.1.5.0/24', v6: '2001:0:0:1:0:0:0:1', rt: '172.16.0.0/16 -> R1\n172.16.8.0/21 -> R2\n0.0.0.0/0 -> R3', dest: '172.16.12.1', self: 'A', links: 'B=1', vec: 'B: C=3' } }];
+      function ta(n, label, val, rows) { return '<label class="f" for="lab-' + n + '">' + label + '</label><textarea id="lab-' + n + '" name="' + n + '" rows="' + rows + '">' + esc(val) + '</textarea>'; }
+      el.innerHTML = shell(input('base', 'FLSM: block to divide (address/prefix)', '192.168.10.0/24') + input('np', 'FLSM: new prefix for every subnet', '27', 'number') +
+        input('vbase', 'VLSM: block to plan in (address/prefix)', '192.168.1.0/24') + ta('needs', 'VLSM: hosts needed, as name: hosts (one per line or comma separated)', 'LAN-A: 100\nLAN-B: 50\nLAN-C: 25\nLink-1: 2\nLink-2: 2', 5) +
+        input('blocks', 'Summary route: blocks to join (space or comma separated)', '172.16.12.0/24 172.16.13.0/24 172.16.14.0/24 172.16.15.0/24') + input('v6', 'IPv6 address (full or short form)', '2001:0db8:0000:0000:0000:ff00:0042:8329') +
+        ta('rt', 'Routing table: one “block -> next hop” per line', T1, 4) + input('dest', 'Destination address to forward', '10.1.5.9') +
+        input('self', 'Distance vector: this router', 'A') + input('links', 'Its link costs to neighbours (name=cost, …)', 'B=2, C=5') + ta('vec', 'Each neighbour’s advertised vector (neighbour: dest=cost, …)', V1, 3), S,
+        'FLSM: borrowed bits = new prefix − old; subnets 2^borrowed; the n-th subnet starts at (n − 1) × block size. VLSM: sort needs largest first; each gets the smallest power of two ≥ hosts + 2, starting right after the previous broadcast. Summary: count the leading bits that all blocks share. IPv6: drop leading zeros in each group, then replace the longest run of two or more zero groups with :: (once). Forwarding: of all matching routes the longest prefix wins. Distance vector: cost to y = min over neighbours v of link(v) + v’s cost to y.');
+      function pairs(str) { var o = {}; String(str).split(/[,\n]/).forEach(function (p) { p = p.trim(); if (!p) return; var m = p.match(/^([^=\s]+)\s*=\s*(-?\d+(?:\.\d+)?)$/); if (!m) throw new Error('Write each cost as name=number: “' + p + '”'); o[m[1]] = +m[2]; }); return o; }
+      function sec(title, fn) { try { return '<h3>' + title + '</h3>' + fn(); } catch (e) { return '<h3>' + title + '</h3><p class="err">' + esc(e.message) + '</p>'; } }
+      wire(el, function () {
+        var out = '';
+        out += sec('Equal subnets (FLSM)', function () { var b = v(el, 'base').split('/'), f = E.flsm(b[0].trim(), +b[1], +v(el, 'np'));
+          return '<p>Borrow ' + f.borrowed + ' bits → <strong>' + f.subnets + ' subnets</strong> of ' + f.size + ' addresses (' + f.hosts + ' usable hosts), mask ' + f.mask + '.</p>' + table(['#', 'Network', 'First host', 'Last host', 'Broadcast'], f.list.map(function (r) { return [r.n, r.network, r.first, r.last, r.broadcast]; })) + (f.listed < f.subnets ? '<p class="small muted">Showing the first ' + f.listed + ' of ' + f.subnets + '.</p>' : ''); });
+        out += sec('VLSM plan', function () { var b = v(el, 'vbase').split('/'), r = E.vlsm(b[0].trim(), +b[1], v(el, 'needs'));
+          return table(['Name', 'Needs', 'Gets', 'Usable', 'Range (first – last host)', 'Broadcast', 'Unused'], r.allocations.map(function (a) { return a.fits ? [esc(a.name), a.need, '<strong>' + a.network + '/' + a.prefix + '</strong>', a.hosts, a.first + ' – ' + a.last, a.broadcast, a.wasted] : [esc(a.name), a.need, '<span class="err">does not fit</span>', '', '', '', '']; })) +
+            '<p>Used ' + r.used + ' of ' + r.total + ' addresses; ' + (r.allFit ? r.free + ' left, next free address ' + r.nextFree + '.' : '<strong>the block is too small for every need.</strong>') + '</p>'; });
+        out += sec('Summary route (aggregation)', function () { var a = E.aggregate(v(el, 'blocks'));
+          return '<p><strong>' + a.supernet + '</strong> (mask ' + a.mask + '): the blocks share their first ' + a.commonBits + ' bits. The summary holds ' + a.size + ' addresses; the blocks hold ' + a.covered + '. ' + (a.exact ? 'It is <strong>exact</strong>.' : 'It is <strong>not exact</strong>: it also covers ' + a.extra + ' addresses that are not in your blocks.') + '</p>'; });
+        out += sec('IPv6', function () { var r = E.ipv6(v(el, 'v6'));
+          return table(['Item', 'Value'], [['Full form', '<code>' + r.expanded + '</code>'], ['Shortest form', '<code><strong>' + r.compressed + '</strong></code>'], ['Zero groups replaced by ::', r.zeroGroupsDropped], ['Type', r.type]]); });
+        out += sec('Forwarding by longest-prefix match', function () { var r = E.lpm(v(el, 'rt'), v(el, 'dest'));
+          return (r.matches.length ? '<p>Matching routes, longest first: ' + r.matches.map(esc).join(', ') + '.</p><p>Send to <strong>' + esc(r.nextHop) + '</strong> (route ' + esc(r.chosen) + ').</p>' : '<p><strong>No route matches</strong>: the packet is dropped and an ICMP “destination unreachable” goes back to the sender.</p>'); });
+        out += sec('Distance-vector update', function () { var self = v(el, 'self').trim(), links = pairs(v(el, 'links')), vec = {};
+          v(el, 'vec').split('\n').forEach(function (line) { line = line.trim(); if (!line) return; var i = line.indexOf(':'); if (i < 0) throw new Error('Write each vector as neighbour: dest=cost, …'); vec[line.slice(0, i).trim()] = pairs(line.slice(i + 1)); });
+          var r = E.dvUpdate(self, links, vec);
+          return table(['To', 'Cost', 'Next hop', 'Choices tried'], Object.keys(r).map(function (d) { return [esc(d), r[d].cost == null ? '∞ (unreachable)' : r[d].cost, r[d].via == null ? '–' : esc(r[d].via), (r[d].tries || []).map(esc).join('; ')]; })); });
+        return out;
+      }, S);
+    } });
+
   /* ---------- 11. CRC ---------- */
   lab({ id: 'crc', name: 'CRC calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Modulo-2 long division with every XOR step; transmitted frame and receiver check.',
     render: function (el) {

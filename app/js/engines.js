@@ -1323,6 +1323,82 @@
       rootChildren: r.root.children.filter(function (c) { return c.text == null; }).length };
   };
 
+  /* =============== Network layer: FLSM lists, VLSM, route aggregation, IPv6 notation, longest-prefix match, distance-vector update (chapter "cs-cn-network-layer") =============== */
+  function cidr(s) { var m = String(s).trim().match(/^([\d.]+)\s*\/\s*(\d{1,2})$/); if (!m) throw new Error('Write a block as address/prefix, such as 192.168.1.0/24.'); return { ip: m[1], prefix: +m[2] }; }
+  function hostBits(n) { var h = 0; while (Math.pow(2, h) - 2 < n) h++; return Math.max(h, 2); }
+  // Fixed-length subnetting: split net/prefix into equal subnets of newPrefix and list them.
+  E.flsm = function (ip, prefix, newPrefix) {
+    prefix = +prefix; newPrefix = +newPrefix;
+    if (!(newPrefix >= prefix && newPrefix <= 30)) throw new Error('The new prefix must be between the old prefix and /30.');
+    var base = E.subnet(ip, prefix), start = toInt(E.parseIP(base.network)), size = Math.pow(2, 32 - newPrefix), count = Math.pow(2, newPrefix - prefix), list = [];
+    for (var i = 0; i < count && i < 256; i++) { var n = start + i * size; list.push({ n: i + 1, network: toIP(n), first: toIP(n + 1), last: toIP(n + size - 2), broadcast: toIP(n + size - 1) }); }
+    return { borrowed: newPrefix - prefix, subnets: count, size: size, hosts: size - 2, mask: E.subnet('0.0.0.0', newPrefix).mask, list: list, listed: list.length };
+  };
+  // Variable-length subnetting: biggest need first, each block the smallest power of two that holds need + 2 addresses.
+  E.vlsm = function (ip, prefix, needs) {
+    var base = E.subnet(ip, prefix), cur = toInt(E.parseIP(base.network)), end = toInt(E.parseIP(base.broadcast)), out = [], used = 0;
+    var items = (Array.isArray(needs) ? needs : String(needs).split(/[,\n]+/)).map(function (x, i) {
+      x = String(x).trim(); var m = x.match(/^(?:([^:=]+?)\s*[:=]\s*)?(\d+)$/); if (!m) throw new Error('Write each need as a number of hosts, such as LAN-A: 100.');
+      return { name: (m[1] || 'Net ' + (i + 1)).trim(), need: +m[2], order: i }; }).filter(function (x) { return x.need > 0; });
+    items.sort(function (a, b) { return b.need - a.need || a.order - b.order; });
+    items.forEach(function (it) {
+      var h = hostBits(it.need), size = Math.pow(2, h), pre = 32 - h;
+      if (cur + size - 1 > end) { out.push({ name: it.name, need: it.need, prefix: pre, size: size, fits: false }); return; }
+      out.push({ name: it.name, need: it.need, prefix: pre, size: size, hosts: size - 2, network: toIP(cur), first: toIP(cur + 1), last: toIP(cur + size - 2), broadcast: toIP(cur + size - 1), mask: E.subnet('0.0.0.0', pre).mask, wasted: size - 2 - it.need, fits: true });
+      cur += size; used += size;
+    });
+    return { allocations: out, used: used, total: base.size, free: base.size - used, nextFree: cur <= end ? toIP(cur) : null, allFit: out.every(function (a) { return a.fits; }) };
+  };
+  // Route aggregation (supernetting): the smallest single block that holds every listed block.
+  E.aggregate = function (blocks) {
+    var list = (Array.isArray(blocks) ? blocks : String(blocks).split(/[,\s]+/)).filter(Boolean).map(cidr);
+    if (list.length < 1) throw new Error('List at least one block.');
+    var ranges = list.map(function (b) { var s = E.subnet(b.ip, b.prefix); if (s.network !== b.ip) throw new Error(b.ip + '/' + b.prefix + ' is not a network address (it should be ' + s.network + '/' + b.prefix + ').'); return [toInt(E.parseIP(s.network)), toInt(E.parseIP(s.broadcast))]; });
+    var lo = Math.min.apply(null, ranges.map(function (r) { return r[0]; })), hi = Math.max.apply(null, ranges.map(function (r) { return r[1]; })), p = 32;
+    while (p > 0) { var mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0; if (((lo & mask) >>> 0) === ((hi & mask) >>> 0)) break; p--; }
+    var sup = E.subnet(toIP(lo), p), covered = ranges.reduce(function (a, r) { return a + (r[1] - r[0] + 1); }, 0);
+    return { supernet: sup.network + '/' + p, prefix: p, mask: sup.mask, size: sup.size, covered: covered, exact: covered === sup.size, extra: sup.size - covered, commonBits: p };
+  };
+  // IPv6: expand to 8 full groups, compress (leading zeros dropped, the longest run of 2+ zero groups as ::), and name the address type.
+  E.ipv6 = function (s) {
+    s = String(s).trim().toLowerCase();
+    if (!/^[0-9a-f:]+$/.test(s)) throw new Error('An IPv6 address uses only hex digits 0–9, a–f and colons.');
+    if ((s.match(/::/g) || []).length > 1) throw new Error(':: may appear only once in an address.');
+    var parts;
+    if (s.indexOf('::') >= 0) { var lr = s.split('::'), L = lr[0] ? lr[0].split(':') : [], R = lr[1] ? lr[1].split(':') : [];
+      if (L.length + R.length > 7) throw new Error('Too many groups around ::.');
+      parts = L.concat(Array(8 - L.length - R.length).fill('0'), R); }
+    else parts = s.split(':');
+    if (parts.length !== 8) throw new Error('An IPv6 address has 8 groups (or fewer with ::).');
+    parts.forEach(function (g) { if (!/^[0-9a-f]{1,4}$/.test(g)) throw new Error('Each group has 1 to 4 hex digits ("' + g + '").'); });
+    var full = parts.map(function (g) { return ('0000' + g).slice(-4); }), short = full.map(function (g) { return g.replace(/^0+(?=.)/, ''); });
+    var best = -1, bestLen = 0; for (var i = 0; i < 8;) { if (short[i] === '0') { var j = i; while (j < 8 && short[j] === '0') j++; if (j - i > bestLen) { best = i; bestLen = j - i; } i = j; } else i++; }
+    var comp = bestLen >= 2 ? short.slice(0, best).join(':') + '::' + short.slice(best + bestLen).join(':') : short.join(':');
+    var first = parseInt(full[0], 16), type = full.join('') === '0'.repeat(32) ? 'unspecified (::)' : full.join('') === '0'.repeat(31) + '1' ? 'loopback (::1)' :
+      (first & 0xff00) === 0xff00 ? 'multicast (ff00::/8)' : (first & 0xffc0) === 0xfe80 ? 'link-local (fe80::/10)' : (first & 0xfe00) === 0xfc00 ? 'unique local (fc00::/7)' : (first & 0xe000) === 0x2000 ? 'global unicast (2000::/3)' : 'other / reserved';
+    return { expanded: full.join(':'), compressed: comp, groups: 8, zeroGroupsDropped: bestLen >= 2 ? bestLen : 0, type: type };
+  };
+  // Longest-prefix match: which routing-table entry a router uses for a destination.
+  E.lpm = function (table, dest) {
+    var d = toInt(E.parseIP(dest)), rows = (Array.isArray(table) ? table : String(table).split('\n')).map(function (l) { return String(l).trim(); }).filter(Boolean).map(function (l) {
+      var m = l.match(/^([\d.]+\/\d{1,2})\s*(?:->|→|via|,)?\s*(.*)$/); if (!m) throw new Error('Write each route as block -> next hop, such as 10.1.0.0/16 -> R2.'); var b = cidr(m[1]); return { block: m[1].replace(/\s/g, ''), ip: b.ip, prefix: b.prefix, hop: m[2].trim() || '?' }; });
+    var matches = rows.filter(function (r) { var mask = r.prefix === 0 ? 0 : (0xFFFFFFFF << (32 - r.prefix)) >>> 0; return ((d & mask) >>> 0) === ((toInt(E.parseIP(r.ip)) & mask) >>> 0); });
+    matches.sort(function (a, b) { return b.prefix - a.prefix; });
+    return { matches: matches.map(function (r) { return r.block; }), chosen: matches.length ? matches[0].block : null, nextHop: matches.length ? matches[0].hop : null };
+  };
+  // One distance-vector (Bellman–Ford) update at a router: D(x) = min over neighbours v of c(v) + Dv(x).
+  E.dvUpdate = function (self, links, vectors) {
+    var dests = {}, table = {}; dests[self] = 1;
+    Object.keys(vectors).forEach(function (v) { Object.keys(vectors[v]).forEach(function (x) { dests[x] = 1; }); dests[v] = 1; });
+    Object.keys(dests).sort().forEach(function (x) {
+      if (x === self) { table[x] = { cost: 0, via: '-' }; return; }
+      var best = Infinity, via = null, tries = [];
+      Object.keys(links).sort().forEach(function (v) { var dv = v === x ? 0 : (vectors[v] && vectors[v][x] != null ? vectors[v][x] : Infinity), c = links[v] + dv; tries.push(v + ': ' + links[v] + ' + ' + (dv === Infinity ? '∞' : dv) + ' = ' + (c === Infinity ? '∞' : c)); if (c < best) { best = c; via = v; } });
+      table[x] = { cost: best === Infinity ? null : best, via: via, tries: tries };
+    });
+    return table;
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

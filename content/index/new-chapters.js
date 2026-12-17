@@ -6,6 +6,8 @@ BEA.reg.data('new-chapters', [
     covers: ['DB.5'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true, benchmark: true },
   { id: 'cs-os-cpu-scheduling', file: 'content/cs/os-cpu-scheduling.js', title: 'Processes, Threads and CPU Scheduling',
     covers: ['OS.2'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true, benchmark: true },
+  { id: 'cs-cn-network-layer', file: 'content/cs/cn-network-layer.js', title: 'The Network Layer: IPv4 Addressing, Subnetting, CIDR, VLSM, IPv6 and Routing',
+    covers: ['CN.4'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
   { id: 'cs-ai-search', file: 'content/cs/ai-search-knowledge.js', title: 'Artificial Intelligence: Search, Game Playing, Knowledge, Reasoning, Planning and Expert Systems', subject: 'L-EMG', after: 'EMG.1',
     academy: 'cs', exams: ['STET', 'TRE'], est: 360, numerical: true,
     topics: ['Intelligent agents and environments', 'Problem solving as search: state spaces', 'Uninformed (blind) search: BFS, DFS, IDDFS, UCS', 'Informed (heuristic) search: greedy best-first and A*', 'Local search: hill climbing and its relatives', 'Game playing: minimax and alpha-beta pruning', 'Knowledge representation: semantic networks, frames and rules', 'Logic and inference: FOL, unification, chaining and resolution', 'Reasoning under uncertainty: Bayes’ rule and Bayesian networks', 'Planning', 'Learning: decision trees, entropy and information gain', 'Expert systems', 'Exam facts, traps and revision'] },
