@@ -582,6 +582,51 @@
       }, S);
     } });
 
+  lab({ id: 'complexity', name: 'Complexity lab', group: 'Algorithms', exams: ['STET', 'TRE'], desc: 'Count loop iterations, put functions in order of growth, compare two functions, find c and n₀ for Big-O or Omega, apply the Master theorem, work out a recurrence level by level, and find running times, the largest input for a time limit and crossover points.',
+    render: function (el) {
+      var S = [{ name: 'Doubling loop, n = 16', v: { op: 'loops', a: 'i=1; i<=n; i*=2', b: '16', c: '' } },
+        { name: 'Dependent nested loop, n = 10', v: { op: 'loops', a: 'i=1; i<=n; i++ | j=1; j<=i; j++', b: '10', c: '' } },
+        { name: 'Linear outer, doubling inner, n = 8', v: { op: 'loops', a: 'i=1; i<=n; i++ | j=1; j<=n; j*=2', b: '8', c: '' } },
+        { name: 'Order seven functions', v: { op: 'order', a: 'n^3, 2^n, n log n, sqrt n, n!, log n, n^2', b: '', c: '' } },
+        { name: 'Compare n log n with n^1.1', v: { op: 'compare', a: 'n log n', b: 'n^1.1', c: '' } },
+        { name: 'n₀ for 3n + 2 ≤ 4n', v: { op: 'n0', a: '2 3', b: '4', c: '1' } },
+        { name: 'n₀ for 10n² + 4n + 2 ≤ 11n²', v: { op: 'n0', a: '2 4 10', b: '11', c: '2' } },
+        { name: 'Master: merge sort 2T(n/2) + n', v: { op: 'master', a: '2 2 1', b: '', c: '' } },
+        { name: 'Master: Strassen 7T(n/2) + n²', v: { op: 'master', a: '7 2 2', b: '', c: '' } },
+        { name: 'Master: 2T(n/2) + n log n (extended)', v: { op: 'master', a: '2 2 1 1', b: '', c: '' } },
+        { name: 'Tree levels of 8T(n/2) + n², n = 8', v: { op: 'recurrence', a: 'div 8 2', b: 'n^2', c: '8 1' } },
+        { name: 'Tower of Hanoi 2T(n − 1) + 1, n = 10', v: { op: 'recurrence', a: 'sub 2 1', b: '1', c: '10 1' } },
+        { name: 'Largest n in 1 s for 2ⁿ', v: { op: 'maxn', a: '2^n', b: '1', c: '100000000' } },
+        { name: 'n log n sort of a million items', v: { op: 'runtime', a: 'n log n', b: '1000000', c: '100000000' } },
+        { name: 'Crossover 8n² vs 64 n log n', v: { op: 'crossover', a: '8n^2', b: '64 n log n', c: '' } },
+        { name: 'Linear search, 100 items', v: { op: 'linear', a: '100 1', b: '', c: '' } },
+        { name: 'Doubling array, 17 insertions', v: { op: 'amortized', a: '17 2', b: '', c: '' } }];
+      var ops = [['loops', 'Count loop iterations (A = loop headers separated by |, B = n)'], ['order', 'Order functions by growth (A = functions separated by commas)'], ['compare', 'Compare two functions (A = f(n), B = g(n))'], ['n0', 'Find n₀ (A = coefficients of f from constant upwards, B = c, C = power of n in g, add “omega” for a lower bound)'], ['master', 'Master theorem (A = a, b, k and optional p for f(n) = nᵏ logᵖ n)'], ['recurrence', 'Evaluate a recurrence (A = “div a b” or “sub a d”, B = f(n), C = n and T(base))'], ['maxn', 'Largest n in a time limit (A = steps f(n), B = seconds, C = steps per second)'], ['runtime', 'Running time (A = steps f(n), B = n, C = steps per second)'], ['crossover', 'Crossover point (A = f(n), B = g(n), C = search limit): first n from which f stays above g'], ['linear', 'Linear search cases (A = n, probability the key is present)'], ['amortized', 'Growing array (A = insertions, growth factor)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'loops') + '<label class="f">A</label><textarea name="a" rows="2">i=1; i<=n; i*=2</textarea>' + input('b', 'B', '16') + input('c', 'C', ''), S,
+        'Functions use n, + − * / ^, log (base 2), ln, sqrt, floor, ceil and n! (for example 3n^2 + 5n, n log n, 2^n). Loop headers are written as in C, such as i=1; i<=n; i*=2. A loop that adds a constant runs about n times; one that multiplies or divides runs about log n times; nested loops multiply. Master theorem: compare f(n) with n^(log_b a).');
+      function f(x) { return String(+(+x).toPrecision(8)); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r, n;
+        if (op === 'loops') { var hs = a.split('|').map(function (h) { return h.trim(); }).filter(Boolean); r = E.loopCount.apply(null, [+b].concat(hs));
+          return '<h3>The innermost statement runs ' + r.count + ' times</h3>' + table(['Loop', 'Header', 'Runs (total)'], hs.map(function (h, i) { return [String(i + 1), esc(h), String(r.perLoop[i])]; })) + '<p class="small">Each row counts how many times that loop’s body runs in total, for n = ' + esc(b) + '.</p>'; }
+        if (op === 'order') { r = E.growthRank(a); return '<h3>' + esc(r.text) + '</h3><p>Slowest-growing on the left. “=” means the two grow at the same rate (Θ of each other).</p>'; }
+        if (op === 'compare') { r = E.growthCompare(a, b); return '<h3>' + esc(r.relation) + '</h3><p>f(n) = ' + esc(a) + ', g(n) = ' + esc(b) + '. ' + (r.cmp < 0 ? 'f grows strictly slower than g.' : r.cmp > 0 ? 'f grows strictly faster than g.' : 'f and g grow at the same rate.') + '</p>'; }
+        if (op === 'n0') { var kk = c.split(/\s+/); r = E.findN0(nums(a), +b, +kk[0], /omega/i.test(c) ? 'omega' : undefined);
+          return r.holds ? '<h3>n₀ = ' + r.n0 + '</h3><p>The inequality ' + (/omega/i.test(c) ? 'f(n) ≥ ' : 'f(n) ≤ ') + b + '·n^' + kk[0] + ' holds for every n ≥ ' + r.n0 + '.</p>' : '<h3>No n₀ for c = ' + esc(b) + '</h3><p>' + esc(r.note || 'The bound fails for large n with this c.') + '</p>'; }
+        if (op === 'master') { n = nums(a); r = E.master(n[0], n[1], n[2], n[3] || 0);
+          return '<h3>' + esc(r.result) + ' (Case ' + r.caseNo + (r.basic ? '' : ', extended form') + ')</h3>' + table(['Quantity', 'Value'], [['a, b', n[0] + ', ' + n[1]], ['n^(log_b a)', esc(r.nE) + ' (log_b a = ' + f(r.e) + ')'], ['f(n)', esc(r.f)], ['Comparison', r.caseNo === 1 ? 'f(n) is polynomially smaller: leaves win' : r.caseNo === 2 ? 'f(n) matches n^(log_b a) up to log factors: multiply by log n' : 'f(n) is polynomially larger: root wins']]) + (r.basic ? '' : '<p class="small">The basic three-case theorem does not cover this f(n); the extended Case 2 (or its variants) does.</p>'); }
+        if (op === 'recurrence') { var p = a.split(/\s+/), cn = nums(c), o = p[0] === 'sub' ? { form: 'sub', a: +p[1], d: +p[2], f: b || '0', base: cn.length > 1 ? cn[1] : 1, n: cn[0] } : { form: 'div', a: +p[1], b: +p[2], f: b || '0', base: cn.length > 1 ? cn[1] : 1, n: cn[0] };
+          r = E.recEval(o);
+          return '<h3>T(' + cn[0] + ') = ' + f(r.value) + '</h3>' + (r.levels ? table(['Level', 'Nodes', 'Size', 'Cost each', 'Level total'], r.levels.map(function (l) { return [l.leaves ? 'leaves' : String(l.depth), String(l.nodes), f(l.size), f(l.each), f(l.total)]; })) + '<p>The total is the sum of the level totals. Tree height (levels above the leaves): ' + r.height + '.</p>' : '<p>Worked out by repeating T(n) = ' + p[1] + '·T(n − ' + p[2] + ') + f(n) down to the base value.</p>'); }
+        if (op === 'maxn') { r = E.maxN(a, +b, +c || 1e8); return '<h3>Largest n = ' + r.n + '</h3><p>' + esc(a) + ' at n = ' + r.n + ' needs ' + f(r.ops) + ' steps; at n = ' + (r.n + 1) + ' it needs ' + f(r.next) + ', more than ' + f(+b * (+c || 1e8)) + ' allowed.</p>'; }
+        if (op === 'runtime') { r = E.runTime(a, +b, +c || 1e8); return '<h3>' + f(r.seconds) + ' seconds</h3><p>' + f(r.ops) + ' steps ÷ ' + f(+c || 1e8) + ' steps per second. That is about ' + f(r.seconds / 3600) + ' hours.</p>'; }
+        if (op === 'crossover') { r = E.crossover(a, b, +c || undefined); return r.n0 === null ? '<h3>No crossover found</h3><p>' + esc(a) + ' does not stay above ' + esc(b) + ' within the search limit. Try swapping A and B.</p>' : '<h3>From n = ' + r.n0 + ', ' + esc(a) + ' stays above ' + esc(b) + '</h3><p>At n = ' + r.lastNotGreater + ' it is still not larger.</p>'; }
+        if (op === 'linear') { n = nums(a); r = E.linearAvg(n[0], n.length > 1 ? n[1] : 1); return '<h3>Average ' + f(r.average) + ' comparisons</h3>' + table(['Case', 'Comparisons'], [['Best (key first)', String(r.best)], ['Worst (key last or absent)', String(r.worst)], ['Average if found', f(r.successful)], ['If not found', String(r.unsuccessful)], ['Overall average', f(r.average)]]); }
+        n = nums(a); r = E.dynArray(n[0], n[1] || 2);
+        return '<h3>Amortized cost ' + f(r.amortized) + ' per insertion</h3><p>' + n[0] + ' writes plus ' + r.copies + ' copies = ' + r.total + '. The array grew ' + r.resizes + ' times (when full at sizes ' + r.at.join(', ') + ') and now has capacity ' + r.capacity + '.</p>';
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {

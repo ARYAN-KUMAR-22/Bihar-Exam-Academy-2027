@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -38,6 +38,7 @@
 <script src="../content/cs/cn-data-link-layer.js"></script>
 <script src="../content/cs/coa-memory-organization.js"></script>
 <script src="../content/cs/coa-pipelining-parallel.js"></script>
+<script src="../content/cs/alg-analysis.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -671,6 +672,33 @@
     run('Pipelining chapter', 'count', function () { eq('Pipelining chapter', 'Engine-checked items found in the chapter (at least 40)', n >= 40, true); });
   })();
 
+  /* ---------- Algorithm analysis: loops, growth, bounds, Master theorem, recurrences, practical limits ---------- */
+  run('Algorithm analysis', 'Loop counts', function () { eq('Algorithm analysis', 'doubling n 16 → 5; triangle n 10 → 55; n × log n at 8 → 32; i*i ≤ 100 → 10; halving 32 → 6; dependent doubling at 8 → 15', [E.loopCount(16, 'i=1; i<=n; i*=2').count, E.loopCount(10, 'i=1; i<=n; i++', 'j=1; j<=i; j++').count, E.loopCount(8, 'i=1; i<=n; i++', 'j=1; j<=n; j*=2').count, E.loopCount(100, 'i=1; i*i<=n; i++').count, E.loopCount(32, 'i=n; i>=1; i/=2').count, E.loopCount(8, 'i=1; i<=n; i*=2', 'j=1; j<=i; j++').count], [5, 55, 32, 10, 6, 15]); });
+  run('Algorithm analysis', 'Growth order and comparison', function () { eq('Algorithm analysis', 'seven functions in order; n log n = o(n^1.1); sqrt n = ω(log³ n); 2ⁿ = ω(n¹⁰⁰)', [E.growthRank('n^3, 2^n, n log n, sqrt n, n!, log n, n^2').text, E.growthCompare('n log n', 'n^1.1').cmp, E.growthCompare('n^0.5', 'log^3 n').cmp, E.growthCompare('2^n', 'n^100').cmp], ['log n < sqrt n < n log n < n^2 < n^3 < 2^n < n!', -1, 1, 1]); });
+  run('Algorithm analysis', 'Finding n₀', function () { eq('Algorithm analysis', '3n + 2 ≤ 4n → 2; 10n² + 4n + 2 ≤ 11n² → 5; ≤ 16n² → 1; 3n² + 5n + 1 ≤ 4n² → 6; 5n³ + 6 ≤ 100n² fails; n²/2 − 3n ≥ n²/14 → 7', [E.findN0([2, 3], 4, 1).n0, E.findN0([2, 4, 10], 11, 2).n0, E.findN0([2, 4, 10], 16, 2).n0, E.findN0([1, 5, 3], 4, 2).n0, E.findN0([6, 0, 0, 5], 100, 2).holds, E.findN0([0, -3, 0.5], 1 / 14, 2, 'omega').n0], [2, 5, 1, 6, false, 7]); });
+  run('Algorithm analysis', 'Master theorem', function () { eq('Algorithm analysis', 'merge sort, binary search, 4T(n/2)+n, 4T(n/2)+n², 4T(n/2)+n³, Strassen, Karatsuba, 3T(n/4)+n log n, 2T(n/2)+n log n, 2T(n/2)+n/log n', [E.master(2, 2, 1).result, E.master(1, 2, 0).result, E.master(4, 2, 1).result, E.master(4, 2, 2).result, E.master(4, 2, 3).result, E.master(7, 2, 2).result, E.master(3, 2, 1).result, E.master(3, 4, 1, 1).caseNo, E.master(2, 2, 1, 1).result, E.master(2, 2, 1, -1).result], ['Θ(n log n)', 'Θ(log n)', 'Θ(n^2)', 'Θ(n^2 log n)', 'Θ(n^3)', 'Θ(n^2.807)', 'Θ(n^1.585)', 3, 'Θ(n log^2 n)', 'Θ(n log log n)']); });
+  run('Algorithm analysis', 'Recurrence values', function () { eq('Algorithm analysis', '2T(n/2)+n at 16 → 80; 8T(n/2)+n² at 8 → 960; 3T(n/4)+n² at 64 → 5035; Hanoi 10 → 1023; T(n−1)+n at 100 → 5050; 3T(n−1) at 5 → 81', [E.recEval({ form: 'div', a: 2, b: 2, f: 'n', base: 1, n: 16 }).value, E.recEval({ form: 'div', a: 8, b: 2, f: 'n^2', base: 1, n: 8 }).value, E.recEval({ form: 'div', a: 3, b: 4, f: 'n^2', base: 1, n: 64 }).value, E.recEval({ form: 'sub', a: 2, d: 1, f: '1', base: 1, n: 10 }).value, E.recEval({ form: 'sub', a: 1, d: 1, f: 'n', base: 1, n: 100 }).value, E.recEval({ form: 'sub', a: 3, d: 1, f: '0', base: 1, n: 5 }).value], [80, 960, 5035, 1023, 5050, 81]); });
+  run('Algorithm analysis', 'Practical limits', function () { eq('Algorithm analysis', 'largest n in 1 s at 10⁸: n² 10000, n log n 4523071, 2ⁿ 26, n! 11; n² at 10⁶ → 10000 s; crossovers 44, 997, 10; linear search 100 → 50.5; doubling array 16 → 15 copies', [E.maxN('n^2', 1, 1e8).n, E.maxN('n log n', 1, 1e8).n, E.maxN('2^n', 1, 1e8).n, E.maxN('n!', 1, 1e8).n, E.runTime('n^2', 1e6, 1e8).seconds, E.crossover('8n^2', '64 n log n').n0, E.crossover('n^2', '100 n log n').n0, E.crossover('2^n', 'n^3', 100).n0, E.linearAvg(100).successful, E.dynArray(16).copies], [10000, 4523071, 26, 11, 10000, 44, 997, 10, 50.5, 15]); });
+  (function () {
+    var L = window.__algAnaLesson; if (!L) { run('Algorithm analysis chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Algorithm analysis chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Algorithm analysis chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Algorithm analysis chapter', 'count', function () { eq('Algorithm analysis chapter', 'Engine-checked items found in the chapter (at least 65)', n >= 65, true); });
+  })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });
   run('DBMS', 'Ex 5.2 closures', function () { var f = F('AB->C, BC->AD, D->E, CF->B'); eq('DBMS', 'Ex 5.2: (AB)⁺ = ABCDE, (CF)⁺ = ABCDEF', [E.closure('AB', f).closure, E.closure('CF', f).closure], ['ABCDE', 'ABCDEF']); });

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T19:59:26.533Z",
+ "generated": "2026-12-17T20:17:13.010Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -243,9 +243,9 @@
      "chapters": [
       {
        "id": "ALG.1",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.2",
@@ -266,7 +266,7 @@
        "band": "Weak"
       }
      ],
-     "avgScore": 53
+     "avgScore": 65
     },
     {
      "n": 5,
@@ -999,9 +999,9 @@
       },
       {
        "id": "ALG.1",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.2",
@@ -4044,33 +4044,33 @@
    "title": "Analysis of algorithms",
    "academy": "cs",
    "subject": "Algorithms",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 562,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 12,
+   "words": 10034,
+   "examples": 42,
+   "workedWithSteps": 42,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 12,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },

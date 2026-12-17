@@ -400,6 +400,16 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const coa5Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'COA').chapters.map(c => c.id);
   ok(coa5Ids.filter(id => id === 'COA.5').length === 1 && !coa5Ids.includes('cs-coa-pipelining-parallel'), 'COA.5 is upgraded in place, not added twice: ' + coa5Ids.join(','));
 
+  m = await go('#/learn/ALG.1?t=1');
+  ok(/55; Θ\(n²\)/.test(m.textContent) && /32 calls; Θ\(n log n\)/.test(m.textContent), 'ALG.1 loop-counting topic shows its worked answers');
+  m = await go('#/learn/ALG.1?t=9');
+  ok(/Θ\(n\^2\.807\) and Θ\(n\^1\.585\)/.test(m.textContent) && /Θ\(n log² n\) by the extended form/.test(m.textContent), 'ALG.1 Master theorem topic shows its worked answers');
+  m = await go('#/labs/complexity');
+  ok(/runs 5 times/.test(m.textContent), 'Complexity lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 17 && !outs.some(o => o.startsWith('ERR')) && /runs 5 times/.test(outs[0]) && /runs 55 times/.test(outs[1]) && /runs 32 times/.test(outs[2]) && /log n < sqrt n < n log n < n\^2 < n\^3 < 2\^n < n!/.test(outs[3]) && /f = o\(g\)/.test(outs[4]) && /n₀ = 2/.test(outs[5]) && /n₀ = 5/.test(outs[6]) && /Θ\(n log n\) \(Case 2\)/.test(outs[7]) && /Θ\(n\^2\.807\) \(Case 1\)/.test(outs[8]) && /Θ\(n log\^2 n\) \(Case 2, extended form\)/.test(outs[9]) && /T\(8\) = 960/.test(outs[10]) && /T\(10\) = 1023/.test(outs[11]) && /Largest n = 26/.test(outs[12]) && /0\.19931569 seconds/.test(outs[13]) && /From n = 44/.test(outs[14]) && /Average 50\.5/.test(outs[15]) && /Amortized cost 2\.8235294/.test(outs[16]), 'Complexity lab: all 17 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const alg1Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'ALG').chapters.map(c => c.id);
+  ok(alg1Ids.filter(id => id === 'ALG.1').length === 1 && !alg1Ids.includes('cs-alg-analysis'), 'ALG.1 is upgraded in place, not added twice: ' + alg1Ids.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

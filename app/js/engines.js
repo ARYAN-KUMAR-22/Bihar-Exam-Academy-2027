@@ -2104,6 +2104,134 @@
   // CPU time and MIPS: instructions, CPI, clock in MHz.
   E.cpuPerf = function (ic, cpi, mhz) { var t = ic * cpi / (mhz * 1e6); return { time: prr(t), ms: prr(t * 1000), mips: prr(mhz / cpi), cycles: prr(ic * cpi) }; };
 
+  /* =============== Analysis of algorithms (ALG.1) =============== */
+  function algFn(expr, vars) { // safe arithmetic in n (and loop variables): numbers, + − × ÷ ^ ( ), log (base 2), ln, sqrt, floor, ceil, n!
+    vars = vars || ['n'];
+    var src = String(expr).toLowerCase().replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([a-z0-9]+)/g, 'sqrt($1)').replace(/lg/g, 'log').replace(/log₂/g, 'log').replace(/([a-z0-9)]+)\s*!/g, 'fact($1)');
+    var re = /\s*(\d+(?:\.\d+)?|log2|log|ln|sqrt|floor|ceil|fact|[a-z]|\*\*|[-+*\/^(),])/g, toks = [], m, pos = 0;
+    while ((m = re.exec(src)) !== null) { if (m.index !== pos && src.slice(pos, m.index).trim()) throw new Error('Cannot read “' + expr + '”.'); toks.push(m[1]); pos = re.lastIndex; }
+    if (src.slice(pos).trim()) throw new Error('Cannot read “' + expr + '”.');
+    var fn = { log: 'L2', log2: 'L2', ln: 'Math.log', sqrt: 'Math.sqrt', floor: 'Math.floor', ceil: 'Math.ceil', fact: 'FA' }, out = [], prev = null;
+    toks.forEach(function (tk) {
+      var isVal = /^[\d.]+$/.test(tk) || (/^[a-z]$/.test(tk) && vars.indexOf(tk) >= 0), isFn = fn[tk] !== undefined;
+      if (/^[a-z]$/.test(tk) && vars.indexOf(tk) < 0) throw new Error('Unknown letter “' + tk + '” in “' + expr + '”.');
+      if (prev && (prev.val || prev.tk === ')') && (isVal || isFn || tk === '(')) out.push('*');
+      out.push(isFn ? fn[tk] : tk === '^' ? '**' : tk);
+      prev = { tk: tk, val: isVal };
+    });
+    var js = out.join(' ').replace(/(L2|Math\.log|Math\.sqrt|Math\.floor|Math\.ceil|FA) (?!\()([\w.]+)/g, '$1($2)');
+    var f = new Function('L2', 'FA', vars.join(','), 'return ' + js + ';');
+    var L2 = function (x) { return Math.log2(x); }, FA = function (x) { if (x > 170) return Infinity; var r = 1; for (var i = 2; i <= x; i++) r *= i; return r; };
+    return function () { return f.apply(null, [L2, FA].concat([].slice.call(arguments))); };
+  }
+  E.algExpr = function (expr, n) { return algFn(expr)(n); };
+  E.loopCount = function (n, outer, middle, inner) { // C-style headers, e.g. 'i=1; i<=n; i*=2'
+    var heads = [outer, middle, inner].filter(function (x) { return x != null && String(x).trim() !== ''; });
+    var vars = ['n'];
+    var parsed = heads.map(function (h) {
+      var m = String(h).replace(/\s+/g, '').match(/^([a-z])=(.+?);(.+?)(<=|<|>=|>)(.+?);\1(\+\+|--|\+=|-=|\*=|\/=)(.*)$/);
+      if (!m) throw new Error('Write each loop like i=1; i<=n; i++ (got “' + h + '”).');
+      var V = vars.concat(m[1]), L = { v: m[1], init: algFn(m[2], V), lhs: algFn(m[3], V), cmp: m[4], lim: algFn(m[5], V), op: m[6], step: m[7] === '' ? null : algFn(m[7], V) };
+      vars = vars.concat(m[1]); L.vars = vars.slice(); return L;
+    });
+    if (!parsed.length) throw new Error('Give at least one loop.');
+    var total = 0, per = parsed.map(function () { return 0; }), env = { n: n }, budget = 5e7;
+    function val(f, L) { return f.apply(null, L.vars.map(function (k) { return env[k]; })); }
+    (function run(d) {
+      var L = parsed[d]; env[L.v] = val(L.init, L);
+      for (;;) {
+        var x = env[L.v], lhs = val(L.lhs, L), lim = val(L.lim, L);
+        if (!(L.cmp === '<=' ? lhs <= lim : L.cmp === '<' ? lhs < lim : L.cmp === '>=' ? lhs >= lim : lhs > lim)) break;
+        per[d]++; if (d === parsed.length - 1) { total++; if (total > budget) throw new Error('More than 50 million iterations: use a smaller n.'); } else run(d + 1);
+        env[L.v] = x;
+        var s = L.step ? val(L.step, L) : 1, nx = L.op === '++' ? x + 1 : L.op === '--' ? x - 1 : L.op === '+=' ? x + s : L.op === '-=' ? x - s : L.op === '*=' ? x * s : Math.trunc(x / s);
+        if (nx === x) throw new Error('The loop variable ' + L.v + ' never changes (infinite loop).');
+        env[L.v] = nx;
+      }
+    })(0);
+    return { count: total, perLoop: per, loops: parsed.length };
+  };
+  function growthKey(s) {
+    var src = String(s).toLowerCase().replace(/\s+/g, ' ').replace(/[·*×]/g, ' ').replace(/√\s*n|sqrt\s*\(?\s*n\s*\)?/g, 'n^0.5').replace(/\(\s*log\s*n\s*\)\s*\^\s*/g, 'log^').replace(/lg/g, 'log').replace(/log₂/g, 'log')
+      .replace(/loglog/g, 'log log').replace(/logn/g, 'log n').replace(/nlog/g, 'n log').replace(/\^\s*\(?\s*([\d.]+)\s*\/\s*([\d.]+)\s*\)?/g, function (m, a, b) { return '^' + (+a / +b); }).replace(/\^\s*\(\s*([\d.]+)\s*\)/g, '^$1').replace(/\s*\^\s*/g, '^').trim();
+    var key = { nn: 0, fact: 0, eb: 0, p: 0, q: 0, r: 0 }, re = /log log n|log\^([\d.]+) n|log n|n!|n\^n|([\d.]+)\^n|n\^([\d.]+)|n|([\d.]+)/g, m, pos = 0;
+    while ((m = re.exec(src)) !== null) {
+      if (src.slice(pos, m.index).trim()) throw new Error('Cannot read “' + s + '”. Use terms like n^2, n log n, log n, 2^n, n!, sqrt n.');
+      var w = m[0];
+      if (w === 'log log n') key.r += 1; else if (m[1]) key.q += +m[1]; else if (w === 'log n') key.q += 1; else if (w === 'n!') key.fact += 1; else if (w === 'n^n') key.nn += 1;
+      else if (m[2]) { if (+m[2] > 1) key.eb += Math.log(+m[2]); else if (+m[2] < 1) key.eb -= Math.log(1 / +m[2]); }
+      else if (m[3]) key.p += +m[3]; else if (w === 'n') key.p += 1;
+      pos = re.lastIndex;
+    }
+    if (src.slice(pos).trim()) throw new Error('Cannot read “' + s + '”.');
+    return key;
+  }
+  function growthCmp(a, b) { var ks = ['nn', 'fact', 'eb', 'p', 'q', 'r']; for (var i = 0; i < ks.length; i++) { var d = a[ks[i]] - b[ks[i]]; if (Math.abs(d) > 1e-12) return d < 0 ? -1 : 1; } return 0; }
+  E.growthRank = function (list) {
+    var items = (Array.isArray(list) ? list : String(list).split(/[,;]/)).map(function (s) { return String(s).trim(); }).filter(Boolean).map(function (s) { return { f: s, key: growthKey(s) }; });
+    items.sort(function (a, b) { return growthCmp(a.key, b.key); });
+    var text = items.map(function (x, i) { return (i ? (growthCmp(items[i - 1].key, x.key) === 0 ? ' = ' : ' < ') : '') + x.f; }).join('');
+    return { order: items.map(function (x) { return x.f; }), text: text };
+  };
+  E.growthCompare = function (f, g) { var c = growthCmp(growthKey(f), growthKey(g)); return { cmp: c, relation: c < 0 ? 'f = o(g): f = O(g) but not Ω(g)' : c > 0 ? 'f = ω(g): f = Ω(g) but not O(g)' : 'f = Θ(g)' }; };
+  E.findN0 = function (coeffs, c, k, kind) { // f(n) = Σ coeffs[i]·nⁱ (coeffs from the constant upward) against c·n^k
+    var g = []; var deg = Math.max(coeffs.length - 1, k); for (var i = 0; i <= deg; i++) g[i] = 0;
+    coeffs.forEach(function (x, i) { g[i] += (kind === 'omega' ? x : -x); }); g[k] += (kind === 'omega' ? -c : c);
+    var top = deg; while (top > 0 && Math.abs(g[top]) < 1e-12) top--;
+    var lead = g[top];
+    if (lead < 0 || (top === 0 && lead < 0)) return { holds: false, n0: null, note: 'No n₀ works: c·n^' + k + ' never stays ' + (kind === 'omega' ? 'below' : 'above') + ' f(n).' };
+    var B = 1; for (var j = 0; j < top; j++) B = Math.max(B, 1 + Math.abs(g[j] / lead));
+    var val = function (n) { var s = 0; for (var t = top; t >= 0; t--) s = s * n + g[t]; return s; }, last = 0;
+    for (var n = 1; n <= Math.ceil(B) + 1; n++) if (val(n) < -1e-9) last = n;
+    return { holds: true, n0: last + 1, bound: Math.ceil(B) };
+  };
+  function powText(x) { if (Math.abs(x) < 1e-12) return '1'; if (Math.abs(x - 1) < 1e-12) return 'n'; var r = Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : String(+x.toPrecision(4)); return 'n^' + r; }
+  function logText(p) { if (p < 0) return '/ ' + logText(-p); return p === 0 ? '' : p === 1 ? 'log n' : 'log^' + (+p.toPrecision(4)) + ' n'; }
+  function join2(a, b) { if (a === '1' && b && b.charAt(0) !== '/') return b; return b ? a + ' ' + b : a; }
+  E.master = function (a, b, k, p) { // T(n) = a·T(n/b) + Θ(n^k · log^p n)
+    p = p || 0; if (!(a >= 1) || !(b > 1)) throw new Error('The master theorem needs a ≥ 1 and b > 1.');
+    var e = Math.log(a) / Math.log(b); if (Math.abs(e - Math.round(e)) < 1e-9) e = Math.round(e);
+    var cs, res, basic = true;
+    if (k < e - 1e-9) { cs = 1; res = powText(e); }
+    else if (Math.abs(k - e) <= 1e-9) { cs = 2; if (p !== 0) basic = false; res = p > -1 ? join2(powText(k), logText(p + 1)) : p === -1 ? join2(powText(k), 'log log n') : powText(k); }
+    else { cs = 3; res = join2(powText(k), logText(p)); }
+    return { e: +e.toPrecision(10), nE: powText(e), f: join2(powText(k), logText(p)), caseNo: cs, result: 'Θ(' + res + ')', basic: basic };
+  };
+  E.recEval = function (spec) { // {form:'div', a, b, f, base, n} or {form:'sub', a, d, f, base, n, start}
+    var f = algFn(spec.f), a = +spec.a, base = spec.base == null ? 1 : +spec.base, n = +spec.n;
+    if (spec.form === 'sub') {
+      var d = +(spec.d || 1), start = spec.start == null ? 1 : +spec.start, T = {}; if (n > 1e6) throw new Error('n is too large.');
+      for (var m = start; m <= n; m++) T[m] = m - d < start ? (m === start ? base : a * base + f(m)) : a * T[m - d] + f(m);
+      return { value: T[n] };
+    }
+    var b = +spec.b, memo = {};
+    function rec(m) { if (m <= 1) return base; if (memo[m] != null) return memo[m]; return memo[m] = a * rec(Math.floor(m / b)) + f(m); }
+    var levels = [], size = n, nodes = 1, depth = 0;
+    while (size > 1) { levels.push({ depth: depth, nodes: nodes, size: size, each: f(size), total: nodes * f(size) }); size = Math.floor(size / b); nodes *= a; depth++; }
+    levels.push({ depth: depth, nodes: nodes, size: size, each: base, total: nodes * base, leaves: true });
+    return { value: rec(n), levels: levels, height: depth };
+  };
+  E.runTime = function (expr, n, ops) { var v = algFn(expr)(n), s = v / ops; return { ops: v, seconds: +s.toPrecision(10) }; };
+  E.maxN = function (expr, seconds, ops) {
+    var f = algFn(expr), budget = seconds * ops, lo = 1, hi = 1;
+    if (!(f(1) <= budget)) return { n: 0 };
+    while (f(hi * 2) <= budget && hi < 1e15) hi *= 2;
+    lo = hi; hi = hi * 2;
+    while (hi - lo > 1) { var mid = Math.floor((lo + hi) / 2); if (f(mid) <= budget) lo = mid; else hi = mid; }
+    return { n: lo, ops: f(lo), next: f(lo + 1) };
+  };
+  E.crossover = function (f, g, limit) { // smallest n₀ with f(n) > g(n) for every n from n₀ to the limit
+    var F = algFn(f), G = algFn(g), L = limit || 100000, n0 = null;
+    for (var n = L; n >= 1; n--) { if (F(n) > G(n)) n0 = n; else break; }
+    return { n0: n0, lastNotGreater: n0 ? n0 - 1 : L };
+  };
+  E.linearAvg = function (n, q) { q = q == null ? 1 : q; var succ = (n + 1) / 2; return { successful: succ, unsuccessful: n, average: +(q * succ + (1 - q) * n).toPrecision(10), best: 1, worst: n }; };
+  E.dynArray = function (n, factor) {
+    factor = factor || 2; var cap = 1, size = 0, copies = 0, grows = [];
+    for (var i = 0; i < n; i++) { if (size === cap) { copies += size; grows.push(size); cap = cap * factor; } size++; }
+    return { copies: copies, total: n + copies, amortized: +((n + copies) / n).toPrecision(10), resizes: grows.length, capacity: cap, at: grows };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
