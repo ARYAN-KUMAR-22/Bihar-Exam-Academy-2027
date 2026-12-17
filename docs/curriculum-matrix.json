@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T14:24:28.958Z",
+ "generated": "2026-12-17T14:47:19.295Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -278,9 +278,9 @@
       },
       {
        "id": "OS.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OS.3",
@@ -301,7 +301,7 @@
        "band": "Weak"
       }
      ],
-     "avgScore": 55
+     "avgScore": 65
     },
     {
      "n": 6,
@@ -994,9 +994,9 @@
       },
       {
        "id": "OS.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OS.3",
@@ -1179,7 +1179,7 @@
        "band": "Weak"
       }
      ],
-     "avgScore": 57
+     "avgScore": 58
     },
     {
      "n": 2,
@@ -4106,32 +4106,32 @@
    "title": "Process management",
    "academy": "cs",
    "subject": "Operating Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 985,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 12,
+   "words": 8041,
+   "examples": 18,
+   "workedWithSteps": 21,
+   "practice": 26,
+   "flashcards": 22,
+   "diagrams": 23,
+   "hinglish": 12,
    "pyqIds": 0,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.2,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },

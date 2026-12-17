@@ -18,6 +18,8 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; } };</script>
+<script src="../content/cs/os-cpu-scheduling.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -89,6 +91,45 @@
   run('Disk', 'SCAN down', function () { eq('Disk', 'SCAN towards 0: 236 cylinders', E.disk(Q, 53, 'SCAN', { dir: 'down' }).total, 236); });
   run('Disk', 'LOOK up', function () { eq('Disk', 'LOOK towards higher: 299 cylinders', E.disk(Q, 53, 'LOOK', { dir: 'up' }).total, 299); });
   run('Disk', 'C-SCAN up', function () { eq('Disk', 'C-SCAN towards higher (jump counted, 0–199): 382', E.disk(Q, 53, 'CSCAN', { dir: 'up', size: 200 }).total, 382); });
+
+  /* ---------- CPU scheduling: algorithms added for the CPU Scheduling chapter ---------- */
+  var ST = [{ id: 'A', at: 0, bt: 3 }, { id: 'B', at: 2, bt: 6 }, { id: 'C', at: 4, bt: 4 }, { id: 'D', at: 6, bt: 5 }, { id: 'E', at: 8, bt: 2 }];
+  run('CPU scheduling', 'Stallings FCFS/SRTF/HRRN', function () { eq('CPU scheduling', 'Stallings five-job set: mean TAT FCFS 8.6, SRTF 7.2, HRRN 8.0', [r2(E.schedule(ST, 'FCFS').avgTAT), r2(E.schedule(ST, 'SRTF').avgTAT), r2(E.schedule(ST, 'HRRN').avgTAT)], [8.6, 7.2, 8]); });
+  run('CPU scheduling', 'HRRN order', function () { eq('CPU scheduling', 'HRRN order A B C E D', E.schedule(ST, 'HRRN').gantt.map(function (g) { return g.id; }).join(''), 'ABCED'); });
+  run('CPU scheduling', 'LJF', function () { eq('CPU scheduling', 'LJF (2,4,8 at 0): CT 14, 12, 8', E.schedule([{ id: 'P1', at: 0, bt: 2 }, { id: 'P2', at: 0, bt: 4 }, { id: 'P3', at: 0, bt: 8 }], 'LJF').rows.map(function (x) { return x.ct; }), [14, 12, 8]); });
+  run('CPU scheduling', 'LRTF', function () { eq('CPU scheduling', 'LRTF (2,4,8 at 0): CT 12, 13, 14', E.schedule([{ id: 'P1', at: 0, bt: 2 }, { id: 'P2', at: 0, bt: 4 }, { id: 'P3', at: 0, bt: 8 }], 'LRTF').rows.map(function (x) { return x.ct; }), [12, 13, 14]); });
+  run('CPU scheduling', 'MLFQ', function () { eq('CPU scheduling', 'MLFQ 8/16/FCFS, bursts 20, 5, 30 at 0: CT 33, 13, 55', E.mlfq([{ id: 'P1', at: 0, bt: 20 }, { id: 'P2', at: 0, bt: 5 }, { id: 'P3', at: 0, bt: 30 }], [8, 16, 0]).rows.map(function (x) { return x.ct; }), [33, 13, 55]); });
+  run('CPU scheduling', 'MLFQ pre-emption', function () { eq('CPU scheduling', 'MLFQ: arrival in Q0 pre-empts Q1 (CT 24, 16)', E.mlfq([{ id: 'P1', at: 0, bt: 20 }, { id: 'P2', at: 12, bt: 4 }], [8, 16, 0]).rows.map(function (x) { return x.ct; }), [24, 16]); });
+
+  /* ---------- CPU chapter: every Gantt chart and engine-checked answer in content/cs/os-cpu-scheduling.js ---------- */
+  (function () {
+    var L = window.__cpuLesson; if (!L) { run('CPU chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x, i) { walk(x, where); }); return; }
+      var spec = v.t === 'gantt' && v.expect ? v : v.engine;
+      if (spec) { n++; check(spec, (v.title || v.n || v.id || v.q || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('CPU chapter', name, function () {
+        var ps = s.procs.map(function (p) { return { id: p[0], at: p[1], bt: p[2], pr: p[3] || 0 }; });
+        var r = s.algo === 'MLFQ' ? E.mlfq(ps, s.quanta) : E.schedule(ps, s.algo, s.q || 2), x = s.expect, got = {}, exp = {};
+        Object.keys(x).forEach(function (k) {
+          exp[k] = x[k];
+          if (k === 'ct') got[k] = r.rows.map(function (y) { return y.ct; });
+          else if (k === 'slices') got[k] = r.gantt.filter(function (g) { return g.id !== null; }).length;
+          else if (k === 'lastLevel') got[k] = r.rows[0].lvl;
+          else if (k === 'utilisationPct') got[k] = Math.round(r.utilisation * 1000) / 10;
+          else got[k] = r2(r[k]);
+        });
+        eq('CPU chapter', where + ' · ' + name + ' (' + s.algo + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('CPU chapter', 'count', function () { eq('CPU chapter', 'Engine-checked items found in the chapter (at least 25)', n >= 25, true); });
+  })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

@@ -53,7 +53,7 @@
     cache: ['COA.3', 'COA.5'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
   function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
   BEA.labsFor = labsFor;
-  var VISUAL = ['svg', 'tree', 'flow', 'bars', 'lab'], METHOD_CALLOUTS = ['recognise', 'shortcut', 'limit', 'mistake', 'exception'];
+  var VISUAL = ['svg', 'tree', 'flow', 'bars', 'gantt', 'lab'], METHOD_CALLOUTS = ['recognise', 'shortcut', 'limit', 'mistake', 'exception'];
   function isMethodBlock(b) { return b.t === 'steps' || b.t === 'formula' || (b.t === 'callout' && METHOD_CALLOUTS.indexOf(b.kind) >= 0); }
   /* Reading time for a beginner: about 150 words a minute, plus 1 minute for each worked example. */
   function blockWords(v) { var n = 0; (function walk(x) { if (x == null) return; if (typeof x === 'string') { n += (x.replace(/<[^>]+>/g, ' ').match(/[A-Za-z0-9\u0900-\u097F]+/g) || []).length; return; } if (Array.isArray(x)) return x.forEach(walk); if (typeof x === 'object') for (var k in x) if (k !== 'svg' && k !== 'html' && k !== 'id' && k !== 't' && k !== 'kind') walk(x[k]); })(v); return n; }

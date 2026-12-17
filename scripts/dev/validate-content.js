@@ -17,7 +17,7 @@ function words(x) {
     if (v == null) return;
     if (typeof v === 'string') { n += (strip(v).match(/[\p{L}\p{N}]+/gu) || []).length; return; }
     if (Array.isArray(v)) return v.forEach(walk);
-    if (typeof v === 'object') for (const k in v) { if (['svg', 'html', 'id', 't', 'kind', 'lab', 'preset'].includes(k)) continue; walk(v[k]); }
+    if (typeof v === 'object') for (const k in v) { if (['svg', 'html', 'id', 't', 'kind', 'lab', 'preset', 'procs', 'algo'].includes(k)) continue; walk(v[k]); }
   })(x);
   return n;
 }
@@ -73,7 +73,7 @@ const band = s => BANDS.find(b => s >= b[0])[1];
     // ---- rubric (automated proxy). Each part: [earned, possible]; non-applicable parts are dropped and the total rescaled.
     const goodTopics = topics.filter(t => words(t.blocks) >= 80).length;
     const wpt = topics.length ? words(topics.map(t => t.blocks)) / topics.length : 0;
-    const diagrams = by('svg').length + by('tree').length + by('flow').length + by('bars').length;
+    const diagrams = by('svg').length + by('tree').length + by('flow').length + by('bars').length + by('gantt').length;
     const diff = new Set(pr.map(q => q.difficulty).filter(Boolean));
     const explained = pr.filter(q => q.type === 'mains' || q.modelAnswer || q.explain || (q.why && q.why.length) || (q.steps && q.steps.length)).length;
     const nWorked = examples.filter(e => e.steps && e.steps.length).length + probItems.filter(p => p.steps && p.steps.length).length;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 4: CPU Scheduling benchmark chapter (branch academy-v2)
+- New full chapter `content/cs/os-cpu-scheduling.js` "Processes, Threads and CPU Scheduling" (covers OS.2; quick notes stay as the summary): 12 topics from program/process/PCB to MLFQ, 18 solved examples, 3 SVG diagrams, 26 practice questions (AI-generated, labelled), 22 flashcards, formula sheet, Hinglish notes.
+- Scheduling engine: HRRN, LJF and LRTF added to `E.schedule`; new `E.mlfq` (multilevel feedback queue). The CPU lab offers the three new algorithms and two new samples.
+- New lesson block `gantt`: the Gantt chart and result table are drawn by the engine at render time, so a chart cannot disagree with its numbers.
+- `tests/tests.html`: 6 new engine tests (Stallings five-job set, LJF, LRTF, MLFQ) and a "CPU chapter" group that re-checks every Gantt chart and every engine-tagged answer in the chapter (34 items). 109/109 pass.
+- `scripts/dev/test-reader.js`: checks the chapter's charts render, topic 7 shows the SRTF answer, and every CPU-lab sample linked from the chapter loads.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 3, part 1 (branch academy-v2)
 - Menu regrouped into the five learning centres (Study Room, Knowledge Library, Problem Solving Academy, Examination Centre, Revision & Progress); each centre heading opens a hub page (`#/centre/<id>`). Every earlier menu link is kept.
 - Lesson reader: tabs renamed to the brief's sections (Learn, Visualize, Methods, Solved examples, Practice, PYQs, Assessment, Revise); new Visualize tab (all diagrams of the chapter + its virtual labs) and Methods tab (formula sheet, method steps, recognise/shortcut/limit/mistake callouts, method table of solved examples); Practice and Assessment tabs hidden when a chapter has no auto-scored questions.

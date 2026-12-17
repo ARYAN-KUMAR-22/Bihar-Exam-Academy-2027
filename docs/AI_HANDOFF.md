@@ -9,7 +9,9 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - Aryan asked (17 Dec 2026) for "Bihar Exam Academy 2.0": 11 phases, see MASTER_REQUIREMENTS.md and DEVELOPMENT_ROADMAP.md.
 - Work only on branch `academy-v2`; push it as checkpoints. Do not merge to `main` (the live site) without Aryan's yes.
 - Task list with acceptance criteria: `docs/backlog.json`. Exact next task: NEXT_STEPS.md (top).
-- Dev checks need Node + jsdom (a dev machine or cloud session, not Aryan's PC): see `scripts/dev/README.md`. Run `scripts/dev/validate-content.js` after content changes (must print 0 errors) and `scripts/dev/run-engine-tests.js` (69/69).
+- Dev checks need Node + jsdom (a dev machine or cloud session, not Aryan's PC): see `scripts/dev/README.md`. Run `scripts/dev/validate-content.js` after content changes (must print 0 errors) and `scripts/dev/run-engine-tests.js` (109/109 after the CPU chapter).
+- Done so far: Phase 1, Phase 2, Phase 3 part 1, Phase 4 CPU Scheduling (`content/cs/os-cpu-scheduling.js`). Pattern for numerical CS chapters: put Gantt-like results in engine-drawn blocks (`{t:'gantt', procs, algo, q, expect}`) and add `engine: {procs, algo, q, expect}` to numerical practice items; tests.html re-checks them all ("CPU chapter" group). Reuse the idea for paging, disk and Banker chapters.
+- Warning: `scripts/import-legacy.ps1` regenerates `content/index/stet-syllabus.js` and would undo the Phase 2 TOC change.
 - Exam facts: TRE 4.0 reports conflict; do not resolve by guessing. STET 2026 CS syllabus is "reported" (Adda247), not read from BSEB.
 
 ## Hard rules (from the user)

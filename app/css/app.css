@@ -215,6 +215,7 @@ details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; color: v
 .lab table { border-collapse: collapse; font-size: 13.5px; } .lab th, .lab td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
 .gantt { display: flex; margin: 10px 0 24px; border: 1px solid var(--ink2); border-radius: 4px; overflow: visible; }
 .gantt div { position: relative; border-right: 1px solid var(--ink2); padding: 6px 0; text-align: center; font-weight: 700; font-size: 13px; min-width: 22px; }
+.gantt-fig { margin: 18px 0; } .gantt-fig .tbl-scroll { margin-top: 6px; }
 .gantt div:last-child { border-right: 0; } .gantt div.idle { background: var(--surface2); color: var(--muted); font-weight: 400; }
 .gantt div span { position: absolute; bottom: -20px; left: -5px; font: 11px var(--mono); color: var(--ink2); } .gantt div em { position: absolute; bottom: -20px; right: -5px; font: normal 11px var(--mono); color: var(--ink2); }
 .kmap td.on { background: var(--brand-soft); font-weight: 700; } .kmap td.x { color: var(--muted); }

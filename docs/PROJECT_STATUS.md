@@ -7,9 +7,11 @@ Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exa
 |---|---|---|
 | 1 Audit and protection | Done | AUDIT_REPORT.md; 69/69 engine tests; 176 chapters open; 26 routes render without errors |
 | 2 Syllabus, coverage, rubric, validator | Done for readable sources | `content/index/official-syllabus.js`; `scripts/dev/validate-content.js` (0 rule errors); CONTENT_VALIDATION_REPORT.md; `docs/curriculum-matrix.json`; `docs/backlog.json` |
-| 3–11 | Not started | See DEVELOPMENT_ROADMAP.md |
+| 3 Learning experience | Part 1 done & tested | Five centres, Visualize/Methods tabs, reading time, saved position, arrow keys, code highlighting; test-reader 53/53. Remaining: design tokens everywhere, syllabus unit coverage view |
+| 4 Benchmark chapters | 1 of 5 done & tested | CPU Scheduling (OS.2): engine-drawn Gantt charts, 34 answers re-checked automatically. Next: Mauryan Empire, Bihar Rivers depth, Fundamental Rights review, DBMS review |
+| 5–11 | Not started | See DEVELOPMENT_ROADMAP.md |
 
-Proxy quality scores (automated, 17 Dec 2026): quick notes average 57 (47 weak, 41 usable), imported chapters 70, DBMS Normalization 91, Bihar Rivers 85. STET CS (reported 2026 syllabus): 6 units covered, 8 partial, 1 missing.
+Proxy quality scores (automated, 17 Dec 2026): quick notes average 57 (47 weak, 41 usable), imported chapters 70, DBMS Normalization 91, CPU Scheduling 100, Bihar Rivers 85. STET CS (reported 2026 syllabus): 6 units covered, 8 partial, 1 missing.
 
 Status words used here:
 - **Done & tested**: built and checked in a real browser, or by the automatic tests.

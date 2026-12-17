@@ -4,6 +4,8 @@
 BEA.reg.data('new-chapters', [
   { id: 'cs-dbms-normalization', file: 'content/cs/dbms-normalization.js', title: 'Database Normalization: Functional Dependencies, Keys and Normal Forms',
     covers: ['DB.5'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true, benchmark: true },
+  { id: 'cs-os-cpu-scheduling', file: 'content/cs/os-cpu-scheduling.js', title: 'Processes, Threads and CPU Scheduling',
+    covers: ['OS.2'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true, benchmark: true },
   { id: 'pol-fr-plus', file: 'content/gs-plus/pol-fr-plus.js', title: 'Fundamental Rights — article explorer, judgments and Mains answer writing',
     covers: ['pol-fr'], academy: 'gs', exams: ['CCE', 'TRE'], est: 120, benchmark: true },
   { id: 'bih-rivers', file: 'content/bihar/bihar-rivers.js', title: 'Bihar Geography: Rivers and Drainage System', subject: 'S-bihar', after: 'bih-geography',

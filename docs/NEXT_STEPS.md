@@ -1,8 +1,8 @@
 # Next steps
 
 ## Academy 2.0 (branch academy-v2) — exact next task
-1. Phase 3: hide empty lesson tabs [P3-04], then reader prev/next, reading time and saved position [P3-03], design tokens [P3-01], five-centre navigation [P3-02].
-2. Phase 4: OS CPU Scheduling full chapter [P4-02], every example checked by an E.schedule test; then Mauryan Empire [P4-04], Bihar Rivers [P4-05], Fundamental Rights [P4-03], DBMS review [P4-01].
+1. Phase 4 (in progress): Mauryan Empire extension [P4-04], then Bihar Rivers depth [P4-05], Fundamental Rights review [P4-03], DBMS review with diagrams [P4-01]. CPU Scheduling [P4-02] is done.
+2. Phase 3 remainder: design tokens everywhere and code-colour contrast [P3-01]; official-unit coverage on the Syllabus page [P3-05].
 3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.
 

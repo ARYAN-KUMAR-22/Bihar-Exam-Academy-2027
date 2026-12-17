@@ -55,6 +55,7 @@
       case 'code': return '<figure class="code"><figcaption>' + esc(b.lang || 'code') + (b.title ? ' · ' + esc(b.title) : '') + '</figcaption><pre><code>' + highlight(b.code, b.lang) + '</code></pre></figure>';
       case 'svg': return '<figure class="svg-fig">' + (b.title ? '<div class="blk-title">' + md(b.title) + '</div>' : '') + BEA.trusted(b.svg) + (b.caption ? '<figcaption>' + md(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'example': return example(b);
+      case 'gantt': return gantt(b);
       case 'steps': return '<div class="steps">' + (b.title ? '<div class="blk-title">' + md(b.title) + '</div>' : '') + '<ol>' + b.items.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ol></div>';
       case 'check': return '<div class="check">' + BEA.questionCard(Object.assign({ id: 'check:' + b.id, label: 'Quick check' }, b.q), { compact: true, noRecord: true }) + '</div>';
       case 'lab': return '<div class="lab-embed"><div class="co-h">Try it in the lab</div><p>' + md(b.text || '') + '</p><a class="btn" href="#/labs/' + esc(b.lab) + (b.preset ? '?preset=' + encodeURIComponent(b.preset) : '') + '">Open ' + esc(b.name || 'lab') + ' →</a></div>';
@@ -62,6 +63,21 @@
       default: return '<p class="muted">[Unknown block ' + esc(b.t) + ']</p>';
     }
   };
+
+  /* Gantt chart drawn from the scheduling engine itself, so a lesson's chart can never disagree with its numbers.
+     b = { procs: [[id, at, bt, pr?], ...], algo (or 'MLFQ' with quanta), q, title, caption, table: true|false, expect: {...} checked by tests } */
+  function gantt(b) {
+    var r;
+    try { var ps = b.procs.map(function (p) { return { id: p[0], at: p[1], bt: p[2], pr: p[3] || 0 }; }); r = b.algo === 'MLFQ' ? BEA.E.mlfq(ps, b.quanta) : BEA.E.schedule(ps, b.algo, b.q || 2); }
+    catch (e) { return '<p class="muted">[Gantt chart could not be drawn: ' + esc(e.message) + ']</p>'; }
+    var f2 = function (x) { return Math.round(x * 100) / 100; }, pri = b.algo.indexOf('PRI') >= 0;
+    var g = '<div class="gantt" role="img" aria-label="Gantt chart: ' + esc(r.gantt.map(function (s) { return (s.id || 'idle') + ' ' + s.s + ' to ' + s.e; }).join(', ')) + '">' +
+      r.gantt.map(function (s, i) { return '<div class="' + (s.id ? 'g-' + esc(String(s.id)) : 'idle') + '" style="flex:' + (s.e - s.s) + '">' + esc(s.id || 'idle') + (i === 0 ? '<span>' + s.s + '</span>' : '') + '<em>' + s.e + '</em></div>'; }).join('') + '</div>';
+    var t = b.table === false ? '' : '<div class="tbl-scroll"><table><thead><tr><th>Process</th><th>AT</th><th>BT</th>' + (pri ? '<th>Priority</th>' : '') + '<th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr></thead><tbody>' +
+      r.rows.map(function (x) { return '<tr><th scope="row">' + esc(x.id) + '</th><td>' + x.at + '</td><td>' + x.bt + '</td>' + (pri ? '<td>' + x.pr + '</td>' : '') + '<td>' + x.ct + '</td><td>' + x.tat + '</td><td>' + x.wt + '</td><td>' + x.rt + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="small">Average TAT ' + f2(r.avgTAT) + ' · Average WT ' + f2(r.avgWT) + ' · Average RT ' + f2(r.avgRT) + '</p>';
+    return '<figure class="gantt-fig">' + (b.title ? '<div class="blk-title">' + md(b.title) + '</div>' : '') + g + t + (b.caption ? '<figcaption>' + md(b.caption) + '</figcaption>' : '') + '</figure>';
+  }
 
   function treeNode(n) {
     return '<li><span class="tn">' + md(n.text) + (n.note ? ' <small>' + md(n.note) + '</small>' : '') + '</span>' +

@@ -39,6 +39,13 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   ok(m.querySelectorAll('.formula, .steps, .callout').length > 3, 'DB.5 methods has formulas/steps/callouts');
   m = await go('#/learn/OS.2?view=visual');
   ok(/CPU scheduling simulator/.test(m.textContent), 'OS.2 visualize links CPU lab');
+  // CPU Scheduling benchmark chapter: Gantt charts drawn by the engine appear in the lesson and in Visualize
+  ok(m.querySelectorAll('.gantt-fig .gantt').length >= 15 && !/could not be drawn/.test(m.textContent), 'OS.2 visualize shows engine-drawn Gantt charts: ' + m.querySelectorAll('.gantt-fig').length);
+  m = await go('#/learn/OS.2?t=6');
+  ok(/Example 7.2/.test(m.textContent) && m.querySelectorAll('.gantt-fig').length >= 3 && /Average WT 3\b/.test(m.textContent), 'OS.2 topic 7 shows SRTF chart with average WT 3');
+  const presetNames = [...new Set((await BEA.getLesson('OS.2')).topics.flatMap(t => t.blocks).filter(b => b.t === 'lab').map(b => b.preset))];
+  for (const p of presetNames) { m = await go('#/labs/cpu?preset=' + encodeURIComponent(p)); ok(m.querySelector('.gantt') && !/Unknown|Error/.test(m.querySelector('.gantt').textContent), 'CPU lab preset loads and runs: ' + p); }
+  m = await go('#/labs/cpu'); ok(/HRRN/.test(m.textContent) && /LRTF/.test(m.textContent), 'CPU lab offers HRRN, LJF and LRTF');
 
   // 3. reading time
   m = await go('#/learn/DB.5?t=2');

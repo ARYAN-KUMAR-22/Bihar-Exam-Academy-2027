@@ -123,7 +123,9 @@
   E.kmapOrder = { 2: [0, 1], 3: [0, 1, 3, 2], 4: [0, 1, 3, 2] }; // Gray code order
 
   /* =============== CPU scheduling =============== */
-  // procs: [{id, at, bt, pr}] ; algo: FCFS | SJF | SRTF | PRI | PPRI | RR ; q: time quantum. Lower priority number = higher priority.
+  // procs: [{id, at, bt, pr}] ; algo: FCFS | SJF | SRTF | PRI | PPRI | RR | HRRN | LJF | LRTF ; q: time quantum. Lower priority number = higher priority.
+  // HRRN: non-pre-emptive, highest response ratio (waiting + burst) / burst first. LJF: non-pre-emptive longest burst first.
+  // LRTF: pre-emptive longest remaining time first, re-decided every time unit (integer bursts). Ties: earlier arrival, then input order.
   E.schedule = function (procs, algo, q) {
     if (!procs.length) throw new Error('Add at least one process.');
     procs.forEach(function (p) { if (!(p.bt > 0)) throw new Error('Burst time of ' + p.id + ' must be positive.'); if (!(p.at >= 0)) throw new Error('Arrival time of ' + p.id + ' must be 0 or more.'); });
@@ -144,13 +146,25 @@
         admit(t); // processes that arrived during this slice join BEFORE the pre-empted one
         if (cur.rem > 0) queue.push(cur); else { cur.ct = t; done++; }
       }
+    } else if (algo === 'LRTF') {
+      P.forEach(function (p) { if (p.bt !== Math.floor(p.bt) || p.at !== Math.floor(p.at)) throw new Error('LRTF needs whole-number times.'); });
+      while (done < n) {
+        var rq = P.filter(function (p) { return p.at <= t && p.rem > 0; });
+        if (!rq.length) { var na = Math.min.apply(null, P.filter(function (p) { return p.rem > 0; }).map(function (p) { return p.at; })); push(null, t, na); t = na; continue; }
+        var lp = rq.sort(function (a, b) { return b.rem - a.rem || tie(a, b); })[0];
+        if (lp.start === null) lp.start = t;
+        push(lp.id, t, t + 1); t += 1; lp.rem -= 1;
+        if (lp.rem === 0) { lp.ct = t; done++; }
+      }
     } else {
       var preempt = algo === 'SRTF' || algo === 'PPRI';
       while (done < n) {
         var ready = P.filter(function (p) { return p.at <= t && p.rem > 0; });
         if (!ready.length) { var nxt = Math.min.apply(null, P.filter(function (p) { return p.rem > 0; }).map(function (p) { return p.at; })); push(null, t, nxt); t = nxt; continue; }
         var key = { FCFS: function (a, b) { return tie(a, b); }, SJF: function (a, b) { return a.bt - b.bt || tie(a, b); }, SRTF: function (a, b) { return a.rem - b.rem || tie(a, b); },
-          PRI: function (a, b) { return a.pr - b.pr || tie(a, b); }, PPRI: function (a, b) { return a.pr - b.pr || tie(a, b); } }[algo];
+          PRI: function (a, b) { return a.pr - b.pr || tie(a, b); }, PPRI: function (a, b) { return a.pr - b.pr || tie(a, b); },
+          LJF: function (a, b) { return b.bt - a.bt || tie(a, b); },
+          HRRN: function (a, b) { var ra = (t - a.at + a.bt) / a.bt, rb = (t - b.at + b.bt) / b.bt; return rb - ra || tie(a, b); } }[algo];
         if (!key) throw new Error('Unknown algorithm');
         var c = ready.sort(key)[0];
         if (c.start === null) c.start = t;
@@ -164,6 +178,38 @@
     var avg = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0) / n; };
     var busy = gantt.filter(function (g) { return g.id !== null; }).reduce(function (a, g) { return a + g.e - g.s; }, 0);
     return { gantt: gantt, rows: rows, avgTAT: avg('tat'), avgWT: avg('wt'), avgRT: avg('rt'), makespan: t, utilisation: busy / (t - Math.min.apply(null, P.map(function (p) { return p.at; }))), throughput: n / t };
+  };
+
+  /* Multilevel feedback queue (Galvin's rules). quanta: e.g. [8, 16, 0] — 0 (or missing) on the last level means FCFS.
+     Every process enters level 0. Using a full quantum sends it one level down. A process in a lower level is pre-empted
+     as soon as a higher level has work; it then waits at the BACK of its own level with a fresh quantum.
+     Arrivals at time t join their queue before a process moved at time t. Whole-number times only. */
+  E.mlfq = function (procs, quanta) {
+    var P = procs.map(function (p, i) { return { id: p.id, at: +p.at, bt: +p.bt, rem: +p.bt, idx: i, start: null, ct: null, lvl: 0, used: 0 }; });
+    P.forEach(function (p) { if (p.bt !== Math.floor(p.bt) || p.at !== Math.floor(p.at) || p.bt <= 0) throw new Error('MLFQ needs whole-number arrival and burst times.'); });
+    var L = quanta.length, Q = quanta.map(function () { return []; }), gantt = [], t = 0, done = 0, n = P.length, cur = null, arrived = 0;
+    var order = P.slice().sort(function (a, b) { return a.at - b.at || a.idx - b.idx; });
+    function admit() { while (arrived < n && order[arrived].at <= t) Q[0].push(order[arrived++]); }
+    function push(id, s, e) { var g = gantt[gantt.length - 1]; if (g && g.id === id && g.e === s) g.e = e; else gantt.push({ id: id, s: s, e: e }); }
+    admit();
+    while (done < n) {
+      var lv = -1; for (var i = 0; i < L; i++) if (Q[i].length) { lv = i; break; }
+      if (cur && lv >= 0 && lv < cur.lvl) { cur.used = 0; Q[cur.lvl].push(cur); cur = null; }
+      if (!cur) {
+        lv = -1; for (i = 0; i < L; i++) if (Q[i].length) { lv = i; break; }
+        if (lv < 0) { var nx = order[arrived].at; push(null, t, nx); t = nx; admit(); continue; }
+        cur = Q[lv].shift();
+      }
+      if (cur.start === null) cur.start = t;
+      push(cur.id, t, t + 1); t += 1; cur.rem -= 1; cur.used += 1;
+      admit();
+      var qq = quanta[cur.lvl];
+      if (cur.rem === 0) { cur.ct = t; done++; cur = null; }
+      else if (qq && cur.used >= qq) { cur.used = 0; cur.lvl = Math.min(cur.lvl + 1, L - 1); Q[cur.lvl].push(cur); cur = null; }
+    }
+    var rows = P.map(function (p) { return { id: p.id, at: p.at, bt: p.bt, ct: p.ct, tat: p.ct - p.at, wt: p.ct - p.at - p.bt, rt: p.start - p.at, lvl: p.lvl }; });
+    var avg = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0) / n; };
+    return { gantt: gantt, rows: rows, avgTAT: avg('tat'), avgWT: avg('wt'), avgRT: avg('rt'), makespan: t };
   };
 
   /* =============== Page replacement =============== */
