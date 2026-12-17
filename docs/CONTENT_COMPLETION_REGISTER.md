@@ -1,0 +1,60 @@
+# Content completion register
+
+Each chapter is in one of these states:
+- **Full (benchmark)**: written for this platform to the 43-component standard.
+- **Full (imported)**: a detailed BPSC-Saral chapter.
+- **Quick notes**: below standard; to be upgraded.
+- **Not written**: syllabus topic with no text.
+
+The live, per-topic version of this register is in the app: **Syllabus coverage** (`#/syllabus`), downloadable as CSV.
+
+## 1. Totals (17 Dec 2026)
+| State | Chapters | Notes |
+|---|---|---|
+| Full (benchmark) | 3 | DBMS Normalization (`cs-dbms-normalization`, covers DB.5); Fundamental Rights extension (`pol-fr-plus`, extends imported `pol-fr`); Bihar Rivers & Drainage (`bih-rivers`, new) |
+| Full (imported) | 86 | BPSC-Saral chapters: history, geography, polity, economy, science, culture, Bihar, maths & mental ability, Mains/exam |
+| Quick notes | 88 | STET-TRE chapters (314 topics), i.e. all 89 except DB.5 |
+| Not written | 0 topics known | Any topic without text shows a "Not written yet" notice in the app |
+
+## 2. 43-component check of the benchmark chapters
+Key: ✓ = present; — = not applicable to this chapter; (n) = count.
+
+| # | Component | DBMS Normalization | Fundamental Rights (imported + extension) | Bihar Rivers |
+|---|---|---|---|---|
+| 1–5 | Intro, importance, exam relevance, prerequisites, objectives | ✓ | ✓ (imported intro) | ✓ |
+| 6–9 | From-zero basics; full theory; topic and subtopic explanations | ✓ (18 topics) | ✓ (imported topics + 5 extension topics) | ✓ (9 topics) |
+| 10 | Terminology | ✓ (summary terms) | ✓ | ✓ (terms block) |
+| 11 | Simple English | ✓ | ✓ | ✓ |
+| 12 | Hinglish | ✓ (5) | ✓ (2 + imported) | ✓ (3) |
+| 13 | Analogies | ✓ | ✓ (imported) | ✓ |
+| 14 | Practical examples | ✓ (sample tables) | ✓ (case examples) | ✓ |
+| 15 | Diagrams | ✓ (tables of instances) | ✓ (tree) | ✓ (schematic river map, SVG) |
+| 16 | Flowcharts | ✓ (NF identification) | — | ✓ (2) |
+| 17–18 | Tables / comparisons | ✓ (15) | ✓ (5 + imported) | ✓ (9) |
+| 19–21 | Formulas, variables, derivations | ✓ (6 formulas, Armstrong derivations) | — | — |
+| 22 | Step-by-step methods | ✓ (5 method lists) | ✓ (Mains method) | ✓ |
+| 23 | Solved examples | ✓ (24) | — (not numerical) | ✓ (1) |
+| 24 | Alternative methods | ✓ (Ex 6.1, 7.2) | — | — |
+| 25–26 | Shortcuts and their limits | ✓ | — | ✓ |
+| 27–29 | Mistakes, traps, exceptions | ✓ | ✓ | ✓ (exceptions: — ) |
+| 30 | Frequently tested concepts | ✓ | ✓ | ✓ |
+| 31–32 | Verified PYQs and solutions | — (no verified STET/TRE PYQ text exists; stated in the chapter) | ✓ (4 linked BPSC PYQs; 3 with official keys) | ✓ (4 linked BPSC PYQs with official keys) |
+| 33–35 | Easy / moderate / difficult practice | ✓ (9/20/7 incl. problems) | ✓ (2/6/2 extension + imported) | ✓ (3/7/2) |
+| 36–37 | Practice numericals with solutions | ✓ (Sets A and B, 11 problems) | — | — |
+| 38–40 | Summary, revision notes, formula sheet | ✓ | ✓ (imported summary) | ✓ (no formulas: —) |
+| 41 | Flashcards | ✓ (20) | ✓ (imported + extension) | ✓ (10) |
+| 42 | Assessment | ✓ (chapter test) | ✓ | ✓ |
+| 43 | Sources | ✓ | ✓ | ✓ |
+
+Engine verification: every key and normal-form example in DBMS Normalization is re-computed by `tests/tests.html` (13 DBMS tests, all pass).
+
+## 3. Upgrade queue (quick notes → full)
+Order: numerical subjects first, then high-weight theory, then the rest. See NEXT_STEPS.md.
+
+| Priority | Chapters |
+|---|---|
+| 1 | DL.1, DL.3, DL.4, OS.2, OS.4, OS.3, CN.4, CN.3, COA.3, COA.5, ALG.2, DS.4, ALG.1 |
+| 2 | DB.1–DB.4, DB.6, CN.1, CN.2, CN.5, C.1–C.5, PY.1–PY.3, OOP.1–OOP.3, DS.1–DS.3, SEC.1–SEC.2 |
+| 3 | PED.1–PED.3 (STET 30 marks), LANG.1 (TRE qualifying), QA/RE |
+| 4 | FUN, WEB, SE, EMG, DS.5–DS.6, ALG.3–ALG.4, DB.7, OS.1, OS.5, COA.1, COA.2, COA.4, DL.2, DL.5, C.6, OOP.4, PY.4–PY.5, SEC.3–SEC.4 |
+| 5 (provisional) | DM, TOC, CD |

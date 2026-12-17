@@ -1,0 +1,22 @@
+# Changelog
+
+## 17 Dec 2026 — folder restructure, self-contained
+- Data moved to `data/`: `data/pyqs/`, `data/questions/`, `data/current-affairs/`.
+- Icon moved to `app/assets/icon.svg`. Removed the empty `planner/` folder.
+- Added `sources/`: byte-identical copies of every file the imports came from, plus `README.md`/`PROJECT_STATE.md` for provenance. The project no longer needs `D:\bpsc-saral` or `D:\stet-tre-cs-roadmap-2027`.
+- `scripts/import-legacy.ps1` now reads from `sources/` by default (paths can be overridden with `-SaralContent` / `-StetSrc`) and writes to `data/`. It reproduces all 117 generated files byte-for-byte.
+- Header comments in imported files now point to `sources/…` instead of absolute `D:\` paths.
+- DBMS Normalization: added alternative methods (Ex 6.1 complement counting, Ex 7.2 key substitution) and an "Important exceptions" callout.
+- Syllabus page: removed an unsupported claim about why the official STET/TRE PDFs were not read.
+
+## 17 Dec 2026 — first build (session 1)
+- App shell, router, store, theme; unified library of 175 chapters; lesson reader; 20 labs.
+- 150-day planner; spaced revision; question bank; PYQ bank; mock tests; results; answer writing; current affairs; recruitment tracker; syllabus matrix; settings with backup/restore.
+- 3 benchmark chapters: DBMS Normalization, Fundamental Rights extension, Bihar Rivers.
+- Imported 86 BPSC-Saral chapters, 1,771 + 884 BPSC PYQs and 18 STET-TRE quick-notes files.
+- Planner fixes: no day over budget; credit-based scheduling; capacity report.
+- Bug fixes:
+  - PYQ status filter.
+  - Tally data key.
+  - Quick-notes button on a standalone full chapter.
+- Engine tests 69/69; route sweeps clean.

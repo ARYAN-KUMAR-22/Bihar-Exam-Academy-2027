@@ -1,0 +1,754 @@
+{
+ "subjects": [
+  {
+   "id": "exam",
+   "name": "BPSC Exam & Strategy",
+   "icon": "🎯",
+   "paper": "All stages",
+   "units": [
+    {
+     "id": "exam-u1",
+     "name": "Know the exam",
+     "chapters": [
+      {
+       "id": "exam-pattern",
+       "title": "Exam pattern, syllabus and how to study",
+       "lessonId": "exam-pattern",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history-ancient",
+   "name": "Ancient Indian History",
+   "icon": "🏺",
+   "paper": "Prelims GS · Mains GS-1 (culture)",
+   "units": [
+    {
+     "id": "anc-u1",
+     "name": "Beginnings",
+     "chapters": [
+      {
+       "id": "anc-harappan",
+       "title": "Prehistory and the Harappan Civilisation",
+       "lessonId": "anc-harappan",
+       "status": "complete"
+      },
+      {
+       "id": "anc-vedic",
+       "title": "The Vedic Age",
+       "lessonId": "anc-vedic",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "anc-u2",
+     "name": "Mahajanapadas to empires",
+     "chapters": [
+      {
+       "id": "anc-mahajanapadas",
+       "title": "Mahajanapadas and the rise of Magadha",
+       "lessonId": "anc-mahajanapadas",
+       "status": "complete"
+      },
+      {
+       "id": "anc-buddhism-jainism",
+       "title": "Buddhism and Jainism",
+       "lessonId": "anc-buddhism-jainism",
+       "status": "complete"
+      },
+      {
+       "id": "anc-mauryas",
+       "title": "The Maurya Empire",
+       "lessonId": "anc-mauryas",
+       "status": "complete"
+      },
+      {
+       "id": "anc-post-mauryan",
+       "title": "Post-Mauryan India and the Sangam age",
+       "lessonId": "anc-post-mauryan",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "anc-u3",
+     "name": "Classical and early medieval",
+     "chapters": [
+      {
+       "id": "anc-guptas",
+       "title": "The Gupta Age",
+       "lessonId": "anc-guptas",
+       "status": "complete"
+      },
+      {
+       "id": "anc-harsha-palas",
+       "title": "Harsha, the Palas and regional kingdoms",
+       "lessonId": "anc-harsha-palas",
+       "status": "complete"
+      },
+      {
+       "id": "anc-nalanda",
+       "title": "Nalanda, Vikramshila, Odantapuri – ancient education",
+       "lessonId": "anc-nalanda",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history-medieval",
+   "name": "Medieval Indian History",
+   "icon": "🏰",
+   "paper": "Prelims GS",
+   "units": [
+    {
+     "id": "med-u1",
+     "name": "Sultanate period",
+     "chapters": [
+      {
+       "id": "med-early",
+       "title": "Early medieval India and the Turkish invasions",
+       "lessonId": "med-early",
+       "status": "complete"
+      },
+      {
+       "id": "med-sultanate",
+       "title": "The Delhi Sultanate",
+       "lessonId": "med-sultanate",
+       "status": "complete"
+      },
+      {
+       "id": "med-vijayanagara",
+       "title": "Vijayanagara and the Bahmani kingdoms",
+       "lessonId": "med-vijayanagara",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "med-u2",
+     "name": "Mughal period",
+     "chapters": [
+      {
+       "id": "med-shershah-akbar",
+       "title": "Sher Shah Suri and the Mughals to Akbar",
+       "lessonId": "med-shershah-akbar",
+       "status": "complete"
+      },
+      {
+       "id": "med-later-mughals",
+       "title": "Jahangir to Aurangzeb and the decline",
+       "lessonId": "med-later-mughals",
+       "status": "complete"
+      },
+      {
+       "id": "med-bhakti-sufi",
+       "title": "Bhakti and Sufi movements",
+       "lessonId": "med-bhakti-sufi",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history-modern",
+   "name": "Modern India & National Movement",
+   "icon": "🇮🇳",
+   "paper": "Prelims GS · Mains GS-1",
+   "units": [
+    {
+     "id": "mod-u1",
+     "name": "Company rule (1757–1857)",
+     "chapters": [
+      {
+       "id": "mod-plassey-buxar",
+       "title": "Europeans, Plassey and Buxar",
+       "lessonId": "mod-plassey-buxar",
+       "status": "complete"
+      },
+      {
+       "id": "mod-expansion",
+       "title": "British expansion",
+       "lessonId": "mod-expansion",
+       "status": "complete"
+      },
+      {
+       "id": "mod-land-revenue",
+       "title": "Land revenue and the economic drain",
+       "lessonId": "mod-land-revenue",
+       "status": "complete"
+      },
+      {
+       "id": "mod-reform",
+       "title": "Social and religious reform movements",
+       "lessonId": "mod-reform",
+       "status": "complete"
+      },
+      {
+       "id": "mod-1857",
+       "title": "The Revolt of 1857 (Kunwar Singh)",
+       "lessonId": "mod-1857",
+       "status": "complete"
+      },
+      {
+       "id": "mod-tribal",
+       "title": "Tribal and peasant movements (Santhal, Birsa)",
+       "lessonId": "mod-tribal",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "mod-u2",
+     "name": "National Movement",
+     "chapters": [
+      {
+       "id": "mod-inc",
+       "title": "Rise of nationalism and the INC",
+       "lessonId": "mod-inc",
+       "status": "complete"
+      },
+      {
+       "id": "mod-gandhi",
+       "title": "Gandhian era and Champaran",
+       "lessonId": "mod-gandhi",
+       "status": "complete"
+      },
+      {
+       "id": "mod-quit-india",
+       "title": "Quit India 1942 and Bihar",
+       "lessonId": "mod-quit-india",
+       "status": "complete"
+      },
+      {
+       "id": "mod-independence",
+       "title": "Partition and Independence",
+       "lessonId": "mod-independence",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "mod-u3",
+     "name": "After 1947 and the world",
+     "chapters": [
+      {
+       "id": "mod-post-1947",
+       "title": "India after Independence: integration, reorganisation, opposition and the Emergency",
+       "lessonId": "mod-post-1947",
+       "status": "complete"
+      },
+      {
+       "id": "mod-world",
+       "title": "World history basics: revolutions, world wars, Cold War and the UN",
+       "lessonId": "mod-world",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bihar",
+   "name": "Bihar Special",
+   "icon": "🌾",
+   "paper": "All stages",
+   "units": [
+    {
+     "id": "bih-u1",
+     "name": "Bihar GS",
+     "chapters": [
+      {
+       "id": "bih-history",
+       "title": "History of Bihar",
+       "lessonId": "bih-history",
+       "status": "complete"
+      },
+      {
+       "id": "bih-geography",
+       "title": "Geography of Bihar",
+       "lessonId": "bih-geography",
+       "status": "complete"
+      },
+      {
+       "id": "bih-economy",
+       "title": "Economy of Bihar (Economic Survey)",
+       "lessonId": "bih-economy",
+       "status": "complete"
+      },
+      {
+       "id": "bih-culture",
+       "title": "Art and culture of Bihar (Mauryan, Pala art, Patna Kalam)",
+       "lessonId": "bih-culture",
+       "status": "complete"
+      },
+      {
+       "id": "bih-polity",
+       "title": "Polity and administration of Bihar",
+       "lessonId": "bih-polity",
+       "status": "complete"
+      },
+      {
+       "id": "bih-schemes",
+       "title": "Bihar government schemes",
+       "lessonId": "bih-schemes",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "polity",
+   "name": "Indian Polity",
+   "icon": "⚖️",
+   "paper": "Prelims GS · Mains GS-2",
+   "units": [
+    {
+     "id": "pol-u1",
+     "name": "Constitution",
+     "chapters": [
+      {
+       "id": "pol-making",
+       "title": "Making of the Constitution and the Preamble",
+       "lessonId": "pol-making",
+       "status": "complete"
+      },
+      {
+       "id": "pol-fr",
+       "title": "Fundamental Rights",
+       "lessonId": "pol-fr",
+       "status": "complete"
+      },
+      {
+       "id": "pol-dpsp",
+       "title": "Directive Principles and Fundamental Duties",
+       "lessonId": "pol-dpsp",
+       "status": "complete"
+      },
+      {
+       "id": "pol-citizenship",
+       "title": "Citizenship and amending the Constitution",
+       "lessonId": "pol-citizenship",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "pol-u2",
+     "name": "Government",
+     "chapters": [
+      {
+       "id": "pol-parliament",
+       "title": "Parliament",
+       "lessonId": "pol-parliament",
+       "status": "complete"
+      },
+      {
+       "id": "pol-executive",
+       "title": "President, PM and Council of Ministers",
+       "lessonId": "pol-executive",
+       "status": "complete"
+      },
+      {
+       "id": "pol-judiciary",
+       "title": "Judiciary",
+       "lessonId": "pol-judiciary",
+       "status": "complete"
+      },
+      {
+       "id": "pol-state",
+       "title": "State government",
+       "lessonId": "pol-state",
+       "status": "complete"
+      },
+      {
+       "id": "pol-federalism",
+       "title": "Centre–State relations",
+       "lessonId": "pol-federalism",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "pol-u3",
+     "name": "Local bodies & institutions",
+     "chapters": [
+      {
+       "id": "pol-panchayat",
+       "title": "Panchayati Raj and municipalities",
+       "lessonId": "pol-panchayat",
+       "status": "complete"
+      },
+      {
+       "id": "pol-bodies",
+       "title": "Constitutional and statutory bodies",
+       "lessonId": "pol-bodies",
+       "status": "complete"
+      },
+      {
+       "id": "pol-governance",
+       "title": "Good governance, RTI and grievance redressal",
+       "lessonId": "pol-governance",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "geography",
+   "name": "Geography (India & World)",
+   "icon": "🗺️",
+   "paper": "Prelims GS · Mains GS-2",
+   "units": [
+    {
+     "id": "geo-u1",
+     "name": "Physical geography",
+     "chapters": [
+      {
+       "id": "geo-earth",
+       "title": "Earth, landforms and rocks",
+       "lessonId": "geo-earth",
+       "status": "complete"
+      },
+      {
+       "id": "geo-climate",
+       "title": "Atmosphere and climate",
+       "lessonId": "geo-climate",
+       "status": "complete"
+      },
+      {
+       "id": "geo-oceans",
+       "title": "Oceans",
+       "lessonId": "geo-oceans",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "geo-u2",
+     "name": "India",
+     "chapters": [
+      {
+       "id": "geo-india-physio",
+       "title": "Physiography of India",
+       "lessonId": "geo-india-physio",
+       "status": "complete"
+      },
+      {
+       "id": "geo-drainage",
+       "title": "Drainage of India",
+       "lessonId": "geo-drainage",
+       "status": "complete"
+      },
+      {
+       "id": "geo-monsoon",
+       "title": "Indian monsoon and climate",
+       "lessonId": "geo-monsoon",
+       "status": "complete"
+      },
+      {
+       "id": "geo-soils-veg",
+       "title": "Soils, vegetation and wildlife",
+       "lessonId": "geo-soils-veg",
+       "status": "complete"
+      },
+      {
+       "id": "geo-agri",
+       "title": "Agriculture",
+       "lessonId": "geo-agri",
+       "status": "complete"
+      },
+      {
+       "id": "geo-resources",
+       "title": "Minerals, energy and industries",
+       "lessonId": "geo-resources",
+       "status": "complete"
+      },
+      {
+       "id": "geo-population",
+       "title": "Population and settlement",
+       "lessonId": "geo-population",
+       "status": "complete"
+      },
+      {
+       "id": "geo-transport",
+       "title": "Transport and communication",
+       "lessonId": "geo-transport",
+       "status": "complete"
+      },
+      {
+       "id": "geo-disasters",
+       "title": "Natural hazards and disaster management",
+       "lessonId": "geo-disasters",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "economy",
+   "name": "Indian Economy",
+   "icon": "💹",
+   "paper": "Prelims GS · Mains GS-2",
+   "units": [
+    {
+     "id": "eco-u1",
+     "name": "Basics",
+     "chapters": [
+      {
+       "id": "eco-basics",
+       "title": "National income and sectors",
+       "lessonId": "eco-basics",
+       "status": "complete"
+      },
+      {
+       "id": "eco-money",
+       "title": "Money, banking and RBI",
+       "lessonId": "eco-money",
+       "status": "complete"
+      },
+      {
+       "id": "eco-inflation",
+       "title": "Inflation",
+       "lessonId": "eco-inflation",
+       "status": "complete"
+      },
+      {
+       "id": "eco-fiscal",
+       "title": "Budget, taxes and fiscal policy",
+       "lessonId": "eco-fiscal",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "eco-u2",
+     "name": "Development",
+     "chapters": [
+      {
+       "id": "eco-planning",
+       "title": "Planning and NITI Aayog",
+       "lessonId": "eco-planning",
+       "status": "complete"
+      },
+      {
+       "id": "eco-agri",
+       "title": "Agriculture and food security",
+       "lessonId": "eco-agri",
+       "status": "complete"
+      },
+      {
+       "id": "eco-reforms",
+       "title": "1991 reforms and industry",
+       "lessonId": "eco-reforms",
+       "status": "complete"
+      },
+      {
+       "id": "eco-poverty",
+       "title": "Poverty, unemployment and schemes",
+       "lessonId": "eco-poverty",
+       "status": "complete"
+      },
+      {
+       "id": "eco-external",
+       "title": "External sector",
+       "lessonId": "eco-external",
+       "status": "complete"
+      },
+      {
+       "id": "eco-hd-sdg",
+       "title": "Human development and the SDGs",
+       "lessonId": "eco-hd-sdg",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "science",
+   "name": "General Science & Technology",
+   "icon": "🔬",
+   "paper": "Prelims GS · Mains GS-2",
+   "units": [
+    {
+     "id": "sci-u1",
+     "name": "Core science",
+     "chapters": [
+      {
+       "id": "sci-physics",
+       "title": "Physics in daily life",
+       "lessonId": "sci-physics",
+       "status": "complete"
+      },
+      {
+       "id": "sci-chemistry",
+       "title": "Chemistry in daily life",
+       "lessonId": "sci-chemistry",
+       "status": "complete"
+      },
+      {
+       "id": "sci-biology",
+       "title": "Biology and human body",
+       "lessonId": "sci-biology",
+       "status": "complete"
+      },
+      {
+       "id": "sci-health",
+       "title": "Health and diseases",
+       "lessonId": "sci-health",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "sci-u2",
+     "name": "Technology & environment",
+     "chapters": [
+      {
+       "id": "sci-tech",
+       "title": "Space, defence, IT and biotechnology",
+       "lessonId": "sci-tech",
+       "status": "complete"
+      },
+      {
+       "id": "env-ecology",
+       "title": "Ecology, biodiversity and climate change",
+       "lessonId": "env-ecology",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "culture",
+   "name": "Art & Culture",
+   "icon": "🎨",
+   "paper": "Prelims GS · Mains GS-1",
+   "units": [
+    {
+     "id": "cul-u1",
+     "name": "Indian culture",
+     "chapters": [
+      {
+       "id": "cul-architecture",
+       "title": "Architecture",
+       "lessonId": "cul-architecture",
+       "status": "complete"
+      },
+      {
+       "id": "cul-painting",
+       "title": "Painting",
+       "lessonId": "cul-painting",
+       "status": "complete"
+      },
+      {
+       "id": "cul-performing",
+       "title": "Music, dance and theatre",
+       "lessonId": "cul-performing",
+       "status": "complete"
+      },
+      {
+       "id": "cul-literature",
+       "title": "Literature and philosophy",
+       "lessonId": "cul-literature",
+       "status": "complete"
+      }
+     ]
+    },
+    {
+     "id": "cul-u2",
+     "name": "Indian society",
+     "chapters": [
+      {
+       "id": "soc-society",
+       "title": "Indian society: caste, tribe, family, diversity",
+       "lessonId": "soc-society",
+       "status": "complete"
+      },
+      {
+       "id": "soc-change",
+       "title": "Social change and development",
+       "lessonId": "soc-change",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gma",
+   "name": "General Mental Ability",
+   "icon": "🧮",
+   "paper": "Prelims GS",
+   "units": [
+    {
+     "id": "gma-u1",
+     "name": "Reasoning & arithmetic",
+     "chapters": [
+      {
+       "id": "gma-reasoning",
+       "title": "Series, coding, relations, directions",
+       "lessonId": "gma-reasoning",
+       "status": "complete"
+      },
+      {
+       "id": "gma-arith",
+       "title": "Percentage, ratio, average, time & work",
+       "lessonId": "gma-arith",
+       "status": "complete"
+      },
+      {
+       "id": "gma-di",
+       "title": "Data interpretation and statistics",
+       "lessonId": "gma-di",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mains",
+   "name": "Mains: Essay & Hindi",
+   "icon": "✍️",
+   "paper": "Mains",
+   "units": [
+    {
+     "id": "mains-u1",
+     "name": "Writing",
+     "chapters": [
+      {
+       "id": "mains-answer",
+       "title": "Answer writing method",
+       "lessonId": "mains-answer",
+       "status": "complete"
+      },
+      {
+       "id": "mains-essay",
+       "title": "Essay paper",
+       "lessonId": "mains-essay",
+       "status": "complete"
+      },
+      {
+       "id": "mains-hindi",
+       "title": "General Hindi (qualifying)",
+       "lessonId": "mains-hindi",
+       "status": "complete"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

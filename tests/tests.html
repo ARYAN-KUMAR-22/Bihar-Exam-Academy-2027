@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine tests · Bihar Exam Academy 2027</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; color: #1d2327; background: #f7f6f2; }
+  h1 { font-size: 1.4rem; } table { border-collapse: collapse; width: 100%; background: #fff; }
+  td, th { border: 1px solid #ddd; padding: 5px 8px; text-align: left; vertical-align: top; font-size: 13.5px; }
+  .pass { color: #17734a; font-weight: 600; } .fail { color: #b3261e; font-weight: 700; } code { font-size: 12.5px; }
+  #sum { font-size: 1.1rem; margin: 10px 0 16px; }
+</style>
+</head>
+<body>
+<h1>Engine tests — known textbook answers</h1>
+<p>These tests check every calculation engine used by the virtual labs, the worked examples and the test scorer against answers from standard textbooks (Galvin, Silberschatz, Tanenbaum, Mano, Cormen) and hand calculations. They do not read or change your study progress.</p>
+<div id="sum">Running…</div>
+<table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
+<script src="../app/js/engines.js"></script>
+<script>
+(function () {
+  var E = BEA.E, rows = [], pass = 0, fail = 0;
+  function show(v) { return typeof v === 'string' ? v : JSON.stringify(v); }
+  function eq(group, name, got, exp) {
+    var ok = JSON.stringify(got) === JSON.stringify(exp);
+    if (ok) pass++; else fail++;
+    rows.push('<tr><td>' + group + '</td><td>' + name + '</td><td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</td><td><code>' + esc(show(exp)) + '</code></td><td><code>' + esc(show(got)) + '</code></td></tr>');
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function run(group, name, fn) { try { fn(); } catch (e) { fail++; rows.push('<tr><td>' + group + '</td><td>' + name + '</td><td class="fail">ERROR</td><td colspan="2"><code>' + esc(e.message) + '</code></td></tr>'); } }
+  var r2 = function (x) { return Math.round(x * 100) / 100; };
+  var sortS = function (a) { return a.slice().sort(); };
+  var F = E.parseFDs;
+  var fdSetEquiv = function (a, b) { // two FD sets are equivalent if each implies the other
+    var implies = function (X, Y) { return Y.every(function (f) { return f.r.split('').every(function (c) { return E.closure(f.l, X).closure.indexOf(c) >= 0; }); }); };
+    return implies(a, b) && implies(b, a);
+  };
+
+  /* ---------- Number systems ---------- */
+  run('Number systems', '(156)₁₀ → binary', function () { eq('Number systems', '(156)₁₀ → binary', E.convertBase('156', 10, 2).result, '10011100'); });
+  run('Number systems', '(10.625)₁₀ → binary', function () { eq('Number systems', '(10.625)₁₀ → binary', E.convertBase('10.625', 10, 2, 10).result, '1010.101'); });
+  run('Number systems', '(3AF)₁₆ → decimal', function () { eq('Number systems', '(3AF)₁₆ → decimal', E.convertBase('3AF', 16, 10).result, '943'); });
+  run('Number systems', '(745)₈ → hex', function () { eq('Number systems', '(745)₈ → hexadecimal', E.convertBase('745', 8, 16).result, '1E5'); });
+  run('Number systems', '0.1 is non-terminating in binary', function () { eq('Number systems', '(0.1)₁₀ in binary is not exact', E.convertBase('0.1', 10, 2, 8).exact, false); });
+  run('Number systems', '−5 in 8 bits', function () { var c = E.complements(-5, 8); eq('Number systems', '−5: 1’s / 2’s complement (8 bits)', [c.ones, c.twos], ['11111010', '11111011']); });
+  run('Number systems', '1011 + 0110', function () { var s = E.addBinary('1011', '0110'); eq('Number systems', '1011 + 0110 = 17', parseInt((s.carryOut && s.sum.length === 4 ? '1' : '') + s.sum, 2), 17); });
+
+  /* ---------- Boolean minimisation ---------- */
+  run('K-map', 'F(A,B,C) = Σm(1,3,5,7)', function () { var r = E.minimize(3, [1, 3, 5, 7]); eq('K-map', 'Σm(1,3,5,7) → one term', r.cover.length, 1); for (var m = 0; m < 8; m++) if (!!E.evalSop(r.sop, 3, m) !== ([1, 3, 5, 7].indexOf(m) >= 0)) throw new Error('SOP wrong at minterm ' + m); });
+  run('K-map', 'Σm(0,1,2,5,6,7,8,9,10,14)', function () {
+    var ms = [0, 1, 2, 5, 6, 7, 8, 9, 10, 14], r = E.minimize(4, ms), bad = [];
+    for (var m = 0; m < 16; m++) if (!!E.evalSop(r.sop, 4, m) !== (ms.indexOf(m) >= 0)) bad.push(m);
+    // B′C′ + CD′ + A′BD covers all ten minterms, so the minimum is 3 terms (checked by hand)
+    eq('K-map', 'Σm(0,1,2,5,6,7,8,9,10,14): equivalent SOP with 3 terms (B′C′ + CD′ + A′BD)', [bad, r.cover.length], [[], 3]);
+  });
+  run('K-map', 'With don’t-cares', function () {
+    var ms = [1, 3, 7, 11, 15], dc = [0, 2, 5], r = E.minimize(4, ms, dc), bad = [];
+    for (var m = 0; m < 16; m++) if (dc.indexOf(m) < 0 && !!E.evalSop(r.sop, 4, m) !== (ms.indexOf(m) >= 0)) bad.push(m);
+    eq('K-map', 'Σm(1,3,7,11,15) + d(0,2,5) → 2 terms (CD + A′B′)', [bad, r.cover.length], [[], 2]);
+  });
+
+  /* ---------- CPU scheduling (Galvin) ---------- */
+  var P3 = [{ id: 'P1', at: 0, bt: 24 }, { id: 'P2', at: 0, bt: 3 }, { id: 'P3', at: 0, bt: 3 }];
+  run('CPU scheduling', 'FCFS', function () { eq('CPU scheduling', 'FCFS (24,3,3): avg WT 17', r2(E.schedule(P3, 'FCFS').avgWT), 17); });
+  run('CPU scheduling', 'RR q=4', function () { eq('CPU scheduling', 'RR q = 4 (24,3,3): avg WT 5.67', r2(E.schedule(P3, 'RR', 4).avgWT), 5.67); });
+  run('CPU scheduling', 'SJF', function () { eq('CPU scheduling', 'SJF (6,8,7,3): avg WT 7', r2(E.schedule([{ id: 'P1', at: 0, bt: 6 }, { id: 'P2', at: 0, bt: 8 }, { id: 'P3', at: 0, bt: 7 }, { id: 'P4', at: 0, bt: 3 }], 'SJF').avgWT), 7); });
+  run('CPU scheduling', 'SRTF', function () { eq('CPU scheduling', 'SRTF (Galvin): avg WT 6.5', r2(E.schedule([{ id: 'P1', at: 0, bt: 8 }, { id: 'P2', at: 1, bt: 4 }, { id: 'P3', at: 2, bt: 9 }, { id: 'P4', at: 3, bt: 5 }], 'SRTF').avgWT), 6.5); });
+  run('CPU scheduling', 'Priority', function () { eq('CPU scheduling', 'Non-preemptive priority (Galvin, small number = high): avg WT 8.2', r2(E.schedule([{ id: 'P1', at: 0, bt: 10, pr: 3 }, { id: 'P2', at: 0, bt: 1, pr: 1 }, { id: 'P3', at: 0, bt: 2, pr: 4 }, { id: 'P4', at: 0, bt: 1, pr: 5 }, { id: 'P5', at: 0, bt: 5, pr: 2 }], 'PRI').avgWT), 8.2); });
+
+  /* ---------- Page replacement (Galvin) ---------- */
+  var refs = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1];
+  run('Paging', 'FIFO', function () { eq('Paging', 'FIFO, 3 frames: 15 faults', E.pageReplace(refs, 3, 'FIFO').faults, 15); });
+  run('Paging', 'LRU', function () { eq('Paging', 'LRU, 3 frames: 12 faults', E.pageReplace(refs, 3, 'LRU').faults, 12); });
+  run('Paging', 'OPT', function () { eq('Paging', 'Optimal, 3 frames: 9 faults', E.pageReplace(refs, 3, 'OPT').faults, 9); });
+  run('Paging', 'Belady', function () { var b = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]; eq('Paging', 'Belady’s anomaly: FIFO 3 frames 9, 4 frames 10', [E.pageReplace(b, 3, 'FIFO').faults, E.pageReplace(b, 4, 'FIFO').faults], [9, 10]); });
+
+  /* ---------- Banker's algorithm (Galvin) ---------- */
+  var alloc = [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]], max = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]], avail = [3, 3, 2];
+  run('Banker', 'Safe sequence', function () { var b = E.banker(alloc, max, avail); eq('Banker', 'Safe; sequence <P1, P3, P4, P0, P2>', [b.safe, b.sequence], [true, [1, 3, 4, 0, 2]]); });
+  run('Banker', 'Need matrix', function () { eq('Banker', 'Need of P0 = (7,4,3)', E.banker(alloc, max, avail).need[0], [7, 4, 3]); });
+  run('Banker', 'Request P1 (1,0,2)', function () { eq('Banker', 'Request (1,0,2) by P1 is granted', E.bankerRequest(alloc, max, avail, 1, [1, 0, 2]).granted, true); });
+  run('Banker', 'Request P4 (3,3,0)', function () { eq('Banker', 'Request (3,3,0) by P4 is refused (it would leave an unsafe state)', E.bankerRequest(alloc, max, avail, 4, [3, 3, 0]).granted, false); });
+
+  /* ---------- Disk scheduling (Galvin queue) ---------- */
+  var Q = [98, 183, 37, 122, 14, 124, 65, 67];
+  run('Disk', 'FCFS', function () { eq('Disk', 'FCFS head 53: 640 cylinders', E.disk(Q, 53, 'FCFS').total, 640); });
+  run('Disk', 'SSTF', function () { eq('Disk', 'SSTF head 53: 236 cylinders', E.disk(Q, 53, 'SSTF').total, 236); });
+  run('Disk', 'SCAN down', function () { eq('Disk', 'SCAN towards 0: 236 cylinders', E.disk(Q, 53, 'SCAN', { dir: 'down' }).total, 236); });
+  run('Disk', 'LOOK up', function () { eq('Disk', 'LOOK towards higher: 299 cylinders', E.disk(Q, 53, 'LOOK', { dir: 'up' }).total, 299); });
+  run('Disk', 'C-SCAN up', function () { eq('Disk', 'C-SCAN towards higher (jump counted, 0–199): 382', E.disk(Q, 53, 'CSCAN', { dir: 'up', size: 200 }).total, 382); });
+
+  /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
+  run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });
+  run('DBMS', 'Ex 5.2 closures', function () { var f = F('AB->C, BC->AD, D->E, CF->B'); eq('DBMS', 'Ex 5.2: (AB)⁺ = ABCDE, (CF)⁺ = ABCDEF', [E.closure('AB', f).closure, E.closure('CF', f).closure], ['ABCDE', 'ABCDEF']); });
+  run('DBMS', 'Ex 7.1', function () { var f = F('AB->C, C->D, D->E, E->F'); eq('DBMS', 'Ex 7.1: key AB; highest NF 2NF', [E.candidateKeys('ABCDEF', f).keys, E.normalForm('ABCDEF', f).nf], [['AB'], '2NF']); });
+  run('DBMS', 'Ex 7.2', function () { var f = F('A->B, BC->E, ED->A'); eq('DBMS', 'Ex 7.2: keys ACD, BCD, CDE; 3NF not BCNF', [sortS(E.candidateKeys('ABCDE', f).keys), E.normalForm('ABCDE', f).nf], [['ACD', 'BCD', 'CDE'], '3NF']); });
+  run('DBMS', 'Ex 7.3', function () { var f = F('A->B, B->C, C->D, D->A'); eq('DBMS', 'Ex 7.3: keys A, B, C, D; BCNF', [sortS(E.candidateKeys('ABCD', f).keys), E.normalForm('ABCD', f).nf], [['A', 'B', 'C', 'D'], 'BCNF']); });
+  run('DBMS', 'Ex 7.4', function () { var f = F('AB->C, C->D, D->B, D->E'), k = E.candidateKeys('ABCDE', f); eq('DBMS', 'Ex 7.4: keys AB, AC, AD; prime ABCD; non-prime E; 1NF', [sortS(k.keys), k.prime, k.nonPrime, E.normalForm('ABCDE', f).nf], [['AB', 'AC', 'AD'], 'ABCD', 'E', '1NF']); });
+  run('DBMS', 'Ex 7.5', function () { eq('DBMS', 'Ex 7.5: R(ABCD), A→B, B→C: key AD', E.candidateKeys('ABCD', F('A->B, B->C')).keys, ['AD']); });
+  run('DBMS', 'Ex 8.1 minimal cover', function () { var f = F('A->BC, B->C, A->B, AB->C'), c = E.minimalCover(f).cover; eq('DBMS', 'Minimal cover of {A→BC, B→C, A→B, AB→C} = {A→B, B→C}', [c.map(E.fdStr).sort(), fdSetEquiv(c, f)], [['A→B', 'B→C'], true]); });
+  run('DBMS', 'Minimal cover equivalence', function () {
+    // Several minimal covers exist here ({A→B, B→C, C→A} or {A→B, B→A, A→C, C→A}); check equivalence and that no FD is redundant
+    var f = F('A->BC, B->AC, C->AB'), c = E.minimalCover(f).cover;
+    var redundant = c.filter(function (g, i) { return fdSetEquiv(c.filter(function (_, j) { return j !== i; }), f); }).map(E.fdStr);
+    eq('DBMS', 'Cover of {A→BC, B→AC, C→AB}: equivalent, single-attribute right sides, no redundant FD', [fdSetEquiv(c, f), c.every(function (g) { return g.r.length === 1; }), redundant], [true, true, []]);
+  });
+  run('DBMS', 'Lossless join', function () { eq('DBMS', 'R(ABC) → AB, BC with B→C is lossless', E.losslessBinary('AB', 'BC', F('B->C')).lossless, true); });
+  run('DBMS', 'Lossy join', function () { eq('DBMS', 'R(ABC) → AB, AC with B→C is lossy', E.losslessBinary('AB', 'AC', F('B->C')).lossless, false); });
+  run('DBMS', 'Dependency preservation', function () { eq('DBMS', 'R(ABC), AB→C, C→B split into AC, BC loses AB→C', E.preserves(['AC', 'BC'], F('AB->C, C->B')).all, false); });
+  run('DBMS', 'BCNF decomposition', function () {
+    var f = F('A->B, BC->E, ED->A'), d = E.bcnfDecompose('ABCDE', f).relations.map(function (r) { return r.attrs || r; });
+    var attrs = d.map(function (r) { return typeof r === 'string' ? r : r.R || ''; });
+    var all = attrs.join('').split('').filter(function (c, i, a) { return a.indexOf(c) === i; }).sort().join('');
+    eq('DBMS', 'BCNF decomposition of Ex 7.2 keeps every attribute (≥ 2 relations)', [all, attrs.length >= 2], ['ABCDE', true]);
+  });
+
+  /* ---------- Networks ---------- */
+  run('Networks', 'Subnet /26', function () { var s = E.subnet('192.168.10.77', 26); eq('Networks', '192.168.10.77/26: network .64, broadcast .127, 62 hosts', [s.network, s.broadcast, s.hosts, s.first, s.last], ['192.168.10.64', '192.168.10.127', 62, '192.168.10.65', '192.168.10.126']); });
+  run('Networks', 'Borrow bits', function () { eq('Networks', '/24 into 5 subnets: borrow 3 → /27, 30 hosts each', E.subnetsFor(24, 5), { borrow: 3, newPrefix: 27, subnets: 8, hostsEach: 30 }); });
+  run('Networks', 'CRC small', function () { eq('Networks', 'CRC: data 1001, generator 1011 → remainder 110', E.crc('1001', '1011').remainder, '110'); });
+  run('Networks', 'CRC Tanenbaum', function () { eq('Networks', 'CRC: 1101011011 ÷ 10011 → remainder 1110 (Tanenbaum)', E.crc('1101011011', '10011').remainder, '1110'); });
+  run('Networks', 'CRC check', function () { eq('Networks', 'Receiver check of 11010110111110 passes', E.crcCheck('11010110111110', '10011').ok, true); });
+  run('Networks', 'Hamming encode', function () { eq('Networks', 'Hamming(7,4) even parity of 1011 = 0110011', E.hammingEncode('1011').code, '0110011'); });
+  run('Networks', 'Hamming decode', function () { var d = E.hammingDecode('0110111'); eq('Networks', 'Error in bit 5 of 0110111 is found and corrected', [d.errorAt, d.corrected, d.data], [5, '0110011', '1011']); });
+  run('Networks', 'Delays', function () { var d = E.delays({ L: 8000, R: 1e6, d: 2e6, s: 2e8 }); eq('Networks', 'L 8000 b, R 1 Mbps, d 2000 km: Tt 8 ms, Tp 10 ms, efficiency 1/(1+2a) = 0.2857', [d.transmission, d.propagation, Math.round(d.swEfficiency * 10000) / 10000], [0.008, 0.01, 0.2857]); });
+
+  /* ---------- Data structures and algorithms ---------- */
+  run('DSA', 'Bubble sort', function () { var s = E.sortTrace([5, 1, 4, 2, 8], 'bubble'); eq('DSA', 'Bubble sort of 5 1 4 2 8', s.sorted, [1, 2, 4, 5, 8]); });
+  run('DSA', 'Insertion sort', function () { eq('DSA', 'Insertion sort of 12 11 13 5 6', E.sortTrace([12, 11, 13, 5, 6], 'insertion').sorted, [5, 6, 11, 12, 13]); });
+  run('DSA', 'BST traversals', function () { var t = E.bst([50, 30, 70, 20, 40, 60, 80]); eq('DSA', 'BST pre/in/post order', [t.pre, t.in, t.post], [[50, 30, 20, 40, 70, 60, 80], [20, 30, 40, 50, 60, 70, 80], [20, 40, 30, 60, 80, 70, 50]]); });
+  run('DSA', 'AVL rotation', function () { var t = E.bst([10, 20, 30], true); eq('DSA', 'AVL insert 10, 20, 30 → root 20, height 2', [t.root.k, t.height], [20, 2]); });
+  var G = 'A-B 4\nA-C 2\nB-C 1\nB-D 5\nC-D 8\nC-E 10\nD-E 2';
+  run('DSA', 'Dijkstra', function () { var g = E.parseGraph(G), d = E.dijkstra(g, 'A').dist; eq('DSA', 'Dijkstra from A: B 3, C 2, D 8, E 10', [d.B, d.C, d.D, d.E], [3, 2, 8, 10]); });
+  run('DSA', 'Kruskal', function () { eq('DSA', 'Kruskal MST weight 10', E.kruskal(E.parseGraph(G)).total, 10); });
+  run('DSA', 'Prim', function () { eq('DSA', 'Prim MST weight 10', E.prim(E.parseGraph(G), 'A').total, 10); });
+  run('DSA', 'BFS', function () { eq('DSA', 'BFS from A visits all 5 vertices, A first', (function () { var o = E.bfs(E.parseGraph(G), 'A'); return [o[0], o.length]; })(), ['A', 5]); });
+  run('DSA', 'Infix → postfix', function () { eq('DSA', 'A + B * C → A B C * +', E.infixToPostfix('A + B * C').postfix, 'A B C * +'); });
+  run('DSA', 'Infix → postfix with brackets', function () { eq('DSA', '(A + B) * (C − D) → A B + C D − *', E.infixToPostfix('( A + B ) * ( C - D )').postfix, 'A B + C D - *'); });
+  run('DSA', 'Postfix evaluation', function () { eq('DSA', '2 3 4 * + = 14', E.evalPostfix('2 3 4 * +').value, 14); });
+
+  /* ---------- Computer architecture ---------- */
+  run('Architecture', 'Cache split', function () { var c = E.cacheSplit({ addrBits: 32, cacheBytes: 16384, blockBytes: 16, ways: 1 }); eq('Architecture', '16 KB direct-mapped, 16 B blocks, 32-bit address: tag 18, index 10, offset 4', [c.tag, c.index, c.offset], [18, 10, 4]); });
+  run('Architecture', '4-way set associative', function () { var c = E.cacheSplit({ addrBits: 32, cacheBytes: 16384, blockBytes: 16, ways: 4 }); eq('Architecture', 'Same cache, 4-way: tag 20, set index 8, offset 4', [c.tag, c.index, c.offset], [20, 8, 4]); });
+  run('Architecture', 'EMAT', function () { eq('Architecture', 'EMAT h 0.9, tc 10, tm 100: hierarchical 20 ns, simultaneous 19 ns', [r2(E.emat(0.9, 10, 100, 'hierarchical')), r2(E.emat(0.9, 10, 100, 'simultaneous'))], [20, 19]); });
+  run('Architecture', 'Pipeline', function () { var p = E.pipeline(4, 100, 10, 40); eq('Architecture', '4 stages, 100 tasks, 10 ns stage, 40 ns unpipelined: 1030 ns, speed-up 3.88', [p.pipelined, r2(p.speedup)], [1030, 3.88]); });
+  run('Architecture', 'CPU time', function () { var c = E.cpu({ ic: 2e9, cpi: 2, clockHz: 2e9 }); eq('Architecture', '2×10⁹ instructions, CPI 2, 2 GHz: 2 s, 1000 MIPS', [c.time, c.mips], [2, 1000]); });
+
+  /* ---------- Test scoring ---------- */
+  var qs = [{ answer: 0 }, { answer: 1 }, { answer: 2 }, { answer: 3 }], resp = [0, 2, null, 'E'];
+  run('Scoring', 'No negative', function () { eq('Scoring', 'No negative marking: 1 right → 1', E.scoreTest(qs, resp, { neg: 0 }).marks, 1); });
+  run('Scoring', '−1/3', function () { eq('Scoring', '−1/3 per wrong: 1 − 0.33 = 0.67', E.scoreTest(qs, resp, { neg: 1 / 3 }).marks, 0.67); });
+  run('Scoring', '72nd CCE', function () { var r = E.scoreTest(qs, resp, { neg: 1 / 3, blankNeg: 1 / 3, optionE: true }); eq('Scoring', '72nd rules: right +1, wrong −1/3, no bubble −1/3, E 0 → 0.33', [r.marks, r.correct, r.wrong, r.blank, r.optionE], [0.33, 1, 1, 1, 1]); });
+  run('Scoring', 'Sections', function () { var r = E.scoreTest([{ answer: 0, section: 'CS' }, { answer: 1, section: 'GS' }], [0, 0], { neg: 1 / 3 }); eq('Scoring', 'Section marks: CS 1, GS −0.33', [r.sections.CS.marks, r.sections.GS.marks], [1, -0.33]); });
+
+  document.getElementById('out').innerHTML = rows.join('');
+  document.getElementById('sum').innerHTML = '<strong class="' + (fail ? 'fail' : 'pass') + '">' + pass + ' passed, ' + fail + ' failed</strong> (' + new Date().toLocaleString() + ')';
+  document.title = (fail ? 'FAIL ' : 'PASS ') + pass + '/' + (pass + fail) + ' · Engine tests';
+  window.TEST_RESULT = { pass: pass, fail: fail };
+})();
+</script>
+</body>
+</html>

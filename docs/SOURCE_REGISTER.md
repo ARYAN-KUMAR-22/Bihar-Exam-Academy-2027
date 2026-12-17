@@ -1,0 +1,37 @@
+# Source register
+
+## 1. Local sources (read only)
+Byte-identical copies of every file below are kept in `sources/` (see `sources/README.md`), so this project no longer needs the original folders. The paths show where each file originally came from.
+
+| Source | Used for | How used |
+|---|---|---|
+| `D:\bpsc-saral\src\content\lessons\*.json` | 86 GS/Bihar/maths/Mains chapters | Imported unchanged by `scripts/import-legacy.ps1` |
+| `D:\bpsc-saral\src\content\pyq.json`, `mains-pyq.json` | 1,771 Prelims + 884 Mains BPSC questions | Imported unchanged |
+| `D:\bpsc-saral\src\content\pyq-chapters.json` | PYQ → chapter map | Imported; labelled "AI-mapped, not checked by a human" |
+| `D:\bpsc-saral\src\content\curriculum.json` | GS curriculum structure | Imported into `content/index/gs-index.js` |
+| `D:\bpsc-saral\src\content\ca-weekly\*.json` | 2 weekly current-affairs roundups | Imported, flagged unverified |
+| `D:\bpsc-saral\PROJECT_STATE.md` | 72nd CCE facts (from the advertisement PDF in the E:\BPSC library) and project rules | Facts copied to `content/index/exams.js` as "documented" |
+| `D:\stet-tre-cs-roadmap-2027\src\syl.txt` | STET/TRE syllabus outline | Imported as `content/index/stet-syllabus.js` |
+| `D:\stet-tre-cs-roadmap-2027\src\lessons_*.js`, `bank.js` | 318 quick-notes topics, ~1,590 + ~190 practice questions | Imported, labelled |
+| `D:\stet-tre-cs-roadmap-2027\src\pyq.js` | Subject-wise question counts in 5 real papers | Imported as `data/pyqs/stet-tre-tally.js` |
+| `D:\stet-tre-cs-roadmap-2027\src\data.js`, `README.md` | Reported exam facts | Cross-checked with web reports |
+
+## 2. Web sources checked on 17 Dec 2026 (reports, not official PDFs)
+| Topic | Sites | Result |
+|---|---|---|
+| STET 2025 pattern, pass marks | adda247, testbook, pw.live, careers360 | Consistent on 150 Q / 150 min / no negative; Part B split differs between sites (both versions recorded) |
+| TRE 4.0 | pw.live, careers360, adda247, prepp, testbook | Advertisement number (14/2026 vs 15/2026) and vacancies (32,388 vs 33,320) differ; pattern consistent; exam date not confirmed |
+| BPSC 72nd CCE | adda247, pw.live, careers360, studyiq, freepressjournal, testbook | Prelims postponed twice; new date not confirmed |
+
+Official sites to check before any decision: bsebstet.org, biharboardonline.bihar.gov.in, bpsc.bihar.gov.in.
+
+## 3. Sources behind the new benchmark chapters
+| Chapter | Sources |
+|---|---|
+| DBMS Normalization | Standard definitions as in Silberschatz–Korth–Sudarshan (*Database System Concepts*) and Elmasri–Navathe (*Fundamentals of Database Systems*); Codd (1970–71), Armstrong (1974), Fagin (1977, 1979) for history. All worked examples are original and re-computed by the engine tests. |
+| Fundamental Rights extension | Constitution of India, Part III (Articles 12–35) and Articles 358–359, 300A; NCERT *Indian Constitution at Work* Ch. 2; judgments named with year (Gopalan 1950, Golaknath 1967, Kesavananda 1973, Maneka Gandhi 1978, Hussainara Khatoon 1979, Khatri 1981, Minerva Mills 1980, Indra Sawhney 1992, Puttaswamy 2017). |
+| Bihar Rivers & Drainage | NCERT geography; Bihar government water-resources information; Ramsar list (Kanwar Lake 2020; Nagi and Nakti 2024). Figures marked "verify" in the text (e.g. the share of flood-prone area) must be re-checked against the latest official report. |
+
+## 4. Rules
+- Copyrighted books are cited, not copied. Explanations are written in original words.
+- A figure that could not be checked is marked "verify" or given with its status, never presented as certain.

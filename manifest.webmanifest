@@ -1,0 +1,10 @@
+{
+  "name": "Bihar Exam Academy 2027",
+  "short_name": "BEA 2027",
+  "description": "Offline study platform for Bihar STET Paper II CS, BPSC TRE 11-12 CS and BPSC CCE.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#0d5c63",
+  "icons": [{ "src": "app/assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

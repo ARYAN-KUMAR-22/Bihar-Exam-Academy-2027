@@ -1,0 +1,357 @@
+/* Virtual laboratories: user interfaces over the engines in engines.js. Every lab shows intermediate steps. */
+(function () {
+  'use strict';
+  var BEA = window.BEA, E = BEA.E, esc = BEA.esc, md = BEA.md;
+  var LABS = BEA.LABS = [];
+  function lab(o) { LABS.push(o); }
+  function nums(s) { return String(s).split(/[\s,]+/).filter(Boolean).map(function (x) { if (isNaN(+x)) throw new Error('"' + x + '" is not a number.'); return +x; }); }
+  function f2(x) { return Math.round(x * 100) / 100; }
+  function wire(el, run, samples) {
+    var out = el.querySelector('.out');
+    var go = function () { try { out.innerHTML = run(); BEA.runAfter(); } catch (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; } };
+    el.querySelector('form').addEventListener('submit', function (ev) { ev.preventDefault(); go(); });
+    BEA.$$('[data-sample]', el).forEach(function (b) { b.addEventListener('click', function () { var s = samples[+b.getAttribute('data-sample')]; Object.keys(s.v).forEach(function (k) { var inp = el.querySelector('[name=' + k + ']'); if (inp) inp.value = s.v[k]; }); go(); }); });
+    go();
+  }
+  function shell(form, samples, method) {
+    return '<div class="lab"><div class="card"><form>' + form + '<div class="row" style="margin-top:12px"><button class="btn">Calculate</button></div></form>' +
+      (samples && samples.length ? '<div style="margin-top:14px"><div class="small muted">Sample problems</div><div class="row" style="margin-top:6px">' + samples.map(function (s, i) { return '<button type="button" class="btn quiet sm" data-sample="' + i + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' : '') +
+      (method ? '<details style="margin-top:14px"><summary>Method</summary><div class="small">' + method + '</div></details>' : '') +
+      '</div><div class="card out" aria-live="polite"></div></div>';
+  }
+  function input(name, label, val, type) { return '<label class="f" for="lab-' + name + '">' + label + '</label><input id="lab-' + name + '" name="' + name + '" type="' + (type || 'text') + '" value="' + esc(val) + '" style="width:100%">'; }
+  function select(name, label, opts, val) { return '<label class="f" for="lab-' + name + '">' + label + '</label><select id="lab-' + name + '" name="' + name + '" style="width:100%">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+  function v(el, n) { return el.querySelector('[name=' + n + ']').value; }
+  function table(head, rows) { return '<div class="tbl-scroll"><table class="data"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
+
+  /* ---------- 1. Number system converter ---------- */
+  lab({ id: 'base', name: 'Number system converter', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Convert between bases 2–16 with fractions, showing every division and multiplication.',
+    render: function (el) {
+      var S = [{ name: '(156)₁₀ → binary', v: { num: '156', from: '10', to: '2' } }, { name: '(10.625)₁₀ → binary', v: { num: '10.625', from: '10', to: '2' } }, { name: '(3AF)₁₆ → decimal', v: { num: '3AF', from: '16', to: '10' } }, { name: '(0.1)₁₀ → binary (non-terminating)', v: { num: '0.1', from: '10', to: '2' } }, { name: '(745)₈ → hex', v: { num: '745', from: '8', to: '16' } }];
+      var bases = [['2', 'Binary (2)'], ['8', 'Octal (8)'], ['10', 'Decimal (10)'], ['16', 'Hexadecimal (16)'], ['3', 'Base 3'], ['5', 'Base 5']];
+      el.innerHTML = shell(input('num', 'Number', '156') + select('from', 'From base', bases, '10') + select('to', 'To base', bases, '2'), S,
+        'Any base → decimal: multiply each digit by base^position and add. Decimal → base b: integer part by repeated division by b (remainders read bottom-up); fraction by repeated multiplication by b (integer parts read top-down). Binary ↔ octal/hex: group 3 or 4 bits from the binary point.');
+      wire(el, function () {
+        var from = +v(el, 'from'), to = +v(el, 'to'), r = E.convertBase(v(el, 'num'), from, to, 10);
+        var extra = '';
+        if (to === 8 || to === 16) { var b = E.convertBase(v(el, 'num'), from, 2, 0).result.split('.')[0]; extra = '<p class="small"><strong>Grouping shortcut:</strong> binary ' + b + ' → groups of ' + (to === 8 ? 3 : 4) + ': ' + E.groupBits(b, to === 8 ? 3 : 4).join(' ') + '</p>'; }
+        return '<h3>Result</h3><p style="font-size:1.3em"><code>(' + esc(v(el, 'num').toUpperCase()) + ')<sub>' + from + '</sub> = (' + r.result + ')<sub>' + to + '</sub></code></p>' + (r.exact ? '' : '<p class="callout limit">This fraction does not terminate in base ' + to + '; the answer is truncated.</p>') +
+          '<h3>Steps</h3>' + r.steps.map(function (s) { return '<div class="trace">' + md(s) + '</div>'; }).join('<br>') + extra;
+      }, S);
+    } });
+
+  /* ---------- 2. Binary arithmetic & complements ---------- */
+  lab({ id: 'complement', name: 'Binary arithmetic & complements', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Sign-magnitude, 1’s and 2’s complement for n bits, ranges, and binary addition with carries.',
+    render: function (el) {
+      var S = [{ name: '−18 in 8 bits', v: { val: '-18', bits: '8', a: '1011', b: '0110' } }, { name: '−128 in 8 bits', v: { val: '-128', bits: '8', a: '1111', b: '0001' } }, { name: '+45 in 8 bits', v: { val: '45', bits: '8', a: '101101', b: '11011' } }];
+      el.innerHTML = shell(input('val', 'Decimal integer', '-18') + input('bits', 'Number of bits', '8', 'number') + '<hr>' + input('a', 'Binary A (for addition)', '1011') + input('b', 'Binary B', '0110'), S,
+        '2’s complement of −x = invert the bits of +x and add 1 (or: copy bits from the right up to and including the first 1, then invert the rest). n-bit 2’s complement range: −2^(n−1) to 2^(n−1)−1.');
+      wire(el, function () {
+        var bits = +v(el, 'bits'); if (!(bits >= 2 && bits <= 32)) throw new Error('Bits must be 2–32.');
+        var c = E.complements(+v(el, 'val'), bits), s = E.addBinary(v(el, 'a'), v(el, 'b'));
+        return '<h3>Representations of ' + esc(v(el, 'val')) + ' in ' + bits + ' bits</h3>' + table(['Form', 'Bits', 'Range for ' + bits + ' bits'], [
+          ['Magnitude |x|', c.magnitude, '—'], ['Sign-magnitude', c.signMagnitude || '<span class="err">not representable</span>', c.ranges.signMagnitude.join(' to ')],
+          ['1’s complement', c.ones || '<span class="err">not representable</span>', c.ranges.ones.join(' to ')], ['2’s complement', c.twos, c.ranges.twos.join(' to ')], ['Unsigned', '—', c.ranges.unsigned.join(' to ')]]) +
+          (+v(el, 'val') < 0 ? '<p class="small">2’s complement steps: +' + Math.abs(+v(el, 'val')) + ' = ' + c.magnitude + ' → invert → ' + c.magnitude.split('').map(function (b) { return b === '0' ? 1 : 0; }).join('') + ' → add 1 → ' + c.twos + '</p>' : '') +
+          '<h3>Binary addition</h3><div class="trace">  carry ' + s.carries + '\n    ' + v(el, 'a').padStart(s.sum.length) + '\n  + ' + v(el, 'b').padStart(s.sum.length) + '\n  ' + '-'.repeat(s.sum.length + 2) + '\n    ' + s.sum + (s.carryOut ? '\n(final carry 1 — in fixed-width arithmetic this is the carry-out)' : '') + '</div>';
+      }, S);
+    } });
+
+  /* ---------- 3. K-map / Boolean minimiser ---------- */
+  lab({ id: 'kmap', name: 'K-map & Boolean minimiser', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Minimal SOP from minterms and don’t-cares (2–4 variables) with prime implicants and the K-map grid.',
+    render: function (el) {
+      var S = [{ name: 'Σm(0,1,2,5,6,7)', v: { nv: '3', m: '0,1,2,5,6,7', d: '' } }, { name: 'Σm(1,3,7,11,15)+d(0,2,5)', v: { nv: '4', m: '1,3,7,11,15', d: '0,2,5' } }, { name: 'Σm(0,2,8,10) corners', v: { nv: '4', m: '0,2,8,10', d: '' } }, { name: 'Σm(4,5,6,7,12,13,14,15)', v: { nv: '4', m: '4,5,6,7,12,13,14,15', d: '' } }];
+      el.innerHTML = shell(select('nv', 'Variables', [['2', '2 (A, B)'], ['3', '3 (A, B, C)'], ['4', '4 (A, B, C, D)']], '4') + input('m', 'Minterms (comma separated)', '1,3,7,11,15') + input('d', 'Don’t-cares (optional)', '0,2,5'), S,
+        'Group 1s (and useful X) in rectangles of 1, 2, 4, 8 cells, as large as possible, wrapping around edges. Every group is a prime implicant; a PI that alone covers some 1 is essential. Take all essential PIs, then the fewest extra PIs to cover the remaining 1s. This lab uses the Quine–McCluskey method, which gives the same result as a correct K-map.');
+      wire(el, function () {
+        var nv = +v(el, 'nv'), m = v(el, 'm') ? nums(v(el, 'm')) : [], d = v(el, 'd') ? nums(v(el, 'd')) : [];
+        var r = E.minimize(nv, m, d);
+        var rb = nv === 2 ? 1 : 2, cb = nv - rb, rows = rb === 1 ? [0, 1] : [0, 1, 3, 2], cols = cb === 1 ? [0, 1] : [0, 1, 3, 2];
+        var V = 'ABCD', rl = V.slice(0, rb), cl = V.slice(rb, nv);
+        var bin = function (x, n) { var s = x.toString(2); while (s.length < n) s = '0' + s; return s; };
+        var grid = '<table class="kmap"><tr><th>' + rl + '\\' + cl + '</th>' + cols.map(function (c) { return '<th>' + bin(c, cb) + '</th>'; }).join('') + '</tr>' + rows.map(function (rr) {
+          return '<tr><th>' + bin(rr, rb) + '</th>' + cols.map(function (c) { var mt = (rr << cb) | c; var on = m.indexOf(mt) >= 0, x = d.indexOf(mt) >= 0; return '<td class="' + (on ? 'on' : x ? 'x' : '') + '">' + (on ? 1 : x ? 'X' : 0) + '<sub class="muted">' + mt + '</sub></td>'; }).join('') + '</tr>';
+        }).join('') + '</table>';
+        return '<h3>Minimal SOP</h3><p style="font-size:1.3em"><code>F = ' + esc(r.sop) + '</code></p><h3>K-map (Gray-code order)</h3>' + grid +
+          '<h3>Prime implicants</h3>' + table(['Pattern', 'Term', 'Covers', 'Essential?', 'Used?'], r.pis.map(function (p) { return [p.t, esc(p.term), p.ms.join(', '), r.essential.indexOf(p) >= 0 ? 'Yes' : 'No', r.cover.indexOf(p) >= 0 ? '✓' : '']; })) +
+          '<p class="small muted">Pattern: 1 = variable true, 0 = complemented, – = eliminated (the variable changes inside the group).</p>';
+      }, S);
+    } });
+
+  /* ---------- 4. CPU scheduling ---------- */
+  lab({ id: 'cpu', name: 'CPU scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SJF, SRTF, priority and Round Robin with Gantt chart, CT, TAT, WT and RT.',
+    render: function (el) {
+      var S = [{ name: 'FCFS classic (convoy)', v: { algo: 'FCFS', procs: 'P1 0 24\nP2 0 3\nP3 0 3', q: '2' } }, { name: 'SRTF with arrivals', v: { algo: 'SRTF', procs: 'P1 0 8\nP2 1 4\nP3 2 9\nP4 3 5', q: '2' } }, { name: 'RR q=2', v: { algo: 'RR', procs: 'P1 0 5\nP2 1 3\nP3 2 1\nP4 3 2\nP5 4 3', q: '2' } }, { name: 'Priority (non-pre-emptive)', v: { algo: 'PRI', procs: 'P1 0 10 3\nP2 0 1 1\nP3 0 2 4\nP4 0 1 5\nP5 0 5 2', q: '2' } }];
+      el.innerHTML = shell(select('algo', 'Algorithm', [['FCFS', 'FCFS'], ['SJF', 'SJF (non-pre-emptive)'], ['SRTF', 'SRTF (pre-emptive SJF)'], ['PRI', 'Priority (non-pre-emptive)'], ['PPRI', 'Priority (pre-emptive)'], ['RR', 'Round Robin']], 'SRTF') +
+        '<label class="f" for="lab-procs">Processes: one per line — name arrival burst [priority]</label><textarea id="lab-procs" name="procs" rows="6">P1 0 8\nP2 1 4\nP3 2 9\nP4 3 5</textarea>' + input('q', 'Time quantum (RR)', '2', 'number'), S,
+        'CT = completion time; TAT = CT − AT; WT = TAT − BT; RT = first start − AT. Ties are broken by arrival time, then by input order. Lower priority number = higher priority. In Round Robin, a process that arrives during a time slice joins the ready queue <em>before</em> the pre-empted process (the usual textbook convention; some books differ — check the question).');
+      wire(el, function () {
+        var procs = v(el, 'procs').trim().split(/\n+/).map(function (l, i) { var p = l.trim().split(/\s+/); if (p.length < 3) throw new Error('Line ' + (i + 1) + ': write name arrival burst.'); return { id: p[0], at: +p[1], bt: +p[2], pr: +(p[3] || 0) }; });
+        var algo = v(el, 'algo'), r = E.schedule(procs, algo, +v(el, 'q')), tot = r.makespan;
+        var g = '<div class="gantt">' + r.gantt.map(function (s, i) { return '<div class="' + (s.id ? '' : 'idle') + '" style="flex:' + (s.e - s.s) + '">' + (s.id || 'idle') + (i === 0 ? '<span>' + s.s + '</span>' : '') + '<em>' + s.e + '</em></div>'; }).join('') + '</div>';
+        return '<h3>Gantt chart</h3>' + g + table(['Process', 'AT', 'BT'].concat(algo.indexOf('PRI') >= 0 ? ['Priority'] : []).concat(['CT', 'TAT = CT−AT', 'WT = TAT−BT', 'RT']), r.rows.map(function (x) { return [x.id, x.at, x.bt].concat(algo.indexOf('PRI') >= 0 ? [x.pr] : []).concat([x.ct, x.tat, x.wt, x.rt]); })) +
+          '<p><strong>Average TAT</strong> = ' + f2(r.avgTAT) + ' · <strong>Average WT</strong> = ' + f2(r.avgWT) + ' · <strong>Average RT</strong> = ' + f2(r.avgRT) + '</p><p class="small">Schedule length ' + tot + ' · CPU utilisation ' + Math.round(r.utilisation * 100) + '% · throughput ' + f2(r.throughput) + ' processes per time unit</p>';
+      }, S);
+    } });
+
+  /* ---------- 5. Page replacement ---------- */
+  lab({ id: 'paging', name: 'Page replacement simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FIFO, LRU and Optimal with frame-by-frame table, hits and page faults. Shows Belady’s anomaly.',
+    render: function (el) {
+      var S = [{ name: 'Galvin string, 3 frames', v: { refs: '7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1', fr: '3', algo: 'LRU' } }, { name: 'Belady: FIFO 3 frames', v: { refs: '1 2 3 4 1 2 5 1 2 3 4 5', fr: '3', algo: 'FIFO' } }, { name: 'Belady: FIFO 4 frames', v: { refs: '1 2 3 4 1 2 5 1 2 3 4 5', fr: '4', algo: 'FIFO' } }];
+      el.innerHTML = shell(input('refs', 'Reference string (spaces or commas)', '7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1') + input('fr', 'Frames', '3', 'number') + select('algo', 'Algorithm', [['FIFO', 'FIFO'], ['LRU', 'LRU'], ['OPT', 'Optimal (OPT)']], 'LRU'), S,
+        'FIFO replaces the page loaded earliest. LRU replaces the page whose last use is furthest in the past. OPT replaces the page whose next use is furthest in the future (ties among pages never used again: the earliest loaded). Compare all three below.');
+      wire(el, function () {
+        var refs = nums(v(el, 'refs')), fr = +v(el, 'fr'), r = E.pageReplace(refs, fr, v(el, 'algo'));
+        var head = '<tr><th>Ref</th>' + r.steps.map(function (s) { return '<th>' + s.ref + '</th>'; }).join('') + '</tr>';
+        var body = ''; for (var i = 0; i < fr; i++) body += '<tr><th>F' + (i + 1) + '</th>' + r.steps.map(function (s) { return '<td>' + (s.frames[i] === undefined ? '' : s.frames[i]) + '</td>'; }).join('') + '</tr>';
+        body += '<tr><th></th>' + r.steps.map(function (s) { return '<td class="' + (s.hit ? 'cell-hit' : 'cell-miss') + '">' + (s.hit ? 'H' : 'F') + '</td>'; }).join('') + '</tr>';
+        var cmp = ['FIFO', 'LRU', 'OPT'].map(function (a) { return [a, E.pageReplace(refs, fr, a).faults]; });
+        return '<h3>' + v(el, 'algo') + ' with ' + fr + ' frames</h3><div class="tbl-scroll"><table>' + head + body + '</table></div><p><strong>Page faults = ' + r.faults + '</strong>, hits = ' + r.hits + ', hit ratio = ' + r.hits + '/' + refs.length + ' = ' + f2(r.hitRatio * 100) + '%</p>' +
+          '<h3>All algorithms on this string</h3>' + table(['Algorithm', 'Faults'], cmp);
+      }, S);
+    } });
+
+  /* ---------- 6. Banker's algorithm ---------- */
+  lab({ id: 'banker', name: 'Banker’s algorithm', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'Need matrix, safety check with the work vector at each step, and resource-request check.',
+    render: function (el) {
+      var S = [{ name: 'Galvin 5×3 (safe)', v: { alloc: '0 1 0\n2 0 0\n3 0 2\n2 1 1\n0 0 2', max: '7 5 3\n3 2 2\n9 0 2\n2 2 2\n4 3 3', avail: '3 3 2', req: '1: 1 0 2' } }, { name: 'Unsafe state', v: { alloc: '0 1 0\n2 0 0\n3 0 2', max: '7 5 3\n3 2 2\n9 0 2', avail: '1 1 0', req: '' } }];
+      el.innerHTML = shell('<label class="f">Allocation (one process per line)</label><textarea name="alloc" rows="5">0 1 0\n2 0 0\n3 0 2\n2 1 1\n0 0 2</textarea><label class="f">Max</label><textarea name="max" rows="5">7 5 3\n3 2 2\n9 0 2\n2 2 2\n4 3 3</textarea>' + input('avail', 'Available', '3 3 2') + input('req', 'Optional request "process: amounts" (e.g. 1: 1 0 2)', '1: 1 0 2'), S,
+        'Need = Max − Allocation. Work = Available. Repeatedly find an unfinished process with Need ≤ Work; pretend it finishes and releases its allocation (Work += Allocation). If all finish, the state is safe and the order is a safe sequence. This lab scans P0, P1, … in order each round, so it finds the sequence most textbooks show; other safe sequences may also exist.');
+      wire(el, function () {
+        var mat = function (s) { return s.trim().split(/\n+/).map(nums); };
+        var alloc = mat(v(el, 'alloc')), max = mat(v(el, 'max')), avail = nums(v(el, 'avail'));
+        if (alloc.length !== max.length) throw new Error('Allocation and Max must have the same number of rows.');
+        var r = E.banker(alloc, max, avail);
+        var out = '<h3>Need = Max − Allocation</h3>' + table(['Process', 'Allocation', 'Max', 'Need'], alloc.map(function (a, i) { return ['P' + i, a.join(' '), max[i].join(' '), r.need[i].join(' ')]; })) +
+          '<h3>Safety algorithm</h3><ol class="lab-steps">' + r.steps.map(function (s) { return '<li>P' + s.p + ': Need ' + s.need.join(' ') + (s.ok ? ' ≤ ' : ' ≰ ') + 'Work ' + s.work.join(' ') + (s.ok ? ' → runs, Work = ' + s.workAfter.join(' ') : ' → wait') + '</li>'; }).join('') + '</ol>' +
+          '<p style="font-size:1.1em"><strong>' + (r.safe ? 'SAFE. Safe sequence: &lt;' + r.sequence.map(function (i) { return 'P' + i; }).join(', ') + '&gt;' : 'UNSAFE: no order lets every process finish (processes left: ' + alloc.map(function (x, i) { return i; }).filter(function (i) { return r.sequence.indexOf(i) < 0; }).map(function (i) { return 'P' + i; }).join(', ') + ')') + '</strong></p>';
+        var rq = v(el, 'req').trim();
+        if (rq) { var p = rq.split(':'); if (p.length !== 2) throw new Error('Write the request like 1: 1 0 2'); var res = E.bankerRequest(alloc, max, avail, +p[0], nums(p[1])); out += '<h3>Request by P' + (+p[0]) + ' = (' + nums(p[1]).join(', ') + ')</h3><p>' + (res.granted ? '✓ ' : '✗ ') + esc(res.reason) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 7. Disk scheduling ---------- */
+  lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
+    render: function (el) {
+      var S = [{ name: 'Galvin queue, head 53', v: { reqs: '98 183 37 122 14 124 65 67', head: '53', size: '200', algo: 'SSTF', dir: 'up' } }, { name: 'Same queue, SCAN ↑', v: { reqs: '98 183 37 122 14 124 65 67', head: '53', size: '200', algo: 'SCAN', dir: 'up' } }];
+      el.innerHTML = shell(input('reqs', 'Request queue', '98 183 37 122 14 124 65 67') + input('head', 'Initial head position', '53', 'number') + input('size', 'Number of cylinders (0 … n−1)', '200', 'number') +
+        select('algo', 'Algorithm', [['FCFS', 'FCFS'], ['SSTF', 'SSTF'], ['SCAN', 'SCAN (elevator)'], ['CSCAN', 'C-SCAN'], ['LOOK', 'LOOK'], ['CLOOK', 'C-LOOK']], 'SSTF') + select('dir', 'Initial direction', [['up', 'Towards higher cylinders'], ['down', 'Towards lower cylinders']], 'up') +
+        '<label class="f"><input type="checkbox" name="jump" checked> Count the return jump of C-SCAN / C-LOOK in total movement</label>', S,
+        'Total head movement = sum of |next − current| over the service order. SCAN goes to the last cylinder before reversing; LOOK reverses at the last request. C-SCAN/C-LOOK return to the other end without serving; whether that return jump is counted differs between textbooks — the exam question usually says. Both totals are shown.');
+      wire(el, function () {
+        var r = E.disk(nums(v(el, 'reqs')), +v(el, 'head'), v(el, 'algo'), { size: +v(el, 'size'), dir: v(el, 'dir'), countJump: el.querySelector('[name=jump]').checked });
+        return '<h3>Service order</h3><p>' + r.path.join(' → ') + '</p>' + table(['Move', 'Distance'], r.moves.map(function (m) { return [m.from + ' → ' + m.to + (m.jump ? ' (return jump)' : ''), m.d]; })) +
+          '<p style="font-size:1.1em"><strong>Total head movement = ' + r.total + ' cylinders</strong>' + (r.jumpDistance ? ' (without the return jump: ' + (el.querySelector('[name=jump]').checked ? r.total - r.jumpDistance : r.total) + '; with it: ' + (el.querySelector('[name=jump]').checked ? r.total : r.total + r.jumpDistance) + ')' : '') + '</p>';
+      }, S);
+    } });
+
+  /* ---------- 8. Attribute closure / candidate keys / normal form ---------- */
+  lab({ id: 'fd', name: 'Closure, candidate key & normal-form lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Attribute closure, all candidate keys, prime attributes, minimal cover, highest normal form and BCNF decomposition — every step shown.',
+    render: function (el, query) {
+      var S = [{ name: 'R(ABCDEF) classic', v: { R: 'ABCDEF', fds: 'AB->C, C->D, D->E, E->F', x: 'AB' } }, { name: 'Many keys: R(ABCD)', v: { R: 'ABCD', fds: 'A->B, B->C, C->D, D->A', x: 'A' } }, { name: 'Two keys: R(ABCDE)', v: { R: 'ABCDE', fds: 'AB->C, C->D, D->B, D->E', x: 'AD' } }, { name: '3NF not BCNF', v: { R: 'ABC', fds: 'AB->C, C->B', x: 'C' } }, { name: 'Student-course (2NF violation)', v: { R: 'SCNGT', fds: 'S->N, C->T, SC->G', x: 'SC' } }];
+      var pre = query && query.preset && S.filter(function (s) { return s.name === query.preset; })[0];
+      el.innerHTML = shell(input('R', 'Relation attributes (single letters)', pre ? pre.v.R : 'ABCDEF') + '<label class="f" for="lab-fds">Functional dependencies</label><textarea id="lab-fds" name="fds" rows="3">' + esc(pre ? pre.v.fds : 'AB->C, C->D, D->E, E->F') + '</textarea>' + input('x', 'Find the closure of', pre ? pre.v.x : 'AB'), S,
+        'Closure X⁺: start with X; whenever the left side of an FD is inside X⁺, add its right side; stop when nothing changes. Candidate keys: attributes that never appear on a right side must be in every key; attributes that appear only on right sides are in no key; try the remaining attributes in increasing size and keep only minimal sets whose closure is all of R.');
+      wire(el, function () {
+        var R = v(el, 'R').replace(/[^A-Z]/g, ''), fds = E.parseFDs(v(el, 'fds'));
+        if (!R) throw new Error('Enter the attributes of R, e.g. ABCDE.');
+        fds.forEach(function (f) { (f.l + f.r).split('').forEach(function (a) { if (R.indexOf(a) < 0) throw new Error('Attribute ' + a + ' in an FD is not in R.'); }); });
+        var X = v(el, 'x').replace(/[^A-Z]/g, ''), cl = E.closure(X, fds), ck = E.candidateKeys(R, fds), nf = E.normalForm(R, fds), mc = E.minimalCover(fds), bc = E.bcnfDecompose(R, fds);
+        return '<h3>1 · Closure of ' + esc(X) + '</h3><ol class="lab-steps">' + cl.steps.map(function (s) { return '<li>' + esc(s.note) + '</li>'; }).join('') + '</ol><p><strong>' + esc(X) + '⁺ = {' + cl.closure + '}</strong> → ' + (cl.closure.length === R.length ? esc(X) + ' is a superkey.' : 'not a superkey (missing ' + R.split('').filter(function (a) { return cl.closure.indexOf(a) < 0; }).join('') + ').') + '</p>' +
+          '<h3>2 · Candidate keys</h3><ul><li>Never on a right side (must be in every key): <strong>' + (ck.must || '—') + '</strong></li><li>Only on right sides (in no key): <strong>' + (ck.never || '—') + '</strong></li><li>To be tested: <strong>' + (ck.middle || '—') + '</strong></li></ul>' +
+          table(['Tried', 'Closure', 'Key?'], ck.tried.map(function (t) { return [t.set, '{' + t.closure + '}', t.key ? '<strong>yes</strong>' : 'no']; })) +
+          '<p><strong>Candidate keys: ' + ck.keys.join(', ') + '</strong> · Prime attributes: ' + (ck.prime || '—') + ' · Non-prime: ' + (ck.nonPrime || '—') + '</p><p class="small muted">Supersets of a key found earlier are skipped because they cannot be minimal.</p>' +
+          '<h3>3 · Highest normal form: ' + nf.nf + '</h3>' + ['2NF', '3NF', 'BCNF'].map(function (k) { return '<p class="small"><strong>' + k + ' violations:</strong> ' + (nf.violations[k].length ? nf.violations[k].map(esc).join('; ') : 'none') + '</p>'; }).join('') +
+          '<h3>4 · Minimal (canonical) cover</h3><ol class="lab-steps">' + mc.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+          '<h3>5 · BCNF decomposition</h3><ol class="lab-steps">' + bc.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><p>Result: ' + bc.relations.map(function (r) { return 'R(' + r + ')'; }).join(', ') + ' — lossless; dependency preserving: ' + (E.preserves(bc.relations, fds).all ? 'yes' : '<strong>no</strong>') + '</p>';
+      }, S);
+    } });
+
+  /* ---------- 9. Lossless join & dependency preservation ---------- */
+  lab({ id: 'decomp', name: 'Decomposition checker', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Is a decomposition lossless? Is it dependency preserving?',
+    render: function (el) {
+      var S = [{ name: 'Lossless & preserving', v: { fds: 'A->B, B->C', parts: 'AB, BC' } }, { name: 'Lossy', v: { fds: 'A->B, C->D', parts: 'AB, CD' } }, { name: 'Lossless, not preserving', v: { fds: 'AB->C, C->B', parts: 'AC, BC' } }];
+      el.innerHTML = shell('<label class="f">Functional dependencies</label><textarea name="fds" rows="2">A->B, B->C</textarea>' + input('parts', 'Decomposition (comma separated, two relations for the lossless test)', 'AB, BC'), S,
+        'Binary lossless-join test: R1 ⋈ R2 is lossless if (R1 ∩ R2) → R1 or (R1 ∩ R2) → R2, i.e. the common attributes are a key of one side. Dependency preservation: each FD must be derivable from FDs that lie inside single relations (tested with the restricted-closure algorithm).');
+      wire(el, function () {
+        var fds = E.parseFDs(v(el, 'fds')), parts = v(el, 'parts').split(/[,;]+/).map(function (s) { return s.replace(/[^A-Z]/g, ''); }).filter(Boolean);
+        if (parts.length < 2) throw new Error('Give at least two relations.');
+        var out = '';
+        if (parts.length === 2) { var l = E.losslessBinary(parts[0], parts[1], fds); out += '<h3>Lossless join?</h3><p>R1 ∩ R2 = {' + (l.common || '∅') + '}. ' + esc(l.reason) + '</p><p><strong>' + (l.lossless ? 'Lossless' : 'Lossy') + '</strong></p>'; }
+        else out += '<p class="small muted">Lossless test here handles two relations; for more, decompose one pair at a time.</p>';
+        var p = E.preserves(parts, fds);
+        return out + '<h3>Dependency preserving?</h3>' + table(['FD', 'Derived from the parts?'], p.detail.map(function (d) { return [d.fd, d.preserved ? 'yes' : '<strong>no</strong>']; })) + '<p><strong>' + (p.all ? 'Dependency preserving' : 'Not dependency preserving') + '</strong></p>';
+      }, S);
+    } });
+
+  /* ---------- 10. Subnetting ---------- */
+  lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
+    render: function (el) {
+      var S = [{ name: '192.168.10.77/26', v: { ip: '192.168.10.77', p: '26', need: '4' } }, { name: '10.45.200.9/13', v: { ip: '10.45.200.9', p: '13', need: '8' } }, { name: '172.16.5.130/30', v: { ip: '172.16.5.130', p: '30', need: '2' } }];
+      el.innerHTML = shell(input('ip', 'IPv4 address', '192.168.10.77') + input('p', 'Prefix length (/n)', '26', 'number') + input('need', 'Optional: subnets needed from this block', '4', 'number'), S,
+        'Mask = n ones followed by (32 − n) zeros. Network address = IP AND mask (host bits set to 0). Broadcast = host bits set to 1. Usable hosts = 2^(32−n) − 2 (for /31 and /32 the rules differ). Block size in the interesting octet = 256 − mask octet.');
+      wire(el, function () {
+        var r = E.subnet(v(el, 'ip'), v(el, 'p')), need = +v(el, 'need'), out = '';
+        out += table(['Item', 'Value'], [['Address (binary)', '<code>' + r.binIP + '</code>'], ['Mask /' + v(el, 'p') + ' (binary)', '<code>' + r.binMask + '</code>'], ['Subnet mask', r.mask], ['Wildcard', r.wildcard], ['Network address', '<strong>' + r.network + '</strong>'], ['Broadcast address', '<strong>' + r.broadcast + '</strong>'], ['Usable host range', r.first + ' – ' + r.last], ['Addresses in block', r.size], ['Usable hosts', r.hosts], ['Historical class', r.cls], ['Private (RFC 1918)?', r.private ? 'yes' : 'no']]);
+        if (need > 1) { var s = E.subnetsFor(+v(el, 'p'), need); out += '<h3>Dividing into ' + need + ' subnets</h3><p>Borrow ' + s.borrow + ' bits (2^' + s.borrow + ' = ' + s.subnets + ' ≥ ' + need + ') → new prefix /' + s.newPrefix + ', ' + s.hostsEach + ' usable hosts each.</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 11. CRC ---------- */
+  lab({ id: 'crc', name: 'CRC calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Modulo-2 long division with every XOR step; transmitted frame and receiver check.',
+    render: function (el) {
+      var S = [{ name: 'Forouzan: 1001 / 1011', v: { data: '1001', gen: '1011', recv: '1001110' } }, { name: 'Tanenbaum: 1101011111 / 10011', v: { data: '1101011111', gen: '10011', recv: '11010111110010' } }];
+      el.innerHTML = shell(input('data', 'Data bits', '1001') + input('gen', 'Generator (divisor) bits', '1011') + input('recv', 'Optional: received frame to check', '1001110'), S,
+        'If the generator has r+1 bits, append r zeros to the data and divide by the generator using XOR (no borrows). The r-bit remainder is the CRC; send data + CRC. The receiver divides the whole frame by the generator: remainder 0 means no error detected.');
+      wire(el, function () {
+        var r = E.crc(v(el, 'data'), v(el, 'gen')), rc = v(el, 'recv').trim();
+        var out = '<p>Generator has ' + v(el, 'gen').length + ' bits → append r = ' + r.r + ' zeros: <code>' + r.appended + '</code></p><h3>Division (XOR steps)</h3><div class="trace">' + r.steps.map(function (s) { return 'at bit ' + s.at + ': ' + s.before + ' XOR ' + s.xor + ' = ' + s.after; }).join('\n') + '</div>' +
+          '<p><strong>CRC (remainder) = ' + r.remainder + '</strong> → transmitted frame <code>' + r.codeword + '</code></p>';
+        if (rc) { var c = E.crcCheck(rc, v(el, 'gen')); out += '<h3>Receiver check</h3><p>Remainder of ' + esc(rc) + ' ÷ ' + esc(v(el, 'gen')) + ' = ' + c.remainder + ' → <strong>' + (c.ok ? 'no error detected' : 'error detected') + '</strong></p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 12. Hamming code ---------- */
+  lab({ id: 'hamming', name: 'Hamming code tool', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Build an even-parity Hamming codeword and locate/correct a single-bit error.',
+    render: function (el) {
+      var S = [{ name: 'Encode 1011', v: { data: '1011', recv: '0110001' } }, { name: 'Encode 1001101', v: { data: '1001101', recv: '' } }];
+      el.innerHTML = shell(input('data', 'Data bits', '1011') + input('recv', 'Optional: received codeword to check', '0110001'), S,
+        'Number of parity bits r is the smallest r with 2^r ≥ m + r + 1. Parity bits sit at positions 1, 2, 4, 8 … (numbered from the left in this lab; some books number from the right — the logic is identical). P1 checks positions whose binary index has bit 1 set, P2 bit 2, and so on. At the receiver the failing checks add up to the error position (the syndrome).');
+      wire(el, function () {
+        var r = E.hammingEncode(v(el, 'data')), out = '<p>m = ' + v(el, 'data').length + ' data bits → r = ' + r.r + ' parity bits (2^' + r.r + ' = ' + Math.pow(2, r.r) + ' ≥ ' + (v(el, 'data').length + r.r + 1) + '), codeword length ' + r.n + '.</p><ol class="lab-steps">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><p><strong>Codeword = ' + r.code + '</strong></p>';
+        var rc = v(el, 'recv').trim();
+        if (rc) { var d = E.hammingDecode(rc); out += '<h3>Checking ' + esc(rc) + '</h3><ol class="lab-steps">' + d.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><p><strong>' + (d.syndrome ? 'Syndrome = ' + d.syndrome + ' → bit ' + d.syndrome + ' is wrong. Corrected: ' + d.corrected : 'Syndrome 0 → no single-bit error.') + '</strong> Data bits: ' + d.data + '</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 13. Sorting passes ---------- */
+  lab({ id: 'sort', name: 'Sorting pass tracer', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Array after every pass of bubble, selection and insertion sort, with comparison and swap counts.',
+    render: function (el) {
+      var S = [{ name: 'Bubble: 5 1 4 2 8', v: { arr: '5 1 4 2 8', algo: 'bubble' } }, { name: 'Selection: 64 25 12 22 11', v: { arr: '64 25 12 22 11', algo: 'selection' } }, { name: 'Insertion: 12 11 13 5 6', v: { arr: '12 11 13 5 6', algo: 'insertion' } }];
+      el.innerHTML = shell(input('arr', 'Numbers', '5 1 4 2 8') + select('algo', 'Algorithm', [['bubble', 'Bubble sort (stops early when no swap)'], ['selection', 'Selection sort'], ['insertion', 'Insertion sort']], 'bubble'), S,
+        'Exam questions often ask "the array after the 2nd pass". Bubble: largest element bubbles to the end each pass. Selection: the minimum of the unsorted part is swapped to the front. Insertion: element i is inserted into the sorted prefix. For insertion sort, "swaps" counts element shifts.');
+      wire(el, function () {
+        var r = E.sortTrace(nums(v(el, 'arr')), v(el, 'algo'));
+        return '<div class="trace">Start   : ' + nums(v(el, 'arr')).join('  ') + '\n' + r.passes.map(function (p, i) { return 'Pass ' + (i + 1) + (i < 9 ? ' ' : '') + ' : ' + p.join('  '); }).join('\n') + '</div><p>Comparisons = ' + r.comparisons + ' · ' + (v(el, 'algo') === 'insertion' ? 'shifts' : 'swaps') + ' = ' + r.swaps + '</p>';
+      }, S);
+    } });
+
+  /* ---------- 14. BST / AVL & traversals ---------- */
+  lab({ id: 'tree', name: 'BST / AVL & traversal visualiser', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Insert keys into a BST or AVL tree; see rotations, height and all four traversals.',
+    render: function (el) {
+      var S = [{ name: 'BST 50 30 70 20 40 60 80', v: { keys: '50 30 70 20 40 60 80', avl: 'bst' } }, { name: 'AVL 10 20 30 40 50 25', v: { keys: '10 20 30 40 50 25', avl: 'avl' } }];
+      el.innerHTML = shell(input('keys', 'Keys to insert (in order)', '50 30 70 20 40 60 80') + select('avl', 'Tree type', [['bst', 'Binary search tree'], ['avl', 'AVL tree (self-balancing)']], 'bst'), S,
+        'Inorder of a BST is always sorted. Preorder = root, left, right; postorder = left, right, root; level order = breadth-first. AVL balance factor = height(left) − height(right) must be −1, 0 or +1; LL/RR need one rotation, LR/RL need two.');
+      wire(el, function () {
+        var r = E.bst(nums(v(el, 'keys')), v(el, 'avl') === 'avl');
+        return '<div id="treeSvg">' + drawTree(r.root) + '</div>' + (r.log.length ? '<h3>Rotations</h3><ol class="lab-steps">' + r.log.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
+          table(['Traversal', 'Order'], [['Preorder', r.pre.join(' ')], ['Inorder', r.in.join(' ')], ['Postorder', r.post.join(' ')], ['Level order', r.level.join(' ')]]) + '<p>Height (nodes on longest root-to-leaf path) = ' + r.height + '</p>';
+      }, S);
+    } });
+  function drawTree(root) {
+    if (!root) return '';
+    var pos = [], x = 0, maxD = 0;
+    (function walk(n, d) { if (!n) return; walk(n.l, d + 1); pos.push({ n: n, x: x++, d: d }); if (d > maxD) maxD = d; walk(n.r, d + 1); })(root, 0);
+    var W = Math.max(300, pos.length * 46), H = (maxD + 1) * 60 + 20, at = {};
+    pos.forEach(function (p) { at[p.n.k] = { x: 30 + p.x * ((W - 60) / Math.max(1, pos.length - 1)), y: 30 + p.d * 60 }; });
+    var lines = '', circles = '';
+    pos.forEach(function (p) { var a = at[p.n.k]; [p.n.l, p.n.r].forEach(function (c) { if (c) { var b = at[c.k]; lines += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="currentColor" opacity=".5"/>'; } }); circles += '<circle cx="' + a.x + '" cy="' + a.y + '" r="16" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="' + a.x + '" y="' + (a.y + 4) + '" text-anchor="middle" font-size="12" fill="var(--ink)">' + p.n.k + '</text>'; });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-height:360px;color:var(--ink2)" role="img" aria-label="Tree diagram">' + lines + circles + '</svg>';
+  }
+
+  /* ---------- 15. Graph algorithms ---------- */
+  lab({ id: 'graph', name: 'Graph algorithms lab', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'BFS, DFS, Dijkstra, Prim and Kruskal on your own weighted graph, with step tables.',
+    render: function (el) {
+      var S = [{ name: 'Weighted 5-node graph', v: { edges: 'A-B 4\nA-C 2\nB-C 1\nB-D 5\nC-D 8\nC-E 10\nD-E 2', src: 'A', dir: 'u' } }, { name: 'CLRS Dijkstra (directed)', v: { edges: 's->t 10\ns->y 5\nt->x 1\nt->y 2\ny->t 3\ny->x 9\ny->z 2\nx->z 4\nz->x 6\nz->s 7', src: 's', dir: 'd' } }];
+      el.innerHTML = shell('<label class="f" for="lab-edges">Edges, one per line: A-B 4 (or A->B 4 for directed)</label><textarea id="lab-edges" name="edges" rows="7">A-B 4\nA-C 2\nB-C 1\nB-D 5\nC-D 8\nC-E 10\nD-E 2</textarea>' + input('src', 'Start vertex', 'A') + select('dir', 'Graph type', [['u', 'Undirected'], ['d', 'Directed']], 'u'), S,
+        'BFS uses a queue (level by level); DFS goes deep first (recursion/stack). Neighbours are visited in alphabetical order, which is the usual exam assumption. Dijkstra: pick the unvisited vertex with the smallest tentative distance, relax its edges. Prim grows one tree from the start; Kruskal adds the cheapest edge that does not form a cycle.');
+      wire(el, function () {
+        var g = E.parseGraph(v(el, 'edges'), v(el, 'dir') === 'd'), s = v(el, 'src').trim();
+        if (!g.adj[s]) throw new Error('Start vertex ' + s + ' is not in the graph.');
+        var out = '<p><strong>BFS:</strong> ' + E.bfs(g, s).join(' → ') + '<br><strong>DFS:</strong> ' + E.dfs(g, s).join(' → ') + '</p>';
+        try { var d = E.dijkstra(g, s); out += '<h3>Dijkstra from ' + esc(s) + '</h3>' + table(['Step', 'Picked'].concat(g.nodes), d.steps.map(function (st, i) { return [i + 1, st.pick].concat(g.nodes.map(function (n) { return st.dist[n] === Infinity ? '∞' : st.dist[n]; })); })) + table(['Vertex', 'Distance', 'Path'], g.nodes.map(function (n) { return [n, d.dist[n] === Infinity ? '∞' : d.dist[n], d.paths[n] ? d.paths[n].join(' → ') : 'unreachable']; })); } catch (e) { out += '<p class="err">' + esc(e.message) + '</p>'; }
+        if (v(el, 'dir') === 'u') { var p = E.prim(g, s), k = E.kruskal(g); out += '<h3>Minimum spanning tree</h3><p><strong>Prim</strong> (from ' + esc(s) + '): ' + p.tree.map(function (e) { return e.u + '-' + e.v + '(' + e.w + ')'; }).join(', ') + ' — total ' + p.total + '</p><p><strong>Kruskal</strong>:</p><ol class="lab-steps">' + k.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p>Total weight ' + k.total + (k.spanning ? '' : ' (graph is not connected: spanning forest)') + '</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 16. Stack: infix → postfix and evaluation ---------- */
+  lab({ id: 'stack', name: 'Stack: infix → postfix & evaluation', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Operator-stack conversion with the stack after each token, and postfix evaluation.',
+    render: function (el) {
+      var S = [{ name: 'A+B*C-D/E', v: { inf: 'A+B*C-D/E', post: '2 3 4 * + 5 -' } }, { name: '(A+B)*(C-D)^E^F', v: { inf: '(A+B)*(C-D)^E^F', post: '6 2 3 + - 3 8 2 / + * 2 ^ 3 +' } }];
+      el.innerHTML = shell(input('inf', 'Infix expression', 'A+B*C-D/E') + input('post', 'Postfix to evaluate (space separated numbers)', '2 3 4 * + 5 -'), S, 'Precedence: ^ (right-associative) > * / > + − (left-associative). Operands go straight to output; an operator pops higher (or equal, for left-associative) operators first.');
+      wire(el, function () {
+        var r = E.infixToPostfix(v(el, 'inf')), ev = E.evalPostfix(v(el, 'post'));
+        return '<h3>Infix → postfix</h3>' + table(['Token', 'Stack', 'Output'], r.steps.map(function (s) { return [esc(s.tok), esc(s.stack) || '—', esc(s.out)]; })) + '<p><strong>Postfix: ' + esc(r.postfix) + '</strong></p><h3>Postfix evaluation</h3><div class="trace">' + ev.steps.map(esc).join('\n') + '</div><p><strong>Value = ' + ev.value + '</strong></p>';
+      }, S);
+    } });
+
+  /* ---------- 17. Cache & performance ---------- */
+  lab({ id: 'cache', name: 'Cache mapping & CPU performance', group: 'Computer architecture', exams: ['STET', 'TRE'], desc: 'Tag/index/offset split for direct, set-associative and fully associative caches; EMAT; CPU time, MIPS and pipeline speed-up.',
+    render: function (el) {
+      var S = [{ name: '64 KB direct, 16 B blocks, 32-bit', v: { addr: '32', cache: '65536', block: '16', ways: '1', h: '0.9', tc: '10', tm: '100', k: '5', n: '100', tp: '10' } }, { name: '4-way, 32 KB, 64 B blocks', v: { addr: '32', cache: '32768', block: '64', ways: '4', h: '0.95', tc: '2', tm: '50', k: '4', n: '1000', tp: '5' } }];
+      el.innerHTML = shell(input('addr', 'Address bits', '32', 'number') + input('cache', 'Cache size (bytes)', '65536', 'number') + input('block', 'Block size (bytes)', '16', 'number') + select('ways', 'Mapping', [['1', 'Direct mapped'], ['2', '2-way set associative'], ['4', '4-way set associative'], ['8', '8-way set associative'], ['0', 'Fully associative']], '1') +
+        '<hr>' + input('h', 'Hit ratio h', '0.9') + input('tc', 'Cache access time', '10') + input('tm', 'Main-memory access time', '100') + '<hr>' + input('k', 'Pipeline stages k', '5', 'number') + input('n', 'Number of instructions n', '100', 'number') + input('tp', 'Stage time', '10'), S,
+        'Offset bits = log₂(block size). Lines = cache ÷ block. Sets = lines ÷ ways. Index bits = log₂(sets) (0 for fully associative). Tag = address bits − index − offset. EMAT (hierarchical) = h·t_c + (1 − h)(t_c + t_m); if cache and memory are accessed simultaneously, h·t_c + (1 − h)·t_m. Pipeline time = (k + n − 1)·t_p; speed-up over non-pipelined = n·k·t_p ÷ (k + n − 1)·t_p.');
+      wire(el, function () {
+        var c = E.cacheSplit({ addrBits: +v(el, 'addr'), cacheBytes: +v(el, 'cache'), blockBytes: +v(el, 'block'), ways: +v(el, 'ways') });
+        var h = +v(el, 'h'); if (!(h >= 0 && h <= 1)) throw new Error('Hit ratio must be between 0 and 1.');
+        var p = E.pipeline(+v(el, 'k'), +v(el, 'n'), +v(el, 'tp'));
+        return '<h3>Address split</h3><div class="trace">| TAG ' + c.tag + ' bits | ' + (c.index ? 'INDEX ' + c.index + ' bits | ' : '') + 'OFFSET ' + c.offset + ' bits |   total ' + c.addrBits + '</div>' +
+          table(['Quantity', 'Working', 'Value'], [['Lines', v(el, 'cache') + ' ÷ ' + v(el, 'block'), c.lines], ['Sets', c.lines + ' ÷ ' + (+v(el, 'ways') || c.lines), c.sets], ['Offset bits', 'log₂ ' + v(el, 'block'), c.offset], ['Index bits', 'log₂ ' + c.sets, c.index], ['Tag bits', c.addrBits + ' − ' + c.index + ' − ' + c.offset, c.tag], ['Tag memory', c.tag + ' × ' + c.lines + ' lines', c.tagStorageBits + ' bits']]) +
+          '<h3>Effective memory access time</h3><p>Hierarchical: ' + h + '×' + v(el, 'tc') + ' + ' + f2(1 - h) + '×(' + v(el, 'tc') + '+' + v(el, 'tm') + ') = <strong>' + f2(E.emat(h, +v(el, 'tc'), +v(el, 'tm'))) + '</strong><br>Simultaneous: ' + h + '×' + v(el, 'tc') + ' + ' + f2(1 - h) + '×' + v(el, 'tm') + ' = <strong>' + f2(E.emat(h, +v(el, 'tc'), +v(el, 'tm'), 'simultaneous')) + '</strong></p>' +
+          '<h3>Pipeline</h3><p>Pipelined time = (' + v(el, 'k') + ' + ' + v(el, 'n') + ' − 1) × ' + v(el, 'tp') + ' = ' + p.pipelined + '; non-pipelined = ' + v(el, 'n') + ' × ' + v(el, 'k') + ' × ' + v(el, 'tp') + ' = ' + p.nonPipelined + '<br><strong>Speed-up = ' + f2(p.speedup) + '</strong> (maximum k = ' + v(el, 'k') + ' as n → ∞), efficiency ' + f2(p.efficiency * 100) + '%</p>';
+      }, S);
+    } });
+
+  /* ---------- 18. Transmission & propagation delay ---------- */
+  lab({ id: 'delay', name: 'Delay & stop-and-wait calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Transmission delay, propagation delay, a = Tp/Tt and stop-and-wait efficiency.',
+    render: function (el) {
+      var S = [{ name: '1000-bit frame, 1 Mbps, 2000 km', v: { L: '1000', R: '1000000', d: '2000000', s: '200000000' } }];
+      el.innerHTML = shell(input('L', 'Frame size L (bits)', '1000') + input('R', 'Bandwidth R (bits per second)', '1000000') + input('d', 'Distance d (metres)', '2000000') + input('s', 'Propagation speed (m/s)', '200000000'), S,
+        'Transmission delay T_t = L ÷ R (time to push the bits onto the link). Propagation delay T_p = d ÷ v (time for one bit to travel). a = T_p ÷ T_t. Stop-and-wait efficiency η = 1 ÷ (1 + 2a). Sliding window with window W: η = min(1, W ÷ (1 + 2a)).');
+      wire(el, function () {
+        var r = E.delays({ L: +v(el, 'L'), R: +v(el, 'R'), d: +v(el, 'd'), s: +v(el, 's') });
+        if (!isFinite(r.a)) throw new Error('Enter positive numbers.');
+        return table(['Quantity', 'Working', 'Value'], [['T_t', v(el, 'L') + ' ÷ ' + v(el, 'R'), (r.transmission * 1000).toPrecision(4) + ' ms'], ['T_p', v(el, 'd') + ' ÷ ' + v(el, 's'), (r.propagation * 1000).toPrecision(4) + ' ms'], ['a = T_p ÷ T_t', '', r.a.toPrecision(4)], ['Stop-and-wait efficiency', '1 ÷ (1 + 2a)', (r.swEfficiency * 100).toPrecision(4) + '%'], ['Window for 100% use', '≥ 1 + 2a', Math.ceil(1 + 2 * r.a) + ' frames']]);
+      }, S);
+    } });
+
+  /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
+  lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
+    render: function (el) {
+      BEA.load('content/bihar/bihar-rivers.js').then(function () {
+        var M = BEA.data['bihar-river-map'];
+        var order = BEA.shuffle(M.rivers.map(function (r) { return r.id; })), i = 0, score = 0;
+        var ask = function () {
+          if (i >= order.length) { el.querySelector('#rq').innerHTML = '<p><strong>Score ' + score + ' / ' + order.length + '.</strong></p><button class="btn" id="rqAgain">Try again</button>'; el.querySelector('#rqAgain').onclick = function () { order = BEA.shuffle(order); i = 0; score = 0; ask(); }; return; }
+          var target = M.rivers.filter(function (r) { return r.id === order[i]; })[0];
+          BEA.$$('#bmap [data-river]', el).forEach(function (p) { p.classList.toggle('quiz-hi', p.getAttribute('data-river') === target.id); });
+          var opts = BEA.shuffle([target].concat(BEA.shuffle(M.rivers.filter(function (r) { return r.id !== target.id; })).slice(0, 3)));
+          el.querySelector('#rq').innerHTML = '<p>Question ' + (i + 1) + ' of ' + order.length + ': which river is highlighted in orange?</p><div class="opts">' + opts.map(function (o) { return '<button class="btn quiet" data-ans="' + o.id + '">' + esc(o.name) + '</button>'; }).join('') + '</div><div id="rqfb"></div>';
+          BEA.$$('[data-ans]', el).forEach(function (b) { b.onclick = function () { var ok = b.getAttribute('data-ans') === target.id; if (ok) score++; el.querySelector('#rqfb').innerHTML = '<p class="verdict ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct' : 'It is the ' + esc(target.name)) + '</p><p class="small">' + esc(target.fact) + '</p><button class="btn sm" id="rqNext">Next</button>'; BEA.$$('[data-ans]', el).forEach(function (x) { x.disabled = true; }); el.querySelector('#rqNext').onclick = function () { i++; ask(); }; }; });
+        };
+        el.innerHTML = '<div class="lab"><div class="card" id="bmap">' + M.svg + '<p class="small muted">' + esc(M.note) + '</p></div><div class="card" id="rq"></div></div><style>#bmap .quiz-hi{stroke:var(--accent)!important;stroke-width:6!important}</style>';
+        ask();
+      });
+    } });
+
+  /* ---------- 20. Constitution explorer (Fundamental Rights) ---------- */
+  lab({ id: 'constitution', name: 'Constitution explorer: Part III', group: 'Polity', exams: ['CCE', 'TRE'], desc: 'Search Articles 12–35: what each says, who can claim it, exceptions and key cases.',
+    render: function (el) {
+      BEA.load('content/gs-plus/pol-fr-plus.js').then(function () {
+        var A = BEA.data['fr-articles'];
+        el.innerHTML = '<div class="card"><label class="f" for="cx">Search by article number or word (e.g. 21, writ, foreigners, untouchability)</label><input id="cx" type="search" style="width:100%"><div class="row" style="margin-top:8px"><label><input type="checkbox" id="cxCit"> Only rights limited to citizens</label></div><div id="cxOut" style="margin-top:12px"></div></div>';
+        var show = function () {
+          var q = el.querySelector('#cx').value.trim().toLowerCase(), cit = el.querySelector('#cxCit').checked;
+          var rows = A.filter(function (a) { return (!cit || a.who === 'Citizens only') && (!q || (a.art + ' ' + a.title + ' ' + a.what + ' ' + a.exc + ' ' + a.cases).toLowerCase().indexOf(q) >= 0); });
+          el.querySelector('#cxOut').innerHTML = rows.length ? table(['Article', 'Right', 'What it guarantees', 'Who can claim', 'Exceptions / limits', 'Key cases'], rows.map(function (a) { return ['<strong>' + esc(a.art) + '</strong>', esc(a.title), md(a.what), esc(a.who), md(a.exc), md(a.cases)]; })) : '<p class="empty">No article matches.</p>';
+        };
+        el.querySelector('#cx').addEventListener('input', show); el.querySelector('#cxCit').addEventListener('change', show); show();
+      });
+    } });
+})();

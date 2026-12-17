@@ -1,0 +1,431 @@
+#FUN|Computer Fundamentals and IT|S~,T~|Start here. Mostly memory plus simple concepts. Often the first questions in every paper.
+@Introduction to computers|E|H
+- Definition, characteristics and limitations of a computer|M
+- Generations of computers: vacuum tube, transistor, IC, VLSI, AI era with examples|M
+- Classification: analog, digital, hybrid; micro, mini, mainframe, supercomputer|M
+- Block diagram: input unit, CPU (ALU, CU, registers), memory, output unit|C
+- Data vs information; data processing cycle|C
+@Hardware and peripherals|E|M
+- Input devices: keyboard, mouse, scanner, OMR, OCR, MICR, barcode reader, biometric, touch screen|M
+- Output devices: monitors (CRT, LCD, LED, OLED), printers (impact vs non-impact, dot matrix, inkjet, laser), plotters|M
+- Ports and buses: USB, HDMI, VGA, PCIe, SATA; system bus (data, address, control)|M
+- Units of storage: bit, nibble, byte, KB to ZB; binary vs decimal prefixes|MN
+@Memory and storage|E|H
+- Primary memory: RAM (SRAM vs DRAM), ROM (PROM, EPROM, EEPROM), flash|M
+- Memory hierarchy: registers, cache, main memory, secondary, tertiary; speed vs cost vs size|C
+- Secondary storage: HDD (platters, tracks, sectors, seek and rotational time), SSD, optical (CD, DVD, Blu-ray), pen drive|MN
+- Cloud storage basics|M
+@Software|E|H
+- System software vs application software vs utility software|C
+- Language translators: compiler, interpreter, assembler, linker, loader|C
+- Generations of programming languages: machine, assembly, high-level, 4GL, 5GL|M
+- Open source vs proprietary vs freeware vs shareware; licences (GPL, MIT)|M
+- Firmware, middleware, device drivers|M
+@Office tools and IT applications|E|M
+- Word processing, spreadsheet (cell reference, formulas, functions, charts), presentation basics|MP
+- Shortcut keys and common features (mail merge, macros, pivot table)|M
+- IT in governance and daily life: e-governance, Digital India, DigiLocker, UPI, Aadhaar-based services|M
+- Abbreviations and full forms commonly asked (BIOS, POST, ASCII, URL, ISP, etc.)|M
+@Problem solving and computational thinking (NCERT Class 11)|E|H
+- Steps of problem solving; decomposition, abstraction, pattern recognition|C
+- Algorithms, flowcharts and pseudocode; verifying and comparing algorithms|CN
+- Types of errors (syntax, logical, run-time) and debugging|C
+#DL|Digital Logic and Number Systems|S~,T~|Highly scoring. Practise conversions and K-maps by hand.
+@Number systems|E|H
+- Binary, octal, decimal, hexadecimal; positional value|C
+- Conversions between all bases, including fractions|N
+- Binary arithmetic: addition, subtraction, multiplication, division|N
+- Signed numbers: sign-magnitude, 1's complement, 2's complement; range of n-bit numbers|CN
+- Floating point representation, IEEE 754 single and double precision|CN
+@Codes|E|M
+- BCD, Excess-3, Gray code and conversions|N
+- ASCII, ISCII, EBCDIC, Unicode (UTF-8, UTF-16)|M
+- Parity bit, Hamming code (error detection and correction)|CN
+@Boolean algebra and logic gates|M|H
+- Basic gates (AND, OR, NOT), universal gates (NAND, NOR), XOR, XNOR; truth tables|C
+- Boolean laws and theorems; De Morgan's theorem; duality|CN
+- SOP and POS forms; minterms and maxterms; canonical forms|N
+- Karnaugh map simplification (2, 3, 4 variables), don't care conditions|N
+- Implementing any function using only NAND or only NOR|N
+@Combinational circuits|M|H
+- Half adder, full adder, half and full subtractor|CN
+- Ripple carry adder, carry look-ahead adder (idea)|C
+- Multiplexer, demultiplexer, encoder, priority encoder, decoder|C
+- Comparator, code converters|C
+@Sequential circuits|M|M
+- Latches vs flip-flops; SR, JK, D, T flip-flops; characteristic and excitation tables|CN
+- Race-around condition, master-slave JK|C
+- Registers and shift registers (SISO, SIPO, PISO, PIPO)|C
+- Counters: asynchronous (ripple) and synchronous; mod-N counters|CN
+#COA|Computer Organization and Architecture|S~,T~|Concept plus a few numericals (cache, addressing, pipelining).
+@Basic structure and CPU|M|H
+- Von Neumann vs Harvard architecture|C
+- Registers: PC, IR, MAR, MDR, accumulator, general purpose, status/flag register|M
+- Instruction cycle: fetch, decode, execute, interrupt cycle|C
+- Hardwired vs microprogrammed control unit|C
+- RISC vs CISC|C
+@Instructions and addressing|M|H
+- Instruction formats: zero, one, two, three address instructions|CN
+- Addressing modes: immediate, direct, indirect, register, register indirect, indexed, relative, base|CN
+- Instruction types: data transfer, arithmetic, logical, control (branch)|C
+- Stack organization; push and pop|C
+@Memory organization|M|H
+- Cache memory: locality of reference, hit ratio, average access time|CN
+- Cache mapping: direct, associative, set-associative; address split (tag, index, offset)|N
+- Replacement policies (LRU, FIFO) and write policies (write-through, write-back)|C
+- Virtual memory link with OS; main memory organisation, interleaving|C
+@Input/output organization|M|M
+- Programmed I/O, interrupt-driven I/O, DMA|C
+- Interrupts: types, priority, vectored interrupts|C
+- I/O processors, buses and bus arbitration|C
+@Pipelining and parallelism|H|M
+- Pipeline stages; speed-up, throughput, efficiency formulas|N
+- Hazards: structural, data, control; solutions (forwarding, stalls, branch prediction)|C
+- Flynn's classification: SISD, SIMD, MISD, MIMD; multicore basics|M
+- Microprocessor basics (8085/8086 architecture overview, registers, flags)|M
+#C|Programming in C|S~,T*|Read code, predict output. Practise daily for 15 minutes on a compiler.
+@Basics of C|E|H
+- Structure of a C program; compilation stages (preprocessing, compiling, assembling, linking)|C
+- Tokens: keywords, identifiers, constants, strings, operators|M
+- Data types, sizes, modifiers (short, long, signed, unsigned); type conversion and casting|CN
+- Operators and precedence/associativity; increment/decrement pitfalls|CP
+- Input/output: printf, scanf, format specifiers|P
+@Control structures|E|H
+- if, if-else, nested if, else-if ladder, switch|P
+- Loops: for, while, do-while; break, continue, goto|P
+- Output prediction questions on loops|P
+@Functions and storage classes|M|H
+- Function declaration, definition, call; call by value vs call by reference|CP
+- Recursion: factorial, Fibonacci, tower of Hanoi; stack of calls|CP
+- Storage classes: auto, register, static, extern; scope and lifetime|C
+- Preprocessor directives and macros|CP
+@Arrays and strings|M|H
+- 1-D and 2-D arrays, address calculation (row-major, column-major)|CN
+- String handling and string.h functions (strlen, strcpy, strcmp, strcat)|P
+- Common programs: reverse, palindrome, matrix multiplication, searching|P
+@Pointers|H|H
+- Pointer declaration, dereferencing, pointer arithmetic|CP
+- Pointers and arrays, pointer to pointer, array of pointers|CP
+- Function pointers; const pointers; void and NULL pointers; dangling pointers|C
+- Dynamic memory: malloc, calloc, realloc, free; memory leaks|CP
+@Structures, unions and files|M|M
+- Structures, nested structures, array of structures, pointer to structure|P
+- Unions vs structures; enum; typedef; bit fields|C
+- File handling: fopen modes, fread/fwrite, fprintf/fscanf, fseek, ftell|P
+- Command-line arguments|P
+#OOP|Object-Oriented Programming with C++ and Java|S~,T*|A graduation-level subject, more likely in STET than TRE. Learn C++ and Java side by side.
+@OOP concepts|E|H
+- Procedural vs object-oriented programming|C
+- Class, object, data members, member functions|C
+- Four pillars: encapsulation, abstraction, inheritance, polymorphism|C
+- Message passing, dynamic binding|C
+@C++ essentials|M|H
+- Constructors (default, parameterised, copy), destructors|CP
+- Access specifiers; friend function and friend class; static members|CP
+- Function overloading, operator overloading, default arguments, inline functions|CP
+- Inheritance types: single, multiple, multilevel, hierarchical, hybrid; diamond problem and virtual base class|CP
+- Virtual functions, pure virtual functions, abstract classes, vtable idea|C
+- Templates, exception handling (try, catch, throw), STL overview (vector, map, stack, queue)|CP
+@Java basics|M|H
+- JDK vs JRE vs JVM; bytecode; platform independence|C
+- Data types, operators, control statements, arrays, String vs StringBuilder|P
+- Classes, objects, constructors, this and super keywords, static|CP
+- Packages and access modifiers (public, protected, default, private)|M
+@Java advanced|H|M
+- Inheritance, method overriding, final keyword, abstract class vs interface|C
+- Exception handling: checked vs unchecked, try-catch-finally, throw vs throws, custom exceptions|CP
+- Multithreading: Thread class, Runnable, lifecycle, synchronization|C
+- Collections framework: List, Set, Map, ArrayList vs LinkedList, HashMap|CP
+- JDBC basics, applets (old syllabus), garbage collection|M
+#PY|Python and Data Handling|S~,T~|Core of NCERT Class 11-12 Computer Science, which a higher secondary teacher teaches.
+@Python basics|E|H
+- Features of Python; interactive vs script mode|M
+- Tokens, data types (int, float, complex, bool, str), mutable vs immutable|C
+- Operators, expressions, precedence; input and print|P
+- Flow of control: if, for, while, range, break, continue|P
+@Strings, lists, tuples, dictionaries|M|H
+- String operations and methods; slicing|P
+- List operations, methods, list comprehension|P
+- Tuples and their uses; sets|P
+- Dictionaries: methods, iteration, nested dictionaries|P
+@Functions, modules and exceptions|M|H
+- Defining functions, arguments (positional, default, keyword), return, scope (LEGB)|CP
+- Modules: math, random, statistics; import styles|P
+- Exception handling: try, except, else, finally; built-in exceptions|P
+- File handling: text, binary (pickle), CSV files; file modes; seek and tell|P
+@Data handling with pandas and plotting|M|M
+- NumPy arrays basics|P
+- pandas Series and DataFrame: creation, indexing, loc/iloc, operations|P
+- Importing and exporting CSV; descriptive statistics; handling missing values|P
+- Plotting with matplotlib: line, bar, histogram|P
+@Python with SQL and data structures|M|M
+- Stack and queue implementation using lists|P
+- Connecting Python with MySQL (connector, cursor, execute, fetch)|P
+#DS|Data Structures|S~,T~|Must-know for every exam. Draw diagrams while studying.
+@Basics and arrays|E|H
+- Data structure types: linear vs non-linear; static vs dynamic; ADT|C
+- Arrays: operations, address calculation, sparse matrix|CN
+- Time and space complexity introduction|C
+@Linked lists|M|H
+- Singly, doubly, circular linked lists|C
+- Insertion, deletion, traversal, reversal, searching|P
+- Applications; comparison with arrays|C
+@Stacks and queues|M|H
+- Stack operations (push, pop, peek), overflow/underflow; array and linked implementation|CP
+- Applications: infix to postfix/prefix conversion, postfix evaluation, recursion, balanced parentheses|N
+- Queue, circular queue, deque, priority queue; implementations|CP
+@Trees|H|H
+- Terminology: root, degree, height, depth, levels; binary tree properties (max nodes, leaves)|CN
+- Tree traversals: inorder, preorder, postorder, level order; building tree from traversals|N
+- Binary search tree: insert, delete, search|CN
+- AVL trees and rotations; B-tree and B+ tree (with DBMS indexing link)|C
+- Heap (min, max), heapify, heap sort; Huffman coding|CN
+@Graphs|H|M
+- Terminology; directed/undirected, weighted; representation (adjacency matrix, list)|C
+- BFS and DFS traversals; applications|N
+- Spanning trees; topological sort|N
+@Hashing|M|M
+- Hash functions; collision resolution (chaining, linear probing, quadratic probing, double hashing)|CN
+- Load factor; applications of hashing|C
+#ALG|Algorithms|S~,T~|Know complexities by heart and practise tracing small inputs.
+@Analysis of algorithms|M|H
+- Asymptotic notations: Big-O, Omega, Theta; best, average, worst case|CN
+- Recurrence relations: substitution, recursion tree, Master theorem|N
+@Searching and sorting|M|H
+- Linear search, binary search (iterative and recursive)|NP
+- Bubble, selection, insertion sorts: passes, comparisons, stability|N
+- Merge sort, quick sort (pivot choice, worst case), heap sort|N
+- Counting, radix, bucket sort; comparison table of all sorts|M
+@Design techniques|H|M
+- Divide and conquer examples|C
+- Greedy: fractional knapsack, activity selection, Huffman, job sequencing|N
+- Dynamic programming: 0/1 knapsack, LCS, matrix chain (idea), Fibonacci memoisation|N
+- Backtracking (N-Queens), branch and bound (idea)|C
+@Graph algorithms|H|M
+- Minimum spanning tree: Prim's and Kruskal's|N
+- Shortest path: Dijkstra, Bellman-Ford, Floyd-Warshall|N
+- P, NP, NP-complete, NP-hard (definitions only)|M
+#OS|Operating Systems|S~,T*|A graduation-level subject for STET. Scheduling and paging numericals come up often.
+@Introduction|E|H
+- Functions and services of an OS; kernel vs shell; system calls|C
+- Types: batch, multiprogramming, multitasking, time-sharing, real-time, distributed, embedded|M
+- Kernel types: monolithic, microkernel; booting process|C
+@Process management|M|H
+- Process vs program; PCB; process states and transitions|C
+- Threads: user vs kernel; multithreading models|C
+- Context switching; schedulers (long, short, medium term)|C
+- CPU scheduling: FCFS, SJF, SRTF, Priority, Round Robin, multilevel queue; waiting and turnaround time|N
+@Synchronization and deadlock|H|H
+- Critical section problem; race condition; Peterson's solution|C
+- Semaphores, mutex, monitors; producer-consumer, readers-writers, dining philosophers|C
+- Deadlock: four necessary conditions, resource allocation graph|C
+- Deadlock prevention, avoidance (Banker's algorithm), detection and recovery|N
+@Memory management|H|H
+- Contiguous allocation; fragmentation (internal, external); compaction|C
+- Paging: page table, TLB, effective access time; segmentation|N
+- Virtual memory, demand paging, page fault|C
+- Page replacement: FIFO, Optimal, LRU; Belady's anomaly; thrashing|N
+@Storage and files|M|M
+- File concepts, access methods, directory structures|C
+- File allocation: contiguous, linked, indexed; free space management|C
+- Disk scheduling: FCFS, SSTF, SCAN, C-SCAN, LOOK|N
+- RAID levels; Linux/Windows basics and common commands|M
+#DB|Database Management Systems and SQL|S~,T~|The single most useful subject for both exams (SQL is in the NCERT Class 12 book). Practise queries, do not just read them.
+@Introduction to DBMS|E|H
+- Database and DBMS; file system vs DBMS; advantages and disadvantages|C
+- Database users and DBA roles|M
+- Three-schema architecture; data abstraction; physical and logical data independence|C
+- Database languages: DDL, DML, DCL, TCL|M
+@Data models and ER model|M|H
+- Hierarchical, network, relational, object-oriented models|M
+- ER diagrams: entities, attributes (simple, composite, multivalued, derived), relationships|C
+- Cardinality and participation constraints; weak entities; generalisation, specialisation, aggregation|C
+- Converting ER diagram to tables|N
+@Relational model|M|H
+- Relations, tuples, attributes, domains, degree, cardinality|M
+- Keys: super, candidate, primary, alternate, foreign, composite|CN
+- Integrity constraints: domain, entity, referential|C
+- Relational algebra: select, project, union, set difference, cartesian product, joins, division|N
+- Relational calculus (tuple and domain) basics|C
+@SQL|M|H
+- DDL: CREATE, ALTER, DROP, TRUNCATE; constraints (NOT NULL, UNIQUE, CHECK, DEFAULT, PRIMARY KEY, FOREIGN KEY)|P
+- DML: INSERT, UPDATE, DELETE, SELECT with WHERE, ORDER BY, DISTINCT, LIKE, BETWEEN, IN|P
+- Aggregate functions, GROUP BY, HAVING|P
+- Joins: inner, left, right, full, self, natural, cross|P
+- Subqueries, correlated subqueries, views, indexes|P
+- DCL and TCL: GRANT, REVOKE, COMMIT, ROLLBACK, SAVEPOINT; triggers and stored procedures (basic)|P
+@Normalization|H|H
+- Anomalies: insertion, update, deletion|C
+- Functional dependency; Armstrong's axioms; closure of attributes; finding candidate keys|N
+- 1NF, 2NF, 3NF, BCNF; 4NF and 5NF basics|N
+- Lossless decomposition and dependency preservation|N
+@Transactions, concurrency and recovery|H|H
+- Transaction states; ACID properties|C
+- Schedules: serial, serializable; conflict and view serializability; precedence graph|N
+- Concurrency control: lock-based (2PL), timestamp ordering; deadlock in DBMS|C
+- Recovery: log-based recovery, checkpoints, shadow paging|C
+@Storage, indexing and advanced topics|M|M
+- File organisation; primary, secondary, clustered, dense and sparse indexes; B+ tree indexing|C
+- Distributed databases, data warehouse, data mining, OLAP vs OLTP|M
+- NoSQL basics (key-value, document); big data overview|M
+#CN|Computer Networks and Data Communication|S~,T~|In the NCERT Class 12 book and at graduation level. Learn layer by layer with one protocol table.
+@Data communication basics|E|H
+- Components of data communication; simplex, half duplex, full duplex|M
+- Analog vs digital signals; bandwidth, bit rate, baud rate; Nyquist and Shannon capacity|CN
+- Transmission media: twisted pair, coaxial, optical fibre, wireless (radio, microwave, infrared)|M
+- Multiplexing (FDM, TDM, WDM); switching (circuit, packet, message)|C
+- Modulation basics (AM, FM, ASK, FSK, PSK); modems|M
+@Network basics and models|E|H
+- Network types: PAN, LAN, MAN, WAN; topologies (bus, star, ring, mesh, tree, hybrid)|M
+- OSI model: seven layers and functions|M
+- TCP/IP model; comparison with OSI|C
+- Network devices: hub, repeater, switch, bridge, router, gateway, access point|M
+@Data link layer|M|M
+- Framing; error detection (parity, checksum, CRC) and correction|N
+- Flow control: stop-and-wait, sliding window, Go-Back-N, selective repeat|N
+- MAC protocols: ALOHA (pure, slotted), CSMA/CD, CSMA/CA; Ethernet, Wi-Fi (IEEE 802.3, 802.11)|CN
+@Network layer|H|H
+- IPv4 addressing, classes, subnetting, CIDR, subnet mask calculations|N
+- IPv6 basics; NAT; ARP, RARP, ICMP, DHCP|C
+- Routing: static vs dynamic; distance vector (RIP), link state (OSPF), BGP|C
+@Transport and application layers|M|H
+- TCP vs UDP; three-way handshake; ports; congestion control basics|C
+- Application protocols: HTTP/HTTPS, FTP, SMTP, POP3, IMAP, DNS, Telnet, SSH, SNMP; well-known port numbers|M
+- Client-server and peer-to-peer models; socket basics|C
+- Wireless and mobile: Bluetooth, Wi-Fi, 4G/5G basics; VPN|M
+#WEB|Internet and Web Technologies|S~,T*|Easy marks. Build one small page while learning.
+@Internet basics|E|M
+- History of internet; WWW; web browser vs web server; URL structure|M
+- Domain names, DNS, IP address; ISP|M
+- Email, search engines, e-commerce, social media, cookies, cache|M
+@HTML and CSS|E|H
+- HTML document structure; common tags; lists, tables, forms, links, images|P
+- HTML5 semantic tags, audio/video, canvas basics|P
+- CSS: selectors, box model, positioning, flexbox, media queries; inline vs internal vs external CSS|P
+@JavaScript and dynamic web|M|M
+- Variables, data types, functions, events, DOM manipulation|P
+- Client-side vs server-side scripting (PHP, ASP, JSP, Node.js overview)|C
+- XML vs HTML; DTD basics; JSON; AJAX concept|C
+- Web services and APIs: REST, SOAP (basic)|C
+#SE|Software Engineering and System Analysis|S~,T*|Mostly theory. Make one comparison table for SDLC models.
+@Software process|E|H
+- Software characteristics; software crisis; SDLC phases|C
+- Process models: waterfall, prototype, incremental, spiral, RAD, V-model, agile (Scrum, XP)|C
+@Requirements and system analysis|M|M
+- Feasibility study; requirement gathering; SRS document|C
+- Data flow diagrams (levels), data dictionary, decision tables and trees|N
+- UML diagrams: use case, class, sequence, activity|C
+@Design|M|M
+- Modularity, cohesion and coupling types|C
+- Function-oriented vs object-oriented design; structure charts|C
+@Testing and maintenance|M|H
+- Verification vs validation; levels: unit, integration, system, acceptance|C
+- White box (statement, branch, path coverage, cyclomatic complexity) vs black box (equivalence partitioning, boundary value)|N
+- Alpha, beta, regression, smoke testing|M
+- Maintenance types; software reliability; configuration management|M
+@Project management and quality|M|M
+- Estimation: LOC, function points, COCOMO model|N
+- Scheduling: Gantt chart, PERT, CPM|N
+- Risk management; quality standards (ISO 9001, CMM levels)|M
+#SEC|Cyber Security, Cryptography and Society|S~,T~|Covers the NCERT chapters on cyber safety and society, law and ethics, plus graduation-level cryptography.
+@Security basics and threats|E|H
+- CIA triad; authentication, authorisation, accounting|C
+- Malware: virus, worm, trojan, ransomware, spyware, adware, rootkit|M
+- Attacks: phishing, spoofing, DoS/DDoS, man-in-the-middle, SQL injection, XSS, brute force|M
+@Cryptography|M|H
+- Symmetric vs asymmetric encryption; DES, AES, RSA (idea and simple numerical)|CN
+- Hash functions (MD5, SHA); digital signatures; digital certificates and PKI|C
+- SSL/TLS, HTTPS|C
+@Network security|M|M
+- Firewalls (packet filter, stateful, application gateway); IDS vs IPS|C
+- VPN, proxy servers; two-factor authentication|M
+@Cyber law and ethics|E|M
+- IT Act 2000 and amendment 2008 (key sections); cyber crime types|M
+- Intellectual property: copyright, patent, trademark; plagiarism; open source licences|M
+- Digital footprint, netiquette, e-waste management, health concerns of technology|M
+- Data privacy; Digital Personal Data Protection Act 2023 (basic awareness)|M
+#TOC|Theory of Computation|S*,T*|Provisional for STET. Learn basics only unless the official syllabus lists it.
+@Automata and languages|H|L
+- Alphabets, strings, languages; Chomsky hierarchy|M
+- DFA, NFA, conversion NFA to DFA; minimisation|N
+- Regular expressions and regular languages; pumping lemma (idea)|C
+@Grammars and machines|H|L
+- Context-free grammars, derivations, parse trees, ambiguity|N
+- Pushdown automata; Turing machine basics; decidability (idea)|C
+#CD|Compiler Design|S*|Provisional. Learn phases of a compiler first, which also helps Computer Fundamentals.
+@Compiler basics|M|L
+- Phases of a compiler; symbol table; error handling|C
+- Lexical analysis: tokens, lexemes, patterns|C
+- Parsing: top-down (LL(1)) and bottom-up (LR, SLR) basics|N
+- Intermediate code (three-address code); code optimisation basics|C
+#DM|Discrete Mathematics|S*|Supports DS, DBMS and aptitude. Provisional as a separate subject.
+@Sets, relations and functions|M|L
+- Sets, Venn diagrams, power set; relations (reflexive, symmetric, transitive, equivalence)|CN
+- Functions: one-one, onto, inverse; pigeonhole principle|N
+@Logic and counting|M|L
+- Propositional logic, truth tables, tautology, logical equivalence; predicates and quantifiers|N
+- Permutations, combinations, recurrence relations|N
+@Graph theory basics|M|L
+- Degree, paths, cycles, Euler and Hamilton paths, planar graphs, trees|N
+#EMG|Emerging Technologies and Societal Impact|S~,T~|Current, fact-based. Revise monthly.
+@AI and machine learning|E|M
+- What AI is; narrow vs general AI; applications|M
+- Machine learning: supervised, unsupervised, reinforcement; examples|C
+- Neural networks and deep learning (idea); NLP; computer vision; generative AI basics|M
+@Cloud, data and IoT|E|M
+- Cloud computing: IaaS, PaaS, SaaS; public, private, hybrid; virtualisation|C
+- Big data (volume, velocity, variety), data science lifecycle|M
+- Internet of Things, smart cities, edge computing|M
+- Blockchain basics; cryptocurrency vs CBDC (e-rupee)|M
+@Computer graphics and multimedia|M|L
+- Raster vs vector graphics; resolution; colour models (RGB, CMYK)|M
+- Line drawing (DDA, Bresenham) and transformations (idea)|N
+- Multimedia file formats (JPEG, PNG, MP3, MP4) and compression basics|M
+
+#PED|Teaching Aptitude and Pedagogy|S~,T*|STET Paper II has a teaching section (about 30 questions reported). Also what makes you a good Class 11-12 teacher.
+@Child development and learning|M|H
+- Growth vs development; stages of adolescence and their needs|M
+- Learning theories: behaviourism (Pavlov, Skinner, Thorndike), cognitivism (Piaget), social constructivism (Vygotsky), Bruner|M
+- Intelligence (Gardner's multiple intelligences), motivation (Maslow), individual differences|M
+@Teaching methods and planning|M|H
+- Teaching methods: lecture, demonstration, project, problem solving, inquiry, activity-based learning|C
+- Lesson planning; Herbart's five steps; Bloom's taxonomy (revised) and learning objectives|C
+- Teaching-learning material; ICT in education: smart class, MOOCs, SWAYAM, DIKSHA|M
+- Teaching computer science: lab work, pair programming, unplugged activities|C
+@Classroom, assessment and inclusion|M|H
+- Classroom management; communication in class; teacher roles|C
+- Evaluation: formative vs summative, CCE, diagnostic and remedial teaching, rubrics|C
+- Inclusive education; children with special needs; RPwD Act 2016 basics|M
+- NEP 2020 key points for school education; RTE Act 2009 basics|M
+#GS|General Studies (Bihar and India)|S~,T~|TRE has a General Studies part. STET Paper II has a small GK and environment section.
+@Bihar special|M|H
+- Bihar history: ancient (Magadh, Nalanda, Vikramshila), medieval, modern and freedom movement (Champaran Satyagraha)|M
+- Bihar geography: rivers, soil, minerals, climate, districts and divisions|M
+- Bihar economy, schemes and current affairs|M
+@India general studies|M|H
+- Indian polity: Constitution, fundamental rights and duties, Parliament, judiciary|M
+- Indian history and national movement|M
+- Indian and world geography basics|M
+- Indian economy basics; budget and schemes|M
+- General science (physics, chemistry, biology at school level) and environment|M
+- Current affairs: last 12 months|M
+#QA|Maths Aptitude (light)|S~,T*|STET Paper II has a small maths aptitude part (5 questions reported). Keep it to basics in the Saturday slot.
+@Arithmetic basics|E|M
+- Simplification, BODMAS, number system basics (divisibility, HCF, LCM)|N
+- Percentage, ratio and proportion, average|N
+@Everyday arithmetic|E|L
+- Profit and loss, simple and compound interest|N
+- Time and work, time speed and distance|N
+- Number series and simple data interpretation (tables, bar charts)|N
+#RE|Reasoning (light)|S~,T*|STET Paper II has a small reasoning part (5 questions reported). TRE General Studies may include some reasoning (not confirmed). Short practice twice a week is enough.
+@Verbal reasoning|E|M
+- Coding-decoding; blood relations; direction sense|N
+- Order and ranking; alphabet and number series; analogy and odd one out|N
+- Syllogism and simple statement-conclusion questions|C
+@Non-verbal and analytical|E|L
+- Mirror and water images, figure series, counting figures|N
+- Simple seating arrangement and puzzles; calendar and clock|N
+#LANG|TRE Language Paper (qualifying)|T~|TRE Part I is qualifying. Only basic practice is needed, but failing it rejects the whole paper.
+@Hindi and English basics|E|M
+- Hindi grammar: sandhi, samas, synonyms, antonyms, idioms, comprehension|M
+- English grammar basics and comprehension at school level|M

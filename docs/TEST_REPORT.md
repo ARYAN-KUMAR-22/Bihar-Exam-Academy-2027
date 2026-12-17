@@ -1,0 +1,84 @@
+# Test report
+
+Date: 17 Dec 2026.
+
+Setup:
+- Microsoft Edge (Claude browser pane), served by `scripts/serve.ps1` on http://localhost:5190.
+- `file://` mode checked with headless Edge.
+- The browser started with empty storage. All test data was removed afterwards, so the student starts fresh.
+
+## 1. Engine tests — `tests/tests.html`
+**Result: 69 passed, 0 failed.**
+
+| Group | Tests | Reference answers |
+|---|---|---|
+| Number systems | 7 | (156)₁₀ = 10011100₂; 10.625 = 1010.101; 3AF₁₆ = 943; 745₈ = 1E5₁₆; 0.1 non-terminating; −5 → 11111010 / 11111011; 1011 + 0110 = 10001 |
+| K-map | 3 | Σm(1,3,5,7) = C; Σm(0,1,2,5,6,7,8,9,10,14): 3 terms (B′C′ + CD′ + A′BD); don't-care case: 2 terms |
+| CPU scheduling | 5 | Galvin: FCFS 17, RR(q = 4) 5.67, SJF 7, SRTF 6.5, priority 8.2 |
+| Paging | 4 | Galvin string: FIFO 15, LRU 12, OPT 9; Belady 9 → 10 |
+| Banker | 4 | Galvin: safe <P1, P3, P4, P0, P2>; Need(P0) = 7,4,3; P1 (1,0,2) granted; P4 (3,3,0) refused |
+| Disk | 5 | Galvin queue, head 53: FCFS 640, SSTF 236, SCAN↓ 236, LOOK↑ 299, C-SCAN↑ 382 |
+| DBMS | 13 | Every key/NF example of the DBMS chapter (5.1, 5.2, 7.1–7.5, 8.1); minimal-cover equivalence; lossless/lossy; dependency preservation; BCNF decomposition |
+| Networks | 8 | /26 subnet; 5 subnets of /24; CRC 1001/1011 → 110; Tanenbaum CRC → 1110; receiver check; Hamming 1011 → 0110011; bit-5 error corrected; delays |
+| DSA | 11 | Bubble/insertion sort; BST traversals; AVL rotation; Dijkstra; Kruskal = Prim = 10; BFS; infix → postfix; postfix evaluation |
+| Architecture | 5 | Cache split (direct, 4-way); EMAT 20 / 19 ns; pipeline speed-up 3.88; CPU time |
+| Scoring | 4 | No negative; −1/3; 72nd CCE rules (no bubble −1/3, Option E 0); section totals |
+
+Three tests failed on the first run. In each case the **test expectation** was wrong, not the engine:
+1. The K-map example needs 3 terms, not 4. Checked by hand.
+2. A minimal cover is not unique. The test now checks equivalence and that no FD is redundant.
+3. A truthiness comparison in the test itself was wrong.
+
+## 2. Page sweep
+An automated script opened **118 routes**:
+- every main page;
+- all 9 lesson tabs on 7 chapters (full, extension, standalone full, quick CS, quick teaching aptitude, imported Bihar, quick-notes view of a full chapter);
+- all 20 labs.
+
+It checked each one for error boxes, "undefined", "NaN", empty pages and JavaScript errors. **0 problems, 0 JS errors.**
+
+A second sweep of 53 routes after the planner changes also found 0 problems.
+
+## 3. Functional checks (scripted in the browser)
+| Check | Result |
+|---|---|
+| Onboarding creates profile and plan; dashboard shows Day 1 with linked tasks | Pass |
+| Mark topic read → progress saved, moves to next topic | Pass |
+| Flashcards: flip; "add all to revision" adds 10 SRS items | Pass |
+| Notes: save note | Pass |
+| Find in lesson: "Gandak" → 11 highlighted matches | Pass |
+| Revision: due wrong question shows its card; "Good" moves it to step 1, due in 2 days | Pass |
+| Current affairs: add verified entry → listed | Pass |
+| Settings: change path → plan rebuilt | Pass |
+| Chapter test (DB.5): 20 Q, 20 min, −1/3; 5 right, 3 wrong, 12 blank → 4.00 / 20; palette states correct; wrong answers added to SRS | Pass |
+| Full mocks: STET 150 Q (100/30/10/10), TRE 150 Q (30/40/80), CCE 150 real PYQs with Option E | Pass |
+| PYQ links: the 4 Bihar-rivers and 4 Fundamental-Rights PYQ ids resolve to real questions (1 shown without answer: no official key) | Pass |
+| Question bank loads 4,025 questions in about 0.3 s | Pass |
+| Planner: day totals ≤ 131 min on all 4 paths (full-mock days = exam length) | Pass after fix (see CHANGELOG) |
+| file:// mode: lesson lazy-loads and renders | Pass |
+| Layout: 1400 px and 375 px; light and dark | Pass (visual check) |
+
+## 4. Not tested
+- The Restore-from-backup file picker (needs a real file dialog).
+- Timer auto-submit at 0. The logic is shared with manual submit, but a full timed run was not waited out.
+- Screen-reader walkthrough. Semantic landmarks, labels and `aria-*` were added, but no assistive-technology test was done.
+- Printing.
+
+## 5. Re-test after the folder restructure (17 Dec 2026, evening)
+Changes being tested:
+- `pyqs/`, `questions/` and `current-affairs/` moved into `data/`.
+- `assets/` moved into `app/assets/`.
+- Original source files copied into `sources/`.
+
+| Check | Result |
+|---|---|
+| Copies in `sources/` are byte-identical to the originals (`cmp`, 117 files) | Pass |
+| `scripts/import-legacy.ps1` run on a scratch copy of the project, reading only `sources/` → regenerated files compared by SHA-256 with the project's files | Pass: 117 of 117 identical |
+| Engine tests (`tests/tests.html`) | 69 / 69 pass |
+| Sweep of 31 routes (library, lessons incl. PYQ tabs, PYQ bank Prelims + Mains, question bank, tests, current affairs incl. weekly roundups, syllabus, search, labs, settings, planner) | 0 error boxes, 0 "undefined"/"NaN", 0 JS errors |
+| Question bank count | 4,025 (unchanged) |
+| Weekly roundups listed from `data/current-affairs` | 2 weeks (30 Nov and 7 Dec 2026) |
+| Icon at `app/assets/icon.svg` served | HTTP 200 |
+| Old path `pyqs/bpsc-prelims.js` | 404 (no file left behind) |
+| file:// mode (headless Edge): PYQ bank and Bihar-rivers PYQ tab | Render with real 71st CCE questions |
+| Browser storage | Empty before and after the test |

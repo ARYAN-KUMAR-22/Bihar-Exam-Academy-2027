@@ -1,0 +1,83 @@
+# AI handoff — read this first
+
+You are continuing **Bihar Exam Academy 2027**: a local, offline study platform for one student, Aryan Kumar (B.Tech CSE, graduating 2027, beginner).
+- Exams: Bihar STET Paper II CS, BPSC TRE Higher Secondary CS, BPSC CCE (Prelims, Mains, Interview).
+- Study time: 2 hours a day for 150 days.
+- Language: simple English plus Hinglish.
+
+## Hard rules (from the user)
+- **Never** modify or delete `D:\bpsc-saral` or `D:\stet-tre-cs-roadmap-2027`. This project no longer needs them: byte-identical copies of the files it used are in `sources/` (do not edit those either).
+- **Never** invent PYQs, answers, exam dates, cut-offs or eligibility rules. Label every fact documented / reported / historical / unknown.
+- **Never** label AI-generated questions as PYQs.
+- **Never** show fake progress or fake grading.
+- Do not clear the user's localStorage (`bea2027.v1`). It holds their real progress.
+- No paid AI APIs, no CDN scripts. Everything must work offline.
+- Test in a background browser tab (tabs_create) and close it afterwards. Do not navigate the browser pane to PDFs.
+
+## Environment
+- Windows 11.
+- No Node.js and no Python: do **not** add a build step.
+- PowerShell 5.1, Git Bash and perl are available. Edge and Chrome are installed.
+- Run the app with `START.bat`. It runs `scripts/serve.ps1` on http://localhost:5190; ports 5190–5199 are tried.
+- For the Claude browser pane, start the server in the background:
+
+  ```
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\serve.ps1 -NoBrowser
+  ```
+
+  Then open http://localhost:5190 in a new tab.
+- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 69/69.
+
+## Architecture in 60 seconds
+- `index.html` loads, in order:
+  1. `app/js/core.js`: registry, loader, store, router, SRS, mastery.
+  2. The small indexes in `content/index/`.
+  3. `app/js/content.js`: unified catalogue and lesson loading.
+  4. `render.js`: lesson blocks and question cards.
+  5. `engines.js`: pure calculation functions.
+  6. `labs.js`
+  7. `planner.js`
+  8. The page files: `pages.js`, `pages-learn.js`, `pages-test.js`.
+  9. `boot.js`
+- Content files are plain JS that call `BEA.reg.lesson(obj)`, `BEA.reg.data(key, value)` or `BEA.reg.extend(id, ext)`. They are loaded lazily with `BEA.load(path)`.
+- Chapter kinds:
+  - `full`: new, at the 43-point standard.
+  - `imported`: from BPSC-Saral.
+  - `quick`: STET-TRE short notes.
+- A new full chapter is registered in `content/index/new-chapters.js`:
+  - `covers: ['DB.5']` replaces a quick chapter (the quick notes stay available as a summary).
+  - `covers: ['pol-fr']` on an imported chapter adds an *extension*: extra topics, practice and Mains.
+  - Without `covers`, give `subject` and `after` to create a new chapter.
+- Read ARCHITECTURE.md and DATA_SCHEMA.md before you write content.
+
+## How to add the next full chapter (the main remaining work)
+1. Copy the structure of `content/cs/dbms-normalization.js`. It has:
+   - `intro` (about, why, outcomes, prereq)
+   - `topics[{id, title, level 1–3, blocks[]}]`
+   - `practice[]` (questions labelled `AI-generated practice`, with `explain`; `why` and `steps` where useful)
+   - `flashcards[]`
+   - `summary {points, terms, dates}`
+   - `formulaSheet`
+   - `exam {focus, pyqIds?, note}`
+   - `sources[]`
+   - `verifiedNote`
+2. Add an entry to `content/index/new-chapters.js` with `covers: ['<legacy chapter id>']`. Legacy ids are `CODE.n`; see `content/index/stet-syllabus.js`.
+3. If the chapter has numericals, add or extend an engine in `engines.js`. Add tests for every worked example in `tests/tests.html`, and a lab in `labs.js`.
+4. Open the chapter in the browser and check every tab. Run `tests/tests.html`.
+5. Update CONTENT_COMPLETION_REGISTER.md, PROJECT_STATUS.md and CHANGELOG.md.
+
+## Exact next task
+Upgrade the numerical CS chapters to full chapters, in this order:
+1. `DL.1` Number systems
+2. `DL.3` Boolean algebra and logic gates (with K-maps)
+3. `OS.2` Process management (CPU scheduling)
+4. `OS.4` Memory management (paging, page replacement)
+5. `OS.3` Synchronization and deadlock (Banker's algorithm)
+6. `CN.4` Network layer (IP addressing, subnetting)
+7. `CN.3` Data link layer (CRC, Hamming)
+8. `COA.3` Memory organization (cache)
+9. `COA.5` Pipelining
+10. `ALG.2` Searching and sorting
+11. `DS.4` Trees
+
+Engines and labs for all of these already exist and are tested; the lesson text is what is missing. See NEXT_STEPS.md for the full list.

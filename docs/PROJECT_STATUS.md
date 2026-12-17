@@ -1,0 +1,58 @@
+# Project status
+
+Last updated: 17 Dec 2026 (after the folder restructure: the project is now self-contained; see CHANGELOG.md).
+
+Status words used here:
+- **Done & tested**: built and checked in a real browser, or by the automatic tests.
+- **Done, not fully tested**: built and loads without errors, but not every path was clicked through.
+- **Partial**: works, but content or features are incomplete.
+- **Planned**: not started.
+
+## 1. Platform (software)
+
+| Part | Status | Evidence |
+|---|---|---|
+| App shell, router, light/dark theme, responsive layout | Done & tested | 118-route sweep, no errors; screenshots at 1400 px and 375 px, light and dark |
+| Local storage, autosave, backup / restore / reset | Done, not fully tested | Save and reload verified; restore-from-file UI not clicked (needs a file picker) |
+| `START.bat` + `scripts/serve.ps1` (local server) | Done & tested | Served every page on http://localhost:5190 |
+| Opening `index.html` directly (file://) | Done & tested | Headless Edge rendered a lazy-loaded lesson from file:// |
+| Onboarding, dashboard (real data only) | Done & tested | |
+| Unified library, 7 academies, path filter | Done & tested | |
+| Lesson reader: topic navigation, TOC, bookmarks, notes, highlights, font size, focus mode, level filter, find-in-lesson, mark-as-read, 9 lesson tabs | Done & tested | All 9 tabs checked on 7 chapters of all three kinds |
+| Mastery rule (transparent, 4 conditions) | Done & tested | |
+| 20 virtual labs | Done & tested | Every lab page loads; engines pass 69/69 tests |
+| 150-day planner (4 paths, phases, backlog, shift plan, capacity report) | Done & tested | Day totals checked for all 4 paths (≤ 131 min; full-mock days take the exam length) |
+| Spaced repetition 1-3-7-14-30, revision queue | Done & tested | Wrong answer → queue → review moved it to step 1 |
+| Question bank (4,025 auto-scored questions) | Done & tested | |
+| PYQ bank (1,771 Prelims + 884 Mains BPSC questions) | Done & tested | |
+| Mock tests: full STET/TRE/CCE, sectional, chapter, weekly, real past paper, custom, mistakes-only; timer, palette, mark-for-review, Option E, resume, auto-submit | Done & tested | Full mocks built 150 Q each; chapter test scored 5 − 3×⅓ = 4 correctly |
+| Results and analytics | Done & tested | |
+| Mains answer writing (self-check rubric, no fake grading) | Done, not fully tested | |
+| Current affairs: verified-entry form, JSON import/export, imported weekly roundups flagged unverified | Done & tested | |
+| Recruitment and eligibility tracker | Done & tested | |
+| Syllabus coverage matrix + CSV | Done & tested | |
+| Search (titles, then full text and PYQs) | Done & tested | |
+| Service worker / installable app | Planned | Not needed for file:// use |
+
+## 2. Content
+
+| Content | Count | Standard reached |
+|---|---|---|
+| Full chapters written for this platform (benchmarks) | 3: DBMS Normalization (18 topics, 24 solved examples, 25 MCQs, 11 practice problems, 20 flashcards); Fundamental Rights extension (article explorer data for Articles 12–35 + 358–359, 5 topics, 10 MCQs, 3 Mains questions); Bihar Rivers & Drainage (9 topics, schematic map, 12 MCQs, 2 Mains questions, 10 flashcards) | 43-point standard (see CONTENT_COMPLETION_REGISTER.md for the check) |
+| Imported full chapters (BPSC-Saral) | 86 | Detailed, source-cited; most have linked real PYQs |
+| Quick-notes chapters (STET-TRE roadmap) | 88 chapters / 314 topics (the 89th, DB.5, is now covered by the full chapter) | **Below standard**: to be upgraded |
+| Real BPSC Prelims PYQs | 1,771 (1,326 with official-key answers) | Verified source |
+| Real BPSC Mains PYQs | 884 | Verified source; no model answers |
+| STET/TRE question texts | 0 | Not available (counts only) |
+| AI-generated practice questions | about 2,700 auto-scored | Labelled as AI-generated |
+| Verified current-affairs entries | 0 | The user adds them; nothing invented |
+
+## 3. What is next
+
+See NEXT_STEPS.md. The most important next task is to **upgrade quick-notes CS chapters to full chapters**, numerical subjects first: Digital Logic (number systems, Boolean algebra/K-maps), OS (scheduling, memory, deadlock, disk), Networks (subnetting, error detection), COA, DSA. Then Teaching Aptitude and Language.
+
+## 4. Honest limits
+
+- 300 hours cannot cover every exam fully. The planner shows what does not fit (Planner → "How the plan works").
+- Most CS content is still quick notes; mocks for STET/TRE use AI-generated questions.
+- The planner's time estimates are planning figures, not measurements.

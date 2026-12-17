@@ -1,0 +1,6 @@
+# Local tool config and OS clutter
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp

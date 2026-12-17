@@ -1,0 +1,577 @@
+/* Pure calculation engines used by the virtual labs and the test system.
+   No DOM access here, so tests/tests.html can verify every function against known textbook answers. */
+(function () {
+  'use strict';
+  var E = (window.BEA = window.BEA || {}).E = {};
+
+  /* =============== Number systems =============== */
+  var DIG = '0123456789ABCDEF';
+  E.convertBase = function (input, from, to, fracDigits) {
+    fracDigits = fracDigits == null ? 8 : fracDigits;
+    var s = String(input).trim().toUpperCase(), neg = false, steps = [];
+    if (s[0] === '-') { neg = true; s = s.slice(1); }
+    if (!/^[0-9A-F]*(\.[0-9A-F]*)?$/.test(s) || s === '' || s === '.') throw new Error('Enter a number using digits 0–9 and A–F only.');
+    var parts = s.split('.'), ip = parts[0] || '0', fp = parts[1] || '';
+    (ip + fp).split('').forEach(function (c) { if (DIG.indexOf(c) >= from) throw new Error('Digit ' + c + ' is not allowed in base ' + from + '.'); });
+    // Step 1: to decimal (positional value)
+    var intVal = 0, terms = [];
+    for (var i = 0; i < ip.length; i++) { var d = DIG.indexOf(ip[i]), pw = ip.length - 1 - i; intVal = intVal * from + d; terms.push(d + '×' + from + '^{' + pw + '}'); }
+    var fracVal = 0;
+    for (var j = 0; j < fp.length; j++) { var dd = DIG.indexOf(fp[j]); fracVal += dd / Math.pow(from, j + 1); terms.push(dd + '×' + from + '^{−' + (j + 1) + '}'); }
+    if (from !== 10) steps.push('Positional value in base ' + from + ': ' + terms.join(' + ') + ' = ' + (intVal + fracVal) + ' (decimal)');
+    // Step 2: decimal to target
+    var outInt = '', divs = [];
+    if (to === 10) outInt = String(intVal);
+    else {
+      var n = intVal;
+      if (n === 0) outInt = '0';
+      while (n > 0) { var r = n % to; divs.push(n + ' ÷ ' + to + ' = ' + Math.floor(n / to) + ', remainder ' + DIG[r]); outInt = DIG[r] + outInt; n = Math.floor(n / to); }
+      if (divs.length) steps.push('Integer part — repeated division by ' + to + ' (read remainders bottom to top):\n' + divs.join('\n'));
+    }
+    var outFrac = '', muls = [], f = fracVal, exact = true;
+    if (fp.length || fracVal) {
+      if (to === 10) { outFrac = String(fracVal).split('.')[1] || ''; }
+      else {
+        for (var k = 0; k < fracDigits && f > 0; k++) { var prod = f * to, dg = Math.floor(prod + 1e-12); muls.push(f.toFixed(6).replace(/0+$/, '') + ' × ' + to + ' = ' + prod.toFixed(6).replace(/0+$/, '').replace(/\.$/, '') + ' → digit ' + DIG[dg]); outFrac += DIG[dg]; f = prod - dg; if (f < 1e-12) f = 0; }
+        if (f > 0) exact = false;
+        if (muls.length) steps.push('Fraction part — repeated multiplication by ' + to + ' (read digits top to bottom):\n' + muls.join('\n') + (exact ? '' : '\n(stopped after ' + fracDigits + ' digits: the fraction does not terminate in base ' + to + ')'));
+      }
+    }
+    var out = (neg ? '-' : '') + outInt + (outFrac ? '.' + outFrac : '');
+    return { result: out, decimal: (neg ? -1 : 1) * (intVal + fracVal), steps: steps, exact: exact };
+  };
+  // Shortcut grouping: binary <-> octal/hex
+  E.groupBits = function (bin, size) {
+    var s = bin.replace(/^0+(?=\d)/, ''); while (s.length % size) s = '0' + s;
+    var g = []; for (var i = 0; i < s.length; i += size) g.push(s.slice(i, i + size));
+    return g;
+  };
+  E.complements = function (value, bits) {
+    var min = -Math.pow(2, bits - 1), max = Math.pow(2, bits - 1) - 1;
+    if (value < min || value > max || Math.floor(value) !== value) throw new Error(bits + '-bit two’s complement holds integers from ' + min + ' to ' + max + '.');
+    var mag = Math.abs(value).toString(2); while (mag.length < bits) mag = '0' + mag;
+    var flip = mag.split('').map(function (b) { return b === '0' ? '1' : '0'; }).join('');
+    var two = value < 0 ? ((Math.pow(2, bits) + value).toString(2)) : mag;
+    while (two.length < bits) two = '0' + two;
+    var ones = value < 0 ? flip : mag;
+    var sm = value < 0 ? '1' + mag.slice(1) : mag;
+    var okSM = Math.abs(value) <= max;
+    return { magnitude: mag, signMagnitude: okSM ? sm : null, ones: value < 0 && value === min ? null : ones, twos: two,
+      ranges: { unsigned: [0, Math.pow(2, bits) - 1], signMagnitude: [-(Math.pow(2, bits - 1) - 1), max], ones: [-(Math.pow(2, bits - 1) - 1), max], twos: [min, max] } };
+  };
+  E.addBinary = function (a, b) {
+    if (!/^[01]+$/.test(a) || !/^[01]+$/.test(b)) throw new Error('Use only 0 and 1.');
+    var n = Math.max(a.length, b.length); while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+    var carry = 0, out = '', carries = '';
+    for (var i = n - 1; i >= 0; i--) { var s = +a[i] + +b[i] + carry; out = (s % 2) + out; carries = carry + carries; carry = s > 1 ? 1 : 0; }
+    if (carry) out = '1' + out;
+    return { sum: out, carryOut: carry, carries: carries };
+  };
+
+  /* =============== Boolean minimisation (Quine–McCluskey + exact cover) =============== */
+  E.minimize = function (nv, minterms, dcs) {
+    dcs = dcs || [];
+    var lim = 1 << nv;
+    minterms.concat(dcs).forEach(function (m) { if (m < 0 || m >= lim || m !== Math.floor(m)) throw new Error('Minterm ' + m + ' is out of range 0–' + (lim - 1) + ' for ' + nv + ' variables.'); });
+    if (!minterms.length) return { sop: '0', pis: [], essential: [], cover: [] };
+    var all = minterms.concat(dcs).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (minterms.filter(function (m) { return dcs.indexOf(m) < 0; }).length + dcs.length === lim && all.length === lim) return { sop: '1', pis: [], essential: [], cover: [] };
+    var toStr = function (m) { var s = m.toString(2); while (s.length < nv) s = '0' + s; return s; };
+    var groups = all.map(function (m) { return { t: toStr(m), ms: [m] }; }), primes = [];
+    while (groups.length) {
+      var next = [], used = {};
+      for (var i = 0; i < groups.length; i++) for (var j = i + 1; j < groups.length; j++) {
+        var a = groups[i].t, b = groups[j].t, diff = 0, pos = -1;
+        for (var k = 0; k < nv; k++) if (a[k] !== b[k]) { diff++; pos = k; }
+        if (diff === 1 && a[pos] !== '-' && b[pos] !== '-') {
+          var t = a.slice(0, pos) + '-' + a.slice(pos + 1);
+          used[i] = used[j] = true;
+          if (!next.some(function (g) { return g.t === t; })) next.push({ t: t, ms: groups[i].ms.concat(groups[j].ms).sort(function (x, y) { return x - y; }) });
+        }
+      }
+      groups.forEach(function (g, i) { if (!used[i] && !primes.some(function (p) { return p.t === g.t; })) primes.push(g); });
+      groups = next;
+    }
+    var V = 'ABCDEFGH';
+    var term = function (t) { var s = ''; for (var i = 0; i < nv; i++) if (t[i] === '1') s += V[i]; else if (t[i] === '0') s += V[i] + "'"; return s || '1'; };
+    primes.forEach(function (p) { p.term = term(p.t); p.lits = p.t.replace(/-/g, '').length; });
+    var need = minterms.filter(function (m) { return dcs.indexOf(m) < 0; });
+    var essential = [];
+    need.forEach(function (m) { var cov = primes.filter(function (p) { return p.ms.indexOf(m) >= 0; }); if (cov.length === 1 && essential.indexOf(cov[0]) < 0) essential.push(cov[0]); });
+    var covered = {}; essential.forEach(function (p) { p.ms.forEach(function (m) { covered[m] = 1; }); });
+    var left = need.filter(function (m) { return !covered[m]; });
+    var rest = primes.filter(function (p) { return essential.indexOf(p) < 0 && p.ms.some(function (m) { return left.indexOf(m) >= 0; }); });
+    var best = null;
+    if (left.length) {
+      if (rest.length > 18) throw new Error('Too many prime implicants for exact search.');
+      for (var mask = 1; mask < (1 << rest.length); mask++) {
+        var pick = rest.filter(function (p, i) { return mask & (1 << i); });
+        if (!left.every(function (m) { return pick.some(function (p) { return p.ms.indexOf(m) >= 0; }); })) continue;
+        var cost = [pick.length, pick.reduce(function (a, p) { return a + p.lits; }, 0)];
+        if (!best || cost[0] < best.cost[0] || (cost[0] === best.cost[0] && cost[1] < best.cost[1])) best = { pick: pick, cost: cost };
+      }
+    }
+    var cover = essential.concat(best ? best.pick : []);
+    return { pis: primes, essential: essential, cover: cover, sop: cover.map(function (p) { return p.term; }).join(' + ') };
+  };
+  // Evaluate an SOP string like "AB' + C" for a minterm (used by tests to verify equivalence)
+  E.evalSop = function (sop, nv, m) {
+    if (sop === '1') return 1; if (sop === '0') return 0;
+    var bits = {}; for (var i = 0; i < nv; i++) bits['ABCDEFGH'[i]] = (m >> (nv - 1 - i)) & 1;
+    return sop.split('+').some(function (t) { t = t.trim(); return t.match(/[A-H]'?/g).every(function (l) { return l.length === 2 ? !bits[l[0]] : !!bits[l[0]]; }); }) ? 1 : 0;
+  };
+  E.kmapOrder = { 2: [0, 1], 3: [0, 1, 3, 2], 4: [0, 1, 3, 2] }; // Gray code order
+
+  /* =============== CPU scheduling =============== */
+  // procs: [{id, at, bt, pr}] ; algo: FCFS | SJF | SRTF | PRI | PPRI | RR ; q: time quantum. Lower priority number = higher priority.
+  E.schedule = function (procs, algo, q) {
+    if (!procs.length) throw new Error('Add at least one process.');
+    procs.forEach(function (p) { if (!(p.bt > 0)) throw new Error('Burst time of ' + p.id + ' must be positive.'); if (!(p.at >= 0)) throw new Error('Arrival time of ' + p.id + ' must be 0 or more.'); });
+    if (algo === 'RR' && !(q > 0)) throw new Error('Time quantum must be positive.');
+    var P = procs.map(function (p, i) { return { id: p.id, at: +p.at, bt: +p.bt, pr: +(p.pr || 0), rem: +p.bt, idx: i, start: null, ct: null }; });
+    var t = 0, gantt = [], done = 0, n = P.length;
+    var push = function (id, s, e) { var last = gantt[gantt.length - 1]; if (last && last.id === id && last.e === s) last.e = e; else gantt.push({ id: id, s: s, e: e }); };
+    var tie = function (a, b) { return a.at - b.at || a.idx - b.idx; };
+    if (algo === 'RR') {
+      var queue = [], arrived = {}, order = P.slice().sort(tie);
+      var admit = function (upto) { order.forEach(function (p) { if (!arrived[p.idx] && p.at <= upto) { arrived[p.idx] = 1; queue.push(p); } }); };
+      admit(t);
+      while (done < n) {
+        if (!queue.length) { var nx = order.filter(function (p) { return !arrived[p.idx]; })[0]; push(null, t, nx.at); t = nx.at; admit(t); continue; }
+        var cur = queue.shift();
+        if (cur.start === null) cur.start = t;
+        var run = Math.min(q, cur.rem); push(cur.id, t, t + run); t += run; cur.rem -= run;
+        admit(t); // processes that arrived during this slice join BEFORE the pre-empted one
+        if (cur.rem > 0) queue.push(cur); else { cur.ct = t; done++; }
+      }
+    } else {
+      var preempt = algo === 'SRTF' || algo === 'PPRI';
+      while (done < n) {
+        var ready = P.filter(function (p) { return p.at <= t && p.rem > 0; });
+        if (!ready.length) { var nxt = Math.min.apply(null, P.filter(function (p) { return p.rem > 0; }).map(function (p) { return p.at; })); push(null, t, nxt); t = nxt; continue; }
+        var key = { FCFS: function (a, b) { return tie(a, b); }, SJF: function (a, b) { return a.bt - b.bt || tie(a, b); }, SRTF: function (a, b) { return a.rem - b.rem || tie(a, b); },
+          PRI: function (a, b) { return a.pr - b.pr || tie(a, b); }, PPRI: function (a, b) { return a.pr - b.pr || tie(a, b); } }[algo];
+        if (!key) throw new Error('Unknown algorithm');
+        var c = ready.sort(key)[0];
+        if (c.start === null) c.start = t;
+        var runFor = c.rem;
+        if (preempt) { var arrivals = P.filter(function (p) { return p.at > t && p.rem > 0; }).map(function (p) { return p.at; }); if (arrivals.length) runFor = Math.min(runFor, Math.min.apply(null, arrivals) - t); }
+        push(c.id, t, t + runFor); t += runFor; c.rem -= runFor;
+        if (c.rem === 0) { c.ct = t; done++; }
+      }
+    }
+    var rows = P.map(function (p) { return { id: p.id, at: p.at, bt: p.bt, pr: p.pr, ct: p.ct, tat: p.ct - p.at, wt: p.ct - p.at - p.bt, rt: p.start - p.at }; });
+    var avg = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0) / n; };
+    var busy = gantt.filter(function (g) { return g.id !== null; }).reduce(function (a, g) { return a + g.e - g.s; }, 0);
+    return { gantt: gantt, rows: rows, avgTAT: avg('tat'), avgWT: avg('wt'), avgRT: avg('rt'), makespan: t, utilisation: busy / (t - Math.min.apply(null, P.map(function (p) { return p.at; }))), throughput: n / t };
+  };
+
+  /* =============== Page replacement =============== */
+  E.pageReplace = function (refs, frames, algo) {
+    if (!(frames > 0)) throw new Error('Number of frames must be at least 1.');
+    var F = [], loaded = [], lastUse = {}, steps = [], faults = 0;
+    refs.forEach(function (p, i) {
+      var hit = F.indexOf(p) >= 0, victim = null;
+      if (!hit) {
+        faults++;
+        if (F.length < frames) { F.push(p); loaded.push(p); }
+        else {
+          if (algo === 'FIFO') victim = loaded.shift();
+          else if (algo === 'LRU') victim = F.slice().sort(function (a, b) { return lastUse[a] - lastUse[b]; })[0];
+          else if (algo === 'OPT') {
+            var far = -1;
+            F.forEach(function (f) { var nx = refs.indexOf(f, i + 1); var d = nx < 0 ? Infinity : nx; if (d > far || (d === far && d === Infinity && loaded.indexOf(f) < loaded.indexOf(victim))) { far = d; victim = f; } });
+          } else throw new Error('Unknown algorithm');
+          F[F.indexOf(victim)] = p;
+          if (algo !== 'FIFO') loaded.splice(loaded.indexOf(victim), 1);
+          loaded.push(p);
+        }
+      }
+      lastUse[p] = i;
+      steps.push({ ref: p, frames: F.slice(), hit: hit, victim: victim });
+    });
+    return { steps: steps, faults: faults, hits: refs.length - faults, hitRatio: (refs.length - faults) / refs.length };
+  };
+
+  /* =============== Banker's algorithm =============== */
+  E.banker = function (alloc, max, avail) {
+    var n = alloc.length, m = avail.length;
+    var need = alloc.map(function (r, i) { return r.map(function (a, j) { var v = max[i][j] - a; if (v < 0) throw new Error('Allocation exceeds Max for P' + i + '.'); return v; }); });
+    var work = avail.slice(), finish = alloc.map(function () { return false; }), seq = [], steps = [];
+    var progress = true;
+    while (progress) {
+      progress = false;
+      for (var i = 0; i < n; i++) {
+        if (finish[i]) continue;
+        var ok = need[i].every(function (v, j) { return v <= work[j]; });
+        steps.push({ p: i, need: need[i].slice(), work: work.slice(), ok: ok });
+        if (ok) { work = work.map(function (w, j) { return w + alloc[i][j]; }); finish[i] = true; seq.push(i); progress = true; steps[steps.length - 1].workAfter = work.slice(); }
+      }
+    }
+    return { need: need, safe: seq.length === n, sequence: seq, steps: steps, finalWork: work };
+  };
+  E.bankerRequest = function (alloc, max, avail, p, req) {
+    var need = max[p].map(function (v, j) { return v - alloc[p][j]; });
+    if (req.some(function (r, j) { return r > need[j]; })) return { granted: false, reason: 'Request exceeds the remaining need of P' + p + ' (error condition).' };
+    if (req.some(function (r, j) { return r > avail[j]; })) return { granted: false, reason: 'Not enough resources available now: P' + p + ' must wait.' };
+    var a2 = alloc.map(function (r, i) { return i === p ? r.map(function (v, j) { return v + req[j]; }) : r.slice(); });
+    var av2 = avail.map(function (v, j) { return v - req[j]; });
+    var res = E.banker(a2, max, av2);
+    return { granted: res.safe, reason: res.safe ? 'Pretend-allocation leaves a safe state: <' + res.sequence.map(function (i) { return 'P' + i; }).join(', ') + '>. Grant it.' : 'Pretend-allocation leaves an UNSAFE state: P' + p + ' must wait.', after: res };
+  };
+
+  /* =============== Disk scheduling =============== */
+  E.disk = function (reqs, head, algo, opts) {
+    opts = opts || {}; var size = opts.size || 200, dir = opts.dir || 'up', countJump = opts.countJump !== false;
+    reqs.forEach(function (r) { if (r < 0 || r >= size) throw new Error('Cylinder ' + r + ' is outside 0–' + (size - 1) + '.'); });
+    var order = [], pos = head, pend = reqs.slice(), path = [head], total = 0, jumps = 0;
+    var up = pend.filter(function (r) { return r >= head; }).sort(function (a, b) { return a - b; });
+    var down = pend.filter(function (r) { return r < head; }).sort(function (a, b) { return b - a; });
+    if (algo === 'FCFS') order = pend;
+    else if (algo === 'SSTF') { while (pend.length) { pend.sort(function (a, b) { return Math.abs(a - pos) - Math.abs(b - pos) || a - b; }); var nx = pend.shift(); order.push(nx); pos = nx; } }
+    else if (algo === 'SCAN') order = dir === 'up' ? up.concat(down.length ? [size - 1] : []).concat(down) : down.concat(up.length ? [0] : []).concat(up);
+    else if (algo === 'LOOK') order = dir === 'up' ? up.concat(down) : down.concat(up);
+    else if (algo === 'CSCAN') order = dir === 'up' ? up.concat(down.length ? [size - 1, 0] : []).concat(down.slice().reverse()) : down.concat(up.length ? [0, size - 1] : []).concat(up.slice().reverse());
+    else if (algo === 'CLOOK') order = dir === 'up' ? up.concat(down.slice().reverse()) : down.concat(up.slice().reverse());
+    else throw new Error('Unknown algorithm');
+    pos = head; var moves = [];
+    order.forEach(function (c, i) {
+      var d = Math.abs(c - pos), isJump = (algo === 'CSCAN' && ((c === 0 && pos === size - 1) || (c === size - 1 && pos === 0))) || (algo === 'CLOOK' && i > 0 && ((dir === 'up' && c < pos) || (dir === 'down' && c > pos)));
+      if (isJump) { jumps += d; if (countJump) total += d; } else total += d;
+      moves.push({ from: pos, to: c, d: d, jump: isJump }); pos = c; path.push(c);
+    });
+    return { order: order, path: path, total: total, jumpDistance: jumps, moves: moves };
+  };
+
+  /* =============== DBMS: functional dependencies =============== */
+  // Attributes are single upper-case letters. FD text: "AB->C, C->D" (also accepts → and ;).
+  E.parseFDs = function (text) {
+    var fds = [];
+    String(text).replace(/→/g, '->').split(/[,;\n]+/).forEach(function (s) {
+      s = s.replace(/\s+/g, ''); if (!s) return;
+      var p = s.split('->'); if (p.length !== 2 || !p[0] || !p[1]) throw new Error('Cannot read "' + s + '". Write FDs like AB->C.');
+      if (!/^[A-Z]+$/.test(p[0] + p[1])) throw new Error('Use single capital letters as attribute names in "' + s + '".');
+      fds.push({ l: uniq(p[0]), r: uniq(p[1]) });
+    });
+    return fds;
+  };
+  function uniq(s) { return s.split('').filter(function (c, i, a) { return a.indexOf(c) === i; }).sort().join(''); }
+  function has(set, attrs) { return attrs.split('').every(function (c) { return set.indexOf(c) >= 0; }); }
+  E.fdStr = function (f) { return f.l + '→' + f.r; };
+  E.closure = function (attrs, fds) {
+    var X = uniq(attrs), steps = [], changed = true;
+    steps.push({ x: X, note: 'Start: ' + attrs + '⁺ = {' + X + '}' });
+    while (changed) {
+      changed = false;
+      fds.forEach(function (f) {
+        if (has(X, f.l) && !has(X, f.r)) { X = uniq(X + f.r); changed = true; steps.push({ x: X, fd: E.fdStr(f), note: 'Use ' + E.fdStr(f) + ' (since ' + f.l + ' ⊆ closure) → {' + X + '}' }); }
+      });
+    }
+    return { closure: X, steps: steps };
+  };
+  E.candidateKeys = function (R, fds) {
+    R = uniq(R);
+    var lhs = fds.map(function (f) { return f.l; }).join(''), rhs = fds.map(function (f) { return f.r; }).join('');
+    var must = R.split('').filter(function (a) { return rhs.indexOf(a) < 0; }).join('');            // never on a RHS -> in every key
+    var never = R.split('').filter(function (a) { return rhs.indexOf(a) >= 0 && lhs.indexOf(a) < 0; }).join(''); // only on RHS -> in no key
+    var middle = R.split('').filter(function (a) { return must.indexOf(a) < 0 && never.indexOf(a) < 0; });
+    var keys = [], tried = [];
+    var sub = function (size, start, acc) {
+      if (acc.length === size) {
+        var cand = uniq(must + acc.join(''));
+        if (keys.some(function (k) { return has(cand, k); })) return; // superset of a key -> not minimal
+        var c = E.closure(cand, fds).closure; tried.push({ set: cand, closure: c, key: c.length === R.length });
+        if (c.length === R.length && has(c, R)) keys.push(cand);
+        return;
+      }
+      for (var i = start; i < middle.length; i++) sub(size, i + 1, acc.concat(middle[i]));
+    };
+    for (var size = 0; size <= middle.length; size++) sub(size, 0, []);
+    var prime = uniq(keys.join(''));
+    return { keys: keys, must: must, never: never, middle: middle.join(''), tried: tried, prime: prime, nonPrime: R.split('').filter(function (a) { return prime.indexOf(a) < 0; }).join('') };
+  };
+  E.minimalCover = function (fds) {
+    var steps = [], F = [];
+    fds.forEach(function (f) { f.r.split('').forEach(function (a) { if (f.l.indexOf(a) < 0 && !F.some(function (g) { return g.l === f.l && g.r === a; })) F.push({ l: f.l, r: a }); }); });
+    steps.push('1. Split right sides (and drop trivial parts): ' + F.map(E.fdStr).join(', '));
+    F.forEach(function (f) {
+      if (f.l.length < 2) return;
+      f.l.split('').forEach(function (a) {
+        if (f.l.length < 2 || f.l.indexOf(a) < 0) return;
+        var smaller = f.l.replace(a, '');
+        if (E.closure(smaller, F).closure.indexOf(f.r) >= 0) { steps.push('2. In ' + f.l + '→' + f.r + ', ' + a + ' is extraneous because ' + smaller + '⁺ already contains ' + f.r + ' → ' + smaller + '→' + f.r); f.l = smaller; }
+      });
+    });
+    F = F.filter(function (f, i) { return F.findIndex(function (g) { return g.l === f.l && g.r === f.r; }) === i; });
+    for (var i = F.length - 1; i >= 0; i--) {
+      var others = F.filter(function (g, j) { return j !== i; });
+      if (E.closure(F[i].l, others).closure.indexOf(F[i].r) >= 0) { steps.push('3. ' + E.fdStr(F[i]) + ' is redundant: ' + F[i].l + '⁺ without it still contains ' + F[i].r); F.splice(i, 1); }
+    }
+    steps.push('Minimal cover: ' + F.map(E.fdStr).join(', '));
+    return { cover: F, steps: steps };
+  };
+  // Highest normal form (assuming atomic values = 1NF). Uses FDs as given (plus split RHS) — standard exam approach.
+  E.normalForm = function (R, fds) {
+    var ck = E.candidateKeys(R, fds), keys = ck.keys, prime = ck.prime, v2 = [], v3 = [], vb = [];
+    var isSuper = function (X) { return E.closure(X, fds).closure.length === uniq(R).length; };
+    fds.forEach(function (f) {
+      f.r.split('').forEach(function (a) {
+        if (f.l.indexOf(a) >= 0) return; // trivial part
+        var fd = f.l + '→' + a;
+        var sk = isSuper(f.l);
+        if (!sk) vb.push(fd + ' (' + f.l + ' is not a superkey)');
+        if (!sk && prime.indexOf(a) < 0) {
+          v3.push(fd + ' (' + f.l + ' is not a superkey and ' + a + ' is non-prime)');
+          var partial = keys.some(function (k) { return k.length > f.l.length && has(k, f.l); });
+          if (partial) v2.push(fd + ' (' + f.l + ' is a proper part of key ' + keys.filter(function (k) { return has(k, f.l) && k !== f.l; })[0] + ', ' + a + ' is non-prime: partial dependency)');
+        }
+      });
+    });
+    var nf = v2.length ? '1NF' : v3.length ? '2NF' : vb.length ? '3NF' : 'BCNF';
+    return { nf: nf, keys: keys, prime: prime, nonPrime: ck.nonPrime, violations: { '2NF': v2, '3NF': v3, 'BCNF': vb } };
+  };
+  E.losslessBinary = function (R1, R2, fds) {
+    var common = R1.split('').filter(function (a) { return R2.indexOf(a) >= 0; }).join('');
+    if (!common) return { lossless: false, common: '', reason: 'R1 ∩ R2 is empty, so the join is a cross product: lossy.' };
+    var c = E.closure(common, fds).closure;
+    var ok1 = has(c, R1), ok2 = has(c, R2);
+    return { lossless: ok1 || ok2, common: common, closure: c, reason: ok1 || ok2 ? '(R1 ∩ R2)⁺ = {' + c + '} contains all of ' + (ok1 ? 'R1' : 'R2') + ', so R1 ∩ R2 is a key of it: lossless.' : '(R1 ∩ R2)⁺ = {' + c + '} is not a superkey of R1 or R2: lossy.' };
+  };
+  // Dependency preservation via the standard closure-restricted test (no need to compute F+).
+  E.preserves = function (parts, fds) {
+    var res = fds.map(function (f) {
+      var Z = f.l, changed = true;
+      while (changed) { changed = false; parts.forEach(function (Ri) { var inter = Z.split('').filter(function (a) { return Ri.indexOf(a) >= 0; }).join(''); var t = E.closure(inter, fds).closure.split('').filter(function (a) { return Ri.indexOf(a) >= 0; }).join(''); var nz = uniq(Z + t); if (nz !== Z) { Z = nz; changed = true; } }); }
+      return { fd: E.fdStr(f), preserved: has(Z, f.r), z: Z };
+    });
+    return { all: res.every(function (r) { return r.preserved; }), detail: res };
+  };
+  // BCNF decomposition (textbook algorithm) — result is always lossless, not always dependency-preserving.
+  E.bcnfDecompose = function (R, fds) {
+    var out = [], steps = [], queue = [uniq(R)], guard = 0;
+    while (queue.length && guard++ < 50) {
+      var Ri = queue.shift(), bad = null;
+      // test every subset X of Ri: X+ ∩ Ri  must be X or all of Ri
+      var attrs = Ri.split('');
+      for (var mask = 1; mask < (1 << attrs.length) - 1 && !bad; mask++) {
+        var X = attrs.filter(function (a, i) { return mask & (1 << i); }).join('');
+        var cl = E.closure(X, fds).closure.split('').filter(function (a) { return Ri.indexOf(a) >= 0; }).join('');
+        if (cl !== X && cl.length < Ri.length) bad = { X: X, Y: cl.split('').filter(function (a) { return X.indexOf(a) < 0; }).join('') };
+      }
+      if (!bad) { out.push(Ri); steps.push(Ri + ' is in BCNF'); continue; }
+      var R1 = uniq(bad.X + bad.Y), R2 = Ri.split('').filter(function (a) { return bad.Y.indexOf(a) < 0; }).join('');
+      steps.push(Ri + ' violates BCNF because ' + bad.X + '→' + bad.Y + ' holds and ' + bad.X + ' is not a key of ' + Ri + ' → split into ' + R1 + ' and ' + R2);
+      queue.push(R1, R2);
+    }
+    return { relations: out, steps: steps };
+  };
+
+  /* =============== Networks =============== */
+  E.parseIP = function (s) {
+    var p = String(s).trim().split('.'); if (p.length !== 4) throw new Error('An IPv4 address has 4 numbers separated by dots.');
+    return p.map(function (x) { if (!/^\d{1,3}$/.test(x) || +x > 255) throw new Error('Each part must be 0–255 ("' + x + '").'); return +x; });
+  };
+  var toInt = function (o) { return ((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]; };
+  var toIP = function (n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.'); };
+  var bin8 = function (n) { var s = n.toString(2); while (s.length < 8) s = '0' + s; return s; };
+  E.subnet = function (ip, prefix) {
+    var o = E.parseIP(ip); prefix = +prefix;
+    if (!(prefix >= 0 && prefix <= 32) || Math.floor(prefix) !== prefix) throw new Error('Prefix length must be 0–32.');
+    var mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0, a = toInt(o);
+    var net = (a & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0, size = Math.pow(2, 32 - prefix);
+    var hosts = prefix === 32 ? 1 : prefix === 31 ? 2 : size - 2;
+    var cls = o[0] < 128 ? 'A' : o[0] < 192 ? 'B' : o[0] < 224 ? 'C' : o[0] < 240 ? 'D (multicast)' : 'E (reserved)';
+    var priv = o[0] === 10 || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168);
+    return { network: toIP(net), broadcast: toIP(bc), mask: toIP(mask), wildcard: toIP(~mask >>> 0), first: prefix >= 31 ? toIP(net) : toIP(net + 1), last: prefix >= 31 ? toIP(bc) : toIP(bc - 1),
+      size: size, hosts: hosts, cls: cls, private: priv, binIP: o.map(bin8).join('.'), binMask: E.parseIP(toIP(mask)).map(bin8).join('.') };
+  };
+  E.subnetsFor = function (prefix, need) { var bits = 0; while (Math.pow(2, bits) < need) bits++; return { borrow: bits, newPrefix: prefix + bits, subnets: Math.pow(2, bits), hostsEach: Math.pow(2, 32 - prefix - bits) - 2 }; };
+  E.crc = function (data, gen) {
+    if (!/^[01]+$/.test(data) || !/^[01]+$/.test(gen)) throw new Error('Use only 0 and 1.');
+    if (gen[0] !== '1' || gen.length < 2) throw new Error('Generator must start with 1 and have at least 2 bits.');
+    var r = gen.length - 1, dividend = (data + Array(r + 1).join('0')).split('').map(Number), g = gen.split('').map(Number), steps = [];
+    for (var i = 0; i <= dividend.length - g.length; i++) {
+      if (dividend[i] === 1) { var before = dividend.slice(i, i + g.length).join(''); for (var j = 0; j < g.length; j++) dividend[i + j] ^= g[j]; steps.push({ at: i, before: before, xor: gen, after: dividend.slice(i, i + g.length).join('') }); }
+    }
+    var rem = dividend.slice(-r).join('');
+    return { remainder: rem, codeword: data + rem, appended: data + Array(r + 1).join('0'), steps: steps, r: r };
+  };
+  E.crcCheck = function (received, gen) {
+    var r = gen.length - 1, res = E.crc(received.slice(0, received.length - r), gen);
+    var dividend = received.split('').map(Number), g = gen.split('').map(Number);
+    for (var i = 0; i <= dividend.length - g.length; i++) if (dividend[i] === 1) for (var j = 0; j < g.length; j++) dividend[i + j] ^= g[j];
+    var rem = dividend.slice(-r).join('');
+    return { remainder: rem, ok: !/1/.test(rem) };
+  };
+  // Hamming code, even parity. Positions numbered 1..n from the LEFT; parity bits at 1,2,4,8...
+  E.hammingEncode = function (data) {
+    if (!/^[01]+$/.test(data)) throw new Error('Use only 0 and 1.');
+    var m = data.length, r = 0; while (Math.pow(2, r) < m + r + 1) r++;
+    var n = m + r, code = [], di = 0, steps = [];
+    for (var pos = 1; pos <= n; pos++) code[pos] = (pos & (pos - 1)) === 0 ? null : +data[di++];
+    for (var k = 0; k < r; k++) {
+      var p = 1 << k, cover = [], ones = 0;
+      for (var q = 1; q <= n; q++) if ((q & p) && q !== p) { cover.push(q); ones += code[q]; }
+      code[p] = ones % 2; steps.push('P' + p + ' checks positions ' + cover.join(',') + ' → ' + ones + ' ones → P' + p + ' = ' + code[p]);
+    }
+    return { code: code.slice(1).join(''), r: r, n: n, steps: steps };
+  };
+  E.hammingDecode = function (word) {
+    if (!/^[01]+$/.test(word)) throw new Error('Use only 0 and 1.');
+    var n = word.length, b = [null].concat(word.split('').map(Number)), syn = 0, steps = [];
+    for (var p = 1; p <= n; p <<= 1) { var ones = 0, cover = []; for (var q = 1; q <= n; q++) if (q & p) { ones += b[q]; cover.push(q); } steps.push('Check P' + p + ' over ' + cover.join(',') + ': ' + ones + ' ones → ' + (ones % 2 ? 'odd (fails, add ' + p + ')' : 'even (ok)')); if (ones % 2) syn += p; }
+    var fixed = word;
+    if (syn && syn <= n) { b[syn] ^= 1; fixed = b.slice(1).join(''); }
+    var data = ''; for (var i = 1; i <= n; i++) if ((i & (i - 1)) !== 0) data += b[i];
+    return { syndrome: syn, errorAt: syn || null, corrected: fixed, data: data, steps: steps };
+  };
+  E.delays = function (o) { // o: {L bits, R bps, d metres, s m/s}
+    var tt = o.L / o.R, tp = o.d / o.s, a = tp / tt;
+    return { transmission: tt, propagation: tp, a: a, swEfficiency: 1 / (1 + 2 * a), rtt: 2 * tp };
+  };
+
+  /* =============== Data structures & algorithms =============== */
+  E.sortTrace = function (arr, algo) {
+    var a = arr.slice(), passes = [], cmp = 0, sw = 0, n = a.length;
+    if (algo === 'bubble') for (var i = 0; i < n - 1; i++) { var swapped = false; for (var j = 0; j < n - 1 - i; j++) { cmp++; if (a[j] > a[j + 1]) { var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; sw++; swapped = true; } } passes.push(a.slice()); if (!swapped) break; }
+    else if (algo === 'selection') for (var s = 0; s < n - 1; s++) { var mi = s; for (var k = s + 1; k < n; k++) { cmp++; if (a[k] < a[mi]) mi = k; } if (mi !== s) { var t2 = a[s]; a[s] = a[mi]; a[mi] = t2; sw++; } passes.push(a.slice()); }
+    else if (algo === 'insertion') for (var x = 1; x < n; x++) { var key = a[x], y = x - 1; while (y >= 0) { cmp++; if (a[y] > key) { a[y + 1] = a[y]; sw++; y--; } else break; } a[y + 1] = key; passes.push(a.slice()); }
+    else throw new Error('Unknown algorithm');
+    return { passes: passes, sorted: a, comparisons: cmp, swaps: sw };
+  };
+  E.bst = function (keys, avl) {
+    var log = [];
+    var h = function (n) { return n ? n.h : 0; }, upd = function (n) { n.h = 1 + Math.max(h(n.l), h(n.r)); };
+    var rotR = function (y) { var x = y.l; y.l = x.r; x.r = y; upd(y); upd(x); return x; }, rotL = function (x) { var y = x.r; x.r = y.l; y.l = x; upd(x); upd(y); return y; };
+    var ins = function (n, k) {
+      if (!n) return { k: k, l: null, r: null, h: 1 };
+      if (k < n.k) n.l = ins(n.l, k); else if (k > n.k) n.r = ins(n.r, k); else { log.push(k + ' is a duplicate: ignored'); return n; }
+      upd(n); if (!avl) return n;
+      var bf = h(n.l) - h(n.r);
+      if (bf > 1 && k < n.l.k) { log.push('Insert ' + k + ': node ' + n.k + ' has balance +2 (LL case) → right rotation at ' + n.k); return rotR(n); }
+      if (bf < -1 && k > n.r.k) { log.push('Insert ' + k + ': node ' + n.k + ' has balance −2 (RR case) → left rotation at ' + n.k); return rotL(n); }
+      if (bf > 1 && k > n.l.k) { log.push('Insert ' + k + ': node ' + n.k + ' has balance +2 (LR case) → left rotation at ' + n.l.k + ', then right rotation at ' + n.k); n.l = rotL(n.l); return rotR(n); }
+      if (bf < -1 && k < n.r.k) { log.push('Insert ' + k + ': node ' + n.k + ' has balance −2 (RL case) → right rotation at ' + n.r.k + ', then left rotation at ' + n.k); n.r = rotR(n.r); return rotL(n); }
+      return n;
+    };
+    var root = null; keys.forEach(function (k) { root = ins(root, k); });
+    var pre = [], ino = [], post = [], lvl = [];
+    (function walk(n) { if (!n) return; pre.push(n.k); walk(n.l); ino.push(n.k); walk(n.r); post.push(n.k); })(root);
+    var qq = root ? [root] : []; while (qq.length) { var c = qq.shift(); lvl.push(c.k); if (c.l) qq.push(c.l); if (c.r) qq.push(c.r); }
+    return { root: root, pre: pre, in: ino, post: post, level: lvl, height: h(root), log: log };
+  };
+  E.parseGraph = function (text, directed) {
+    var adj = {}, edges = [];
+    String(text).split(/[\n,;]+/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var m = line.match(/^([A-Za-z0-9]+)\s*-+>?\s*([A-Za-z0-9]+)\s*(-?\d+(\.\d+)?)?$/);
+      if (!m) throw new Error('Cannot read edge "' + line + '". Write edges like A-B 4.');
+      var w = m[3] === undefined ? 1 : +m[3];
+      edges.push({ u: m[1], v: m[2], w: w });
+      (adj[m[1]] = adj[m[1]] || []).push({ v: m[2], w: w }); adj[m[2]] = adj[m[2]] || [];
+      if (!directed) adj[m[2]].push({ v: m[1], w: w });
+    });
+    Object.keys(adj).forEach(function (k) { adj[k].sort(function (a, b) { return a.v < b.v ? -1 : a.v > b.v ? 1 : 0; }); });
+    return { adj: adj, edges: edges, nodes: Object.keys(adj).sort() };
+  };
+  E.bfs = function (g, s) { var seen = {}, q = [s], order = []; seen[s] = 1; while (q.length) { var u = q.shift(); order.push(u); g.adj[u].forEach(function (e) { if (!seen[e.v]) { seen[e.v] = 1; q.push(e.v); } }); } return order; };
+  E.dfs = function (g, s) { var seen = {}, order = []; (function go(u) { seen[u] = 1; order.push(u); g.adj[u].forEach(function (e) { if (!seen[e.v]) go(e.v); }); })(s); return order; };
+  E.dijkstra = function (g, s) {
+    if (g.edges.some(function (e) { return e.w < 0; })) throw new Error('Dijkstra’s algorithm does not work with negative edge weights (use Bellman–Ford).');
+    var dist = {}, prev = {}, done = {}, steps = [];
+    g.nodes.forEach(function (n) { dist[n] = Infinity; }); dist[s] = 0;
+    for (var i = 0; i < g.nodes.length; i++) {
+      var u = null; g.nodes.forEach(function (n) { if (!done[n] && (u === null || dist[n] < dist[u])) u = n; });
+      if (u === null || dist[u] === Infinity) break;
+      done[u] = 1;
+      g.adj[u].forEach(function (e) { if (dist[u] + e.w < dist[e.v]) { dist[e.v] = dist[u] + e.w; prev[e.v] = u; } });
+      var snap = {}; g.nodes.forEach(function (n) { snap[n] = dist[n]; });
+      steps.push({ pick: u, dist: snap });
+    }
+    var paths = {}; g.nodes.forEach(function (n) { if (dist[n] === Infinity) return; var p = [n]; while (prev[p[0]]) p.unshift(prev[p[0]]); paths[n] = p; });
+    return { dist: dist, paths: paths, steps: steps };
+  };
+  E.prim = function (g, s) {
+    var inT = {}, tree = [], total = 0; inT[s] = 1;
+    while (Object.keys(inT).length < g.nodes.length) {
+      var best = null;
+      Object.keys(inT).forEach(function (u) { g.adj[u].forEach(function (e) { if (!inT[e.v] && (!best || e.w < best.w || (e.w === best.w && (u + e.v) < (best.u + best.v)))) best = { u: u, v: e.v, w: e.w }; }); });
+      if (!best) break; inT[best.v] = 1; tree.push(best); total += best.w;
+    }
+    return { tree: tree, total: total, spanning: tree.length === g.nodes.length - 1 };
+  };
+  E.kruskal = function (g) {
+    var parent = {}; g.nodes.forEach(function (n) { parent[n] = n; });
+    var find = function (x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    var sorted = g.edges.slice().sort(function (a, b) { return a.w - b.w || ((a.u + a.v) < (b.u + b.v) ? -1 : 1); }), tree = [], steps = [], total = 0;
+    sorted.forEach(function (e) { var a = find(e.u), b = find(e.v); if (a !== b) { parent[a] = b; tree.push(e); total += e.w; steps.push(e.u + '-' + e.v + ' (' + e.w + '): accepted'); } else steps.push(e.u + '-' + e.v + ' (' + e.w + '): rejected — would form a cycle'); });
+    return { tree: tree, total: total, steps: steps, spanning: tree.length === g.nodes.length - 1 };
+  };
+  E.evalPostfix = function (expr) {
+    var st = [], steps = [];
+    expr.trim().split(/\s+/).forEach(function (tk) {
+      if (/^-?\d+(\.\d+)?$/.test(tk)) { st.push(+tk); steps.push('push ' + tk + '   stack: [' + st.join(', ') + ']'); return; }
+      if (st.length < 2) throw new Error('Not enough operands before "' + tk + '".');
+      var b = st.pop(), a = st.pop(), r = { '+': a + b, '-': a - b, '*': a * b, '/': a / b, '^': Math.pow(a, b) }[tk];
+      if (r === undefined) throw new Error('Unknown operator ' + tk);
+      st.push(r); steps.push('pop ' + b + ', pop ' + a + ' → ' + a + ' ' + tk + ' ' + b + ' = ' + r + '   stack: [' + st.join(', ') + ']');
+    });
+    if (st.length !== 1) throw new Error('Expression leaves ' + st.length + ' values on the stack.');
+    return { value: st[0], steps: steps };
+  };
+  E.infixToPostfix = function (expr) {
+    var prec = { '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 }, out = [], st = [], steps = [];
+    var tokens = expr.replace(/\s+/g, '').match(/[A-Za-z0-9]+|[-+*/^()]/g) || [];
+    tokens.forEach(function (t) {
+      if (/^[A-Za-z0-9]+$/.test(t)) out.push(t);
+      else if (t === '(') st.push(t);
+      else if (t === ')') { while (st.length && st[st.length - 1] !== '(') out.push(st.pop()); if (!st.length) throw new Error('Unbalanced brackets.'); st.pop(); }
+      else { while (st.length && st[st.length - 1] !== '(' && (prec[st[st.length - 1]] > prec[t] || (prec[st[st.length - 1]] === prec[t] && t !== '^'))) out.push(st.pop()); st.push(t); }
+      steps.push({ tok: t, stack: st.join(' '), out: out.join(' ') });
+    });
+    while (st.length) { var o = st.pop(); if (o === '(') throw new Error('Unbalanced brackets.'); out.push(o); }
+    return { postfix: out.join(' '), steps: steps };
+  };
+
+  /* =============== Computer architecture =============== */
+  E.log2 = function (n) { var l = Math.log2(n); if (Math.abs(l - Math.round(l)) > 1e-9) throw new Error(n + ' is not a power of 2.'); return Math.round(l); };
+  E.cacheSplit = function (o) { // o: {addrBits | memBytes, cacheBytes, blockBytes, ways (1 = direct, 0 = fully assoc.)}
+    var addr = o.addrBits || E.log2(o.memBytes), lines = o.cacheBytes / o.blockBytes;
+    if (lines < 1 || Math.floor(lines) !== lines) throw new Error('Cache size must be a multiple of block size.');
+    var ways = o.ways === 0 ? lines : o.ways, sets = lines / ways;
+    if (Math.floor(sets) !== sets) throw new Error('Number of lines must be divisible by associativity.');
+    var off = E.log2(o.blockBytes), idx = E.log2(sets), tag = addr - idx - off;
+    if (tag < 0) throw new Error('Address is too short for this cache.');
+    return { addrBits: addr, lines: lines, sets: sets, offset: off, index: idx, tag: tag, tagStorageBits: tag * lines };
+  };
+  E.emat = function (h, tc, tm, mode) { return mode === 'simultaneous' ? h * tc + (1 - h) * tm : h * tc + (1 - h) * (tc + tm); };
+  E.cpu = function (o) { // {ic, cpi, clockHz}
+    var time = o.ic * o.cpi / o.clockHz; return { time: time, mips: o.clockHz / (o.cpi * 1e6) };
+  };
+  E.pipeline = function (k, n, tp, tn) { // k stages, n tasks, tp stage time (pipelined), tn non-pipelined time per task
+    tn = tn || k * tp; var piped = (k + n - 1) * tp, non = n * tn;
+    return { pipelined: piped, nonPipelined: non, speedup: non / piped, maxSpeedup: tn / tp, efficiency: (non / piped) / k, throughput: n / piped };
+  };
+
+  /* =============== Test scoring =============== */
+  // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
+  E.scoreTest = function (questions, responses, scheme) {
+    scheme = scheme || {}; var pos = scheme.pos == null ? 1 : scheme.pos, neg = scheme.neg || 0, blankNeg = scheme.blankNeg || 0;
+    var r = { marks: 0, max: 0, correct: 0, wrong: 0, blank: 0, optionE: 0, attempted: 0, sections: {} };
+    questions.forEach(function (q, i) {
+      var sec = q.section || 'All', S = r.sections[sec] = r.sections[sec] || { marks: 0, max: 0, correct: 0, wrong: 0, blank: 0, total: 0 };
+      var a = responses[i], m = 0;
+      r.max += pos; S.max += pos; S.total++;
+      if (a === 'E') { r.optionE++; S.blank++; }
+      else if (a === null || a === undefined) { r.blank++; S.blank++; m = scheme.optionE ? -blankNeg : 0; }
+      else if (a === q.answer) { r.correct++; S.correct++; m = pos; }
+      else { r.wrong++; S.wrong++; m = -neg; }
+      r.marks += m; S.marks += m;
+    });
+    r.attempted = r.correct + r.wrong;
+    r.accuracy = r.attempted ? r.correct / r.attempted : 0;
+    r.marks = Math.round(r.marks * 100) / 100;
+    Object.keys(r.sections).forEach(function (k) { r.sections[k].marks = Math.round(r.sections[k].marks * 100) / 100; });
+    return r;
+  };
+})();
