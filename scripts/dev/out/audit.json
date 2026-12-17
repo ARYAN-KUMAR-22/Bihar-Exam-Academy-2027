@@ -1,0 +1,6792 @@
+{
+ "when": "2026-12-17T14:15:25.084Z",
+ "bootErrors": [],
+ "academies": {
+  "cs": {
+   "subjects": 18,
+   "chapters": 79
+  },
+  "gs": {
+   "subjects": 9,
+   "chapters": 75
+  },
+  "bihar": {
+   "subjects": 1,
+   "chapters": 7
+  },
+  "math": {
+   "subjects": 3,
+   "chapters": 7
+  },
+  "ped": {
+   "subjects": 1,
+   "chapters": 3
+  },
+  "lang": {
+   "subjects": 1,
+   "chapters": 1
+  },
+  "mains": {
+   "subjects": 2,
+   "chapters": 4
+  }
+ },
+ "kinds": {
+  "quick": 88,
+  "full": 2,
+  "imported": 86
+ },
+ "chapters": [
+  {
+   "id": "FUN.1",
+   "title": "Introduction to computers",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 992,
+   "wordsAll": 2268,
+   "blockTypes": {
+    "p": 15,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "FUN.2",
+   "title": "Hardware and peripherals",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 826,
+   "wordsAll": 1845,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "FUN.3",
+   "title": "Memory and storage",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 778,
+   "wordsAll": 1790,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "FUN.4",
+   "title": "Software",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 872,
+   "wordsAll": 2042,
+   "blockTypes": {
+    "p": 15,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "FUN.5",
+   "title": "Office tools and IT applications",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 909,
+   "wordsAll": 1907,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "FUN.6",
+   "title": "Problem solving and computational thinking (NCERT Class 11)",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 574,
+   "wordsAll": 1372,
+   "blockTypes": {
+    "p": 8,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DL.1",
+   "title": "Number systems",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 976,
+   "wordsAll": 2081,
+   "blockTypes": {
+    "p": 15,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DL.2",
+   "title": "Codes",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 638,
+   "wordsAll": 1373,
+   "blockTypes": {
+    "p": 9,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DL.3",
+   "title": "Boolean algebra and logic gates",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 983,
+   "wordsAll": 2221,
+   "blockTypes": {
+    "p": 15,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DL.4",
+   "title": "Combinational circuits",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 847,
+   "wordsAll": 1882,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DL.5",
+   "title": "Sequential circuits",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 887,
+   "wordsAll": 1970,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "COA.1",
+   "title": "Basic structure and CPU",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 902,
+   "wordsAll": 2068,
+   "blockTypes": {
+    "p": 16,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "COA.2",
+   "title": "Instructions and addressing",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 814,
+   "wordsAll": 1788,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "COA.3",
+   "title": "Memory organization",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 875,
+   "wordsAll": 1854,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "COA.4",
+   "title": "Input/output organization",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 664,
+   "wordsAll": 1432,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "COA.5",
+   "title": "Pipelining and parallelism",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 856,
+   "wordsAll": 1829,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.1",
+   "title": "Basics of C",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 1030,
+   "wordsAll": 2206,
+   "blockTypes": {
+    "p": 21,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.2",
+   "title": "Control structures",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 620,
+   "wordsAll": 1405,
+   "blockTypes": {
+    "p": 10,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.3",
+   "title": "Functions and storage classes",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 790,
+   "wordsAll": 1792,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.4",
+   "title": "Arrays and strings",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 624,
+   "wordsAll": 1391,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.5",
+   "title": "Pointers",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 870,
+   "wordsAll": 1867,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "C.6",
+   "title": "Structures, unions and files",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 837,
+   "wordsAll": 1824,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OOP.1",
+   "title": "OOP concepts",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 830,
+   "wordsAll": 1966,
+   "blockTypes": {
+    "p": 13,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OOP.2",
+   "title": "C++ essentials",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1498,
+   "wordsAll": 3279,
+   "blockTypes": {
+    "p": 21,
+    "callout": 12
+   },
+   "examples": 0,
+   "practice": 30,
+   "practiceByDiff": {
+    "E": 30
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OOP.3",
+   "title": "Java basics",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 960,
+   "wordsAll": 2063,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OOP.4",
+   "title": "Java advanced",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1326,
+   "wordsAll": 2615,
+   "blockTypes": {
+    "p": 21,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PY.1",
+   "title": "Python basics",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 812,
+   "wordsAll": 1800,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PY.2",
+   "title": "Strings, lists, tuples, dictionaries",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 784,
+   "wordsAll": 1708,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PY.3",
+   "title": "Functions, modules and exceptions",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 824,
+   "wordsAll": 1817,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PY.4",
+   "title": "Data handling with pandas and plotting",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 783,
+   "wordsAll": 1793,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PY.5",
+   "title": "Python with SQL and data structures",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 2,
+   "words": 450,
+   "wordsAll": 973,
+   "blockTypes": {
+    "p": 6,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.1",
+   "title": "Basics and arrays",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 640,
+   "wordsAll": 1493,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.2",
+   "title": "Linked lists",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 622,
+   "wordsAll": 1457,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.3",
+   "title": "Stacks and queues",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 645,
+   "wordsAll": 1453,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.4",
+   "title": "Trees",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 1319,
+   "wordsAll": 2715,
+   "blockTypes": {
+    "p": 20,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.5",
+   "title": "Graphs",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 747,
+   "wordsAll": 1545,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DS.6",
+   "title": "Hashing",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 472,
+   "wordsAll": 1060,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "ALG.1",
+   "title": "Analysis of algorithms",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 562,
+   "wordsAll": 1174,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "ALG.2",
+   "title": "Searching and sorting",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 1064,
+   "wordsAll": 2194,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "ALG.3",
+   "title": "Design techniques",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 964,
+   "wordsAll": 2040,
+   "blockTypes": {
+    "p": 17,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "ALG.4",
+   "title": "Graph algorithms",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 711,
+   "wordsAll": 1548,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OS.1",
+   "title": "Introduction",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 713,
+   "wordsAll": 1566,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OS.2",
+   "title": "Process management",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 985,
+   "wordsAll": 2103,
+   "blockTypes": {
+    "p": 17,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OS.3",
+   "title": "Synchronization and deadlock",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 1033,
+   "wordsAll": 2171,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OS.4",
+   "title": "Memory management",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 1047,
+   "wordsAll": 2147,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "OS.5",
+   "title": "Storage and files",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 911,
+   "wordsAll": 1938,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.1",
+   "title": "Introduction to DBMS",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 721,
+   "wordsAll": 1710,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.2",
+   "title": "Data models and ER model",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 793,
+   "wordsAll": 1813,
+   "blockTypes": {
+    "p": 17,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.3",
+   "title": "Relational model",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 978,
+   "wordsAll": 2210,
+   "blockTypes": {
+    "p": 21,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.4",
+   "title": "SQL",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1235,
+   "wordsAll": 2661,
+   "blockTypes": {
+    "p": 23,
+    "callout": 12
+   },
+   "examples": 0,
+   "practice": 30,
+   "practiceByDiff": {
+    "E": 30
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.5",
+   "title": "Normalization",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 18,
+   "words": 8004,
+   "wordsAll": 10408,
+   "blockTypes": {
+    "p": 25,
+    "table": 14,
+    "callout": 26,
+    "hinglish": 5,
+    "check": 4,
+    "formula": 6,
+    "example": 24,
+    "h": 7,
+    "steps": 5,
+    "list": 2,
+    "lab": 4,
+    "flow": 1,
+    "practice": 2
+   },
+   "examples": 35,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 6,
+    "M": 15,
+    "H": 4
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 20,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 6,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 1,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.6",
+   "title": "Transactions, concurrency and recovery",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 892,
+   "wordsAll": 1899,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DB.7",
+   "title": "Storage, indexing and advanced topics",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 736,
+   "wordsAll": 1487,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CN.1",
+   "title": "Data communication basics",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 5,
+   "words": 915,
+   "wordsAll": 2113,
+   "blockTypes": {
+    "p": 14,
+    "callout": 10
+   },
+   "examples": 0,
+   "practice": 25,
+   "practiceByDiff": {
+    "E": 25
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CN.2",
+   "title": "Network basics and models",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 802,
+   "wordsAll": 1779,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CN.3",
+   "title": "Data link layer",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 694,
+   "wordsAll": 1475,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CN.4",
+   "title": "Network layer",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 693,
+   "wordsAll": 1425,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CN.5",
+   "title": "Transport and application layers",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 824,
+   "wordsAll": 1802,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "WEB.1",
+   "title": "Internet basics",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 699,
+   "wordsAll": 1456,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "WEB.2",
+   "title": "HTML and CSS",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 560,
+   "wordsAll": 1306,
+   "blockTypes": {
+    "p": 13,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "WEB.3",
+   "title": "JavaScript and dynamic web",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 902,
+   "wordsAll": 1944,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SE.1",
+   "title": "Software process",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 2,
+   "words": 511,
+   "wordsAll": 1087,
+   "blockTypes": {
+    "p": 9,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SE.2",
+   "title": "Requirements and system analysis",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 694,
+   "wordsAll": 1512,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SE.3",
+   "title": "Design",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 2,
+   "words": 445,
+   "wordsAll": 994,
+   "blockTypes": {
+    "p": 6,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SE.4",
+   "title": "Testing and maintenance",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 899,
+   "wordsAll": 1941,
+   "blockTypes": {
+    "p": 12,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SE.5",
+   "title": "Project management and quality",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 760,
+   "wordsAll": 1553,
+   "blockTypes": {
+    "p": 9,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SEC.1",
+   "title": "Security basics and threats",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 607,
+   "wordsAll": 1353,
+   "blockTypes": {
+    "p": 9,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SEC.2",
+   "title": "Cryptography",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 750,
+   "wordsAll": 1507,
+   "blockTypes": {
+    "p": 10,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SEC.3",
+   "title": "Network security",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 2,
+   "words": 419,
+   "wordsAll": 949,
+   "blockTypes": {
+    "p": 7,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "SEC.4",
+   "title": "Cyber law and ethics",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 993,
+   "wordsAll": 2006,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "TOC.1",
+   "title": "Automata and languages",
+   "academy": "cs",
+   "subject": "Theory of Computation",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 770,
+   "wordsAll": 1598,
+   "blockTypes": {
+    "p": 11,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "TOC.2",
+   "title": "Grammars and machines",
+   "academy": "cs",
+   "subject": "Theory of Computation",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 531,
+   "wordsAll": 1130,
+   "blockTypes": {
+    "p": 7,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "CD.1",
+   "title": "Compiler basics",
+   "academy": "cs",
+   "subject": "Compiler Design",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "numerical": true,
+   "topics": 4,
+   "words": 1005,
+   "wordsAll": 2006,
+   "blockTypes": {
+    "p": 15,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DM.1",
+   "title": "Sets, relations and functions",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 507,
+   "wordsAll": 1054,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DM.2",
+   "title": "Logic and counting",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 457,
+   "wordsAll": 980,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "DM.3",
+   "title": "Graph theory basics",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "numerical": true,
+   "topics": 1,
+   "words": 271,
+   "wordsAll": 602,
+   "blockTypes": {
+    "p": 5,
+    "callout": 2
+   },
+   "examples": 0,
+   "practice": 5,
+   "practiceByDiff": {
+    "E": 5
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "EMG.1",
+   "title": "AI and machine learning",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 626,
+   "wordsAll": 1369,
+   "blockTypes": {
+    "p": 13,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "EMG.2",
+   "title": "Cloud, data and IoT",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 904,
+   "wordsAll": 1872,
+   "blockTypes": {
+    "p": 14,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "EMG.3",
+   "title": "Computer graphics and multimedia",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 653,
+   "wordsAll": 1396,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PED.1",
+   "title": "Child development and learning",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 794,
+   "wordsAll": 1607,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PED.2",
+   "title": "Teaching methods and planning",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 1086,
+   "wordsAll": 2182,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "PED.3",
+   "title": "Classroom, assessment and inclusion",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 4,
+   "words": 1134,
+   "wordsAll": 2221,
+   "blockTypes": {
+    "p": 16,
+    "callout": 8
+   },
+   "examples": 0,
+   "practice": 20,
+   "practiceByDiff": {
+    "E": 20
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "GS.1",
+   "title": "Bihar special",
+   "academy": "gs",
+   "subject": "Quick GS notes for STET/TRE",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 3,
+   "words": 864,
+   "wordsAll": 1627,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "GS.2",
+   "title": "India general studies",
+   "academy": "gs",
+   "subject": "Quick GS notes for STET/TRE",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1706,
+   "wordsAll": 3136,
+   "blockTypes": {
+    "p": 24,
+    "callout": 12
+   },
+   "examples": 0,
+   "practice": 30,
+   "practiceByDiff": {
+    "E": 30
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "QA.1",
+   "title": "Arithmetic basics",
+   "academy": "math",
+   "subject": "Maths Aptitude (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 444,
+   "wordsAll": 968,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "QA.2",
+   "title": "Everyday arithmetic",
+   "academy": "math",
+   "subject": "Maths Aptitude (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 609,
+   "wordsAll": 1437,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "RE.1",
+   "title": "Verbal reasoning",
+   "academy": "math",
+   "subject": "Reasoning (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 3,
+   "words": 718,
+   "wordsAll": 1613,
+   "blockTypes": {
+    "p": 12,
+    "callout": 6
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "E": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "RE.2",
+   "title": "Non-verbal and analytical",
+   "academy": "math",
+   "subject": "Reasoning (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "numerical": true,
+   "topics": 2,
+   "words": 544,
+   "wordsAll": 1118,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "LANG.1",
+   "title": "Hindi and English basics",
+   "academy": "lang",
+   "subject": "TRE Language Paper (qualifying)",
+   "kind": "quick",
+   "exams": [
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 2,
+   "words": 764,
+   "wordsAll": 1377,
+   "blockTypes": {
+    "p": 8,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 10,
+   "practiceByDiff": {
+    "E": 10
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 0,
+   "pyqIds": 0,
+   "hasSummary": false,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 0,
+   "diagrams": 0,
+   "emptyTopics": 0
+  },
+  {
+   "id": "exam-pattern",
+   "title": "Exam pattern, syllabus and how to study",
+   "academy": "mains",
+   "subject": "BPSC Exam & Strategy",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1891,
+   "wordsAll": 4429,
+   "blockTypes": {
+    "cards": 1,
+    "p": 3,
+    "flow": 2,
+    "bars": 5,
+    "callout": 8,
+    "hinglish": 5,
+    "list": 4,
+    "table": 4,
+    "tree": 2,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 19,
+   "practiceByDiff": {
+    "?": 19
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 15,
+   "hinglish": 5,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-harappan",
+   "title": "Prehistory and the Harappan Civilisation",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 12,
+   "words": 2819,
+   "wordsAll": 5026,
+   "blockTypes": {
+    "p": 18,
+    "table": 3,
+    "callout": 12,
+    "hinglish": 4,
+    "timeline": 2,
+    "terms": 3,
+    "list": 9,
+    "tree": 2,
+    "h": 6,
+    "flow": 2,
+    "cards": 1,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 18,
+   "practiceByDiff": {
+    "?": 18
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 2,
+   "hinglish": 4,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-vedic",
+   "title": "The Vedic Age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1705,
+   "wordsAll": 3778,
+   "blockTypes": {
+    "p": 14,
+    "table": 4,
+    "h": 3,
+    "list": 3,
+    "tree": 2,
+    "callout": 9,
+    "hinglish": 3,
+    "terms": 1,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 23,
+   "pyqIds": 1,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 3,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-mahajanapadas",
+   "title": "Mahajanapadas and the rise of Magadha",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1227,
+   "wordsAll": 2982,
+   "blockTypes": {
+    "p": 8,
+    "list": 2,
+    "callout": 8,
+    "table": 3,
+    "cards": 1,
+    "terms": 1,
+    "hinglish": 2,
+    "h": 1,
+    "flow": 2,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 2,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-buddhism-jainism",
+   "title": "Buddhism and Jainism",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1785,
+   "wordsAll": 3786,
+   "blockTypes": {
+    "p": 14,
+    "h": 2,
+    "table": 5,
+    "callout": 9,
+    "list": 3,
+    "tree": 3,
+    "hinglish": 3,
+    "flow": 1,
+    "terms": 1
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 3,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-mauryas",
+   "title": "The Maurya Empire",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1651,
+   "wordsAll": 3707,
+   "blockTypes": {
+    "list": 3,
+    "p": 16,
+    "terms": 2,
+    "timeline": 1,
+    "flow": 1,
+    "callout": 7,
+    "table": 3,
+    "tree": 3,
+    "h": 6,
+    "hinglish": 2
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 21,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 2,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-post-mauryan",
+   "title": "Post-Mauryan India and the Sangam age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1391,
+   "wordsAll": 3277,
+   "blockTypes": {
+    "p": 10,
+    "timeline": 2,
+    "tree": 1,
+    "callout": 8,
+    "terms": 3,
+    "h": 1,
+    "table": 2,
+    "cards": 1,
+    "flow": 1,
+    "list": 1,
+    "hinglish": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 20,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 1,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-guptas",
+   "title": "The Gupta Age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1341,
+   "wordsAll": 3237,
+   "blockTypes": {
+    "timeline": 1,
+    "flow": 1,
+    "callout": 9,
+    "p": 6,
+    "terms": 1,
+    "tree": 2,
+    "list": 3,
+    "hinglish": 2,
+    "table": 2,
+    "cards": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 19,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 2,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-harsha-palas",
+   "title": "Harsha, the Palas and regional kingdoms",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1305,
+   "wordsAll": 3037,
+   "blockTypes": {
+    "p": 7,
+    "list": 4,
+    "flow": 2,
+    "callout": 8,
+    "table": 1,
+    "tree": 2,
+    "hinglish": 2,
+    "h": 2
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 19,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 2,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "anc-nalanda",
+   "title": "Nalanda, Vikramshila, Odantapuri – ancient education",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1176,
+   "wordsAll": 2890,
+   "blockTypes": {
+    "p": 6,
+    "list": 5,
+    "timeline": 1,
+    "callout": 6,
+    "flow": 2,
+    "table": 1,
+    "hinglish": 2,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 2,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-early",
+   "title": "Early medieval India and the Turkish invasions",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1458,
+   "wordsAll": 3183,
+   "blockTypes": {
+    "table": 3,
+    "tree": 1,
+    "callout": 6,
+    "hinglish": 2,
+    "p": 10,
+    "flow": 2,
+    "list": 3,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 1,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 2,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-sultanate",
+   "title": "The Delhi Sultanate",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1433,
+   "wordsAll": 3073,
+   "blockTypes": {
+    "p": 7,
+    "callout": 7,
+    "timeline": 1,
+    "table": 1,
+    "bars": 1,
+    "terms": 2,
+    "tree": 3,
+    "list": 4,
+    "flow": 1,
+    "hinglish": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 19,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 1,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-vijayanagara",
+   "title": "Vijayanagara and the Bahmani kingdoms",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 11,
+   "words": 2706,
+   "wordsAll": 4819,
+   "blockTypes": {
+    "p": 15,
+    "callout": 13,
+    "hinglish": 11,
+    "table": 6,
+    "flow": 3,
+    "timeline": 2,
+    "list": 5,
+    "tree": 1
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 2,
+   "hinglish": 11,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-shershah-akbar",
+   "title": "Sher Shah Suri and the Mughals to Akbar",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 2848,
+   "wordsAll": 5195,
+   "blockTypes": {
+    "p": 13,
+    "flow": 3,
+    "timeline": 2,
+    "callout": 14,
+    "hinglish": 9,
+    "table": 3,
+    "list": 6,
+    "tree": 1
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 9,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-later-mughals",
+   "title": "Jahangir to Aurangzeb and the decline",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2340,
+   "wordsAll": 4632,
+   "blockTypes": {
+    "bars": 1,
+    "p": 8,
+    "list": 4,
+    "callout": 11,
+    "hinglish": 7,
+    "table": 4,
+    "flow": 1,
+    "timeline": 2,
+    "tree": 2
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "med-bhakti-sufi",
+   "title": "Bhakti and Sufi movements",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 2361,
+   "wordsAll": 4431,
+   "blockTypes": {
+    "p": 13,
+    "list": 7,
+    "callout": 9,
+    "tree": 1,
+    "hinglish": 8,
+    "table": 5,
+    "flow": 2
+   },
+   "examples": 0,
+   "practice": 16,
+   "practiceByDiff": {
+    "?": 16
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 22,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 8,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-plassey-buxar",
+   "title": "Europeans, Plassey and Buxar",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1791,
+   "wordsAll": 3591,
+   "blockTypes": {
+    "p": 7,
+    "table": 1,
+    "timeline": 1,
+    "callout": 9,
+    "hinglish": 7,
+    "list": 4,
+    "flow": 1,
+    "tree": 3
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-expansion",
+   "title": "British expansion",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1656,
+   "wordsAll": 3431,
+   "blockTypes": {
+    "tree": 1,
+    "p": 7,
+    "list": 4,
+    "flow": 3,
+    "callout": 9,
+    "hinglish": 7,
+    "table": 3,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-land-revenue",
+   "title": "Land revenue and the economic drain",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 2315,
+   "wordsAll": 4309,
+   "blockTypes": {
+    "p": 8,
+    "list": 4,
+    "flow": 3,
+    "table": 3,
+    "callout": 10,
+    "hinglish": 6,
+    "tree": 2,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-reform",
+   "title": "Social and religious reform movements",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1874,
+   "wordsAll": 3678,
+   "blockTypes": {
+    "p": 6,
+    "timeline": 3,
+    "callout": 13,
+    "hinglish": 6,
+    "list": 2,
+    "flow": 1,
+    "table": 2,
+    "tree": 2
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 19,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-1857",
+   "title": "The Revolt of 1857 (Kunwar Singh)",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2101,
+   "wordsAll": 4076,
+   "blockTypes": {
+    "table": 2,
+    "tree": 2,
+    "callout": 11,
+    "hinglish": 7,
+    "timeline": 2,
+    "flow": 2,
+    "p": 4,
+    "list": 3
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-tribal",
+   "title": "Tribal and peasant movements (Santhal, Birsa)",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1980,
+   "wordsAll": 3778,
+   "blockTypes": {
+    "table": 2,
+    "tree": 2,
+    "p": 7,
+    "hinglish": 7,
+    "list": 4,
+    "callout": 9,
+    "bars": 1,
+    "flow": 3
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-inc",
+   "title": "Rise of nationalism and the INC",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2010,
+   "wordsAll": 3863,
+   "blockTypes": {
+    "p": 7,
+    "list": 6,
+    "callout": 10,
+    "timeline": 1,
+    "hinglish": 7,
+    "table": 1,
+    "tree": 2,
+    "flow": 2
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 9,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-gandhi",
+   "title": "Gandhian era and Champaran",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 2205,
+   "wordsAll": 4262,
+   "blockTypes": {
+    "p": 7,
+    "callout": 12,
+    "hinglish": 8,
+    "flow": 3,
+    "list": 5,
+    "tree": 1,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 11,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 8,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-quit-india",
+   "title": "Quit India 1942 and Bihar",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1704,
+   "wordsAll": 3537,
+   "blockTypes": {
+    "p": 5,
+    "callout": 11,
+    "hinglish": 6,
+    "list": 3,
+    "flow": 2,
+    "bars": 1,
+    "tree": 1,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 8,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-independence",
+   "title": "Partition and Independence",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1588,
+   "wordsAll": 3431,
+   "blockTypes": {
+    "p": 3,
+    "tree": 1,
+    "callout": 8,
+    "hinglish": 6,
+    "list": 4,
+    "flow": 2,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-post-1947",
+   "title": "India after Independence: integration, reorganisation, opposition and the Emergency",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 10,
+   "words": 4336,
+   "wordsAll": 6975,
+   "blockTypes": {
+    "p": 10,
+    "tree": 3,
+    "h": 1,
+    "flow": 5,
+    "list": 7,
+    "callout": 22,
+    "hinglish": 10,
+    "table": 2,
+    "timeline": 2,
+    "bars": 2
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 18,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 10,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mod-world",
+   "title": "World history basics: revolutions, world wars, Cold War and the UN",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 3664,
+   "wordsAll": 6224,
+   "blockTypes": {
+    "list": 6,
+    "tree": 4,
+    "h": 1,
+    "flow": 6,
+    "callout": 13,
+    "hinglish": 9,
+    "table": 4,
+    "timeline": 4,
+    "p": 7
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 18,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 8,
+   "hinglish": 9,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-history",
+   "title": "History of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1877,
+   "wordsAll": 3791,
+   "blockTypes": {
+    "p": 3,
+    "tree": 1,
+    "table": 2,
+    "flow": 3,
+    "callout": 9,
+    "hinglish": 7,
+    "list": 5,
+    "cards": 1,
+    "timeline": 2
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 14,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-geography",
+   "title": "Geography of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1611,
+   "wordsAll": 3305,
+   "blockTypes": {
+    "list": 4,
+    "cards": 1,
+    "hinglish": 6,
+    "table": 3,
+    "tree": 2,
+    "callout": 6,
+    "p": 2,
+    "flow": 1,
+    "bars": 2
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 20,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-economy",
+   "title": "Economy of Bihar (Economic Survey)",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2422,
+   "wordsAll": 4441,
+   "blockTypes": {
+    "list": 5,
+    "bars": 12,
+    "table": 5,
+    "callout": 9,
+    "hinglish": 7,
+    "p": 2,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 12,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 13,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-culture",
+   "title": "Art and culture of Bihar (Mauryan, Pala art, Patna Kalam)",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1780,
+   "wordsAll": 3561,
+   "blockTypes": {
+    "list": 4,
+    "tree": 2,
+    "callout": 7,
+    "hinglish": 6,
+    "p": 5,
+    "timeline": 2,
+    "table": 3
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-polity",
+   "title": "Polity and administration of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1518,
+   "wordsAll": 3091,
+   "blockTypes": {
+    "table": 2,
+    "tree": 2,
+    "callout": 5,
+    "hinglish": 5,
+    "timeline": 1,
+    "list": 3,
+    "p": 2,
+    "flow": 1,
+    "bars": 3
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 2,
+   "hinglish": 5,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-schemes",
+   "title": "Bihar government schemes",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1701,
+   "wordsAll": 3358,
+   "blockTypes": {
+    "table": 4,
+    "tree": 1,
+    "list": 4,
+    "hinglish": 5,
+    "flow": 1,
+    "callout": 4,
+    "bars": 2,
+    "cards": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 15,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-making",
+   "title": "Making of the Constitution and the Preamble",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 2166,
+   "wordsAll": 4025,
+   "blockTypes": {
+    "table": 4,
+    "p": 5,
+    "hinglish": 6,
+    "list": 4,
+    "timeline": 1,
+    "bars": 1,
+    "callout": 13,
+    "tree": 1,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-fr",
+   "title": "Fundamental Rights",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 12,
+   "words": 3866,
+   "wordsAll": 6967,
+   "blockTypes": {
+    "p": 7,
+    "list": 6,
+    "tree": 2,
+    "callout": 17,
+    "hinglish": 9,
+    "table": 11,
+    "flow": 2,
+    "timeline": 2,
+    "lab": 1,
+    "steps": 1
+   },
+   "examples": 0,
+   "practice": 24,
+   "practiceByDiff": {
+    "?": 14,
+    "E": 2,
+    "M": 6,
+    "H": 2
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 26,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 9,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-dpsp",
+   "title": "Directive Principles and Fundamental Duties",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1715,
+   "wordsAll": 3399,
+   "blockTypes": {
+    "p": 3,
+    "callout": 11,
+    "table": 4,
+    "hinglish": 5,
+    "tree": 1,
+    "list": 2,
+    "flow": 1,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-citizenship",
+   "title": "Citizenship and amending the Constitution",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 4853,
+   "wordsAll": 7729,
+   "blockTypes": {
+    "p": 9,
+    "table": 6,
+    "h": 6,
+    "list": 11,
+    "callout": 18,
+    "hinglish": 9,
+    "flow": 1,
+    "tree": 1,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 18,
+   "pyqIds": 8,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 7,
+   "hinglish": 9,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-parliament",
+   "title": "Parliament",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 4214,
+   "wordsAll": 6576,
+   "blockTypes": {
+    "p": 4,
+    "list": 6,
+    "tree": 2,
+    "callout": 13,
+    "hinglish": 7,
+    "table": 10,
+    "bars": 1,
+    "flow": 5,
+    "h": 1,
+    "cards": 1
+   },
+   "examples": 0,
+   "practice": 17,
+   "practiceByDiff": {
+    "?": 17
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 20,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 7,
+   "diagrams": 8,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-executive",
+   "title": "President, PM and Council of Ministers",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2008,
+   "wordsAll": 3978,
+   "blockTypes": {
+    "p": 3,
+    "table": 5,
+    "hinglish": 7,
+    "flow": 2,
+    "callout": 9,
+    "list": 5
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 7,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-judiciary",
+   "title": "Judiciary",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1914,
+   "wordsAll": 3682,
+   "blockTypes": {
+    "p": 4,
+    "table": 4,
+    "hinglish": 6,
+    "list": 5,
+    "flow": 2,
+    "callout": 7,
+    "tree": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 1,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-state",
+   "title": "State government",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1646,
+   "wordsAll": 3331,
+   "blockTypes": {
+    "table": 4,
+    "flow": 1,
+    "p": 2,
+    "callout": 8,
+    "hinglish": 5,
+    "list": 4,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-federalism",
+   "title": "Centre–State relations",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1841,
+   "wordsAll": 3636,
+   "blockTypes": {
+    "list": 5,
+    "callout": 10,
+    "p": 3,
+    "hinglish": 6,
+    "table": 3,
+    "tree": 1,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-panchayat",
+   "title": "Panchayati Raj and municipalities",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1668,
+   "wordsAll": 3251,
+   "blockTypes": {
+    "p": 4,
+    "list": 4,
+    "hinglish": 6,
+    "timeline": 1,
+    "callout": 8,
+    "table": 2,
+    "tree": 1,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 2,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-bodies",
+   "title": "Constitutional and statutory bodies",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1854,
+   "wordsAll": 3638,
+   "blockTypes": {
+    "table": 3,
+    "flow": 3,
+    "list": 6,
+    "hinglish": 6,
+    "callout": 9,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "pol-governance",
+   "title": "Good governance, RTI and grievance redressal",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 3768,
+   "wordsAll": 6287,
+   "blockTypes": {
+    "p": 11,
+    "table": 4,
+    "callout": 14,
+    "hinglish": 8,
+    "list": 12,
+    "h": 9,
+    "flow": 2,
+    "tree": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 18,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 8,
+   "diagrams": 3,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-earth",
+   "title": "Earth, landforms and rocks",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 2899,
+   "wordsAll": 4604,
+   "blockTypes": {
+    "list": 8,
+    "flow": 5,
+    "tree": 8,
+    "hinglish": 8,
+    "table": 6,
+    "bars": 1,
+    "callout": 4,
+    "p": 2,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 7,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 8,
+   "diagrams": 14,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-climate",
+   "title": "Atmosphere and climate",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2601,
+   "wordsAll": 4298,
+   "blockTypes": {
+    "list": 8,
+    "table": 3,
+    "tree": 7,
+    "bars": 2,
+    "callout": 5,
+    "hinglish": 7,
+    "flow": 2,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 7,
+   "diagrams": 11,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-oceans",
+   "title": "Oceans",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1937,
+   "wordsAll": 3409,
+   "blockTypes": {
+    "list": 6,
+    "flow": 2,
+    "callout": 4,
+    "table": 3,
+    "tree": 4,
+    "bars": 2,
+    "hinglish": 6,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 8,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 8,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-india-physio",
+   "title": "Physiography of India",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2062,
+   "wordsAll": 3555,
+   "blockTypes": {
+    "list": 5,
+    "bars": 3,
+    "callout": 8,
+    "hinglish": 7,
+    "table": 4,
+    "tree": 5,
+    "flow": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 7,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-drainage",
+   "title": "Drainage of India",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 2222,
+   "wordsAll": 3636,
+   "blockTypes": {
+    "table": 3,
+    "list": 7,
+    "bars": 3,
+    "tree": 4,
+    "hinglish": 7,
+    "flow": 2,
+    "callout": 7,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 18,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 2,
+   "hinglish": 7,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-monsoon",
+   "title": "Indian monsoon and climate",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1984,
+   "wordsAll": 3484,
+   "blockTypes": {
+    "list": 5,
+    "tree": 4,
+    "bars": 1,
+    "hinglish": 6,
+    "flow": 1,
+    "callout": 6,
+    "table": 4,
+    "timeline": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-soils-veg",
+   "title": "Soils, vegetation and wildlife",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1755,
+   "wordsAll": 3199,
+   "blockTypes": {
+    "p": 2,
+    "flow": 2,
+    "table": 2,
+    "tree": 3,
+    "list": 5,
+    "callout": 7,
+    "hinglish": 5,
+    "bars": 3,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 17,
+   "pyqIds": 7,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 8,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-agri",
+   "title": "Agriculture",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1792,
+   "wordsAll": 3152,
+   "blockTypes": {
+    "list": 5,
+    "tree": 3,
+    "bars": 2,
+    "hinglish": 6,
+    "table": 2,
+    "callout": 5,
+    "p": 2,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-resources",
+   "title": "Minerals, energy and industries",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1797,
+   "wordsAll": 3160,
+   "blockTypes": {
+    "list": 5,
+    "tree": 4,
+    "table": 3,
+    "callout": 6,
+    "hinglish": 6,
+    "flow": 2,
+    "bars": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 7,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-population",
+   "title": "Population and settlement",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1681,
+   "wordsAll": 3059,
+   "blockTypes": {
+    "list": 6,
+    "bars": 5,
+    "callout": 6,
+    "hinglish": 5,
+    "table": 2,
+    "flow": 2,
+    "tree": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 5,
+   "diagrams": 8,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-transport",
+   "title": "Transport and communication",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 4044,
+   "wordsAll": 6621,
+   "blockTypes": {
+    "p": 10,
+    "table": 8,
+    "tree": 4,
+    "hinglish": 9,
+    "bars": 4,
+    "timeline": 2,
+    "h": 4,
+    "list": 7,
+    "callout": 12,
+    "flow": 2
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 18,
+   "pyqIds": 12,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 9,
+   "hinglish": 9,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "geo-disasters",
+   "title": "Natural hazards and disaster management",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 4616,
+   "wordsAll": 7184,
+   "blockTypes": {
+    "p": 18,
+    "table": 7,
+    "terms": 3,
+    "callout": 17,
+    "flow": 6,
+    "hinglish": 5,
+    "tree": 5,
+    "bars": 2,
+    "cards": 1,
+    "list": 9,
+    "h": 3,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 20,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 5,
+   "diagrams": 13,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-basics",
+   "title": "National income and sectors",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1462,
+   "wordsAll": 2897,
+   "blockTypes": {
+    "list": 5,
+    "flow": 3,
+    "hinglish": 7,
+    "table": 3,
+    "tree": 1,
+    "callout": 7,
+    "bars": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 7,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-money",
+   "title": "Money, banking and RBI",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1346,
+   "wordsAll": 2787,
+   "blockTypes": {
+    "list": 4,
+    "tree": 3,
+    "table": 2,
+    "flow": 3,
+    "hinglish": 5,
+    "bars": 1,
+    "p": 2,
+    "callout": 4
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 8,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 5,
+   "diagrams": 7,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-inflation",
+   "title": "Inflation",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1080,
+   "wordsAll": 2450,
+   "blockTypes": {
+    "list": 3,
+    "table": 3,
+    "tree": 3,
+    "callout": 5,
+    "hinglish": 5,
+    "p": 2,
+    "flow": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 5,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-fiscal",
+   "title": "Budget, taxes and fiscal policy",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1350,
+   "wordsAll": 2808,
+   "blockTypes": {
+    "list": 5,
+    "tree": 3,
+    "callout": 7,
+    "hinglish": 5,
+    "table": 2,
+    "bars": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 15,
+   "pyqIds": 7,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 5,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-planning",
+   "title": "Planning and NITI Aayog",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1582,
+   "wordsAll": 2963,
+   "blockTypes": {
+    "list": 5,
+    "callout": 4,
+    "hinglish": 6,
+    "flow": 2,
+    "table": 4,
+    "tree": 3,
+    "bars": 1,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-agri",
+   "title": "Agriculture and food security",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1551,
+   "wordsAll": 2940,
+   "blockTypes": {
+    "list": 5,
+    "flow": 2,
+    "bars": 1,
+    "table": 1,
+    "hinglish": 5,
+    "callout": 6,
+    "tree": 2,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 1,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 5,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-reforms",
+   "title": "1991 reforms and industry",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1438,
+   "wordsAll": 2827,
+   "blockTypes": {
+    "list": 5,
+    "flow": 1,
+    "tree": 2,
+    "hinglish": 6,
+    "table": 2,
+    "callout": 6,
+    "bars": 2,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 3,
+   "hinglish": 6,
+   "diagrams": 5,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-poverty",
+   "title": "Poverty, unemployment and schemes",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1400,
+   "wordsAll": 2868,
+   "blockTypes": {
+    "table": 3,
+    "tree": 1,
+    "list": 5,
+    "hinglish": 6,
+    "bars": 3,
+    "callout": 6,
+    "flow": 2,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 15,
+   "pyqIds": 5,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-external",
+   "title": "External sector",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1392,
+   "wordsAll": 2873,
+   "blockTypes": {
+    "list": 5,
+    "table": 2,
+    "tree": 2,
+    "callout": 7,
+    "hinglish": 5,
+    "flow": 2,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 11,
+   "practiceByDiff": {
+    "?": 11
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 15,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 5,
+   "diagrams": 4,
+   "emptyTopics": 0
+  },
+  {
+   "id": "eco-hd-sdg",
+   "title": "Human development and the SDGs",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 3887,
+   "wordsAll": 6495,
+   "blockTypes": {
+    "p": 14,
+    "flow": 2,
+    "callout": 18,
+    "list": 4,
+    "hinglish": 5,
+    "tree": 2,
+    "terms": 2,
+    "table": 7,
+    "timeline": 2,
+    "bars": 3,
+    "cards": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 20,
+   "pyqIds": 7,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 9,
+   "hinglish": 5,
+   "diagrams": 7,
+   "emptyTopics": 0
+  },
+  {
+   "id": "sci-physics",
+   "title": "Physics in daily life",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 2474,
+   "wordsAll": 4313,
+   "blockTypes": {
+    "p": 3,
+    "flow": 4,
+    "table": 9,
+    "list": 9,
+    "tree": 4,
+    "callout": 9,
+    "hinglish": 9,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 18,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 12,
+   "hinglish": 9,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "sci-chemistry",
+   "title": "Chemistry in daily life",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 2216,
+   "wordsAll": 3849,
+   "blockTypes": {
+    "table": 6,
+    "flow": 5,
+    "list": 8,
+    "tree": 5,
+    "callout": 7,
+    "hinglish": 8,
+    "p": 2
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 20,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 10,
+   "hinglish": 8,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "sci-biology",
+   "title": "Biology and human body",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 8,
+   "words": 1779,
+   "wordsAll": 3409,
+   "blockTypes": {
+    "p": 2,
+    "tree": 4,
+    "table": 6,
+    "callout": 5,
+    "hinglish": 8,
+    "list": 7,
+    "timeline": 1,
+    "flow": 4,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 15,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 10,
+   "hinglish": 8,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "sci-health",
+   "title": "Health and diseases",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1513,
+   "wordsAll": 2966,
+   "blockTypes": {
+    "p": 2,
+    "table": 8,
+    "tree": 3,
+    "callout": 4,
+    "hinglish": 6,
+    "list": 4,
+    "flow": 2,
+    "timeline": 1,
+    "bars": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 11,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "sci-tech",
+   "title": "Space, defence, IT and biotechnology",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1455,
+   "wordsAll": 2977,
+   "blockTypes": {
+    "timeline": 1,
+    "table": 5,
+    "flow": 3,
+    "callout": 4,
+    "hinglish": 6,
+    "tree": 3,
+    "list": 4,
+    "p": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 7,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 6,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "env-ecology",
+   "title": "Ecology, biodiversity and climate change",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1907,
+   "wordsAll": 3584,
+   "blockTypes": {
+    "p": 2,
+    "tree": 5,
+    "flow": 3,
+    "list": 6,
+    "bars": 1,
+    "hinglish": 7,
+    "callout": 4,
+    "table": 4,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 13,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 8,
+   "hinglish": 7,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "cul-architecture",
+   "title": "Architecture",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1895,
+   "wordsAll": 3651,
+   "blockTypes": {
+    "p": 11,
+    "tree": 5,
+    "hinglish": 5,
+    "table": 7,
+    "callout": 6,
+    "flow": 2,
+    "list": 2
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 6,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 5,
+   "diagrams": 7,
+   "emptyTopics": 0
+  },
+  {
+   "id": "cul-painting",
+   "title": "Painting",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1767,
+   "wordsAll": 3653,
+   "blockTypes": {
+    "p": 14,
+    "table": 5,
+    "flow": 4,
+    "callout": 8,
+    "hinglish": 4,
+    "tree": 3,
+    "list": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 12,
+   "hinglish": 4,
+   "diagrams": 7,
+   "emptyTopics": 0
+  },
+  {
+   "id": "cul-performing",
+   "title": "Music, dance and theatre",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1573,
+   "wordsAll": 3021,
+   "blockTypes": {
+    "p": 12,
+    "tree": 5,
+    "flow": 1,
+    "table": 6,
+    "hinglish": 4,
+    "callout": 7,
+    "list": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 1,
+   "hinglish": 4,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "cul-literature",
+   "title": "Literature and philosophy",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1641,
+   "wordsAll": 3413,
+   "blockTypes": {
+    "p": 9,
+    "table": 6,
+    "bars": 1,
+    "callout": 8,
+    "hinglish": 5,
+    "tree": 4,
+    "flow": 1,
+    "list": 1
+   },
+   "examples": 0,
+   "practice": 13,
+   "practiceByDiff": {
+    "?": 13
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 14,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 8,
+   "hinglish": 5,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "soc-society",
+   "title": "Indian society: caste, tribe, family, diversity",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 10,
+   "words": 4374,
+   "wordsAll": 6978,
+   "blockTypes": {
+    "p": 23,
+    "terms": 7,
+    "hinglish": 5,
+    "list": 5,
+    "tree": 3,
+    "callout": 13,
+    "flow": 1,
+    "table": 3,
+    "bars": 2,
+    "timeline": 1
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 20,
+   "pyqIds": 11,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 12,
+   "hinglish": 5,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "soc-change",
+   "title": "Social change and development",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "numerical": false,
+   "topics": 10,
+   "words": 4718,
+   "wordsAll": 7796,
+   "blockTypes": {
+    "p": 24,
+    "tree": 4,
+    "terms": 4,
+    "callout": 16,
+    "hinglish": 5,
+    "table": 4,
+    "bars": 3,
+    "list": 4,
+    "flow": 3,
+    "timeline": 2
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 17,
+   "pyqIds": 15,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 18,
+   "hinglish": 5,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "gma-reasoning",
+   "title": "Series, coding, relations, directions",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1901,
+   "wordsAll": 3515,
+   "blockTypes": {
+    "p": 7,
+    "table": 3,
+    "flow": 7,
+    "callout": 13,
+    "bars": 1,
+    "hinglish": 5,
+    "list": 2,
+    "tree": 3
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 15,
+   "pyqIds": 25,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 5,
+   "diagrams": 11,
+   "emptyTopics": 0
+  },
+  {
+   "id": "gma-arith",
+   "title": "Percentage, ratio, average, time & work",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1572,
+   "wordsAll": 3175,
+   "blockTypes": {
+    "p": 9,
+    "flow": 5,
+    "table": 3,
+    "callout": 4,
+    "bars": 3,
+    "hinglish": 5,
+    "tree": 2,
+    "list": 3
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 2,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 5,
+   "diagrams": 10,
+   "emptyTopics": 0
+  },
+  {
+   "id": "gma-di",
+   "title": "Data interpretation and statistics",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 5,
+   "words": 1291,
+   "wordsAll": 3074,
+   "blockTypes": {
+    "p": 6,
+    "tree": 3,
+    "table": 3,
+    "bars": 3,
+    "callout": 5,
+    "hinglish": 4,
+    "flow": 3,
+    "list": 2
+   },
+   "examples": 0,
+   "practice": 15,
+   "practiceByDiff": {
+    "?": 15
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 16,
+   "pyqIds": 3,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 7,
+   "hinglish": 4,
+   "diagrams": 9,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mains-answer",
+   "title": "Answer writing method",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 1758,
+   "wordsAll": 3695,
+   "blockTypes": {
+    "table": 4,
+    "tree": 3,
+    "bars": 3,
+    "callout": 8,
+    "hinglish": 6,
+    "p": 3,
+    "list": 5,
+    "flow": 2
+   },
+   "examples": 0,
+   "practice": 14,
+   "practiceByDiff": {
+    "?": 14
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 6,
+   "hinglish": 6,
+   "diagrams": 8,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mains-essay",
+   "title": "Essay paper",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "numerical": false,
+   "topics": 6,
+   "words": 1587,
+   "wordsAll": 2989,
+   "blockTypes": {
+    "table": 5,
+    "bars": 3,
+    "callout": 6,
+    "hinglish": 5,
+    "list": 5,
+    "tree": 1,
+    "flow": 2,
+    "p": 2
+   },
+   "examples": 0,
+   "practice": 12,
+   "practiceByDiff": {
+    "?": 12
+   },
+   "practiceNoExplain": 1,
+   "flashcards": 14,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 5,
+   "hinglish": 5,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "mains-hindi",
+   "title": "General Hindi (qualifying)",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "numerical": false,
+   "topics": 7,
+   "words": 3253,
+   "wordsAll": 7222,
+   "blockTypes": {
+    "p": 4,
+    "table": 8,
+    "bars": 1,
+    "callout": 9,
+    "hinglish": 7,
+    "list": 3,
+    "flow": 2,
+    "tree": 3
+   },
+   "examples": 0,
+   "practice": 24,
+   "practiceByDiff": {
+    "?": 24
+   },
+   "practiceNoExplain": 8,
+   "flashcards": 14,
+   "pyqIds": 0,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 13,
+   "hinglish": 7,
+   "diagrams": 6,
+   "emptyTopics": 0
+  },
+  {
+   "id": "bih-rivers",
+   "title": "Bihar Geography: Rivers and Drainage System",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "full",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "numerical": false,
+   "topics": 9,
+   "words": 2256,
+   "wordsAll": 3923,
+   "blockTypes": {
+    "p": 6,
+    "cards": 1,
+    "callout": 11,
+    "hinglish": 3,
+    "svg": 1,
+    "list": 1,
+    "table": 9,
+    "example": 1,
+    "check": 1,
+    "terms": 1,
+    "flow": 2,
+    "h": 1
+   },
+   "examples": 1,
+   "practice": 12,
+   "practiceByDiff": {
+    "E": 3,
+    "M": 7,
+    "H": 2
+   },
+   "practiceNoExplain": 0,
+   "flashcards": 10,
+   "pyqIds": 4,
+   "hasSummary": true,
+   "formulaSheet": 0,
+   "sources": 4,
+   "hinglish": 3,
+   "diagrams": 3,
+   "emptyTopics": 0
+  }
+ ],
+ "routes": [
+  {
+   "route": "#/",
+   "chars": 857,
+   "h1": "Welcome to Bihar Exam Academy 2027",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/planner",
+   "chars": 857,
+   "h1": "Welcome to Bihar Exam Academy 2027",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/revision",
+   "chars": 331,
+   "h1": "Revision",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library",
+   "chars": 1905,
+   "h1": "Unified knowledge library",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library?all=1",
+   "chars": 1905,
+   "h1": "Unified knowledge library",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/cs?all=1",
+   "chars": 9513,
+   "h1": "Computer Science Academy",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/gs?all=1",
+   "chars": 7871,
+   "h1": "General Studies Academy",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/bihar?all=1",
+   "chars": 912,
+   "h1": "Bihar Special Academy",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/math?all=1",
+   "chars": 1284,
+   "h1": "Maths & Mental Ability",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/ped?all=1",
+   "chars": 642,
+   "h1": "Teaching Aptitude Academy",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/lang?all=1",
+   "chars": 400,
+   "h1": "Language Academy (TRE)",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/library/mains?all=1",
+   "chars": 574,
+   "h1": "BPSC Mains & Interview Academy",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/labs",
+   "chars": 2818,
+   "h1": "Virtual labs",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/practice",
+   "chars": 4488,
+   "h1": "Question bank",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/pyq",
+   "chars": 6163,
+   "h1": "BPSC previous-year questions",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/tests",
+   "chars": 2872,
+   "h1": "Mock test centre",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/tests/new",
+   "chars": 1344,
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/mains",
+   "chars": 516,
+   "h1": "Mains answer writing",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/analytics",
+   "chars": 1421,
+   "h1": "Performance analytics",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/syllabus",
+   "chars": 61083,
+   "h1": "Syllabus coverage matrix",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/current-affairs",
+   "chars": 671,
+   "h1": "Current affairs centre",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/recruitment",
+   "chars": 6519,
+   "h1": "Recruitment & eligibility tracker",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/notes",
+   "chars": 223,
+   "h1": "Notes, bookmarks & highlights",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/settings",
+   "chars": 1331,
+   "h1": "Settings & backup",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/search?q=subnet",
+   "chars": 246,
+   "h1": "Search",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": false
+  },
+  {
+   "route": "#/nonexistent",
+   "chars": 33,
+   "h1": "Page not found",
+   "undefined": false,
+   "NaN": false,
+   "errorBox": true
+  }
+ ],
+ "pyq": {
+  "prelims": 1771,
+  "mains": 884,
+  "byExam": {
+   "71st CCE Prelims": 150,
+   "69th CCE Prelims": 144,
+   "70th CCE Prelims": 143,
+   "70th CCE Prelims (Re-exam)": 142,
+   "66th CCE Prelims": 150,
+   "67th CCE Prelims (cancelled)": 150,
+   "67th CCE Prelims (Re-exam)": 150,
+   "68th CCE Prelims": 150,
+   "60th–62nd CCE Prelims": 146,
+   "63rd CCE Prelims": 149,
+   "64th CCE Prelims": 147,
+   "65th CCE Prelims": 150
+  },
+  "status": {
+   "ok": 1326,
+   "deleted-by-bpsc": 9,
+   "no-key-entry": 1,
+   "official-key-not-available": 435
+  },
+  "keyType": {
+   "Final": 742,
+   "Provisional": 594,
+   "none": 435
+  },
+  "answeredScorable": 1326,
+  "subjects": {
+   "General Studies": 541,
+   "Mental Ability": 169,
+   "Bihar": 319,
+   "Economy": 107,
+   "Current Affairs": 64,
+   "Polity": 136,
+   "Science": 188,
+   "Geography": 98,
+   "History": 149
+  },
+  "duplicates": 9,
+  "dupSample": [
+   [
+    "69thcceprelims-q45",
+    "68thcceprelims-q62"
+   ],
+   [
+    "69thcceprelims-q146",
+    "68thcceprelims-q149"
+   ],
+   [
+    "60th62ndcceprelims-q31",
+    "60th62ndcceprelims-q35"
+   ],
+   [
+    "64thcceprelims-q148",
+    "65thcceprelims-q60"
+   ],
+   [
+    "64thcceprelims-q138",
+    "65thcceprelims-q68"
+   ],
+   [
+    "64thcceprelims-q144",
+    "65thcceprelims-q69"
+   ],
+   [
+    "64thcceprelims-q141",
+    "65thcceprelims-q70"
+   ],
+   [
+    "64thcceprelims-q145",
+    "65thcceprelims-q76"
+   ],
+   [
+    "68thcceprelims-q36",
+    "65thcceprelims-q121"
+   ]
+  ],
+  "mapped": 1771,
+  "unmapped": 0,
+  "mapToUnknownChapter": 268,
+  "optionCounts": {
+   "4": 580,
+   "5": 1191
+  },
+  "ansOutOfRange": [],
+  "mainsByExam": {
+   "71st CCE Mains": 137,
+   "70th CCE Mains": 137,
+   "69th CCE Mains": 138,
+   "68th CCE Mains": 137,
+   "67th CCE Mains": 36,
+   "66th CCE Mains": 60,
+   "65th CCE Mains": 82,
+   "64th CCE Mains": 72,
+   "63rd CCE Mains": 49,
+   "60th–62nd CCE Mains": 36
+  },
+  "tally": null
+ },
+ "pyqSample": [
+  {
+   "id": "71stcceprelims-q1",
+   "exam": "71st CCE Prelims",
+   "year": 2025,
+   "examDate": "2025-09-13",
+   "qno": 1,
+   "series": "E",
+   "q": "In the following question, out of four words given below, three are alike in some manner and fourth word is different. Find the different one.",
+   "options": [
+    "MICROSCOPE",
+    "TELESCOPE",
+    "STETHOSCOPE",
+    "PERISCOPE"
+   ],
+   "subject": "General Studies",
+   "tagMethod": "auto (keywords)",
+   "source": "01_Previous_Year_Papers/Prelims/71st CCE 2025 Prelims GS (English).pdf",
+   "keySource": "01_Previous_Year_Papers/Answer_Keys/71st CCE Prelims - Final Answer Key (BPSC).pdf",
+   "keyType": "Final",
+   "answer": 2,
+   "status": "ok",
+   "officialRemark": ""
+  },
+  {
+   "id": "71stcceprelims-q2",
+   "exam": "71st CCE Prelims",
+   "year": 2025,
+   "examDate": "2025-09-13",
+   "qno": 2,
+   "series": "E",
+   "q": "SPRING is written in a code as UNUFRC. How will the word MOBILE be mentioned in that code language?",
+   "options": [
+    "OMEFPA",
+    "OMPGNC",
+    "MPQSUL",
+    "SEGRFT"
+   ],
+   "subject": "Mental Ability",
+   "tagMethod": "auto (keywords)",
+   "source": "01_Previous_Year_Papers/Prelims/71st CCE 2025 Prelims GS (English).pdf",
+   "keySource": "01_Previous_Year_Papers/Answer_Keys/71st CCE Prelims - Final Answer Key (BPSC).pdf",
+   "keyType": "Final",
+   "answer": 0,
+   "status": "ok",
+   "officialRemark": ""
+  }
+ ],
+ "errorsAfter": []
+}
