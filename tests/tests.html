@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -37,6 +37,7 @@
 <script src="../content/cs/os-memory-management.js"></script>
 <script src="../content/cs/cn-data-link-layer.js"></script>
 <script src="../content/cs/coa-memory-organization.js"></script>
+<script src="../content/cs/coa-pipelining-parallel.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -640,6 +641,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Memory organization chapter', 'count', function () { eq('Memory organization chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
+  })();
+
+  /* ---------- Pipelining: timing, stalls, CPI, hazards, Amdahl, 8086 addresses ---------- */
+  run('Pipelining', 'Pipeline timing', function () { var a = E.pipePerf({ k: 4, n: 100, tp: 10 }), b = E.pipePerf({ k: 5, n: 10, tp: 1 }); eq('Pipelining', 'k 4, n 100, 10 ns → 103 cycles, 1030 vs 4000, S 3.883495146; k 5, n 10 → 14 cycles, S 3.571428571, efficiency 0.714285714', [a.cycles, a.pipelined, a.nonPipelined, a.speedup, b.cycles, b.speedup, b.efficiency], [103, 1030, 4000, 3.883495146, 14, 3.571428571, 0.714285714]); });
+  run('Pipelining', 'Unequal stages', function () { var a = E.pipePerf({ delays: [5, 8, 6, 7], latch: 1, n: 100 }), b = E.pipePerf({ delays: [150, 120, 160, 140, 110], latch: 10, n: 1000 }); eq('Pipelining', '5 8 6 7 + 1 → cycle 9, 927 vs 2600, max 2.888888889; 150…110 + 10 → cycle 170, latency 850, S 3.984063745', [a.cycle, a.pipelined, a.nonPipelined, a.maxSpeedup, b.cycle, b.latency, b.speedup], [9, 927, 2600, 2.888888889, 170, 850, 3.984063745]); });
+  run('Pipelining', 'Space-time and stalls', function () { var st = E.spaceTime(3, 2); eq('Pipelining', 'k 3, n 2 → 4 cycles, first out c3; k 5, n 10, 4 stalls, 2 ns → 18 cycles, 36 ns, ideal 14', [st.cycles, st.firstOut, st.grid[0], E.pipeStall(5, 10, 4, 2).cycles, E.pipeStall(5, 10, 4, 2).time, E.pipeStall(5, 10, 4, 2).ideal], [4, 3, [1, 2, 0, 0], 18, 36, 14]); });
+  run('Pipelining', 'CPI with hazards and branches', function () { eq('Pipelining', '20% × 3 → CPI 1.6, S 3.125; 12.5% × 1 + 10% × 2 → 1.325, S 3.773584906; 20% branches, 60% right, penalty 3 → 1.36', [E.pipeCpi(1, [[0.2, 3]], 5).cpi, E.pipeCpi(1, [[0.2, 3]], 5).speedup, E.pipeCpi(1, [[0.125, 1], [0.1, 2]], 5).cpi, E.pipeCpi(1, [[0.125, 1], [0.1, 2]], 5).speedup, E.branchCpi(0.2, 0.6, 3).cpi], [1.6, 3.125, 1.325, 3.773584906, 1.36]); });
+  run('Pipelining', 'Data hazards', function () { var h = E.hazards('ADD R1, R2, R3; SUB R4, R1, R5; AND R6, R1, R7; OR R1, R8, R9', 3), l = E.hazards('LW R1, 0(R2); ADD R3, R1, R4; SW R3, 4(R2)', 3); eq('Pipelining', 'four-instruction R1 example → 2 RAW, 2 WAR, 1 WAW; load, add, store → 2 RAW', [h.raw, h.war, h.waw, l.raw], [2, 2, 1, 2]); });
+  run('Pipelining', 'Amdahl, 8086 and CPU time', function () { eq('Pipelining', 'Amdahl 0.9/10 → 5.263157895, limit 10; 0.8/4 → 2.5; target 5 on 10 → 0.888888889; 1000:2345 → 12345; FFFF:0010 → 00000; 10⁶ × 2 at 500 MHz → 4 ms, 250 MIPS', [E.amdahl(0.9, 10).speedup, E.amdahl(0.9, 10).limit, E.amdahl(0.8, 4).speedup, E.amdahlFraction(5, 10).f, E.phys8086('1000', '2345').physical, E.phys8086('FFFF', '0010').physical, E.cpuPerf(1e6, 2, 500).ms, E.cpuPerf(1e6, 2, 500).mips], [5.263157895, 10, 2.5, 0.888888889, '12345', '00000', 4, 250]); });
+  (function () {
+    var L = window.__coaPipeLesson; if (!L) { run('Pipelining chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Pipelining chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Pipelining chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Pipelining chapter', 'count', function () { eq('Pipelining chapter', 'Engine-checked items found in the chapter (at least 40)', n >= 40, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

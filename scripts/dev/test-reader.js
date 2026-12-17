@@ -389,6 +389,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const coa3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'COA').chapters.map(c => c.id);
   ok(coa3Ids.filter(id => id === 'COA.3').length === 1 && !coa3Ids.includes('cs-coa-memory-organization'), 'COA.3 is upgraded in place, not added twice: ' + coa3Ids.join(','));
 
+  m = await go('#/learn/COA.5?t=1');
+  ok(/1030 ns and 4000 ns/.test(m.textContent) && /14 cycles; S ≈ 3\.57/.test(m.textContent), 'COA.5 pipeline-timing topic shows its worked answers');
+  m = await go('#/learn/COA.5?t=12');
+  ok(/12345H/.test(m.textContent) && /00000H/.test(m.textContent), 'COA.5 8086 topic shows its worked answers');
+  m = await go('#/labs/pipeline');
+  ok(/Speed-up 3\.8834951/.test(m.textContent), 'Pipelining lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 15 && !outs.some(o => o.startsWith('ERR')) && /pipelined 1030 vs 4000/.test(outs[0]) && /Speed-up 3\.5714286/.test(outs[1]) && /pipelined 927 vs 2600/.test(outs[2]) && /Speed-up 3\.9840637/.test(outs[3]) && /8 cycles/.test(outs[4]) && /18 cycles, time 36/.test(outs[5]) && /CPI 1\.6, speed-up 3\.125/.test(outs[6]) && /CPI 1\.325/.test(outs[7]) && /CPI 1\.36/.test(outs[8]) && /2 RAW, 2 WAR, 1 WAW/.test(outs[9]) && /2 RAW/.test(outs[10]) && /Speed-up 5\.2631579/.test(outs[11]) && /f = 0\.88888889/.test(outs[12]) && /Physical address 12345H/.test(outs[13]) && /4 ms, 250 MIPS/.test(outs[14]), 'Pipelining lab: all 15 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const coa5Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'COA').chapters.map(c => c.id);
+  ok(coa5Ids.filter(id => id === 'COA.5').length === 1 && !coa5Ids.includes('cs-coa-pipelining-parallel'), 'COA.5 is upgraded in place, not added twice: ' + coa5Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

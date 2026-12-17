@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T19:49:02.179Z",
+ "generated": "2026-12-17T19:59:26.533Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -93,9 +93,9 @@
       },
       {
        "id": "COA.5",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DL.2",
@@ -110,7 +110,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 68
+     "avgScore": 74
     },
     {
      "n": 3,
@@ -861,9 +861,9 @@
       },
       {
        "id": "COA.5",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-coa-alu-mcu",
@@ -1250,7 +1250,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 66
+     "avgScore": 67
     },
     {
      "n": 2,
@@ -3274,33 +3274,33 @@
    "title": "Pipelining and parallelism",
    "academy": "cs",
    "subject": "Computer Organization and Architecture",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 856,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 13,
+   "words": 7945,
+   "examples": 28,
+   "workedWithSteps": 28,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.1,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },

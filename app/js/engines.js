@@ -2041,6 +2041,69 @@
     return { total: mor(cost), perBit: mor(cost / tot), size: tot };
   };
 
+  /* =============== Pipelining and parallel processing (COA.5) =============== */
+  function prr(x) { return Math.round(x * 1e9) / 1e9; }
+  // Pipeline performance. o = {k, n, tp} for equal stages, or {delays: [..], latch, n}; tn = time of one instruction without a pipeline
+  // (default: sum of the stage delays, or k × tp).
+  E.pipePerf = function (o) {
+    var delays = o.delays ? (typeof o.delays === 'string' ? o.delays.trim().split(/[\s,]+/).map(Number) : o.delays) : null;
+    var k = delays ? delays.length : +o.k, n = +o.n, latch = +o.latch || 0;
+    if (!(k >= 1) || !(n >= 1)) throw new Error('Give the number of stages and at least one instruction.');
+    var slow = delays ? Math.max.apply(null, delays) : +o.tp, cycle = slow + latch;
+    var tn = o.tn != null ? +o.tn : (delays ? delays.reduce(function (a, b) { return a + b; }, 0) : k * +o.tp);
+    var cycles = k + n - 1, piped = cycles * cycle, non = n * tn;
+    return { k: k, n: n, cycle: prr(cycle), cycles: cycles, pipelined: prr(piped), nonPipelined: prr(non), speedup: prr(non / piped), efficiency: prr(non / piped / k),
+      throughput: prr(n / piped), latency: prr(k * cycle), maxSpeedup: prr(tn / cycle), timePerInstr: prr(tn) };
+  };
+  // Cycles with stalls: k + n − 1 + total stall cycles.
+  E.pipeStall = function (k, n, stalls, cycle) { var c = k + n - 1 + (+stalls || 0); return { cycles: c, time: cycle ? prr(c * cycle) : null, ideal: k + n - 1 }; };
+  // CPI with stalls: base CPI + Σ (fraction × penalty). items: [[fraction, penalty], …]. Speed-up of a k-stage pipeline = k ÷ CPI (balanced stages).
+  E.pipeCpi = function (base, items, k) {
+    var add = 0; (items || []).forEach(function (it) { add += it[0] * it[1]; });
+    var cpi = prr(base + add); return { cpi: cpi, stallCpi: prr(add), speedup: k ? prr(k / cpi) : null, idealSpeedup: k || null };
+  };
+  // Branch penalty: fraction of branches b, fraction of them that cost the penalty (taken or mispredicted) m, penalty p cycles.
+  E.branchCpi = function (b, m, p, base) { base = base == null ? 1 : base; var cpi = prr(base + b * m * p); return { cpi: cpi, extra: prr(b * m * p), slowdown: prr(cpi / base) }; };
+  // Space-time diagram: which instruction is in which stage in each cycle.
+  E.spaceTime = function (k, n) {
+    var cycles = k + n - 1, grid = [];
+    for (var s = 0; s < k; s++) { var row = []; for (var c = 1; c <= cycles; c++) { var i = c - s; row.push(i >= 1 && i <= n ? i : 0); } grid.push(row); }
+    return { cycles: cycles, grid: grid, firstOut: k, completes: Array.from({ length: n }, function (_, i) { return k + i; }) };
+  };
+  // Data hazards between instructions written like "ADD R1, R2, R3" (destination first), "LOAD R1, 0(R2)", "STORE R1, 0(R2)".
+  E.hazards = function (text, window) {
+    var lines = String(text).split(/\s*[;\n]\s*/).filter(Boolean), ins = lines.map(function (l, i) {
+      var m = l.trim().match(/^(\w+)\s*(.*)$/), op = m[1].toUpperCase(), regs = (m[2].match(/R\d+/gi) || []).map(function (r) { return r.toUpperCase(); });
+      var dst = null, src = regs.slice();
+      if (/^(ST|STORE|SW|SB|SH|SD|BEQ|BNE|B|J|JMP|CMP|OUT|PUSH)/.test(op)) dst = null;
+      else if (regs.length) { dst = regs[0]; src = regs.slice(1); }
+      return { i: i + 1, text: l.trim(), op: op, dst: dst, src: src };
+    });
+    window = window || ins.length; var out = [];
+    for (var a = 0; a < ins.length; a++) for (var b = a + 1; b < ins.length && b - a <= window; b++) {
+      var A = ins[a], B = ins[b];
+      if (A.dst && B.src.indexOf(A.dst) >= 0) out.push({ from: A.i, to: B.i, type: 'RAW', reg: A.dst });
+      if (B.dst && A.src.indexOf(B.dst) >= 0) out.push({ from: A.i, to: B.i, type: 'WAR', reg: B.dst });
+      if (A.dst && B.dst && A.dst === B.dst) out.push({ from: A.i, to: B.i, type: 'WAW', reg: A.dst });
+    }
+    return { instructions: ins, hazards: out, raw: out.filter(function (h) { return h.type === 'RAW'; }).length, war: out.filter(function (h) { return h.type === 'WAR'; }).length, waw: out.filter(function (h) { return h.type === 'WAW'; }).length,
+      list: out.map(function (h) { return h.type + ' ' + h.reg + ' (I' + h.from + '→I' + h.to + ')'; }) };
+  };
+  // Amdahl's law: fraction f of the work sped up by s (s = Infinity gives the limit).
+  E.amdahl = function (f, s) { var sp = 1 / ((1 - f) + f / s); return { speedup: prr(sp), limit: f < 1 ? prr(1 / (1 - f)) : Infinity, efficiency: isFinite(s) ? prr(sp / s) : null }; };
+  // Parallel fraction needed for a target speed-up on s processors.
+  E.amdahlFraction = function (target, s) { var f = (1 - 1 / target) / (1 - 1 / s); return { f: prr(f), percent: prr(f * 100) }; };
+  // 8086 physical address = segment × 10H + offset (20 bits, wraps at 1 MB).
+  E.phys8086 = function (seg, off) {
+    var S = parseInt(String(seg).replace(/h$/i, ''), 16), O = parseInt(String(off).replace(/h$/i, ''), 16);
+    if (isNaN(S) || isNaN(O) || S > 0xFFFF || O > 0xFFFF) throw new Error('Give a 16-bit segment and offset in hex.');
+    var p = (S * 16 + O) % 0x100000, hx = p.toString(16).toUpperCase(); while (hx.length < 5) hx = '0' + hx;
+    var lo = (S * 16).toString(16).toUpperCase(); while (lo.length < 5) lo = '0' + lo; var hi = (S * 16 + 0xFFFF) % 0x100000, hh = hi.toString(16).toUpperCase(); while (hh.length < 5) hh = '0' + hh;
+    return { physical: hx, decimal: p, segmentBase: lo, segmentEnd: hh };
+  };
+  // CPU time and MIPS: instructions, CPI, clock in MHz.
+  E.cpuPerf = function (ic, cpi, mhz) { var t = ic * cpi / (mhz * 1e6); return { time: prr(t), ms: prr(t * 1000), mips: prr(mhz / cpi), cycles: prr(ic * cpi) }; };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

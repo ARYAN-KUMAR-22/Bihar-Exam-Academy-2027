@@ -36,7 +36,7 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
   ```
 
   Then open http://localhost:5190 in a new tab.
-- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 881/881.
+- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 934/934.
 
 ## Repository and live site
 - Repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027 (public, branch `main`).

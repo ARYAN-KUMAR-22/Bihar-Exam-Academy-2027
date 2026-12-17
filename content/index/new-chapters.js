@@ -22,6 +22,8 @@ BEA.reg.data('new-chapters', [
     covers: ['CN.3'], academy: 'cs', exams: ['STET', 'TRE'], est: 450, numerical: true },
   { id: 'cs-coa-memory-organization', file: 'content/cs/coa-memory-organization.js', title: 'Memory Organization: Hierarchy, RAM and ROM, Chips, Interleaving, Cache Memory (Mapping, Replacement, Write Policies) and Virtual Memory',
     covers: ['COA.3'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
+  { id: 'cs-coa-pipelining-parallel', file: 'content/cs/coa-pipelining-parallel.js', title: 'Pipelining and Parallel Processing: Pipeline Timing, Hazards, Branch Prediction, Flynn’s Classification, Multicore, Amdahl’s Law and the 8085/8086',
+    covers: ['COA.5'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
   { id: 'cs-ai-search', file: 'content/cs/ai-search-knowledge.js', title: 'Artificial Intelligence: Search, Game Playing, Knowledge, Reasoning, Planning and Expert Systems', subject: 'L-EMG', after: 'EMG.1',
     academy: 'cs', exams: ['STET', 'TRE'], est: 360, numerical: true,
     topics: ['Intelligent agents and environments', 'Problem solving as search: state spaces', 'Uninformed (blind) search: BFS, DFS, IDDFS, UCS', 'Informed (heuristic) search: greedy best-first and A*', 'Local search: hill climbing and its relatives', 'Game playing: minimax and alpha-beta pruning', 'Knowledge representation: semantic networks, frames and rules', 'Logic and inference: FOL, unification, chaining and resolution', 'Reasoning under uncertainty: Bayes’ rule and Bayesian networks', 'Planning', 'Learning: decision trees, entropy and information gain', 'Expert systems', 'Exam facts, traps and revision'] },

@@ -540,6 +540,48 @@
       }, S);
     } });
 
+  lab({ id: 'pipeline', name: 'Pipelining lab', group: 'Computer architecture', exams: ['STET', 'TRE'], desc: 'Pipeline time and speed-up for equal or unequal stages, the space-time diagram, stall cycles, CPI with hazards and branch penalties, RAW, WAR and WAW hazards in a code sequence, Amdahl’s law, 8086 physical addresses and CPU time and MIPS.',
+    render: function (el) {
+      var S = [{ name: '4 stages of 10 ns, 100 instructions', v: { op: 'perf', a: '4 100 10', b: '', c: '' } },
+        { name: '5 stages, 10 instructions', v: { op: 'perf', a: '5 10 1', b: '', c: '' } },
+        { name: 'Unequal stages 5 8 6 7 ns, latch 1 ns', v: { op: 'perf', a: '100', b: '5 8 6 7', c: '1' } },
+        { name: 'Stages 150 120 160 140 110 ps, latch 10', v: { op: 'perf', a: '1000', b: '150 120 160 140 110', c: '10' } },
+        { name: 'Space-time diagram, k = 5, n = 4', v: { op: 'spacetime', a: '5 4', b: '', c: '' } },
+        { name: '4 stall cycles, cycle 2 ns', v: { op: 'stall', a: '5 10 4 2', b: '', c: '' } },
+        { name: 'CPI: 20% branches, 3-cycle penalty', v: { op: 'cpi', a: '1 5', b: '0.2 3', c: '' } },
+        { name: 'CPI: loads 12.5% (1), branches 10% (2)', v: { op: 'cpi', a: '1 5', b: '0.125 1 0.1 2', c: '' } },
+        { name: 'Branch prediction 60% right', v: { op: 'branch', a: '0.2 0.6 3', b: '', c: '' } },
+        { name: 'Hazards in four instructions', v: { op: 'hazards', a: 'ADD R1, R2, R3; SUB R4, R1, R5; AND R6, R1, R7; OR R1, R8, R9', b: '3', c: '' } },
+        { name: 'Load, add, store', v: { op: 'hazards', a: 'LW R1, 0(R2); ADD R3, R1, R4; SW R3, 4(R2)', b: '3', c: '' } },
+        { name: 'Amdahl: 90% parallel on 10 cores', v: { op: 'amdahl', a: '0.9 10', b: '', c: '' } },
+        { name: 'Parallel part needed for speed-up 5 on 10', v: { op: 'fraction', a: '5 10', b: '', c: '' } },
+        { name: '8086: 1000H:2345H', v: { op: 'phys', a: '1000', b: '2345', c: '' } },
+        { name: 'CPU time: 10⁶ instructions, CPI 2, 500 MHz', v: { op: 'cpu', a: '1000000 2 500', b: '', c: '' } }];
+      var ops = [['perf', 'Pipeline performance (A = k, n, stage delay; or A = n, B = unequal stage delays, C = latch delay)'], ['spacetime', 'Space-time diagram (A = k, n)'], ['stall', 'Time with stalls (A = k, n, stall cycles, cycle time)'], ['cpi', 'CPI with hazards (A = base CPI, k; B = pairs of fraction and penalty)'], ['branch', 'Branch prediction (A = branch fraction, prediction accuracy, penalty, optional base CPI)'], ['hazards', 'Find hazards (A = instructions separated by ;, B = how far back to look)'], ['amdahl', 'Amdahl’s law (A = parallel fraction, processors)'], ['fraction', 'Parallel part needed (A = target speed-up, processors)'], ['phys', '8086 physical address (A = segment in hex, B = offset in hex)'], ['cpu', 'CPU time and MIPS (A = instructions, CPI, clock in MHz)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'perf') + '<label class="f">A</label><textarea name="a" rows="2">4 100 10</textarea>' + input('b', 'B', '') + input('c', 'C', ''), S,
+        'Pipelined time = (k + n − 1) × cycle. Non-pipelined time = n × (sum of stage delays). Speed-up S = non-pipelined ÷ pipelined; it tends to k for equal stages and no latch. Efficiency = S ÷ k. With unequal stages, cycle = slowest stage + latch delay. CPI with stalls = base CPI + Σ (fraction × penalty). Amdahl: S = 1 ÷ ((1 − f) + f ÷ p). 8086 physical address = segment × 10H + offset.');
+      function f(x) { return String(+(+x).toPrecision(8)); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r, n;
+        if (op === 'perf') { n = nums(a);
+          r = b ? E.pipePerf({ delays: nums(b), latch: +c || 0, n: n[0] }) : E.pipePerf({ k: n[0], n: n[1], tp: n[2] });
+          return '<h3>Speed-up ' + f(r.speedup) + ' (pipelined ' + f(r.pipelined) + ' vs ' + f(r.nonPipelined) + ')</h3>' + table(['Quantity', 'Value'], [['Stages k', String(r.k)], ['Instructions n', String(r.n)], ['Clock cycle', f(r.cycle)], ['Cycles k + n − 1', String(r.cycles)], ['Pipelined time', f(r.pipelined)], ['Non-pipelined time', f(r.nonPipelined)], ['Efficiency S ÷ k', f(r.efficiency)], ['Throughput (instructions per time unit)', f(r.throughput)], ['Latency of one instruction', f(r.latency)], ['Maximum speed-up (n very large)', f(r.maxSpeedup)]]); }
+        if (op === 'spacetime') { n = nums(a); r = E.spaceTime(n[0], n[1]); var head = ['Stage']; for (var i = 1; i <= r.cycles; i++) head.push('c' + i);
+          return '<h3>' + r.cycles + ' cycles: k + n − 1 = ' + n[0] + ' + ' + n[1] + ' − 1</h3>' + table(head, r.grid.map(function (row, s) { return ['S' + (s + 1)].concat(row.map(function (x) { return x ? 'I' + x : ''; })); })) + '<p>I1 finishes in cycle ' + r.firstOut + '; after that one instruction finishes every cycle (cycles ' + r.completes.join(', ') + ').</p>'; }
+        if (op === 'stall') { n = nums(a); r = E.pipeStall(n[0], n[1], n[2], n[3]); return '<h3>' + r.cycles + ' cycles, time ' + f(r.time) + '</h3><p>Cycles = k + n − 1 + stalls = ' + n[0] + ' + ' + n[1] + ' − 1 + ' + n[2] + '. Without stalls: ' + r.ideal + ' cycles.</p>'; }
+        if (op === 'cpi') { n = nums(a); var m = nums(b), pr = []; for (var j = 0; j + 1 < m.length; j += 2) pr.push([m[j], m[j + 1]]); r = E.pipeCpi(n[0], pr, n[1]);
+          return '<h3>CPI ' + f(r.cpi) + ', speed-up ' + f(r.speedup) + '</h3>' + table(['Cause', 'Fraction × penalty'], pr.map(function (p) { return [p[0] + ' × ' + p[1], f(p[0] * p[1])]; }).concat([['Stall CPI', f(r.stallCpi)]])) + '<p>Speed-up over an unpipelined machine = k ÷ CPI = ' + n[1] + ' ÷ ' + f(r.cpi) + ' (ideal ' + f(r.idealSpeedup) + ').</p>'; }
+        if (op === 'branch') { n = nums(a); r = E.branchCpi(n[0], n[1], n[2], n.length > 3 ? n[3] : 1); return '<h3>CPI ' + f(r.cpi) + '</h3><p>Extra cycles per instruction = branch fraction × (1 − accuracy) × penalty = ' + f(r.extra) + '. The machine is ' + f(r.slowdown) + ' times slower than with no branch penalty.</p>'; }
+        if (op === 'hazards') { r = E.hazards(a, +b || 3);
+          return '<h3>' + r.raw + ' RAW, ' + r.war + ' WAR, ' + r.waw + ' WAW</h3>' + table(['#', 'Instruction', 'Writes', 'Reads'], r.instructions.map(function (x) { return ['I' + x.i, esc(x.text), x.dst || '—', x.src.join(', ') || '—']; })) + (r.hazards.length ? table(['Type', 'Register', 'Between'], r.hazards.map(function (h) { return [h.type, h.reg, 'I' + h.from + ' → I' + h.to]; })) : '<p>No hazards in this window.</p>') + '<p class="small">RAW: a later instruction reads what an earlier one writes (a true dependence). WAR and WAW are name dependences, removed by register renaming. Stores and branches write no register.</p>'; }
+        if (op === 'amdahl') { n = nums(a); r = E.amdahl(n[0], n[1]); return '<h3>Speed-up ' + f(r.speedup) + '</h3><p>S = 1 ÷ ((1 − ' + n[0] + ') + ' + n[0] + ' ÷ ' + n[1] + '). Efficiency S ÷ p = ' + f(r.efficiency) + '. Even with unlimited processors the speed-up cannot pass 1 ÷ (1 − f) = ' + f(r.limit) + '.</p>'; }
+        if (op === 'fraction') { n = nums(a); r = E.amdahlFraction(n[0], n[1]); return '<h3>f = ' + f(r.f) + ' (' + f(r.percent) + '% must run in parallel)</h3><p>From S = 1 ÷ ((1 − f) + f ÷ p): f = (1 − 1 ÷ S) ÷ (1 − 1 ÷ p).</p>'; }
+        if (op === 'phys') { r = E.phys8086(a, b); return '<h3>Physical address ' + r.physical + 'H</h3><p>Segment × 10H = ' + r.segmentBase + 'H; add the offset. Decimal ' + r.decimal + '. This segment covers ' + r.segmentBase + 'H to ' + r.segmentEnd + 'H (64 KB). Addresses wrap round at 1 MB.</p>'; }
+        n = nums(a); r = E.cpuPerf(n[0], n[1], n[2]);
+        return '<h3>CPU time ' + f(r.ms) + ' ms, ' + f(r.mips) + ' MIPS</h3><p>Cycles = instructions × CPI = ' + r.cycles + '. Time = cycles ÷ clock rate. MIPS = clock in MHz ÷ CPI.</p>';
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {
