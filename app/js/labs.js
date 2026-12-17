@@ -57,6 +57,50 @@
       }, S);
     } });
 
+  /* ---------- 2b. Binary arithmetic II & IEEE 754 ---------- */
+  lab({ id: 'ieee754', name: 'Binary arithmetic and IEEE 754 lab', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Subtract by 1’s or 2’s complement, add signed numbers and see overflow, multiply and divide in binary, and encode or decode IEEE 754 single and double precision.',
+    render: function (el) {
+      function mn(x) { return String(x).replace(/^-/, '−'); }
+      var S = [{ name: '1010 − 0111 (2’s complement)', v: { op: 'sub2', a: '1010', b: '0111', bits: '8' } }, { name: '0111 − 1010 (negative answer)', v: { op: 'sub2', a: '0111', b: '1010', bits: '8' } }, { name: '1010 − 0111 (1’s complement)', v: { op: 'sub1', a: '1010', b: '0111', bits: '8' } },
+        { name: '+100 + +50 in 8 bits (overflow)', v: { op: 'signed', a: '100', b: '50', bits: '8' } }, { name: '1101 × 101', v: { op: 'mul', a: '1101', b: '101', bits: '8' } }, { name: '11011 ÷ 101', v: { op: 'div', a: '11011', b: '101', bits: '8' } },
+        { name: '−13.625 → IEEE 754 single', v: { op: 'enc32', a: '-13.625', b: '', bits: '8' } }, { name: '0.1 → single (rounded)', v: { op: 'enc32', a: '0.1', b: '', bits: '8' } }, { name: 'Decode C15A0000', v: { op: 'dec', a: 'C15A0000', b: '', bits: '8' } }];
+      var ops = [['sub2', 'A − B by 2’s complement (binary)'], ['sub1', 'A − B by 1’s complement (binary)'], ['signed', 'Signed addition A + B (decimal integers, n-bit 2’s complement)'], ['mul', 'A × B (binary, shift and add)'], ['div', 'A ÷ B (binary long division)'], ['enc32', 'Encode decimal A in IEEE 754 single (32-bit)'], ['enc64', 'Encode decimal A in IEEE 754 double (64-bit)'], ['dec', 'Decode A (8 or 16 hex digits, or 32/64 bits)']];
+      el.innerHTML = shell(select('op', 'Operation', ops, 'sub2') + input('a', 'A', '1010') + input('b', 'B (not used for IEEE 754)', '0111') + input('bits', 'Bits for signed addition', '8', 'number'), S,
+        '2’s complement subtraction: add the 2’s complement of B; a carry out means the answer is positive (drop the carry), no carry means negative (re-complement). 1’s complement: add the carry back (end-around carry). Signed overflow: both inputs have the same sign but the result has the other sign. IEEE 754: value = (−1)^S × 1.M × 2^(E − bias), bias 127 (single) or 1023 (double).');
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), r;
+        if (op === 'sub2' || op === 'sub1') {
+          r = E.subComplement(a, b, op === 'sub2' ? '2' : '1');
+          return '<h3>Result</h3><p style="font-size:1.25em"><code>' + esc(a) + ' − ' + esc(b) + ' = ' + (r.negative ? '−' : '') + r.magnitude + '</code> = ' + mn(r.value) + '</p><h3>Steps</h3>' + r.steps.map(function (s) { return '<div class="trace">' + esc(s) + '</div>'; }).join('<br>') + '<p class="small">Check in decimal: ' + parseInt(a, 2) + ' − ' + parseInt(b, 2) + ' = ' + mn(r.check) + '.</p>';
+        }
+        if (op === 'signed') {
+          var n = +v(el, 'bits'); if (!(n >= 2 && n <= 32)) throw new Error('Bits must be 2–32.');
+          if (!/^-?\d+$/.test(a) || !/^-?\d+$/.test(b)) throw new Error('For signed addition give A and B as decimal integers, such as -20 and 45.');
+          var lo = -Math.pow(2, n - 1), hi = Math.pow(2, n - 1) - 1; if (+a < lo || +a > hi || +b < lo || +b > hi) throw new Error('Each number must be in the ' + n + '-bit range ' + mn(lo) + ' to ' + hi + '.');
+          r = E.signedAdd(+a, +b, n);
+          return '<h3>' + esc(a) + ' + ' + esc(b) + ' in ' + n + '-bit 2’s complement</h3><div class="trace">    ' + r.a + '   (' + esc(a) + ')\n  + ' + r.b + '   (' + esc(b) + ')\n  ' + '-'.repeat(n + 2) + '\n  ' + (r.carryOut ? '1 ' : '  ') + r.sum + (r.carryOut ? '   (carry out 1 is ignored)' : '') + '</div>' +
+            (r.overflow ? '<p class="callout limit"><strong>Overflow.</strong> Both inputs have sign bit ' + r.a[0] + ' but the result has sign bit ' + r.sum[0] + '. The true sum ' + mn(r.trueSum) + ' is outside ' + mn(lo) + ' to ' + hi + '; the pattern reads as ' + mn(r.value) + '.</p>' : '<p>No overflow. Result = <strong>' + mn(r.value) + '</strong>' + (r.a[0] !== r.b[0] ? ' (inputs of different sign can never overflow).' : '.') + '</p>');
+        }
+        if (op === 'mul') {
+          r = E.binMul(a, b); var w = r.product.length;
+          return '<h3>Result</h3><p style="font-size:1.25em"><code>' + esc(a) + ' × ' + esc(b) + ' = ' + r.product + '</code> = ' + mn(r.check) + '</p><h3>Partial products</h3><div class="trace">' + r.partials.map(function (p, i) { return '  ' + p.padStart(w) + '   (multiplier bit ' + i + ')'; }).join('\n') + '\n  ' + '-'.repeat(w) + '\n  ' + r.product + '</div><p class="small">Check: ' + parseInt(a, 2) + ' × ' + parseInt(b, 2) + ' = ' + r.decimal + '.</p>';
+        }
+        if (op === 'div') {
+          r = E.binDiv(a, b);
+          return '<h3>Result</h3><p style="font-size:1.25em"><code>' + esc(a) + ' ÷ ' + esc(b) + '</code>: quotient <code>' + r.quotient + '</code> (' + r.qDec + '), remainder <code>' + r.remainder + '</code> (' + r.rDec + ')</p><h3>Steps</h3>' + r.steps.map(function (s) { return '<div class="trace">' + esc(s) + '</div>'; }).join('<br>') + '<p class="small">Check: ' + r.qDec + ' × ' + parseInt(b, 2) + ' + ' + r.rDec + ' = ' + (r.qDec * parseInt(b, 2) + r.rDec) + '.</p>';
+        }
+        if (op === 'enc32' || op === 'enc64') {
+          r = E.ieee754(a, op === 'enc64' ? 64 : 32);
+          return '<h3>' + esc(a) + ' in IEEE 754 ' + (op === 'enc64' ? 'double' : 'single') + ' precision</h3>' + table(['Field', 'Bits', 'Meaning'], [['Sign', '<code>' + r.sign + '</code>', r.sign === '1' ? 'negative' : 'positive'], ['Exponent', '<code>' + r.exponent + '</code>', r.kind === 'normal' ? r.biasedExponent + ' = ' + mn(r.unbiased) + ' + bias ' + r.bias : r.kind], ['Fraction', '<code style="word-break:break-all">' + r.mantissa + '</code>', 'bits after the hidden 1']]) +
+            '<p>Hex: <code>' + r.hex + '</code> · kind: ' + r.kind + '</p>' + (r.steps.length ? '<h3>Steps</h3>' + r.steps.map(function (s) { return '<div class="trace">' + esc(s) + '</div>'; }).join('<br>') : '') +
+            (r.exact ? '<p class="small">Stored exactly.</p>' : '<p class="callout limit">Not exact: the stored value is ' + mn(r.stored) + '.</p>');
+        }
+        r = E.ieee754Decode(a);
+        return '<h3>Decoding ' + esc(a) + ' (' + (r.precision === 32 ? 'single' : 'double') + ' precision)</h3>' + table(['Field', 'Bits', 'Meaning'], [['Sign', '<code>' + r.sign + '</code>', r.sign === '1' ? 'negative' : 'positive'], ['Exponent', '<code>' + r.exponent + '</code>', r.biasedExponent + (r.kind === 'normal' ? ' − bias = ' + mn(r.unbiased) : ' (' + r.kind + ')')], ['Fraction', '<code style="word-break:break-all">' + r.mantissa + '</code>', 'significand ' + r.significand]]) +
+          '<p style="font-size:1.25em">Value = <strong>' + mn(r.value) + '</strong>' + (r.kind === 'normal' ? ' = ' + (r.sign === '1' ? '−' : '') + r.significand + ' × 2^' + mn(r.unbiased) : '') + '</p>';
+      }, S);
+    } });
+
   /* ---------- 3. K-map / Boolean minimiser ---------- */
   lab({ id: 'kmap', name: 'K-map & Boolean minimiser', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Minimal SOP from minterms and don’t-cares (2–4 variables) with prime implicants and the K-map grid.',
     render: function (el) {

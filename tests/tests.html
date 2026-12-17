@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -30,6 +30,7 @@
 <script src="../content/cs/toc-cfg-tm.js"></script>
 <script src="../content/cs/web-server-tools.js"></script>
 <script src="../content/cs/cn-network-layer.js"></script>
+<script src="../content/cs/dl-number-systems.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -433,6 +434,39 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Network layer chapter', 'count', function () { eq('Network layer chapter', 'Engine-checked items found in the chapter (at least 35)', n >= 35, true); });
+  })();
+
+  /* ---------- Number systems II: complements, signed addition, multiply/divide, IEEE 754 ---------- */
+  run('Number systems', 'Complement subtraction', function () { var a = E.subComplement('1010', '0111', '2'), b = E.subComplement('0111', '1010', '2'), c = E.subComplement('1010', '0111', '1'), d = E.subComplement('0111', '1010', '1');
+    eq('Number systems', '10−7 = 0011 by 2’s and 1’s; 7−10 = −0011 by both (no carry)', [a.magnitude, a.carry, b.sumBits, b.value, c.sumBits, c.magnitude, d.sumBits, d.value, (function () { try { E.subComplement('102', '1'); return 'no error'; } catch (e) { return 'error'; } })()], ['0011', 1, '1101', -3, '0010', '0011', '1100', -3, 'error']); });
+  run('Number systems', 'Signed addition and overflow', function () { var a = E.signedAdd(100, 50, 8), b = E.signedAdd(-100, -50, 8), c = E.signedAdd(45, -20, 8), d = E.signedAdd(-128, -1, 8), e = E.signedAdd(-20, -30, 8);
+    eq('Number systems', '100+50 and −100−50 overflow; 45−20 = 25 with ignored carry; −128−1 overflows; −20−30 = −50', [a.sum, a.overflow, b.sum, b.overflow, c.sum, c.carryOut, c.overflow, d.overflow, e.value, e.overflow], ['10010110', true, '01101010', true, '00011001', 1, false, true, -50, false]); });
+  run('Number systems', 'Multiply and divide', function () { var m = E.binMul('1101', '101'), d = E.binDiv('11011', '101'), e = E.binDiv('101101', '110');
+    eq('Number systems', '1101×101 = 1000001; 11011÷101 = 101 r 10; 101101÷110 = 111 r 11; ÷0 refused', [m.product, m.partials, d.quotient, d.remainder, e.quotient, e.remainder, (function () { try { E.binDiv('101', '000'); return 'no error'; } catch (x) { return 'error'; } })()], ['1000001', ['1101', '00000', '110100'], '101', '10', '111', '11', 'error']); });
+  run('Number systems', 'IEEE 754 encode', function () { var a = E.ieee754('-13.625', 32), b = E.ieee754('0.1', 32), c = E.ieee754('0.1', 64);
+    eq('Number systems', '−13.625 → C15A0000 (exact); 0.1 → 3DCCCCCD single, 3FB999999999999A double (rounded); special values', [a.hex, a.exponent, a.mantissa, a.exact, b.hex, b.exact, c.hex, E.ieee754('-13.625', 64).hex, E.ieee754('0', 32).kind, E.ieee754('5e-45', 32).kind, E.ieee754('1e39', 32).hex, E.ieee754('85.125', 32).hex], ['C15A0000', '10000010', '10110100000000000000000', true, '3DCCCCCD', false, '3FB999999999999A', 'C02B400000000000', 'zero', 'subnormal', '7F800000', '42AA4000']); });
+  run('Number systems', 'IEEE 754 decode', function () { var a = E.ieee754Decode('C15A0000');
+    eq('Number systems', 'C15A0000 → −13.625; 3F800000 → 1; 7F800000 → infinity; 64-bit C02B4… → −13.625; bad input refused', [a.value, a.significand, E.ieee754Decode('3F800000').value, E.ieee754Decode('7F800000').kind, E.ieee754Decode('C02B400000000000').value, E.ieee754Decode('42AA4000').value, (function () { try { E.ieee754Decode('12345'); return 'no error'; } catch (x) { return 'error'; } })()], [-13.625, 1.703125, 1, 'infinity', -13.625, 85.125, 'error']); });
+
+  (function () {
+    var L = window.__dlnsLesson; if (!L) { run('Number systems chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Number systems chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Number systems chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Number systems chapter', 'count', function () { eq('Number systems chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

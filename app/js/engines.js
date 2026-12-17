@@ -1399,6 +1399,89 @@
     return table;
   };
 
+  /* =============== Number systems II: binary arithmetic, signed numbers, IEEE 754 (chapter "cs-dl-number-systems") =============== */
+  function bits01(x, what) { x = String(x).replace(/\s/g, ''); if (!/^[01]+$/.test(x)) throw new Error((what || 'A binary number') + ' may use only 0 and 1.'); return x; }
+  function padL(x, n) { while (x.length < n) x = '0' + x; return x; }
+  // a − b on unsigned binary using the 2's complement (or 1's complement with end-around carry) of b, on the width of the longer number.
+  E.subComplement = function (a, b, method) {
+    a = bits01(a, 'The first number'); b = bits01(b, 'The second number'); method = String(method || '2');
+    var n = Math.max(a.length, b.length); a = padL(a, n); b = padL(b, n);
+    var ones = b.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''), steps = [];
+    steps.push('Make both ' + n + ' bits: A = ' + a + ', B = ' + b + '.');
+    steps.push('1’s complement of B (flip every bit): ' + ones + '.');
+    var addend = ones;
+    if (method === '2') { addend = E.addBinary(ones, '1').sum.slice(-n); steps.push('2’s complement of B (1’s complement + 1): ' + addend + '.'); }
+    var raw = E.addBinary(a, addend), carry = raw.sum.length > n ? 1 : 0, low = raw.sum.slice(-n), result, negative = false;
+    steps.push('A + ' + (method === '2' ? '2’s' : '1’s') + ' complement of B = ' + (carry ? '1 ' : '') + low + (carry ? ' (carry out 1)' : ' (no carry out)') + '.');
+    if (method === '2') {
+      if (carry) { result = low; steps.push('Carry out 1 → the answer is positive: drop the carry. A − B = ' + low + '.'); }
+      else { negative = true; var mag = E.addBinary(low.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''), '1').sum.slice(-n); result = mag; steps.push('No carry → the answer is negative: take the 2’s complement of ' + low + ' = ' + mag + '. A − B = −' + mag + '.'); }
+    } else {
+      if (carry) { result = E.addBinary(low, '1').sum.slice(-n); steps.push('Carry out 1 → add it back (end-around carry): ' + low + ' + 1 = ' + result + '. A − B = ' + result + '.'); }
+      else { negative = true; result = low.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''); steps.push('No carry → the answer is negative: take the 1’s complement of ' + low + ' = ' + result + '. A − B = −' + result + '.'); }
+    }
+    var val = parseInt(result, 2) * (negative ? -1 : 1);
+    return { n: n, ones: ones, addend: addend, sumBits: low, carry: carry, negative: negative, magnitude: result, value: val, check: parseInt(a, 2) - parseInt(b, 2), steps: steps };
+  };
+  // n-bit two's complement addition of two decimal integers, with carry out and overflow.
+  E.signedAdd = function (x, y, bits) {
+    x = +x; y = +y; bits = +bits || 8;
+    var A = E.complements(x, bits).twos, B = E.complements(y, bits).twos, s = E.addBinary(A, B), carry = s.sum.length > bits ? 1 : 0, low = s.sum.slice(-bits);
+    var val = low[0] === '1' ? parseInt(low, 2) - Math.pow(2, bits) : parseInt(low, 2), overflow = (A[0] === B[0]) && (low[0] !== A[0]);
+    return { a: A, b: B, sum: low, carryOut: carry, overflow: overflow, value: val, trueSum: x + y, carries: s.carries };
+  };
+  // Shift-and-add binary multiplication.
+  E.binMul = function (a, b) {
+    a = bits01(a, 'The multiplicand').replace(/^0+(?=.)/, ''); b = bits01(b, 'The multiplier').replace(/^0+(?=.)/, '');
+    var partials = [], total = '0';
+    for (var i = b.length - 1, k = 0; i >= 0; i--, k++) { var p = b[i] === '1' ? a + Array(k + 1).join('0') : Array(a.length + k + 1).join('0'); partials.push(p); total = E.addBinary(total, p).sum.replace(/^0+(?=.)/, ''); }
+    return { partials: partials, product: total, decimal: parseInt(a, 2) * parseInt(b, 2), check: parseInt(total, 2) };
+  };
+  // Binary long division (restoring, as on paper).
+  E.binDiv = function (a, b) {
+    a = bits01(a, 'The dividend').replace(/^0+(?=.)/, ''); b = bits01(b, 'The divisor').replace(/^0+(?=.)/, '');
+    if (!/1/.test(b)) throw new Error('Division by zero is not defined.');
+    var dv = parseInt(b, 2), rem = 0, q = '', steps = [];
+    for (var i = 0; i < a.length; i++) { rem = rem * 2 + +a[i]; if (rem >= dv) { steps.push('Bring down ' + a[i] + ' → ' + rem.toString(2) + ' ≥ ' + b + ': write 1, subtract → ' + (rem - dv).toString(2)); q += '1'; rem -= dv; } else { steps.push('Bring down ' + a[i] + ' → ' + rem.toString(2) + ' < ' + b + ': write 0'); q += '0'; } }
+    q = q.replace(/^0+(?=.)/, '');
+    return { quotient: q, remainder: rem.toString(2), qDec: parseInt(q, 2), rDec: rem, steps: steps };
+  };
+  // IEEE 754 single (32) or double (64) precision: decimal → fields, using the machine's own encoding for the exact bits.
+  E.ieee754 = function (num, prec) {
+    prec = +prec === 64 ? 64 : 32; var str = String(num).trim(), x = Number(str);
+    if (str === '' || isNaN(x) && !/^nan$/i.test(str)) throw new Error('Enter a decimal number such as -13.625.');
+    var buf = new ArrayBuffer(8), dv = new DataView(buf), bitsStr = '', i;
+    if (prec === 32) { dv.setFloat32(0, x); for (i = 0; i < 4; i++) bitsStr += padL(dv.getUint8(i).toString(2), 8); }
+    else { dv.setFloat64(0, x); for (i = 0; i < 8; i++) bitsStr += padL(dv.getUint8(i).toString(2), 8); }
+    var eb = prec === 32 ? 8 : 11, bias = prec === 32 ? 127 : 1023, sign = bitsStr[0], exp = bitsStr.slice(1, 1 + eb), man = bitsStr.slice(1 + eb), e = parseInt(exp, 2), kind;
+    if (e === 0) kind = /1/.test(man) ? 'subnormal' : 'zero'; else if (e === Math.pow(2, eb) - 1) kind = /1/.test(man) ? 'NaN' : 'infinity'; else kind = 'normal';
+    var hex = ''; for (i = 0; i < bitsStr.length; i += 4) hex += parseInt(bitsStr.slice(i, i + 4), 2).toString(16).toUpperCase();
+    var stored = prec === 32 ? dv.getFloat32(0) : dv.getFloat64(0), steps = [];
+    if (kind === 'normal') {
+      var ax = Math.abs(x), unb = e - bias;
+      steps.push('Sign: the number is ' + (sign === '1' ? 'negative → S = 1' : 'positive → S = 0') + '.');
+      steps.push('Normalise: ' + ax + ' = 1.' + (man.replace(/0+$/, '') || '0') + (stored === x ? '' : '…') + ' × 2^' + unb + ' (move the binary point until one 1 is left before it).');
+      steps.push('Biased exponent = ' + unb + ' + ' + bias + ' = ' + e + ' = ' + exp + '.');
+      steps.push('Mantissa (fraction after the leading 1, ' + man.length + ' bits): ' + man + '.');
+    }
+    return { sign: sign, exponent: exp, mantissa: man, bits: bitsStr, hex: hex, biasedExponent: e, unbiased: kind === 'normal' ? e - bias : (kind === 'subnormal' ? 1 - bias : null), bias: bias, kind: kind, stored: stored, exact: stored === x, steps: steps };
+  };
+  // Decode IEEE 754 from hex (8 or 16 digits) or bits (32 or 64).
+  E.ieee754Decode = function (code) {
+    var c = String(code).replace(/\s|^0x/gi, ''), bitsStr;
+    if (/^[01]{32}$|^[01]{64}$/.test(c)) bitsStr = c;
+    else if (/^[0-9a-f]{8}$|^[0-9a-f]{16}$/i.test(c)) bitsStr = c.split('').map(function (h) { return padL(parseInt(h, 16).toString(2), 4); }).join('');
+    else throw new Error('Give 8 or 16 hex digits, or 32 or 64 bits.');
+    var prec = bitsStr.length, eb = prec === 32 ? 8 : 11, bias = prec === 32 ? 127 : 1023, sign = bitsStr[0], exp = bitsStr.slice(1, 1 + eb), man = bitsStr.slice(1 + eb), e = parseInt(exp, 2), frac = 0;
+    for (var i = 0; i < man.length; i++) if (man[i] === '1') frac += Math.pow(2, -(i + 1));
+    var value, kind;
+    if (e === 0) { kind = frac ? 'subnormal' : 'zero'; value = frac * Math.pow(2, 1 - bias); }
+    else if (e === Math.pow(2, eb) - 1) { kind = frac ? 'NaN' : 'infinity'; value = frac ? NaN : Infinity; }
+    else { kind = 'normal'; value = (1 + frac) * Math.pow(2, e - bias); }
+    if (sign === '1') value = -value;
+    return { precision: prec, sign: sign, exponent: exp, mantissa: man, biasedExponent: e, unbiased: kind === 'normal' ? e - bias : null, significand: kind === 'normal' ? 1 + frac : frac, value: value, kind: kind };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

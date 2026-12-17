@@ -287,6 +287,20 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const cnIds = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
   ok(cnIds.filter(id => id === 'CN.4').length === 1 && !cnIds.includes('cs-cn-network-layer'), 'CN.4 is upgraded in place, not added twice: ' + cnIds.join(','));
 
+  // Phase 5 (P5-01): DL.1 number systems is now a full chapter (same id), with the converter, complements and IEEE 754 labs
+  m = await go('#/learn/DL.1?t=0');
+  ok(/Number Systems: Conversions, Binary Arithmetic/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'DL.1 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/DL.1?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /Binary arithmetic and IEEE 754 lab/.test(m.textContent) && /Number system converter/.test(m.textContent), 'DL.1 visualize shows diagrams and the three labs');
+  m = await go('#/learn/DL.1?t=10');
+  ok(/C15A0000/.test(m.textContent) && /42AA4000/.test(m.textContent), 'DL.1 IEEE 754 topic shows its worked answers');
+  m = await go('#/labs/ieee754');
+  ok(/1010 − 0111 = 0011/.test(m.textContent) && /Check in decimal: 10 − 7 = 3/.test(m.textContent), 'IEEE 754 lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 300));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 9 && !outs.some(o => o.startsWith('ERR')) && /Overflow/.test(outs[3]) && /1000001/.test(outs[4]) && /quotient 101/.test(outs[5]) && /C15A0000/.test(outs[6]) && /3DCCCCCD/.test(outs[7]) && /Not exact/.test(outs[7]) && /−13\.625/.test(outs[8]), 'IEEE 754 lab: all 9 samples compute: ' + btns.length + ' ' + outs.map(o => o.slice(0, 160)).join(' || ')); }
+  const dlIds = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
+  ok(dlIds.filter(id => id === 'DL.1').length === 1 && !dlIds.includes('cs-dl-number-systems'), 'DL.1 is upgraded in place, not added twice: ' + dlIds.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

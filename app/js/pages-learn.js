@@ -48,7 +48,7 @@
   /* ================= Lesson reader ================= */
   var VIEWS = [['learn', 'Learn'], ['visual', 'Visualize'], ['methods', 'Methods'], ['examples', 'Solved examples'], ['practice', 'Practice'], ['pyq', 'PYQs & exam focus'], ['assess', 'Assessment'], ['revision', 'Revise'], ['flashcards', 'Flashcards'], ['mains', 'Answer writing'], ['notes', 'My notes']];
   /* Virtual labs that teach each chapter (shown in the Visualize tab). */
-  var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], kmap: ['DL.3'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], paging: ['OS.4'], disk: ['OS.5'],
+  var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], ieee754: ['DL.1'], kmap: ['DL.3'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], paging: ['OS.4'], disk: ['OS.5'],
     fd: ['DB.5'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
     cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], multimedia: ['cs-multimedia'], toc: ['cs-toc-cfg-tm'], webtools: ['cs-web-server-tools'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
   function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
@@ -391,7 +391,7 @@
     main().innerHTML = '<div class="page"><h1>Virtual labs</h1><p class="lead">' + BEA.LABS.length + ' interactive simulators. Enter your own problem or pick a sample; every lab shows the intermediate steps so you can check your hand working — not just the answer. All calculations are verified by the automatic tests in <code>tests/tests.html</code>.</p>' +
       Object.keys(groups).map(function (g) { return '<h2>' + esc(g) + '</h2><div class="grid g3">' + groups[g].map(function (l) { return '<a class="card" href="#/labs/' + l.id + '" style="text-decoration:none;color:inherit"><h3 style="margin-top:0">' + esc(l.name) + '</h3><p class="small">' + esc(l.desc) + '</p>' + BEA.pills(l.exams) + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
   }, { nav: 'labs', title: 'Virtual labs' });
-  BEA.route('/labs/([a-z-]+)', function (id, q) {
+  BEA.route('/labs/([a-z0-9-]+)', function (id, q) {
     var l = BEA.LABS.filter(function (x) { return x.id === id; })[0], m = main();
     if (!l) { m.innerHTML = '<div class="page"><p>Unknown lab. <a href="#/labs">All labs</a></p></div>'; return; }
     m.innerHTML = '<div class="page"><div class="crumbs"><a href="#/labs">Virtual labs</a> › ' + esc(l.group) + '</div><h1>' + esc(l.name) + '</h1><p class="lead">' + esc(l.desc) + '</p><div id="labRoot"></div></div>';
