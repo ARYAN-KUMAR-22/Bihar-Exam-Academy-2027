@@ -156,6 +156,7 @@
     var body = (q.passage ? '<details class="passage"><summary>Read the passage</summary><p>' + md(q.passage) + '</p></details>' : '') + '<div class="qc-q">' + md(q.q) + '</div>';
     var t = q.type || 'mcq';
     if (t === 'tf') { q = Object.assign({}, q, { options: ['True', 'False'], answer: q.answer ? 0 : 1, type: 'mcq' }); registry[cid].q = q; t = 'mcq'; }
+    if (t === 'mcq' && BEA.shuffleQ) { q = BEA.shuffleQ(q); registry[cid].q = q; }
     if (t === 'short' || t === 'mains') {
       body += '<textarea class="qc-txt" rows="' + (t === 'mains' ? 8 : 3) + '" aria-label="Your answer" placeholder="Write your answer first, then reveal the model answer"></textarea>' +
         '<button class="btn" data-qc="reveal" data-cid="' + cid + '">Reveal model answer</button><div class="qc-fb" hidden>' +

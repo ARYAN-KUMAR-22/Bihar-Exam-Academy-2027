@@ -77,6 +77,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   m = await go('#/learn/DB.5?t=1');
   ok(/four tables/.test(m.textContent) && /TEACHER/.test(m.textContent), 'DB.5 section 2 uses the four-table design');
   ok(LD.topics[8].blocks.some(b => b.t === 'example') && LD.topics[15].blocks.some(b => b.t === 'example'), 'DB.5 1NF and denormalization sections have solved examples');
+  // Answer-position balance (P8-01): options are shuffled per question id, and the right option text still scores
+  m = await go('#/learn/OS.2?view=practice');
+  const card = [...m.querySelectorAll('.qcard')].find(c => /Average waiting time under FCFS/.test(c.textContent));
+  const labels = card ? [...card.querySelectorAll('.opt')] : [];
+  const pick = labels.find(l => /^\s*[A-E]\s*5\.75\s*$/.test(l.textContent));
+  if (pick) { pick.querySelector('input').checked = true; card.querySelector('[data-qc="check"]').click(); }
+  ok(card && pick && /Correct/.test(card.querySelector('.qc-fb').textContent) && labels.map(l => l.textContent.trim().slice(1)).join('|') !== '4.50|5.75|6.25|11.25', 'shuffled practice question still marks 5.75 correct (order ' + labels.map(l => l.textContent.trim().slice(1)).join('|') + ')');
+  const a1 = BEA.shuffleQ({ id: 'x1', q: 'q', options: ['p', 'q', 'r', 's'], answer: 2 }), a2 = BEA.shuffleQ({ id: 'x1', q: 'q', options: ['p', 'q', 'r', 's'], answer: 2 });
+  const keep = BEA.shuffleQ({ id: 'x2', q: 'q', options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'], answer: 2 });
+  const pyq = BEA.shuffleQ({ id: 'pyq:x', src: 'pyq', q: 'q', options: ['a', 'b', 'c', 'd'], answer: 1 });
+  ok(a1.options.join() === a2.options.join() && a1.options[a1.answer] === 'r' && keep.options.join() === '1 only,2 only,Both 1 and 2,Neither 1 nor 2' && pyq.options.join() === 'a,b,c,d', 'shuffle is stable, keeps cross-referencing options and PYQ order');
   // Syllabus page: official units with coverage, gaps and chapter links (P3-05)
   m = await go('#/syllabus?exam=STET');
   await until(() => !/Loading the official syllabus/.test(doc.getElementById('main').textContent), 10000);

@@ -2,7 +2,7 @@
 
 ## Academy 2.0 (branch academy-v2) — exact next task
 1. Phase 4 is done (all five benchmarks P4-01 to P4-05). Next: Phase 3 remainder below, then Phase 5 CS expansion.
-   Later: check the two flagged PYQ keys against the official PDFs [P8-03].
+   Later: check the two flagged PYQ keys against the official PDFs [P8-05].
 2. Phase 3 is done. Phase 5 (CS expansion) is next: fill the STET CS gaps listed on the Syllabus page [P2-03], starting with A/D–D/A conversion and logic families, then microcontrollers and ALU design.
 3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.

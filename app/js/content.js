@@ -199,8 +199,24 @@
         });
       }
       if (opts.pyq) out = out.concat(BEA.pyqQuestions());
-      return out;
+      return out.map(BEA.shuffleQ);
     });
+  };
+  // Answer-position balance: AI-written options put the right answer at B far too often (43%).
+  // Each AI question gets a fixed option order from a hash of its id, so it looks the same every time
+  // and progress records (keyed by id) still match. PYQs keep BPSC's order. Options that point at other
+  // options ("All of the above", "Both A and B", "1 and 2") or explanations that name a letter keep their order.
+  var LETTER_REF = /\b(all|none|both|neither|more than one|any)\b.*\b(above|of these|of them)\b|\b(both|only|either)\s+\(?[a-e1-4]\)?\s+(and|or)\b|\b[a-e1-4]\s+and\s+[a-e1-4]\b|^\s*\(?[a-e]\)?\s*(and|&|,)\s/i;
+  var EXPL_REF = /\b(option|choice|answer)\s*\(?[a-e]\)?(\s|\.|,|$)|\([a-e]\)|\b[A-E]\)|\boption\s+[1-5]\b/;
+  BEA.shuffleQ = function (q) {
+    if (!q || q._shuf || q.src === 'pyq' || /^PYQ/.test(q.label || '') || (q.type && q.type !== 'mcq') || !q.options || q.options.length < 3 || typeof q.answer !== 'number') return q;
+    if (q.options.some(function (o) { return LETTER_REF.test(String(o)); }) || EXPL_REF.test(String(q.explain || ''))) return Object.assign({}, q, { _shuf: true });
+    var h = 2166136261, id = String(q.id || q.q); for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var order = q.options.map(function (_, k) { return k; });
+    for (var j = order.length - 1; j > 0; j--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; var r = h % (j + 1), t = order[j]; order[j] = order[r]; order[r] = t; }
+    var out = Object.assign({}, q, { options: order.map(function (k) { return q.options[k]; }), answer: order.indexOf(q.answer), _shuf: true });
+    if (Array.isArray(q.why) && q.why.length === q.options.length) out.why = order.map(function (k) { return q.why[k]; }); // per-option reasons move with their option
+    return out;
   };
   // Keep only questions a test can auto-score (one correct option)
   BEA.normQ = function (q) {

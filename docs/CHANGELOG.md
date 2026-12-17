@@ -1,5 +1,10 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 8 (pulled forward): answer-position bias removed (branch academy-v2)
+- `BEA.shuffleQ` (content.js) gives every AI-written MCQ a fixed option order from a hash of its id, used by practice cards and by every test. The right answer was option B in 43% of four-option questions; it is now 21.8% (A 25–36% including two-option and fixed-order items). The same question always shows the same order, and progress is still keyed by question id.
+- Not shuffled: real BPSC PYQs (BPSC's order), True/False, options that refer to each other ("Both 1 and 2", "All of the above", "More than one of the above", Assertion–Reason), and questions whose explanation names an option letter. Per-option "why wrong" notes move with their option.
+- `scripts/dev/audit2.js` now reports the B share, checks the order is stable, and checks that no correct option text changed.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 3 complete: official units on the Syllabus page (branch academy-v2)
 - The Syllabus page now opens with the official (or reported) syllabus units for the chosen exam: where each list comes from, whether each unit is covered, partly covered or not covered yet, links to the chapters that teach it, and the gaps that still have no lesson. The line-by-line matrix follows it as before.
 
