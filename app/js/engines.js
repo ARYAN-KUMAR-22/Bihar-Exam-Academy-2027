@@ -759,6 +759,28 @@
     return { sets: names, count: names.length };
   };
 
+  /* =============== Internet of Things (chapter "cs-iot") =============== */
+  // Data volume: n devices × bytes per message every `intervalSec` seconds.
+  E.iotData = function (n, bytes, intervalSec, days) {
+    n = +n; bytes = +bytes; intervalSec = +intervalSec; days = days == null ? 1 : +days;
+    if (!(n > 0 && bytes > 0 && intervalSec > 0 && days > 0)) throw new Error('All values must be more than 0.');
+    var perDevicePerDay = 86400 / intervalSec, msgs = n * perDevicePerDay * days, total = msgs * bytes;
+    return { msgsPerDevicePerDay: rnd(perDevicePerDay), messages: rnd(msgs), bytes: rnd(total), kB: rnd(total / 1000), MB: rnd(total / 1e6), GB: rnd(total / 1e9), bitsPerSecond: rnd(n * bytes * 8 / intervalSec) };
+  };
+  // Battery life of a duty-cycled sensor node: awake `activeMs` (drawing activeMa) once every `periodSec`, asleep otherwise (sleepUa).
+  E.battery = function (mAh, activeMa, sleepUa, activeMs, periodSec) {
+    mAh = +mAh; activeMa = +activeMa; var sleepMa = +sleepUa / 1000, on = +activeMs / 1000, T = +periodSec;
+    if (!(mAh > 0 && activeMa > 0 && sleepMa >= 0 && on > 0 && T > on)) throw new Error('Need capacity > 0, active current > 0, and an active time shorter than the period.');
+    var duty = on / T, avg = duty * activeMa + (1 - duty) * sleepMa, hours = mAh / avg;
+    return { duty: rnd(duty), dutyPct: rnd(duty * 100), avgMa: rnd(avg), hours: rnd(hours), days: rnd(hours / 24), years: rnd(hours / 8760), alwaysOnHours: rnd(mAh / activeMa) };
+  };
+  // MQTT control packets for one PUBLISH from sender to receiver at each QoS level.
+  E.mqttPackets = function (qos, n) {
+    qos = +qos; n = n == null ? 1 : +n; var flows = { 0: ['PUBLISH'], 1: ['PUBLISH', 'PUBACK'], 2: ['PUBLISH', 'PUBREC', 'PUBREL', 'PUBCOMP'] };
+    if (!flows[qos]) throw new Error('QoS must be 0, 1 or 2.');
+    return { flow: flows[qos], perMessage: flows[qos].length, total: flows[qos].length * n, guarantee: ['at most once', 'at least once', 'exactly once'][qos] };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

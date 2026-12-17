@@ -421,6 +421,26 @@
       }, S);
     } });
 
+  /* ---------- IoT design calculator (chapter cs-iot) ---------- */
+  lab({ id: 'iot', name: 'IoT design calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Data sent per day by a sensor network, battery life of a duty-cycled node, and MQTT packet counts for QoS 0, 1 and 2.',
+    render: function (el) {
+      var S = [{ name: 'Field sensor (Example 8.1)', v: { n: '500', bytes: '50', iv: '60', days: '1', cap: '2000', act: '20', slp: '10', on: '100', per: '60', qos: '1', msgs: '10' } },
+        { name: 'Factory raw data (Example 7.2)', v: { n: '1000', bytes: '200', iv: '10', days: '1', cap: '3000', act: '25', slp: '0', on: '600', per: '60', qos: '2', msgs: '10' } },
+        { name: 'Village pumps, one month', v: { n: '50', bytes: '40', iv: '300', days: '30', cap: '1200', act: '15', slp: '5', on: '200', per: '20', qos: '0', msgs: '100' } }];
+      el.innerHTML = shell(input('n', 'Number of devices', '500', 'number') + input('bytes', 'Bytes per message', '50', 'number') + input('iv', 'Seconds between messages (per device)', '60', 'number') + input('days', 'Days', '1', 'number') +
+        input('cap', 'Battery capacity (mAh)', '2000', 'number') + input('act', 'Current when awake (mA)', '20', 'number') + input('slp', 'Current when asleep (µA)', '10', 'number') + input('on', 'Awake time per wake-up (ms)', '100', 'number') + input('per', 'Seconds between wake-ups', '60', 'number') +
+        select('qos', 'MQTT QoS', [['0', 'QoS 0 (at most once)'], ['1', 'QoS 1 (at least once)'], ['2', 'QoS 2 (exactly once)']], '1') + input('msgs', 'Messages to send', '10', 'number'), S,
+        'Messages per device per day = 86 400 ÷ interval. Data = devices × messages × bytes. Duty cycle D = awake time ÷ period. Average current = D × awake current + (1 − D) × sleep current (1 µA = 0.001 mA). Battery life = mAh ÷ average mA (an upper bound: it ignores self-discharge and temperature). MQTT packets per message: QoS 0 = 1, QoS 1 = 2, QoS 2 = 4.');
+      wire(el, function () {
+        var d = E.iotData(v(el, 'n'), v(el, 'bytes'), v(el, 'iv'), v(el, 'days')), b = E.battery(v(el, 'cap'), v(el, 'act'), v(el, 'slp'), v(el, 'on'), v(el, 'per')), q = E.mqttPackets(v(el, 'qos'), v(el, 'msgs'));
+        function size(x) { return x >= 1e9 ? f2(x / 1e9) + ' GB' : x >= 1e6 ? f2(x / 1e6) + ' MB' : x >= 1e3 ? f2(x / 1e3) + ' kB' : f2(x) + ' B'; }
+        function life(h) { return h < 48 ? f2(h) + ' hours' : h < 24 * 730 ? f2(h / 24) + ' days' : f2(h / 8760) + ' years'; }
+        return '<h3>Data volume</h3>' + table(['Quantity', 'Working', 'Value'], [['Messages per device per day', '86 400 ÷ ' + esc(v(el, 'iv')), Math.round(d.msgsPerDevicePerDay * 100) / 100], ['Total messages', esc(v(el, 'n')) + ' × ' + Math.round(d.msgsPerDevicePerDay * 100) / 100 + ' × ' + esc(v(el, 'days')), Math.round(d.messages).toLocaleString('en-IN')], ['Data', 'messages × ' + esc(v(el, 'bytes')) + ' B', '<strong>' + size(d.bytes) + '</strong>'], ['Average rate', 'devices × bytes × 8 ÷ interval', f2(d.bitsPerSecond) + ' bit/s']]) +
+          '<h3>Battery life</h3>' + table(['Quantity', 'Working', 'Value'], [['Duty cycle D', esc(v(el, 'on')) + ' ms ÷ ' + esc(v(el, 'per')) + ' s', f2(b.dutyPct) + ' %'], ['Average current', 'D × ' + esc(v(el, 'act')) + ' + (1 − D) × ' + esc(v(el, 'slp')) + '/1000', b.avgMa.toPrecision(4) + ' mA'], ['Battery life', esc(v(el, 'cap')) + ' ÷ ' + b.avgMa.toPrecision(4), '<strong>' + life(b.hours) + '</strong>'], ['If always awake', esc(v(el, 'cap')) + ' ÷ ' + esc(v(el, 'act')), life(b.alwaysOnHours)]]) +
+          '<h3>MQTT</h3><p>QoS ' + esc(v(el, 'qos')) + ' (' + q.guarantee + '): <code>' + q.flow.join(' → ') + '</code> = ' + q.perMessage + ' packet' + (q.perMessage > 1 ? 's' : '') + ' per message; for ' + esc(v(el, 'msgs')) + ' messages: <strong>' + q.total + ' packets</strong>.</p>';
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

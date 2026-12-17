@@ -196,6 +196,20 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/OS protection \(domains, access matrix/.test(m.textContent), 'syllabus page no longer lists the OS protection gap');
 
+  // Phase 5 (P2-03): Internet of Things chapter (STET unit 12 gap), its lab and the Syllabus page
+  m = await go('#/learn/cs-iot?t=0');
+  ok(/Internet of Things: Architecture/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'IoT chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-iot?view=visual');
+  ok(m.querySelectorAll('svg').length >= 4 && /IoT design calculator/.test(m.textContent), 'IoT visualize shows diagrams and its lab');
+  const emgSub = Object.values(BEA.cat.subjects).find(s => s.code === 'EMG');
+  const emgIds = emgSub ? emgSub.chapters.map(c => c.id) : [];
+  ok(emgIds.indexOf('cs-iot') === emgIds.indexOf('EMG.2') + 1, 'IoT chapter sits right after EMG.2 (Cloud, data and IoT): ' + emgIds.join(','));
+  m = await go('#/labs/iot');
+  ok(/7,20,000|720,000/.test(m.textContent) && /36(\.00)? MB/.test(m.textContent) && /20 packets/.test(m.textContent) && /5\.27 years/.test(m.textContent), 'IoT lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/IoT architecture layers/.test(m.textContent), 'syllabus page no longer lists the IoT gaps');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

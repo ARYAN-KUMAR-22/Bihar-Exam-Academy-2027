@@ -18,11 +18,12 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
 <script src="../content/cs/os-protection-security.js"></script>
+<script src="../content/cs/iot.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -214,6 +215,33 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Protection chapter', 'count', function () { eq('Protection chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- IoT: textbook values, then every engine-checked item in content/cs/iot.js ---------- */
+  run('IoT', 'Data volume', function () { eq('IoT', '500 sensors × 50 B every 60 s → 720 000 msgs, 36 MB/day', [E.iotData(500, 50, 60).messages, E.iotData(500, 50, 60).MB], [720000, 36]); });
+  run('IoT', 'Duty cycle', function () { eq('IoT', '1 s in 10 s at 30 mA → 10 %, 3 mA, 1000 mAh lasts 333.33 h', [E.battery(1000, 30, 0, 1000, 10).dutyPct, E.battery(1000, 30, 0, 1000, 10).avgMa, Math.round(E.battery(1000, 30, 0, 1000, 10).hours * 100) / 100], [10, 3, 333.33]); });
+  run('IoT', 'Sleep current', function () { eq('IoT', '100 ms/60 s at 20 mA, 10 µA asleep → avg ≈ 0.0433 mA', Math.round(E.battery(2000, 20, 10, 100, 60).avgMa * 10000) / 10000, 0.0433); });
+  run('IoT', 'MQTT QoS', function () { eq('IoT', 'Packets per message for QoS 0, 1, 2 = 1, 2, 4', [0, 1, 2].map(function (q) { return E.mqttPackets(q).perMessage; }), [1, 2, 4]); });
+  run('IoT', 'QoS 2 flow', function () { eq('IoT', 'QoS 2 handshake order', E.mqttPackets(2).flow, ['PUBLISH', 'PUBREC', 'PUBREL', 'PUBCOMP']); });
+  (function () {
+    var L = window.__iotLesson; if (!L) { run('IoT chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('IoT chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('IoT chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('IoT chapter', 'count', function () { eq('IoT chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
