@@ -1,5 +1,8 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 3 complete: official units on the Syllabus page (branch academy-v2)
+- The Syllabus page now opens with the official (or reported) syllabus units for the chosen exam: where each list comes from, whether each unit is covered, partly covered or not covered yet, links to the chapters that teach it, and the gaps that still have no lesson. The line-by-line matrix follows it as before.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 3: colour tokens and contrast (branch academy-v2)
 - `app/css/app.css`: every remaining literal colour became a token (exam pills, review mark, highlights, text on strong fills). Light `--muted` darkened (#6a7078 → #5f656d) because it measured 4.34:1 on `--surface2`.
 - Fixed dark mode: white text sat on light fills (the nav badge, the "Erase" button, warning toasts, answered/marked squares in the test palette). `--on-strong` now gives near-black text there.

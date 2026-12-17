@@ -347,6 +347,32 @@
   }, { nav: 'recruit', title: 'Recruitment' });
 
   /* ================= Syllabus coverage matrix ================= */
+  // Official (or reported) syllabus units for one exam, with coverage, gaps and links (content/index/official-syllabus.js)
+  function officialUnits(exam) {
+    BEA.load('content/index/official-syllabus.js').then(function () {
+      var box = document.getElementById('offUnits'), OS = BEA.data['official-syllabus']; if (!box || !OS) return;
+      var cat = BEA.cat, byCode = {}, topicCh = {};
+      cat.academies.forEach(function (a) { a.subjects.forEach(function (sb) { if (sb.code) byCode[sb.code] = sb; byCode[sb.id.replace(/^S-/, '')] = sb; }); });
+      Object.keys(cat.chapters).forEach(function (k) { (cat.chapters[k].topics || []).forEach(function (t) { if (t.id) topicCh[t.id] = k; }); });
+      var resolve = function (id) { return cat.chapters[id] ? [id] : topicCh[id] ? [topicCh[id]] : byCode[id] ? byCode[id].chapters.map(function (c) { return c.id; }) : []; };
+      var SRC = { documented: 'Read from an official document', reported: 'Reported by an exam-prep site (official PDF not read)', unknown: 'No official syllabus available' };
+      var COV = { covered: ['Covered', 'ok'], partial: ['Partly covered', 'warn'], missing: ['Not covered yet', 'bad'] };
+      var papers = OS.papers.filter(function (p) { return p.exam === exam; });
+      var counts = { covered: 0, partial: 0, missing: 0 };
+      papers.forEach(function (p) { p.units.forEach(function (u) { counts[u.coverage] = (counts[u.coverage] || 0) + 1; }); });
+      box.innerHTML = '<h2>Official syllabus units</h2><p>' + counts.covered + ' covered · ' + counts.partial + ' partly covered · ' + counts.missing + ' not covered yet. Each unit lists the chapters here that teach it and the gaps that still have no lesson. Checked on ' + BEA.fmtDate(OS.researched) + '.</p>' +
+        papers.map(function (p) {
+          return '<div class="card" style="margin:12px 0"><h3 style="margin-top:0">' + esc(p.name) + '</h3><p class="small"><strong>' + esc(SRC[p.status] || p.status) + '.</strong> ' + esc(p.source || '') + '</p>' +
+            '<div class="tbl-scroll"><table class="data"><thead><tr><th>Unit</th><th>Coverage</th><th>Chapters here</th><th>Gaps (no lesson yet)</th></tr></thead><tbody>' +
+            p.units.map(function (u) {
+              var seen = {}, chs = []; (u.maps || []).forEach(function (mm) { resolve(mm).forEach(function (id) { if (!seen[id] && cat.chapters[id]) { seen[id] = 1; chs.push(cat.chapters[id]); } }); });
+              var cv = COV[u.coverage] || [u.coverage, ''];
+              var links = chs.slice(0, 6).map(function (c) { return '<a href="#/learn/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>'; }).join('<br>') + (chs.length > 6 ? '<br><span class="small muted">and ' + (chs.length - 6) + ' more</span>' : '');
+              return '<tr><td><strong>' + u.n + '. ' + esc(u.name) + '</strong><div class="small muted">' + esc(u.areas || '') + '</div></td><td><span class="verdict ' + cv[1] + '">' + cv[0] + '</span></td><td>' + (links || '<span class="muted">—</span>') + '</td><td>' + ((u.gaps || []).length ? '<ul class="small">' + u.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' : '<span class="muted">None</span>') + '</td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+        }).join('');
+    }).catch(function () { var box = document.getElementById('offUnits'); if (box) box.innerHTML = '<p class="small err">The official syllabus list could not be loaded. Reload the page to try again.</p>'; });
+  }
   BEA.route('/syllabus', function (q) {
     var m = main(), exam = q.exam || 'STET';
     var chs = allChapters().filter(function (c) { return c.exams.indexOf(exam) >= 0; });
@@ -362,9 +388,11 @@
     var full = rows.filter(function (r) { return /Full/.test(r[4]); }).length;
     m.innerHTML = '<div class="page"><h1>Syllabus coverage matrix</h1><p class="lead">Every syllabus line mapped to the lesson that teaches it. Nothing is silently omitted: topics with only quick notes are shown as such. Theory status, numericals, practice, PYQ availability, how the syllabus line was verified, and your own completion.</p>' +
       '<div class="tabs">' + ['STET', 'TRE', 'CCE'].map(function (e) { return '<a href="#/syllabus?exam=' + e + '" class="' + (e === exam ? 'on' : '') + '">' + BEA.EXAM_NAMES[e] + '</a>'; }).join('') + '</div>' +
+      '<section id="offUnits" aria-live="polite"><p class="muted">Loading the official syllabus units…</p></section><h2>Every syllabus line in this platform</h2>' +
       '<p><strong>' + rows.length + '</strong> syllabus lines · <strong>' + full + '</strong> taught at full-chapter depth · <strong>' + (rows.length - full) + '</strong> quick notes only. <button class="btn sm quiet" id="csv">Download CSV</button></p>' +
       (exam !== 'CCE' ? '<div class="callout limit"><div class="co-h">About the STET/TRE syllabus lines</div><div class="co-b">The official STET/TRE PDFs were not read by this project; the earlier STET-TRE project also reports that it could not read them. The lines below are that project’s detailed outline, built from reports of the official syllabus and five real question papers. Check them against the next official bulletin/advertisement. "Reported" = named in reports of the official syllabus; "provisional" = commonly relevant but not confirmed.</div></div>' : '') +
       '<div class="tbl-scroll"><table class="data"><thead><tr><th>Exam</th><th>Subject</th><th>Chapter / lesson</th><th>Syllabus line</th><th>Theory</th><th>Numericals</th><th>Practice</th><th>PYQs</th><th>Verification</th><th>Your status</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td class="small">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+    officialUnits(exam);
     document.getElementById('csv').onclick = function () { BEA.download('coverage-' + exam + '.csv', rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/<[^>]+>/g, '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n'), 'text/csv'); };
   }, { nav: 'syllabus', title: 'Syllabus coverage' });
 

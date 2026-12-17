@@ -77,6 +77,13 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   m = await go('#/learn/DB.5?t=1');
   ok(/four tables/.test(m.textContent) && /TEACHER/.test(m.textContent), 'DB.5 section 2 uses the four-table design');
   ok(LD.topics[8].blocks.some(b => b.t === 'example') && LD.topics[15].blocks.some(b => b.t === 'example'), 'DB.5 1NF and denormalization sections have solved examples');
+  // Syllabus page: official units with coverage, gaps and chapter links (P3-05)
+  m = await go('#/syllabus?exam=STET');
+  await until(() => !/Loading the official syllabus/.test(doc.getElementById('main').textContent), 10000);
+  ok(/Official syllabus units/.test(m.textContent) && /Digital Logic/.test(m.textContent) && /A\/D and D\/A conversion/.test(m.textContent) && m.querySelectorAll('#offUnits a[href^="#/learn/"]').length > 20, 'syllabus page lists STET official units with gaps and chapter links');
+  m = await go('#/syllabus?exam=CCE');
+  await until(() => !/Loading the official syllabus/.test(doc.getElementById('main').textContent), 10000);
+  ok(/Read from an official document/.test(m.textContent) && /Not covered yet/.test(m.textContent), 'syllabus page shows CCE units, source status and missing units honestly');
   // Fundamental Rights benchmark extension (sections E–I) and the PYQ review-flag overlay
   const LF = await BEA.getLesson('pol-fr');
   ok(LF.topics.length >= 17 && LF.topics.some(x => /^I\. What BPSC has asked/.test(x.title)) && Array.isArray(LF.intro.prereq) && LF.exam.pyqIds.length >= 8, 'pol-fr extended (topics ' + LF.topics.length + ', prereq list, pyqIds ' + (LF.exam.pyqIds || []).length + ')');

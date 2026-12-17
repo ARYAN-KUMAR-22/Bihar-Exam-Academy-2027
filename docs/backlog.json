@@ -70,7 +70,7 @@
       "accept": "Script runs with 0 rule errors; report lists score per chapter and coverage per official unit",
       "status": "done",
       "verification": "script",
-      "remaining": "Show official-unit coverage inside the app (P3-05)"
+      "remaining": "Done in P3-05"
     },
     {
       "id": "P2-03",
@@ -179,9 +179,9 @@
         "P2-01"
       ],
       "accept": "Syllabus page shows each official unit with coverage, gaps and links to chapters",
-      "status": "todo",
-      "verification": "none",
-      "remaining": "all"
+      "status": "done",
+      "verification": "test-reader: STET page lists units, gaps and >20 chapter links; CCE page shows source status and missing units (74/74)",
+      "remaining": "Coverage values are set by hand in official-syllabus.js; re-check them whenever a gap is filled"
     },
     {
       "id": "P4-01",

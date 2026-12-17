@@ -7,7 +7,7 @@ Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exa
 |---|---|---|
 | 1 Audit and protection | Done | AUDIT_REPORT.md; 69/69 engine tests; 176 chapters open; 26 routes render without errors |
 | 2 Syllabus, coverage, rubric, validator | Done for readable sources | `content/index/official-syllabus.js`; `scripts/dev/validate-content.js` (0 rule errors); CONTENT_VALIDATION_REPORT.md; `docs/curriculum-matrix.json`; `docs/backlog.json` |
-| 3 Learning experience | Part 1 done & tested | Five centres, Visualize/Methods tabs, reading time, saved position, arrow keys, code highlighting; all colours are tokens and pass contrast checks in both themes (66/66). Remaining: syllabus unit coverage view |
+| 3 Learning experience | Done & tested | Five centres, Visualize/Methods tabs, reading time, saved position, arrow keys, code highlighting; all colours are tokens and pass contrast checks in both themes (66/66); the Syllabus page shows each official unit with coverage, gaps and chapter links |
 | 4 Benchmark chapters | 5 of 5 done & tested | CPU Scheduling (OS.2): engine-drawn Gantt charts, 34 answers re-checked automatically. Mauryan Empire: extension sections A–I, proxy 67 → 92, real BPSC questions shown with key status. Bihar Rivers: every "verify" figure checked at source, Ramsar list now 6 sites, proxy 85 → 96. Fundamental Rights: sections E–I, proxy 82 → 95, two suspect PYQ keys flagged and no longer scored. DBMS Normalization: 3 new diagrams, 2 new solved examples, a design error in section 2 corrected, proxy 91 → 96 |
 | 5–11 | Not started | See DEVELOPMENT_ROADMAP.md |
 

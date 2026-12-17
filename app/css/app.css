@@ -191,7 +191,7 @@ details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; color: v
 .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; background: var(--surface); }
 .opt:hover { border-color: var(--brand); } .opt input { margin-top: 4px; } .ol { font-weight: 700; color: var(--muted); min-width: 1.2em; }
 .opt.right { border-color: var(--ok); background: var(--ok-soft); } .opt.wrong { border-color: var(--bad); background: var(--bad-soft); } .opt.dim { opacity: .65; }
-.verdict { font-weight: 700; margin: 8px 0 4px; } .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.verdict { font-weight: 700; margin: 8px 0 4px; } .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); } .verdict.warn { color: var(--warn); }
 .explain { background: var(--surface2); border-radius: 6px; padding: 8px 12px; } .why-wrong { margin-top: 8px; font-size: .95em; }
 .problem { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0; background: var(--surface); font-family: var(--sans); }
 .pr-h { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; } .pr-n { font-weight: 700; font-size: .85em; color: var(--accent); }
