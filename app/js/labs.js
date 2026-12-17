@@ -386,6 +386,62 @@
       }, S);
     } });
 
+  /* ---------- 6c. Memory management (OS.4) ---------- */
+  lab({ id: 'memory', name: 'Memory management lab', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'Place requests with first, best, worst and next fit; translate paged and segmented addresses; find the bits and table sizes of a paging system; compute effective access time with a TLB or with page faults; find a working set.',
+    render: function (el) {
+      var S = [{ name: 'Holes 100 500 200 300 600', v: { op: 'fit', a: '100 500 200 300 600', b: '212 417 112 426', c: '' } },
+        { name: 'Holes 200 400 600 500 300 250', v: { op: 'fit', a: '200 400 600 500 300 250', b: '357 210 468 491', c: '' } },
+        { name: 'Paging: address 2500, 1 KB pages', v: { op: 'addr', a: '2500', b: '1 4 5 7', c: '1024' } },
+        { name: 'Page fault: address 1300', v: { op: 'addr', a: '1300', b: '3 6 x 2', c: '512' } },
+        { name: 'Sizes: 32-bit, 1 GB, 4 KB, 4 B', v: { op: 'sizes', a: '32', b: '1073741824', c: '4096 4' } },
+        { name: 'TLB: h 0.8, 20 ns, 100 ns', v: { op: 'tlb', a: '0.8', b: '20 100', c: '1' } },
+        { name: 'Page faults: p 0.001, 200 ns, 8 ms', v: { op: 'fault', a: '0.001', b: '200 8000000', c: '220' } },
+        { name: 'Segment (2, 500)', v: { op: 'seg', a: '219 600\n2300 14\n90 100\n1327 580\n1952 96', b: '2', c: '500' } },
+        { name: 'Working set, Δ = 10, t = 10', v: { op: 'ws', a: '2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4', b: '10', c: '10' } }];
+      var ops = [['fit', 'Placement (A = holes in memory order, B = requests in order)'], ['addr', 'Paged address (A = logical address, B = page table: frame of page 0, 1, 2 …, x = not in memory, C = page size)'], ['sizes', 'Paging sizes (A = logical address bits, B = physical memory in bytes or blank, C = page size and entry size in bytes)'], ['tlb', 'TLB effective access time (A = hit ratio, B = TLB time and memory time, C = levels of page table)'], ['fault', 'Demand paging (A = fault rate p, B = memory time and fault service time in ns, C = target EAT, optional)'], ['seg', 'Segmented address (A = base and limit, one segment per line, B = segment, C = offset)'], ['ws', 'Working set (A = reference string, B = window Δ, C = time t)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'fit') + '<label class="f">A</label><textarea name="a" rows="5">100 500 200 300 600</textarea><label class="f">B</label><textarea name="b" rows="3">212 417 112 426</textarea>' + input('c', 'C', ''), S,
+        'First fit takes the first hole big enough, best fit the smallest, worst fit the largest, next fit continues from the last hole used; the leftover stays in the list. Paging: p = address ÷ page size, d = remainder, physical = frame × page size + d. TLB: EAT = h(t + m) + (1 − h)(t + (k + 1)m) for k levels. Demand paging: EAT = (1 − p)m + p × service. Segment: base + d if d < limit, else trap.');
+      function f(x) { return String(+(+x).toPrecision(8)); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r;
+        if (op === 'fit') {
+          var algos = ['first', 'best', 'worst', 'next'], res = algos.map(function (k) { return E.memFit(a, b, k); }), reqs = nums(b);
+          var all = algos.filter(function (k, i) { return !res[i].unallocated.length; });
+          return '<h3>' + (all.length ? 'Every request placed by: ' + all.join(', ') + ' fit' : 'No strategy places every request') + '</h3>' +
+            table(['Request'].concat(algos.map(function (k) { return k + ' fit'; })), reqs.map(function (q, j) { return [q + 'K'].concat(res.map(function (x) { var p = x.placed[j]; return p === 'wait' ? 'waits' : p + 'K → left ' + x.assignments[j].left + 'K'; })); })) +
+            '<p class="small">Holes at the end: ' + algos.map(function (k, i) { return k + ' fit ' + res[i].holesAfter.join(', '); }).join(' · ') + '.</p>';
+        }
+        if (op === 'addr') {
+          r = E.pageAddress(+a, +c, b);
+          return '<h3>' + (r.valid ? 'Physical address ' + r.physical : esc(r.result)) + '</h3><p>Page p = ⌊' + a + ' ÷ ' + c + '⌋ = <strong>' + r.page + '</strong>, offset d = <strong>' + r.offset + '</strong> (' + r.offsetBits + ' offset bits).' + (r.valid ? ' Page ' + r.page + ' is in frame ' + r.frame + ', so physical = ' + r.frame + ' × ' + c + ' + ' + r.offset + ' = <strong>' + r.physical + '</strong>.' : '') + '</p>';
+        }
+        if (op === 'sizes') {
+          var pc = nums(c), o = { logicalBits: +a, pageBytes: pc[0] }; if (pc[1]) o.pteBytes = pc[1]; if (b) o.physicalBytes = +b;
+          r = E.pagingSizes(o);
+          var rows = [['Offset bits', String(r.offsetBits)], ['Page-number bits', String(r.pageBits)], ['Number of pages', String(r.pages)]];
+          if (r.frames != null) rows.push(['Frame-number bits', String(r.frameBits)], ['Number of frames', String(r.frames)]);
+          if (r.pageTableBytes != null) rows.push(['Page-table size (bytes)', String(r.pageTableBytes)], ['Entries in one page', String(r.ptePerPage)], ['Pages of page table', String(r.tablePages)], ['Levels so each table fits a page', String(r.levels)]);
+          return '<h3>' + r.pageBits + '-bit page number, ' + r.offsetBits + '-bit offset</h3>' + table(['Quantity', 'Value'], rows);
+        }
+        if (op === 'tlb') {
+          var tm = nums(b); r = E.tlbEat(+a, tm[0], tm[1], +c || 1);
+          return '<h3>EAT = ' + f(r.eat) + ' ns</h3><p>Hit: ' + f(r.hit) + ' ns. Miss: ' + f(r.miss) + ' ns. EAT = ' + a + ' × ' + f(r.hit) + ' + ' + f(1 - a) + ' × ' + f(r.miss) + ' = <strong>' + f(r.eat) + ' ns</strong>. Without a TLB every access would take ' + f(r.noTlb) + ' ns.</p>';
+        }
+        if (op === 'fault') {
+          var ms = nums(b); r = E.faultEat(+a, ms[0], ms[1]);
+          var out = '<h3>EAT = ' + f(r.eat) + ' ns</h3><p>EAT = (1 − ' + a + ') × ' + ms[0] + ' + ' + a + ' × ' + ms[1] + ' = <strong>' + f(r.eat) + ' ns</strong>, ' + f(r.slowdown) + ' times the memory time.</p>';
+          if (c) { var mx = E.maxFaultRate(ms[0], ms[1], +c); out += '<p>For EAT ≤ ' + c + ' ns the fault rate must be at most <strong>' + mx.p + '</strong> (about one fault in ' + mx.onceIn + ' accesses).</p>'; }
+          return out;
+        }
+        if (op === 'seg') {
+          r = E.segAddress(String(a).split(/\n+/).map(nums), +b, +c);
+          return '<h3>' + (r.valid ? 'Physical address ' + r.physical : 'Trap') + '</h3><p>Segment ' + b + ': base ' + r.base + ', limit ' + r.limit + '. ' + (r.valid ? c + ' &lt; ' + r.limit + ', so physical = ' + r.base + ' + ' + c + ' = <strong>' + r.physical + '</strong>.' : esc(r.result) + '.') + '</p>';
+        }
+        r = E.workingSet(a, +b, +c);
+        return '<h3>Working set {' + r.set.join(', ') + '}, size ' + r.size + '</h3><p>References ' + Math.max(1, c - b + 1) + ' to ' + c + ': ' + r.window.join(' ') + '. Distinct pages: ' + r.set.join(', ') + '.</p>';
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {

@@ -345,6 +345,22 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const os3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'OS').chapters.map(c => c.id);
   ok(os3Ids.filter(id => id === 'OS.3').length === 1 && !os3Ids.includes('cs-os-synchronization-deadlock'), 'OS.3 is upgraded in place, not added twice: ' + os3Ids.join(','));
 
+  // Phase 5 (P5-01): OS.4 memory management is now a full chapter (same id), with the new memory lab and the page-replacement simulator
+  m = await go('#/learn/OS.4?t=0');
+  ok(/Memory Management and Virtual Memory/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'OS.4 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/OS.4?view=visual');
+  ok(m.querySelectorAll('svg').length >= 7 && /Memory management lab/.test(m.textContent) && /Page replacement/.test(m.textContent), 'OS.4 visualize shows diagrams and both labs');
+  m = await go('#/learn/OS.4?t=4');
+  ok(/5 × 1024 \+ 452 = 5120 \+ 452 = 5572/.test(m.textContent) && /page fault/i.test(m.textContent), 'OS.4 paging topic shows its worked translations');
+  m = await go('#/learn/OS.4?t=10');
+  ok(/15 page faults/.test(m.textContent) && /12 page faults/.test(m.textContent) && /9 page faults/.test(m.textContent), 'OS.4 replacement topic shows FIFO 15, LRU 12 and OPT 9');
+  m = await go('#/labs/memory');
+  ok(/Every request placed by:\s*best fit/.test(m.textContent), 'Memory lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 9 && !outs.some(o => o.startsWith('ERR')) && /best fit/.test(outs[0]) && /best fit/.test(outs[1]) && /Physical address 5572/.test(outs[2]) && /page fault/.test(outs[3]) && /20-bit page number/.test(outs[4]) && /EAT = 140 ns/.test(outs[5]) && /EAT = 8199\.8 ns/.test(outs[6]) && /Trap/.test(outs[7]) && /\{1, 2, 5, 6, 7\}/.test(outs[8]), 'Memory lab: all 9 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const os4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'OS').chapters.map(c => c.id);
+  ok(os4Ids.filter(id => id === 'OS.4').length === 1 && !os4Ids.includes('cs-os-memory-management'), 'OS.4 is upgraded in place, not added twice: ' + os4Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

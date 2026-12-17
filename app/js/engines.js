@@ -1752,6 +1752,77 @@
   // With R units and every process needing up to k units, the largest number of processes that can never deadlock: floor((R − 1) / (k − 1)).
   E.deadlockFreeMaxProcs = function (R, k) { R = +R; k = +k; if (!(k >= 2) || !(R >= 1)) throw new Error('Need k ≥ 2 and R ≥ 1.'); return { maxProcesses: Math.floor((R - 1) / (k - 1)) }; };
 
+  /* =============== Memory management (OS.4) =============== */
+  function mrnd(x) { return Math.round(x * 1e6) / 1e6; }
+  function lg2(n) { var l = Math.log2(n); if (Math.abs(l - Math.round(l)) > 1e-9) throw new Error(n + ' is not a power of 2.'); return Math.round(l); }
+  // Contiguous allocation. holes and requests: arrays (or strings) of sizes. algo: first, best, worst, next.
+  E.memFit = function (holes, requests, algo) {
+    function arr(x) { return Array.isArray(x) ? x.map(Number) : String(x).split(/[\s,]+/).filter(Boolean).map(Number); }
+    var H = arr(holes), R = arr(requests), out = [], last = 0; algo = String(algo || 'first').toLowerCase();
+    if (['first', 'best', 'worst', 'next'].indexOf(algo) < 0) throw new Error('Use first, best, worst or next.');
+    R.forEach(function (r) {
+      var pick = -1, i;
+      if (algo === 'first') { for (i = 0; i < H.length; i++) if (H[i] >= r) { pick = i; break; } }
+      else if (algo === 'next') { for (var k = 0; k < H.length; k++) { i = (last + k) % H.length; if (H[i] >= r) { pick = i; break; } } }
+      else H.forEach(function (h, j) { if (h >= r && (pick < 0 || (algo === 'best' ? h < H[pick] : h > H[pick]))) pick = j; });
+      if (pick < 0) out.push({ request: r, hole: null, holeSize: null, left: null });
+      else { out.push({ request: r, hole: pick, holeSize: H[pick], left: H[pick] - r }); H[pick] -= r; last = pick; }
+    });
+    var un = out.filter(function (o) { return o.hole === null; }).map(function (o) { return o.request; });
+    return { assignments: out, holesAfter: H, unallocated: un, placed: out.map(function (o) { return o.hole === null ? 'wait' : o.holeSize; }), totalFree: H.reduce(function (s, x) { return s + x; }, 0) };
+  };
+  // Logical → physical with a page table (array: page → frame; null/-1 = not in memory).
+  E.pageAddress = function (logical, pageSize, table) {
+    logical = +logical; pageSize = +pageSize; var off = lg2(pageSize), page = Math.floor(logical / pageSize), d = logical % pageSize;
+    var t = Array.isArray(table) ? table : String(table).split(/[\s,]+/).filter(Boolean).map(function (x) { return /^-|^x$/i.test(x) ? null : +x; });
+    var f = t[page]; if (page >= t.length) return { page: page, offset: d, offsetBits: off, valid: false, result: 'trap: page ' + page + ' is outside the page table' };
+    if (f === null || f === undefined || f < 0) return { page: page, offset: d, offsetBits: off, valid: false, result: 'page fault: page ' + page + ' is not in memory' };
+    return { page: page, offset: d, offsetBits: off, frame: f, valid: true, physical: f * pageSize + d, result: String(f * pageSize + d) };
+  };
+  // Sizes of a paging system. o: {logicalBits | logicalBytes, physicalBits | physicalBytes, pageBytes, pteBytes}
+  E.pagingSizes = function (o) {
+    var lb = o.logicalBits != null ? +o.logicalBits : lg2(+o.logicalBytes), pb = o.physicalBits != null ? +o.physicalBits : (o.physicalBytes ? lg2(+o.physicalBytes) : null);
+    var d = lg2(+o.pageBytes), pages = Math.pow(2, lb - d), r = { offsetBits: d, pageBits: lb - d, pages: pages };
+    if (pb != null) { r.frameBits = pb - d; r.frames = Math.pow(2, pb - d); }
+    if (o.pteBytes) { r.pageTableBytes = pages * o.pteBytes; r.ptePerPage = (+o.pageBytes) / o.pteBytes; r.tablePages = Math.ceil(r.pageTableBytes / o.pageBytes);
+      var per = lg2(r.ptePerPage), levels = Math.ceil((lb - d) / per); r.levels = levels; }
+    return r;
+  };
+  // TLB effective access time. levels = memory accesses for the page table on a miss (1 for a single-level table).
+  E.tlbEat = function (h, tlb, mem, levels) {
+    h = +h; tlb = +tlb; mem = +mem; levels = levels == null ? 1 : +levels;
+    var hit = tlb + mem, miss = tlb + (levels + 1) * mem;
+    return { hit: mrnd(hit), miss: mrnd(miss), eat: mrnd(h * hit + (1 - h) * miss), noTlb: mrnd((levels + 1) * mem) };
+  };
+  // Demand-paging effective access time: (1 − p)·m + p·service. Optional dirty fraction: service = clean·(1 − dirty) + dirtyService·dirty.
+  E.faultEat = function (p, mem, service, dirty, dirtyService) {
+    p = +p; mem = +mem; var s = +service; if (dirty != null && dirty !== '') s = (1 - dirty) * service + dirty * dirtyService;
+    return { service: mrnd(s), eat: mrnd((1 - p) * mem + p * s), slowdown: mrnd(((1 - p) * mem + p * s) / mem) };
+  };
+  // Largest page-fault rate that keeps the effective access time within maxEat: p ≤ (maxEat − m) / (service − m).
+  E.maxFaultRate = function (mem, service, maxEat) { var p = (maxEat - mem) / (service - mem); return { p: Number(p.toPrecision(4)), onceIn: Math.ceil(1 / p) }; };
+  // Segmentation: table = [[base, limit], ...]. Offset must be below the limit.
+  E.segAddress = function (table, s, d) {
+    var row = table[s]; if (!row) return { valid: false, result: 'trap: no segment ' + s };
+    if (d >= row[1]) return { valid: false, base: row[0], limit: row[1], result: 'trap: offset ' + d + ' ≥ limit ' + row[1] };
+    return { valid: true, base: row[0], limit: row[1], physical: row[0] + d, result: String(row[0] + d) };
+  };
+  // Internal fragmentation of paging: a process of `size` bytes in pages of `page` bytes.
+  E.pageFrag = function (size, page) { var n = Math.ceil(size / page); return { pages: n, lastPageUsed: size - (n - 1) * page, waste: n * page - size }; };
+  // Working set at time t (1-based position in refs) with window delta: the distinct pages in refs[t − delta .. t − 1].
+  E.workingSet = function (refs, delta, t) {
+    var r = Array.isArray(refs) ? refs : String(refs).split(/[\s,]+/).filter(Boolean).map(Number), w = r.slice(Math.max(0, t - delta), t), set = [];
+    w.forEach(function (p) { if (set.indexOf(p) < 0) set.push(p); }); set.sort(function (a, b) { return a - b; });
+    return { window: w, set: set, size: set.length };
+  };
+
+  // Proportional frame allocation: a_i = floor(s_i / S × m). Equal allocation: floor(m / n).
+  E.propAlloc = function (sizes, m) {
+    var s = Array.isArray(sizes) ? sizes.map(Number) : String(sizes).split(/[\s,]+/).filter(Boolean).map(Number), S = s.reduce(function (a, b) { return a + b; }, 0);
+    var a = s.map(function (x) { return Math.floor(x / S * m); });
+    return { total: S, frames: a, used: a.reduce(function (x, y) { return x + y; }, 0), equal: Math.floor(m / s.length) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

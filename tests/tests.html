@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -34,6 +34,7 @@
 <script src="../content/cs/dl-boolean-algebra.js"></script>
 <script src="../content/cs/dl-combinational.js"></script>
 <script src="../content/cs/os-synchronization-deadlock.js"></script>
+<script src="../content/cs/os-memory-management.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -554,6 +555,33 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Synchronization and deadlock chapter', 'count', function () { eq('Synchronization and deadlock chapter', 'Engine-checked items found in the chapter (at least 42)', n >= 42, true); });
+  })();
+
+  /* ---------- Memory management: placement, paging, TLB, faults, segments, working set ---------- */
+  run('Memory management', 'Placement strategies', function () { eq('Memory management', 'Holes 100 500 200 300 600, requests 212 417 112 426: first, best, worst, next', [E.memFit('100 500 200 300 600', '212 417 112 426', 'first').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'best').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'worst').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'next').placed, E.memFit('200 400 600 500 300 250', '357 210 468 491', 'worst').unallocated], [[500, 600, 288, 'wait'], [300, 500, 200, 600], [600, 500, 388, 'wait'], [500, 600, 183, 'wait'], [468, 491]]); });
+  run('Memory management', 'Paged addresses and fragmentation', function () { eq('Memory management', '2500/1 KB → 5572; 4000 → 10144; 1300/512 with page 2 absent → fault; beyond table → trap; 72766/2048 → 36 pages, 962 waste', [E.pageAddress(2500, 1024, [1, 4, 5, 7]).physical, E.pageAddress(4000, 1024, [3, 7, 2, 9]).physical, E.pageAddress(1300, 512, '3 6 x 2').valid, /^trap/.test(E.pageAddress(9000, 1024, [1, 2]).result), E.pageFrag(72766, 2048).pages, E.pageFrag(72766, 2048).waste], [5572, 10144, false, true, 36, 962]); });
+  run('Memory management', 'Paging sizes', function () { var a = E.pagingSizes({ logicalBits: 32, physicalBytes: 1073741824, pageBytes: 4096, pteBytes: 4 }); eq('Memory management', '32-bit/1 GB/4 KB/4 B: 20 page bits, 18 frame bits, 4 MB table, 2 levels; 48-bit/8 B → 4 levels; 64 KB/32 KB/1 KB → 64 pages, 32 frames; non-power-of-2 page refused', [a.pageBits, a.frameBits, a.pageTableBytes, a.levels, E.pagingSizes({ logicalBits: 48, pageBytes: 4096, pteBytes: 8 }).levels, E.pagingSizes({ logicalBytes: 65536, physicalBytes: 32768, pageBytes: 1024 }).pages, E.pagingSizes({ logicalBytes: 65536, physicalBytes: 32768, pageBytes: 1024 }).frames, (function () { try { E.pagingSizes({ logicalBits: 32, pageBytes: 3000 }); return 'no error'; } catch (e) { return 'error'; } })()], [20, 18, 4194304, 2, 4, 64, 32, 'error']); });
+  run('Memory management', 'Access times', function () { eq('Memory management', 'TLB 0.8/20/100 → 140; 0.9/0/100 → 110; two-level 0.98/20/100 → 124; faults 0.001/200/8 ms → 8199.8; max p for 220 ns → 2.5e-6', [E.tlbEat(0.8, 20, 100).eat, E.tlbEat(0.9, 0, 100).eat, E.tlbEat(0.98, 20, 100, 2).eat, E.faultEat(0.001, 200, 8000000).eat, E.maxFaultRate(200, 8000000, 220).p], [140, 110, 124, 8199.8, 0.0000025]); });
+  run('Memory management', 'Segments, allocation and working sets', function () { var T = [[219, 600], [2300, 14], [90, 100], [1327, 580], [1952, 96]]; eq('Memory management', '(0,430) → 649; (1,10) → 2310; (2,500) trap; proportional 10/127 of 62 → 4, 57; working set Δ 10 at t 10 and 26', [E.segAddress(T, 0, 430).physical, E.segAddress(T, 1, 10).physical, E.segAddress(T, 2, 500).valid, E.propAlloc('10 127', 62).frames, E.workingSet('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4', 10, 10).set, E.workingSet('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4', 10, 26).set], [649, 2310, false, [4, 57], [1, 2, 5, 6, 7], [3, 4]]); });
+  (function () {
+    var L = window.__osMemLesson; if (!L) { run('Memory management chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Memory management chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Memory management chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Memory management chapter', 'count', function () { eq('Memory management chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
