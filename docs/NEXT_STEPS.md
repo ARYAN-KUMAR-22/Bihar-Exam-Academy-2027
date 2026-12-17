@@ -1,9 +1,9 @@
 # Next steps
 
 ## Academy 2.0 (branch academy-v2) — exact next task
-1. Phase 4 (in progress): DBMS review with 2–3 more diagrams [P4-01] next. CPU Scheduling [P4-02], Fundamental Rights [P4-03], Mauryan Empire [P4-04] and Bihar Rivers [P4-05] are done.
+1. Phase 4 is done (all five benchmarks P4-01 to P4-05). Next: Phase 3 remainder below, then Phase 5 CS expansion.
    Later: check the two flagged PYQ keys against the official PDFs [P8-03].
-2. Phase 3 remainder: design tokens everywhere and code-colour contrast [P3-01]; official-unit coverage on the Syllabus page [P3-05].
+2. Phase 3 remainder: official-unit coverage on the Syllabus page [P3-05] (design tokens and contrast [P3-01] done).
 3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.
 

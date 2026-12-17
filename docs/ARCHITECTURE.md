@@ -42,6 +42,14 @@ tests/tests.html           Engine tests against textbook answers (69 tests)
 docs/                      All project documents
 ```
 
+## Design tokens (app/css/app.css)
+- Every colour in the stylesheet is a token defined twice, in `:root` (light) and `[data-theme="dark"]`. No rule uses a literal colour.
+- Surfaces: `--bg`, `--surface`, `--surface2`, `--line`, `--line2`. Text: `--ink`, `--ink2`, `--muted`. Roles: `--brand`/`--brand-ink`/`--brand-soft`, `--accent`/`--accent-soft`, `--ok`, `--bad`, `--warn` (each with `-soft`).
+- `--on-strong` is the text colour on a strong fill (`--accent`, `--bad`, `--ok`, `--review`): white in light mode, near-black in dark mode, because dark-mode fills are light.
+- Others: `--review` (marked-for-review in the test palette), `--hl`/`--find`/`--find-ink` (highlights), `--stet-*`, `--tre-*`, `--cce-*` (exam pills), `--tk-k/s/n/c` (code colours), `--c1`–`--c4` (charts).
+- Scale: spacing `--s1`–`--s6` (4–32 px), radius `--r-sm/md/lg`, type `--t-xs`–`--t-xl`, `--shadow`. Older rules still write spacing in px; new rules use the scale.
+- `scripts/dev/contrast.js` checks 33 text/background pairs in both themes against WCAG AA (4.5:1). Run it after any colour change.
+
 ## Loading model
 - Classic `<script>` tags, not ES modules, so the app also works from `file://`.
 - Always loaded (about 400 KB): code plus the small indexes.

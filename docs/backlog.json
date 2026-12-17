@@ -99,9 +99,9 @@
       ],
       "deps": [],
       "accept": "Documented tokens for colour, type scale, spacing, radius, elevation; light and dark contrast AA; existing pages unchanged in behaviour",
-      "status": "doing",
-      "verification": "none",
-      "remaining": "Tokens added (spacing, radius, type, code colours); existing rules still use literal values; contrast of new code colours not measured"
+      "status": "done",
+      "verification": "scripts/dev/contrast.js PASS 66/66 pairs (light and dark) at 4.5:1; no literal colour left in app.css; test-reader 72/72",
+      "remaining": "Older rules still use px spacing literals (scale tokens exist for new rules); check pill and highlight colours by eye in a real browser"
     },
     {
       "id": "P3-02",
@@ -195,9 +195,9 @@
         "P2-02"
       ],
       "accept": "Reviewed score 90+; add diagrams (proxy diagrams 1.7/5); every example re-checked by engine tests",
-      "status": "todo",
-      "verification": "script",
-      "remaining": "Add 2–3 diagrams; human-style review pass"
+      "status": "done",
+      "verification": "validate-content proxy 91 -> 96 (diagrams 1.7 -> 5); engine tests 109/109 re-check every worked example; test-reader checks the three new diagrams, the four-table design and the new examples",
+      "remaining": "Human review in a real browser (diagram layout checked only in a rendered PNG with fixed colours)"
     },
     {
       "id": "P4-02",

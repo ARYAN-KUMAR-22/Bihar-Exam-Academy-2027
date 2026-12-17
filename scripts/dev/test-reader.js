@@ -70,6 +70,13 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   ok(/6,282\.32 crore/.test(m.textContent) && /2,10,516 ha/.test(m.textContent) && m.querySelectorAll('.example').length === 1, 'bih-rivers section 7 shows the PIB Kosi–Mechi figures and a solved example');
   ok(!/verify the latest number|\(verify\)/.test(JSON.stringify(LB)), 'bih-rivers has no unchecked "verify" figures left');
 
+  // DBMS review: new diagrams (decomposition, dependency diagram, nested normal forms) and the 1NF / denormalization examples
+  await go('#/learn/DB.5?t=0'); const LD = BEA.lessons['cs-dbms-normalization'];
+  m = await go('#/learn/DB.5?view=visual');
+  ok(m.querySelectorAll('.svg-fig svg').length >= 3 && /Dependency diagram of ENROLMENT/.test(m.textContent) && /Normal forms are nested/.test(m.textContent), 'DB.5 visualize shows the three new diagrams');
+  m = await go('#/learn/DB.5?t=1');
+  ok(/four tables/.test(m.textContent) && /TEACHER/.test(m.textContent), 'DB.5 section 2 uses the four-table design');
+  ok(LD.topics[8].blocks.some(b => b.t === 'example') && LD.topics[15].blocks.some(b => b.t === 'example'), 'DB.5 1NF and denormalization sections have solved examples');
   // Fundamental Rights benchmark extension (sections E–I) and the PYQ review-flag overlay
   const LF = await BEA.getLesson('pol-fr');
   ok(LF.topics.length >= 17 && LF.topics.some(x => /^I\. What BPSC has asked/.test(x.title)) && Array.isArray(LF.intro.prereq) && LF.exam.pyqIds.length >= 8, 'pol-fr extended (topics ' + LF.topics.length + ', prereq list, pyqIds ' + (LF.exam.pyqIds || []).length + ')');

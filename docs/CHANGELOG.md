@@ -1,5 +1,15 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 3: colour tokens and contrast (branch academy-v2)
+- `app/css/app.css`: every remaining literal colour became a token (exam pills, review mark, highlights, text on strong fills). Light `--muted` darkened (#6a7078 → #5f656d) because it measured 4.34:1 on `--surface2`.
+- Fixed dark mode: white text sat on light fills (the nav badge, the "Erase" button, warning toasts, answered/marked squares in the test palette). `--on-strong` now gives near-black text there.
+- New `scripts/dev/contrast.js`: 66 of 66 colour pairs pass WCAG AA (4.5:1) in both themes.
+
+## 17 Dec 2026 — Academy 2.0 Phase 4 complete: DBMS Normalization review (branch academy-v2)
+- `content/cs/dbms-normalization.js`: three new diagrams (one mixed table split into four; dependency diagram of ENROLMENT with partial, transitive and full arrows; normal forms as nested sets), a 1NF analogy and solved example 9.1, a normalize-or-denormalize method and solved example 16.1.
+- Accuracy fix: section 2 said the three-table design stores each fact once, but COURSE(Course, Teacher, TPhone) still repeats a teacher's phone for every course (Teacher → TPhone). It now uses four tables, with TEACHER(Teacher, TPhone).
+- Proxy 91 → 96. All five benchmark chapters are now done.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 4: Fundamental Rights benchmark review (branch academy-v2)
 - `content/gs-plus/pol-fr-plus.js`: five new sections — E. Article 14 (two-part classification test, Royappa, reservation amendments and judgments to Janhit Abhiyan 2022); F. Article 19 (grounds in 19(2)–(6), V.G. Row reasonableness, proportionality); G. Articles 20–22 (three shields, growth of Article 21, preventive detention); H. writs and Article 32 vs 226 (writ-chooser SVG); I. the real BPSC FR questions from the PYQ library with key status. Revision list extended (now section J).
 - Adds a prereq list, outcomes and summary points, 3 analogy callouts, 7 solved examples, 15 more practice questions (25), a fourth Mains question and model answers for all four, 12 more flashcards; links 4 more PYQs. Proxy 82 → 95.
