@@ -361,6 +361,23 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const os4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'OS').chapters.map(c => c.id);
   ok(os4Ids.filter(id => id === 'OS.4').length === 1 && !os4Ids.includes('cs-os-memory-management'), 'OS.4 is upgraded in place, not added twice: ' + os4Ids.join(','));
 
+
+  // Phase 5 (P5-01): CN.3 data link layer is now a full chapter (same id), with the new data link lab and the CRC and Hamming labs
+  m = await go('#/learn/CN.3?t=0');
+  ok(/The Data Link Layer: Framing, Error Detection/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'CN.3 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/CN.3?view=visual');
+  ok(m.querySelectorAll('svg').length >= 7 && /Data link layer lab/.test(m.textContent) && /CRC calculator/.test(m.textContent), 'CN.3 visualize shows diagrams and the labs');
+  m = await go('#/learn/CN.3?t=5');
+  ok(/11010110111110/.test(m.textContent) && /remainder 1110/i.test(m.textContent), 'CN.3 CRC topic shows the transmitted frame');
+  m = await go('#/learn/CN.3?t=10');
+  ok(/About 135 frames per second/.test(m.textContent) && /36\.8 percent/.test(m.textContent), 'CN.3 ALOHA topic shows its worked answers');
+  m = await go('#/labs/datalink');
+  ok(/Sent: 011011111011111011111010010/.test(m.textContent), 'Data link lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 13 && !outs.some(o => o.startsWith('ERR')) && /Sent: 011011111011111011111010010/.test(outs[0]) && /Data: 011011111111111111110010/.test(outs[1]) && /FLAG A ESC FLAG B ESC ESC C FLAG/.test(outs[2]) && /dmin = 3: detects 2, corrects 1/.test(outs[3]) && /Parity row 01010101/.test(outs[4]) && /row 2, column 4/.test(outs[5]) && /Checksum 01110000/.test(outs[6]) && /11111111/.test(outs[7]) && /10011/.test(outs[8]) && /Efficiency 3\.22/.test(outs[9]) && /8 sequence numbers/.test(outs[10]) && /135 frames per second/.test(outs[11]) && /Minimum frame 250 bits/.test(outs[12]) && /0 to 7/.test(outs[12]), 'Data link lab: all 13 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const cn3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
+  ok(cn3Ids.filter(id => id === 'CN.3').length === 1 && !cn3Ids.includes('cs-cn-data-link-layer'), 'CN.3 is upgraded in place, not added twice: ' + cn3Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

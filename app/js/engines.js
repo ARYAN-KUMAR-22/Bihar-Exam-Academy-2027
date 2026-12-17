@@ -1823,6 +1823,116 @@
     return { total: S, frames: a, used: a.reduce(function (x, y) { return x + y; }, 0), equal: Math.floor(m / s.length) };
   };
 
+  /* =============== Data link layer (CN.3) =============== */
+  function dlr(x) { return Math.round(x * 1e9) / 1e9; }
+  function dlWords(w, what) { var a = Array.isArray(w) ? w.map(String) : String(w).trim().split(/[\s,]+/); a = a.filter(Boolean); if (!a.length) throw new Error('Enter at least one ' + (what || 'word') + '.'); a.forEach(function (x) { cbits(x, what); }); return a; }
+  // Bit stuffing (HDLC): after five consecutive 1s in the data, insert a 0.
+  E.bitStuff = function (bits) {
+    bits = cbits(bits, 'Data'); var out = '', run = 0, pos = [];
+    for (var i = 0; i < bits.length; i++) { out += bits[i]; if (bits[i] === '1') { run++; if (run === 5) { out += '0'; pos.push(out.length); run = 0; } } else run = 0; }
+    return { stuffed: out, inserted: pos.length, positions: pos, framed: '01111110' + out + '01111110' };
+  };
+  E.bitUnstuff = function (bits) {
+    bits = cbits(bits, 'Received bits'); var out = '', run = 0, removed = 0;
+    for (var i = 0; i < bits.length; i++) {
+      if (run === 5) { if (bits[i] === '0') { removed++; run = 0; continue; } throw new Error('Six 1s in a row: that is a flag or an error, not data.'); }
+      out += bits[i]; run = bits[i] === '1' ? run + 1 : 0;
+    }
+    return { data: out, removed: removed };
+  };
+  // Byte stuffing: an ESC is put before every FLAG or ESC inside the data; the frame is FLAG data FLAG.
+  E.byteStuff = function (tokens, flag, esc) {
+    flag = flag || 'FLAG'; esc = esc || 'ESC';
+    var t = (Array.isArray(tokens) ? tokens : String(tokens).trim().split(/\s+/)).filter(Boolean), out = [], added = 0;
+    t.forEach(function (x) { if (x === flag || x === esc) { out.push(esc); added++; } out.push(x); });
+    return { stuffed: out.join(' '), framed: [flag].concat(out, [flag]).join(' '), added: added };
+  };
+  // Hamming distance and what a code can detect and correct.
+  E.hammingDistance = function (words) {
+    var w = dlWords(words, 'Codeword'); if (w.length < 2) throw new Error('Enter at least two codewords.');
+    var n = w[0].length; w.forEach(function (x) { if (x.length !== n) throw new Error('All codewords must have the same length.'); });
+    var pairs = [], dmin = Infinity;
+    for (var i = 0; i < w.length; i++) for (var j = i + 1; j < w.length; j++) { var d = 0; for (var k = 0; k < n; k++) if (w[i][k] !== w[j][k]) d++; pairs.push({ a: w[i], b: w[j], d: d }); if (d < dmin) dmin = d; }
+    return { pairs: pairs, dmin: dmin, detect: dmin - 1, correct: Math.floor((dmin - 1) / 2), distance: pairs[0].d };
+  };
+  // Two-dimensional parity: rows of equal length; a parity bit per row and a parity row (even parity by default).
+  E.parity2D = function (rows, even) {
+    var r = dlWords(rows, 'Row'), n = r[0].length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    r.forEach(function (x) { if (x.length !== n) throw new Error('All rows must have the same length.'); });
+    function pb(s) { var o = s.split('').filter(function (c) { return c === '1'; }).length % 2; return ev ? o : 1 - o; }
+    var block = r.map(function (x) { return x + pb(x); }), col = '';
+    for (var c = 0; c <= n; c++) col += pb(block.map(function (x) { return x[c]; }).join(''));
+    block.push(col);
+    return { rowParity: r.map(pb), parityRow: col, block: block, sent: block.join(' ') };
+  };
+  E.parity2DCheck = function (block, even) {
+    var b = dlWords(block, 'Row'), n = b[0].length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    b.forEach(function (x) { if (x.length !== n) throw new Error('All rows must have the same length.'); });
+    function bad(s) { var o = s.split('').filter(function (c) { return c === '1'; }).length % 2; return ev ? o === 1 : o === 0; }
+    var badRows = [], badCols = [];
+    b.forEach(function (x, i) { if (bad(x)) badRows.push(i + 1); });
+    for (var c = 0; c < n; c++) if (bad(b.map(function (x) { return x[c]; }).join(''))) badCols.push(c + 1);
+    var one = badRows.length === 1 && badCols.length === 1;
+    return { badRows: badRows, badCols: badCols, errorAt: one ? [badRows[0], badCols[0]] : null, ok: !badRows.length && !badCols.length,
+      verdict: !badRows.length && !badCols.length ? 'no error detected' : one ? 'single error at row ' + badRows[0] + ', column ' + badCols[0] + ' (can be corrected)' : 'error detected (cannot be located)' };
+  };
+  // One's-complement checksum over k-bit words (the Internet checksum when k = 16).
+  E.checksum = function (words) {
+    var w = dlWords(words, 'Word'), k = w[0].length, mod = Math.pow(2, k), sum = 0, steps = [];
+    w.forEach(function (x) { if (x.length !== k) throw new Error('All words must have the same number of bits.'); });
+    w.forEach(function (x, i) { var raw = sum + parseInt(x, 2), wrap = raw >= mod; sum = wrap ? raw - mod + 1 : raw; steps.push((i ? 'add ' : 'start ') + x + (wrap ? ' → carry wrapped round' : '') + ' → ' + sum.toString(2).padStart(k, '0')); });
+    var s = sum.toString(2).padStart(k, '0'), c = s.split('').map(function (b) { return b === '1' ? '0' : '1'; }).join('');
+    return { bits: k, sum: s, checksum: c, steps: steps };
+  };
+  E.checksumCheck = function (words) { var r = E.checksum(words); return { sum: r.sum, ok: !/0/.test(r.sum), verdict: !/0/.test(r.sum) ? 'accepted (sum is all 1s)' : 'error detected' }; };
+  // Polynomial ↔ bit string: x^3 + x + 1 ↔ 1011.
+  E.polyBits = function (p) {
+    p = String(p).replace(/\s+/g, '');
+    if (/^[01]+$/.test(p)) { var d = p.length - 1, terms = []; for (var i = 0; i < p.length; i++) if (p[i] === '1') { var e = d - i; terms.push(e === 0 ? '1' : e === 1 ? 'x' : 'x^' + e); } return { bits: p.replace(/^0+(?=.)/, ''), degree: p.replace(/^0+(?=.)/, '').length - 1, poly: terms.join(' + ') || '0' }; }
+    var ex = [], parts = p.split('+');
+    parts.forEach(function (t) { var m = t.match(/^x(?:\^?(\d+))?$/); if (t === '1') ex.push(0); else if (m) ex.push(m[1] ? +m[1] : 1); else throw new Error('Write the polynomial like x^3 + x + 1.'); });
+    var deg = Math.max.apply(null, ex), b = ''; for (var k = deg; k >= 0; k--) b += ex.indexOf(k) >= 0 ? '1' : '0';
+    return { bits: b, degree: deg, poly: p.replace(/\+/g, ' + ') };
+  };
+  // Link efficiency: stop-and-wait (W = 1) or a sliding window of W frames.
+  E.linkEfficiency = function (o) {
+    var tt = o.tt != null ? +o.tt : o.L / o.R, tp = o.tp != null ? +o.tp : o.d / o.s, W = +o.W || 1;
+    if (!(tt > 0) || !(tp >= 0)) throw new Error('Give the frame size and bandwidth (or Tt) and the distance and speed (or Tp).');
+    var a = tp / tt, eff = Math.min(1, W / (1 + 2 * a));
+    return { tt: dlr(tt), tp: dlr(tp), a: dlr(a), efficiency: dlr(eff), percent: dlr(eff * 100), throughput: o.R ? dlr(eff * o.R) : null, cycle: dlr(tt + 2 * tp), windowFor100: Math.ceil(dlr(1 + 2 * a)) };
+  };
+  E.windowSizes = function (m) {
+    m = +m; if (!(m >= 1) || m % 1) throw new Error('The number of sequence-number bits must be a whole number ≥ 1.');
+    var n = Math.pow(2, m); return { sequenceNumbers: n, range: '0 to ' + (n - 1), gbnSender: n - 1, gbnReceiver: 1, srSender: n / 2, srReceiver: n / 2 };
+  };
+  E.seqBits = function (W, proto) { W = +W; var p = String(proto || 'GBN').toUpperCase(); var need = p === 'SR' ? 2 * W : W + 1; return { bits: Math.ceil(Math.log2(need) - 1e-12), needed: need }; };
+  E.arqResend = function (W, lost, proto) {
+    W = +W; lost = +lost; var p = String(proto || 'GBN').toUpperCase(), out = [];
+    if (p === 'SR') out = [lost]; else for (var i = lost; i < lost + W; i++) out.push(i);
+    return { resend: out, count: out.length };
+  };
+  // ALOHA throughput: pure S = G e^(−2G), slotted S = G e^(−G).
+  E.aloha = function (G, type) {
+    G = +G; var slotted = /slot/i.test(type || ''), S = slotted ? G * Math.exp(-G) : G * Math.exp(-2 * G);
+    return { S: +S.toFixed(4), percent: +(S * 100).toFixed(2), maxS: +(slotted ? 1 / Math.E : 1 / (2 * Math.E)).toFixed(4), maxAtG: slotted ? 1 : 0.5 };
+  };
+  E.alohaFrames = function (R, L, rate, type) {
+    var ft = L / R, G = dlr(rate * ft), a = E.aloha(G, type);
+    return { frameTime: dlr(ft), G: G, S: a.S, perSecond: Math.round(a.S / ft) };
+  };
+  E.slottedSuccess = function (N, p) { N = +N; p = +p; var P = N * p * Math.pow(1 - p, N - 1), best = Math.pow(1 - 1 / N, N - 1); return { P: +P.toFixed(4), bestP: dlr(1 / N), best: +best.toFixed(4) }; };
+  // CSMA/CD: a frame must last at least one round trip: L ≥ 2 × Tp × R.
+  E.csmacdFrame = function (o) {
+    var tp = o.tp != null ? +o.tp : o.d / o.s, R = +o.R, minBits = dlr(2 * tp * R), r = { tp: dlr(tp), minBits: minBits, minBytes: dlr(minBits / 8) };
+    if (o.L && o.s) r.maxDistance = dlr(o.L * o.s / (2 * R));
+    return r;
+  };
+  E.backoff = function (n, slot) {
+    n = +n; if (!(n >= 1) || n % 1) throw new Error('n is the collision count, 1 or more.'); if (n > 16) throw new Error('Ethernet gives up after 16 attempts.');
+    var k = Math.pow(2, Math.min(n, 10)), s = slot == null ? 51.2 : +slot;
+    return { choices: k, range: [0, k - 1], maxWait: dlr((k - 1) * s), sameChoice: dlr(1 / k) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

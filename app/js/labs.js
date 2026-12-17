@@ -442,6 +442,58 @@
       }, S);
     } });
 
+  /* ---------- 6d. Data link layer (CN.3) ---------- */
+  lab({ id: 'datalink', name: 'Data link layer lab', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Bit and byte stuffing, Hamming distance, two-dimensional parity, the one’s-complement checksum, CRC polynomials, link efficiency with a window, Go-Back-N and selective-repeat window sizes, ALOHA throughput, CSMA/CD minimum frame and back-off.',
+    render: function (el) {
+      var S = [{ name: 'Bit stuffing (Tanenbaum)', v: { op: 'stuff', a: '011011111111111111110010', b: '', c: '' } },
+        { name: 'Unstuff a received frame', v: { op: 'unstuff', a: '011011111011111011111010010', b: '', c: '' } },
+        { name: 'Byte stuffing', v: { op: 'byte', a: 'A FLAG B ESC C', b: '', c: '' } },
+        { name: 'Hamming distance of a code', v: { op: 'hd', a: '00000 01011 10101 11110', b: '', c: '' } },
+        { name: '2D parity: build', v: { op: 'par2d', a: '1100111 1011101 0111001 0101001', b: '', c: '' } },
+        { name: '2D parity: locate an error', v: { op: 'par2dchk', a: '11001111 10101011 01110010 01010011 01010101', b: '', c: '' } },
+        { name: 'Checksum of four 8-bit words', v: { op: 'checksum', a: '10110011 10101011 01011010 11010101', b: '', c: '' } },
+        { name: 'Checksum check at receiver', v: { op: 'cscheck', a: '10110011 10101011 01011010 11010101 01110000', b: '', c: '' } },
+        { name: 'CRC polynomial x^4+x+1', v: { op: 'poly', a: 'x^4+x+1', b: '', c: '' } },
+        { name: 'Satellite link, window 1', v: { op: 'eff', a: '8000 1000000', b: '36000000 300000000', c: '1' } },
+        { name: 'Window sizes, m = 3', v: { op: 'window', a: '3', b: '7', c: '' } },
+        { name: 'Pure ALOHA, 1000 frames/s', v: { op: 'aloha', a: '1', b: '200000 200 1000', c: 'pure' } },
+        { name: 'CSMA/CD, 10 Mbps, 2500 m', v: { op: 'csmacd', a: '10000000', b: '2500 200000000', c: '3' } }];
+      var ops = [['stuff', 'Bit stuffing (A = data bits)'], ['unstuff', 'Bit unstuffing (A = bits received between flags)'], ['byte', 'Byte stuffing (A = bytes separated by spaces; FLAG and ESC are the special bytes)'], ['hd', 'Hamming distance (A = codewords separated by spaces)'], ['par2d', 'Two-dimensional even parity: build (A = data rows)'], ['par2dchk', 'Two-dimensional even parity: check (A = received rows including the parity row)'], ['checksum', 'One’s-complement checksum (A = words of equal length)'], ['cscheck', 'Checksum check at the receiver (A = words and the checksum)'], ['poly', 'CRC generator: polynomial ↔ bits (A = x^4+x+1 or 10011)'], ['eff', 'Link efficiency (A = frame bits and bandwidth in bps, B = distance in m and speed in m/s, C = window W)'], ['window', 'Window sizes (A = sequence-number bits m, B = window wanted, optional)'], ['aloha', 'ALOHA (A = load G, B = bandwidth, frame bits and frames per second (optional), C = pure or slotted)'], ['csmacd', 'CSMA/CD (A = bandwidth in bps, B = distance in m and speed in m/s, or Tp in seconds, C = collision count n)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'stuff') + '<label class="f">A</label><textarea name="a" rows="3">011011111111111111110010</textarea>' + input('b', 'B', '') + input('c', 'C', ''), S,
+        'Bit stuffing: a 0 after every five consecutive 1s; flag 01111110. Byte stuffing: ESC before every FLAG or ESC. A code detects dmin − 1 errors and corrects ⌊(dmin − 1)/2⌋. Checksum: add with wrap-around carry, then complement; the receiver must get all 1s. Efficiency = min(1, W ÷ (1 + 2a)), a = Tp ÷ Tt. GBN windows 2^m − 1 and 1; SR windows 2^(m − 1). Pure ALOHA S = G·e^(−2G), slotted S = G·e^(−G). CSMA/CD: minimum frame = 2 × Tp × bandwidth.');
+      function f(x) { return String(+(+x).toPrecision(8)); }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r;
+        if (op === 'stuff') { r = E.bitStuff(a); return '<h3>Sent: ' + r.stuffed + '</h3><p>' + r.inserted + ' stuffed 0' + (r.inserted === 1 ? '' : 's') + (r.positions.length ? ' (after bit positions ' + r.positions.join(', ') + ' of the output)' : '') + '. With flags: <code>' + r.framed + '</code>.</p>'; }
+        if (op === 'unstuff') { r = E.bitUnstuff(a); return '<h3>Data: ' + r.data + '</h3><p>' + r.removed + ' stuffed 0' + (r.removed === 1 ? '' : 's') + ' removed (each 0 that followed five 1s).</p>'; }
+        if (op === 'byte') { r = E.byteStuff(a); return '<h3>Frame: ' + esc(r.framed) + '</h3><p>' + r.added + ' ESC byte' + (r.added === 1 ? '' : 's') + ' added. Stuffed data: ' + esc(r.stuffed) + '.</p>'; }
+        if (op === 'hd') { r = E.hammingDistance(a); return '<h3>dmin = ' + r.dmin + ': detects ' + r.detect + ', corrects ' + r.correct + '</h3>' + table(['Pair', 'Distance'], r.pairs.map(function (p) { return [p.a + ' and ' + p.b, String(p.d)]; })); }
+        if (op === 'par2d') { r = E.parity2D(a); return '<h3>Parity row ' + r.parityRow + '</h3>' + table(['Row', 'Data + parity'], r.block.map(function (x, i) { return [i < r.rowParity.length ? String(i + 1) : 'parity row', x]; })) + '<p class="small">Sent: ' + r.sent + '</p>'; }
+        if (op === 'par2dchk') { r = E.parity2DCheck(a); return '<h3>' + esc(r.verdict) + '</h3><p>Failing rows: ' + (r.badRows.join(', ') || 'none') + '. Failing columns: ' + (r.badCols.join(', ') || 'none') + '.' + (r.errorAt ? ' The bad bit is at row ' + r.errorAt[0] + ', column ' + r.errorAt[1] + '; flip it to correct.' : '') + '</p>'; }
+        if (op === 'checksum') { r = E.checksum(a); return '<h3>Checksum ' + r.checksum + '</h3>' + table(['Step', 'Running sum'], r.steps.map(function (s) { var p = s.split(' → '); return [p[0], p[1]]; })) + '<p>Sum ' + r.sum + ', complement <strong>' + r.checksum + '</strong>.</p>'; }
+        if (op === 'cscheck') { r = E.checksumCheck(a); return '<h3>' + esc(r.verdict) + '</h3><p>Sum of all words with the checksum: ' + r.sum + (r.ok ? ' (all 1s).' : ' (not all 1s).') + '</p>'; }
+        if (op === 'poly') { r = E.polyBits(a); return '<h3>' + r.poly + ' = ' + r.bits + '</h3><p>Degree ' + r.degree + ': append ' + r.degree + ' zeros, and the CRC is ' + r.degree + ' bits.</p>'; }
+        if (op === 'eff') {
+          var lr = nums(a), ds = nums(b); r = E.linkEfficiency({ L: lr[0], R: lr[1], d: ds[0], s: ds[1], W: +c || 1 });
+          return '<h3>Efficiency ' + f(r.percent) + '%</h3>' + table(['Quantity', 'Value'], [['Tt = L ÷ B', f(r.tt * 1000) + ' ms'], ['Tp = d ÷ v', f(r.tp * 1000) + ' ms'], ['a = Tp ÷ Tt', f(r.a)], ['Efficiency min(1, W ÷ (1 + 2a))', f(r.efficiency)], ['Throughput', f(r.throughput) + ' bps'], ['Window for 100%', String(r.windowFor100)]]);
+        }
+        if (op === 'window') {
+          r = E.windowSizes(+a); var out = '<h3>' + r.sequenceNumbers + ' sequence numbers (' + r.range + ')</h3>' + table(['Protocol', 'Sender window', 'Receiver window'], [['Go-Back-N', String(r.gbnSender), String(r.gbnReceiver)], ['Selective repeat', String(r.srSender), String(r.srReceiver)]]);
+          if (b) out += '<p>For a window of ' + b + ': Go-Back-N needs ' + E.seqBits(+b, 'GBN').bits + ' bits, selective repeat ' + E.seqBits(+b, 'SR').bits + ' bits.</p>';
+          return out;
+        }
+        if (op === 'aloha') {
+          var type = /slot/i.test(c) ? 'slotted' : 'pure', bb = nums(b);
+          if (bb.length === 3) { var q = E.alohaFrames(bb[0], bb[1], bb[2], type); return '<h3>' + q.perSecond + ' frames per second get through</h3><p>Frame time ' + f(q.frameTime * 1000) + ' ms, G = ' + f(q.G) + ', S = ' + q.S + ' (' + type + ' ALOHA).</p>'; }
+          r = E.aloha(+a, type); return '<h3>S = ' + r.S + ' (' + r.percent + '%)</h3><p>' + type + ' ALOHA reaches its maximum ' + r.maxS + ' at G = ' + r.maxAtG + '.</p>';
+        }
+        var bv = nums(b), o = bv.length >= 2 ? { R: +a, d: bv[0], s: bv[1], L: 512 } : { R: +a, tp: bv[0] };
+        r = E.csmacdFrame(o); var out2 = '<h3>Minimum frame ' + f(r.minBits) + ' bits (' + f(r.minBytes) + ' bytes)</h3><p>Tp = ' + f(r.tp * 1e6) + ' μs; minimum frame = 2 × Tp × bandwidth.' + (r.maxDistance ? ' With 512-bit frames the longest distance is ' + f(r.maxDistance) + ' m.' : '') + '</p>';
+        if (c) { var k = E.backoff(+c); out2 += '<p>After collision ' + c + ': k from ' + k.range[0] + ' to ' + k.range[1] + ' (' + k.choices + ' choices), longest wait ' + f(k.maxWait) + ' μs, chance two stations pick the same k ' + f(k.sameChoice) + '.</p>'; }
+        return out2;
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {
