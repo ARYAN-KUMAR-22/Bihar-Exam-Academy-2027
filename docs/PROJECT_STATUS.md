@@ -9,7 +9,7 @@ Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exa
 | 2 Syllabus, coverage, rubric, validator | Done for readable sources | `content/index/official-syllabus.js`; `scripts/dev/validate-content.js` (0 rule errors); CONTENT_VALIDATION_REPORT.md; `docs/curriculum-matrix.json`; `docs/backlog.json` |
 | 3 Learning experience | Done & tested | Five centres, Visualize/Methods tabs, reading time, saved position, arrow keys, code highlighting; all colours are tokens and pass contrast checks in both themes (66/66); the Syllabus page shows each official unit with coverage, gaps and chapter links |
 | 4 Benchmark chapters | 5 of 5 done & tested | CPU Scheduling (OS.2): engine-drawn Gantt charts, 34 answers re-checked automatically. Mauryan Empire: extension sections A–I, proxy 67 → 92, real BPSC questions shown with key status. Bihar Rivers: every "verify" figure checked at source, Ramsar list now 6 sites, proxy 85 → 96. Fundamental Rights: sections E–I, proxy 82 → 95, two suspect PYQ keys flagged and no longer scored. DBMS Normalization: 3 new diagrams, 2 new solved examples, a design error in section 2 corrected, proxy 91 → 96 |
-| 5 CS expansion | Started | New full chapter Data Converters and Logic Families (STET unit 1 gaps), proxy 98, 21 answers re-checked by engine tests; new converter lab. Remaining STET gaps listed on the Syllabus page and in backlog P2-03 |
+| 5 CS expansion | Started | New full chapters Data Converters and Logic Families (STET unit 1 gaps, proxy 98) and ALU Design and Microcontrollers (STET unit 2 gaps, proxy 95); 40 answers re-checked by engine tests; new converter and ALU/8051 labs. Remaining STET gaps listed on the Syllabus page and in backlog P2-03 |
 | 8 PYQ integrity | Partly done (pulled forward) | Option-order bias fixed (P8-01): right answer in position B fell from 43% to 21.8%; 2 PYQ keys flagged for review (P8-05) |
 | 6, 7, 9–11 | Not started | See DEVELOPMENT_ROADMAP.md |
 
@@ -33,7 +33,7 @@ Status words used here:
 | Unified library, 7 academies, path filter | Done & tested | |
 | Lesson reader: topic navigation, TOC, bookmarks, notes, highlights, font size, focus mode, level filter, find-in-lesson, mark-as-read, 9 lesson tabs | Done & tested | All 9 tabs checked on 7 chapters of all three kinds |
 | Mastery rule (transparent, 4 conditions) | Done & tested | |
-| 23 virtual labs | Done & tested | Every lab page loads; engines pass 136/136 tests (academy-v2) |
+| 24 virtual labs | Done & tested | Every lab page loads; engines pass 161/161 tests (academy-v2) |
 | 150-day planner (4 paths, phases, backlog, shift plan, capacity report) | Done & tested | Day totals checked for all 4 paths (≤ 131 min; full-mock days take the exam length) |
 | Spaced repetition 1-3-7-14-30, revision queue | Done & tested | Wrong answer → queue → review moved it to step 1 |
 | Question bank (4,025 auto-scored questions) | Done & tested | |

@@ -170,6 +170,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/A\/D and D\/A conversion \(resolution/.test(m.textContent), 'syllabus page no longer lists the converters gap');
 
+  // Phase 5 (P2-03): ALU Design and Microcontrollers chapter (STET unit 2 gaps), its lab and the Syllabus page
+  m = await go('#/learn/cs-coa-alu-mcu?t=0');
+  ok(/ALU Design and Microcontrollers/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'ALU chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-coa-alu-mcu?view=visual');
+  ok(m.querySelectorAll('svg').length >= 4 && /ALU and 8051 calculator/.test(m.textContent), 'ALU visualize shows diagrams and its lab');
+  const coaSub = Object.values(BEA.cat.subjects).find(s => s.code === 'COA');
+  ok(coaSub && coaSub.chapters[coaSub.chapters.length - 1].id === 'cs-coa-alu-mcu', 'ALU chapter sits at the end of Computer Organisation');
+  m = await go('#/labs/alu');
+  ok(/F = 0011/.test(m.textContent) && /FC18H/.test(m.textContent) && /TH1 = 253 = FDH/.test(m.textContent), 'ALU lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/Microcontrollers \(8051 overview/.test(m.textContent) && !/ALU design \(arithmetic/.test(m.textContent), 'syllabus page no longer lists the ALU and microcontroller gaps');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

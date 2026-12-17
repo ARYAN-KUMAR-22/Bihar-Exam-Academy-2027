@@ -645,6 +645,58 @@
   };
   E.cmosPower = function (c, v, f) { return rnd(c * v * v * f); };
 
+  /* =============== ALU design and the 8051 microcontroller (chapter "cs-coa-alu-mcu") =============== */
+  function bits(str, n, what) {
+    str = String(str).trim(); if (!/^[01]+$/.test(str)) throw new Error((what || 'Input') + ' must be binary (0 and 1 only).');
+    if (str.length > n) throw new Error((what || 'Input') + ' has more than ' + n + ' bits.');
+    return parseInt(str, 2);
+  }
+  // Carry look-ahead: Gi = Ai·Bi, Pi = Ai⊕Bi, C(i+1) = Gi + Pi·Ci, Si = Pi⊕Ci (bit 0 = LSB)
+  E.cla = function (a, b, cin, n) {
+    n = n || Math.max(String(a).length, String(b).length);
+    var A = bits(a, n, 'A'), B = bits(b, n, 'B'), c = +cin ? 1 : 0, G = [], P = [], C = [c], S = [];
+    for (var i = 0; i < n; i++) { var ai = (A >> i) & 1, bi = (B >> i) & 1; G[i] = ai & bi; P[i] = ai ^ bi; C[i + 1] = G[i] | (P[i] & C[i]); S[i] = P[i] ^ C[i]; }
+    var sum = 0; for (var j = 0; j < n; j++) sum |= S[j] << j;
+    return { G: G, P: P, C: C, sum: bin(sum, n), cout: C[n], value: sum + C[n] * Math.pow(2, n) };
+  };
+  // n-bit adder-subtractor: M = 0 → A + B, M = 1 → A + B' + 1 = A − B. V = C(n) ⊕ C(n−1).
+  E.addSub = function (a, b, m, n) {
+    n = n || Math.max(String(a).length, String(b).length);
+    var A = bits(a, n, 'A'), B = bits(b, n, 'B'), M = +m ? 1 : 0, mask = Math.pow(2, n) - 1, Bx = M ? (~B & mask) : B;
+    var r = E.cla(bin(A, n), bin(Bx, n), M, n);
+    return { bIn: bin(Bx, n), result: r.sum, cout: r.cout, overflow: r.C[n] ^ r.C[n - 1], carries: r.C };
+  };
+  // Mano's 4-bit ALU function table: S2 = 0 arithmetic (B input chosen by S1S0: 0, B, B', all 1s; plus Cin), S2 = 1 logic (AND, OR, XOR, NOT A).
+  var ALU_NAMES = { '0000': 'F = A (transfer)', '0001': 'F = A + 1 (increment)', '0010': 'F = A + B (add)', '0011': 'F = A + B + 1', '0100': 'F = A + B′', '0101': 'F = A + B′ + 1 = A − B (subtract)', '0110': 'F = A − 1 (decrement)', '0111': 'F = A (transfer)' };
+  E.alu = function (sel, a, b, n) {
+    sel = String(sel).trim(); if (!/^[01]{4}$/.test(sel)) throw new Error('Select code must be 4 bits: S2 S1 S0 Cin.');
+    n = n || 4; var A = bits(a, n, 'A'), B = bits(b, n, 'B'), mask = Math.pow(2, n) - 1, s2 = sel[0] === '1', s10 = sel.slice(1, 3), cin = +sel[3];
+    if (s2) {
+      var f = s10 === '00' ? A & B : s10 === '01' ? A | B : s10 === '10' ? A ^ B : ~A & mask;
+      return { F: bin(f, n), cout: null, op: ['F = A AND B', 'F = A OR B', 'F = A XOR B', 'F = NOT A'][parseInt(s10, 2)] };
+    }
+    var y = s10 === '00' ? 0 : s10 === '01' ? B : s10 === '10' ? (~B & mask) : mask, t = A + y + cin;
+    return { F: bin(t & mask, n), cout: t > mask ? 1 : 0, y: bin(y, n), op: ALU_NAMES[sel] };
+  };
+  // Status flags after an 8-bit ADD (as in most 8-bit CPUs): C carry, Z zero, S sign, V overflow, P even parity, AC carry out of bit 3.
+  E.flags8 = function (aHex, bHex) {
+    var a = parseInt(aHex, 16), b = parseInt(bHex, 16); if (isNaN(a) || isNaN(b) || a > 255 || b > 255 || a < 0 || b < 0) throw new Error('Give two 8-bit hex numbers (00–FF).');
+    var t = a + b, r = t & 255, ones = r.toString(2).split('').filter(function (x) { return x === '1'; }).length;
+    return { result: ('0' + r.toString(16).toUpperCase()).slice(-2), C: t > 255 ? 1 : 0, Z: r === 0 ? 1 : 0, S: r >> 7, V: (~(a ^ b) & (a ^ r) & 128) ? 1 : 0, P: ones % 2 === 0 ? 1 : 0, AC: ((a & 15) + (b & 15)) > 15 ? 1 : 0 };
+  };
+  // 8051 timer (mode 1, 16-bit): machine cycle = 12 / f_osc; count = delay / cycle; initial value = 65536 − count.
+  E.timer51 = function (foscMHz, delayUs) {
+    var cyc = 12 / foscMHz, count = Math.round(delayUs / cyc * 1e6) / 1e6;
+    if (count > 65536) throw new Error('Delay longer than one 16-bit timer run (' + rnd(65536 * cyc) + ' µs); use a loop.');
+    var whole = Math.round(count), init = 65536 - whole;
+    return { cycleUs: rnd(cyc), count: count, init: init, hex: ('000' + init.toString(16).toUpperCase()).slice(-4), maxDelayUs: rnd(65536 * cyc) };
+  };
+  // 8051 serial mode 1 with timer 1 in mode 2: baud = 2^SMOD × f_osc / (32 × 12 × (256 − TH1)).
+  E.baud51 = function (foscMHz, baud, smod) {
+    var k = (smod ? 2 : 1) * foscMHz * 1e6 / 384, n = k / baud, th1 = 256 - Math.round(n);
+    return { divisor: rnd(n), exact: Math.abs(n - Math.round(n)) < 1e-6, th1: th1, hex: ('0' + th1.toString(16).toUpperCase()).slice(-2), actualBaud: rnd(k / Math.round(n)) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

@@ -109,6 +109,44 @@
       }, S);
     } });
 
+  /* ---------- 3c. ALU and 8051 calculator ---------- */
+  lab({ id: 'alu', name: 'ALU and 8051 calculator', group: 'Computer architecture', exams: ['STET', 'TRE'], desc: 'Every row of a 4-bit ALU function table for your A and B; carry look-ahead generate, propagate and carries; 8-bit flags; 8051 timer initial value and TH1 for a baud rate.',
+    render: function (el) {
+      var S = [{ name: 'A = 0110, B = 0011, subtract', v: { a: '0110', b: '0011', sel: '0101', ha: '7F', hb: '01', fosc: '12', delay: '1000', baud: '9600', smod: '0' } },
+        { name: 'CLA: 1011 + 0110', v: { a: '1011', b: '0110', sel: '0010', ha: 'FF', hb: '01', fosc: '11.0592', delay: '5000', baud: '9600', smod: '0' } },
+        { name: '8051 at 11.0592 MHz, 4800 baud', v: { a: '1001', b: '0011', sel: '0101', ha: '3A', hb: '4C', fosc: '11.0592', delay: '5000', baud: '4800', smod: '0' } }];
+      el.innerHTML = shell(input('a', 'A (binary, up to 8 bits)', '0110') + input('b', 'B (binary, same length)', '0011') +
+        select('sel', 'Select code S2 S1 S0 Cin', ['0000', '0001', '0010', '0011', '0100', '0101', '0110', '0111', '1000', '1010', '1100', '1110'].map(function (c) { return [c, c]; }), '0101') +
+        input('ha', '8-bit addition for flags: first number (hex)', '7F') + input('hb', 'Second number (hex)', '01') +
+        input('fosc', '8051 crystal frequency (MHz)', '12') + input('delay', 'Timer delay wanted (µs)', '1000') + input('baud', 'Baud rate wanted', '9600') +
+        select('smod', 'SMOD (PCON bit 7)', [['0', '0 (normal)'], ['1', '1 (double the baud rate)']], '0'), S,
+        'ALU (Mano): S2 = 0 is arithmetic, where S1 S0 put 0, B, B′ or all 1s on the adder’s second input and Cin is added; S2 = 1 is logic (AND, OR, XOR, NOT A). CLA: Gᵢ = AᵢBᵢ, Pᵢ = Aᵢ ⊕ Bᵢ, Cᵢ₊₁ = Gᵢ + PᵢCᵢ. Flags: V = 1 when two numbers of the same sign give a result of the other sign; P here is even parity (8085 style; the 8051’s P flag is 1 for odd parity of A). 8051: machine cycle = 12 / f_osc; timer value = 65536 − delay / cycle; TH1 = 256 − 2^SMOD × f_osc / (384 × baud).');
+      wire(el, function () {
+        var a = v(el, 'a').trim(), b = v(el, 'b').trim(), n = Math.max(a.length, b.length);
+        if (!(n >= 1 && n <= 8)) throw new Error('A and B must be 1 to 8 bits.');
+        while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+        var r = E.alu(v(el, 'sel'), a, b, n), c = E.cla(a, b, 0, n), fl = E.flags8(v(el, 'ha'), v(el, 'hb'));
+        var codes = ['0000', '0001', '0010', '0011', '0100', '0101', '0110', '0111', '1000', '1010', '1100', '1110'];
+        var out = '<h3>ALU output for ' + esc(v(el, 'sel')) + '</h3><p style="font-size:1.2em"><code>F = ' + r.F + '</code>' + (r.cout != null ? ' &nbsp;carry-out ' + r.cout : '') + '</p><p class="small">' + esc(r.op) + (r.y ? ' · adder’s second input Y = ' + r.y : '') + '</p>' +
+          '<h3>Whole function table for A = ' + a + ', B = ' + b + '</h3>' + table(['S2 S1 S0 Cin', 'Operation', 'F', 'Carry-out'], codes.map(function (x) { var q = E.alu(x, a, b, n); return [x, esc(q.op), '<code>' + q.F + '</code>', q.cout == null ? '—' : q.cout]; })) +
+          '<h3>Carry look-ahead for A + B (C₀ = 0)</h3>' + table(['Bit i', 'Aᵢ', 'Bᵢ', 'Gᵢ = AᵢBᵢ', 'Pᵢ = Aᵢ⊕Bᵢ', 'Cᵢ', 'Cᵢ₊₁', 'Sᵢ = Pᵢ⊕Cᵢ'], c.G.map(function (g, i) { return [i, a[n - 1 - i], b[n - 1 - i], g, c.P[i], c.C[i], c.C[i + 1], c.P[i] ^ c.C[i]]; })) +
+          '<p>Sum <code>' + c.sum + '</code>, carry-out ' + c.cout + ' (value ' + c.value + ').</p>' +
+          '<h3>Flags after ' + esc(v(el, 'ha').toUpperCase()) + 'H + ' + esc(v(el, 'hb').toUpperCase()) + 'H</h3>' + table(['Result', 'C', 'Z', 'S', 'V', 'P (even)', 'AC'], [[fl.result + 'H', fl.C, fl.Z, fl.S, fl.V, fl.P, fl.AC]]);
+        var f = +v(el, 'fosc'), d = +v(el, 'delay'), bd = +v(el, 'baud');
+        if (!(f > 0)) throw new Error('Crystal frequency must be more than 0 MHz.');
+        if (!(d > 0)) throw new Error('Delay must be more than 0 µs.');
+        if (!(bd > 0)) throw new Error('Baud rate must be more than 0.');
+        var t = E.timer51(f, d), br = E.baud51(f, bd, +v(el, 'smod'));
+        out += '<h3>8051 timer (mode 1)</h3><div class="trace">' + esc('Machine cycle = 12 / ' + f + ' MHz = ' + t.cycleUs + ' µs; counts = ' + d + ' / ' + t.cycleUs + ' = ' + t.count + '; initial value = 65536 − ' + Math.round(t.count) + ' = ' + t.init + ' = ' + t.hex + 'H') + '</div>' +
+          '<p class="small">Load TH = ' + t.hex.slice(0, 2) + 'H, TL = ' + t.hex.slice(2) + 'H. Longest single run: ' + t.maxDelayUs + ' µs.' + (Math.abs(t.count - Math.round(t.count)) > 1e-6 ? ' The count is not a whole number, so the delay is rounded to the nearest count.' : '') + '</p>';
+        out += '<h3>8051 baud rate (serial mode 1, Timer 1 mode 2)</h3>';
+        if (br.th1 < 0 || br.th1 > 255) out += '<p class="err">This baud rate needs a divisor of ' + br.divisor + ', which does not fit in TH1 (1 to 256).</p>';
+        else out += '<div class="trace">' + esc('256 − TH1 = ' + (+v(el, 'smod') ? 2 : 1) + ' × ' + f + ' MHz / 384 / ' + bd + ' = ' + br.divisor + ' → TH1 = ' + br.th1 + ' = ' + br.hex + 'H') + '</div>' +
+          (br.exact ? '<p class="small">Exact: the baud rate is ' + br.actualBaud + '.</p>' : '<p class="small">Not exact: the nearest TH1 gives ' + br.actualBaud + ' baud. This is why 11.0592 MHz crystals are used.</p>');
+        return out;
+      }, S);
+    } });
+
   /* ---------- 4. CPU scheduling ---------- */
   lab({ id: 'cpu', name: 'CPU scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SJF, SRTF, priority, Round Robin, HRRN, LJF and LRTF with Gantt chart, CT, TAT, WT and RT.',
     render: function (el) {

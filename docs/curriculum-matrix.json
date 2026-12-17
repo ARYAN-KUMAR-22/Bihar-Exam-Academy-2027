@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T15:47:58.008Z",
+ "generated": "2026-12-17T15:57:07.616Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -64,11 +64,8 @@
     {
      "n": 2,
      "name": "Computer Organization & Architecture",
-     "coverage": "partial",
-     "gaps": [
-      "Microcontrollers (8051 overview, microprocessor vs microcontroller)",
-      "ALU design (arithmetic and logic unit built from adders and multiplexers)"
-     ],
+     "coverage": "covered",
+     "gaps": [],
      "chapters": [
       {
        "id": "COA.1",
@@ -105,9 +102,15 @@
        "kind": "quick",
        "score": 52,
        "band": "Weak"
+      },
+      {
+       "id": "cs-coa-alu-mcu",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 55
+     "avgScore": 61
     },
     {
      "n": 3,
@@ -846,6 +849,12 @@
        "band": "Weak"
       },
       {
+       "id": "cs-coa-alu-mcu",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
        "id": "C.1",
        "kind": "quick",
        "score": 52,
@@ -1188,7 +1197,7 @@
        "band": "Weak"
       }
      ],
-     "avgScore": 58
+     "avgScore": 59
     },
     {
      "n": 2,
@@ -8814,6 +8823,41 @@
    "numerical": false
   },
   {
+   "id": "cs-coa-alu-mcu",
+   "title": "ALU Design and Microcontrollers (8051)",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 4453,
+   "examples": 12,
+   "workedWithSteps": 12,
+   "practice": 30,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 14.8,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
    "id": "cs-dl-converters",
    "title": "Data Converters (D/A, A/D) and Logic Families",
    "academy": "cs",
@@ -9354,6 +9398,11 @@
   {
    "sev": "info",
    "ch": "mains-hindi",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-coa-alu-mcu",
    "msg": "No linked PYQs (PYQ tab will be empty)"
   },
   {
