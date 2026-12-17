@@ -28,12 +28,20 @@
   var loading = {};
   BEA.load = function (src) {
     if (loading[src]) return loading[src];
+    // Retries twice: when the site is served online, one file in a burst of ~100 parallel requests can fail transiently.
     loading[src] = new Promise(function (res, rej) {
-      var s = document.createElement('script');
-      s.src = src; s.async = true;
-      s.onload = function () { res(); };
-      s.onerror = function () { delete loading[src]; rej(new Error('Could not load ' + src)); };
-      document.head.appendChild(s);
+      var tries = 0;
+      (function attempt() {
+        var s = document.createElement('script');
+        s.src = tries ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + tries : src; s.async = true;
+        s.onload = function () { res(); };
+        s.onerror = function () {
+          s.parentNode && s.parentNode.removeChild(s);
+          if (++tries <= 2) return setTimeout(attempt, 400 * tries * tries);
+          delete loading[src]; rej(new Error('Could not load ' + src));
+        };
+        document.head.appendChild(s);
+      })();
     });
     return loading[src];
   };

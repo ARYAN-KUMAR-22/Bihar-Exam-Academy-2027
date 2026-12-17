@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 17 Dec 2026 (after the folder restructure: the project is now self-contained; see CHANGELOG.md).
+Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/ (repo https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027). The project is self-contained; see CHANGELOG.md.
 
 Status words used here:
 - **Done & tested**: built and checked in a real browser, or by the automatic tests.

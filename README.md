@@ -2,7 +2,13 @@
 
 An offline study platform for Bihar STET Paper II (Computer Science), BPSC TRE 11–12 (Computer Science) and BPSC CCE. It is planned around 2 hours a day for 150 days.
 
-## Start
+## Use it online
+- Live site: https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/
+- Source code: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027
+
+The online copy keeps your progress in that browser only. Progress does not move between the online copy and the local copy; use Settings → Backup / Restore to carry it over.
+
+## Start (offline, on this PC)
 - Double-click `START.bat`. It runs a small local server at http://localhost:5190 and opens your browser.
 - If that fails, open `index.html` directly. Everything except some downloads works this way.
 - Nothing to install. No internet needed. Your progress is saved in your browser; use Settings → Backup to save a copy.

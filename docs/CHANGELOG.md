@@ -1,5 +1,11 @@
 # Changelog
 
+## 17 Dec 2026 — published
+- Public repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027
+- Live site (GitHub Pages, `main` branch, root): https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/
+- Added `.gitattributes` (`* -text`, so files are stored byte-for-byte), `.gitignore` and `.nojekyll`.
+- Loader: failed script loads are retried twice before an error is shown. Fixes a one-off "Could not load" on the question bank when the site is used online.
+
 ## 17 Dec 2026 — folder restructure, self-contained
 - Data moved to `data/`: `data/pyqs/`, `data/questions/`, `data/current-affairs/`.
 - Icon moved to `app/assets/icon.svg`. Removed the empty `planner/` folder.

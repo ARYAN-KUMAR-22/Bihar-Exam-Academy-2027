@@ -28,6 +28,12 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
   Then open http://localhost:5190 in a new tab.
 - Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 69/69.
 
+## Repository and live site
+- Repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027 (public, branch `main`).
+- GitHub Pages serves `main` from the root: https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/. Every push to `main` republishes it within a minute or two.
+- Commit as the repo-local identity, which uses GitHub's no-reply email. Never commit secrets. `.gitattributes` keeps files byte-for-byte.
+- Online, file names are case-sensitive, so a path must match the file name exactly.
+
 ## Architecture in 60 seconds
 - `index.html` loads, in order:
   1. `app/js/core.js`: registry, loader, store, router, SRS, mastery.

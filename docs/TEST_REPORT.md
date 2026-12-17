@@ -82,3 +82,17 @@ Changes being tested:
 | Old path `pyqs/bpsc-prelims.js` | 404 (no file left behind) |
 | file:// mode (headless Edge): PYQ bank and Bihar-rivers PYQ tab | Render with real 71st CCE questions |
 | Browser storage | Empty before and after the test |
+
+## 6. Live site on GitHub Pages (17 Dec 2026)
+URL: https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/
+
+| Check | Result |
+|---|---|
+| Pages build | built |
+| Sample files over HTTPS (index, core.js, PYQs, a GS lesson, icon, tests page) | HTTP 200 |
+| Engine tests on the live site | 69 / 69 pass |
+| Sweep of 13 routes (library, lessons, PYQ tab, PYQ bank, tests, current affairs, syllabus, labs, search) | 0 JS errors; all render |
+| Question bank | 4,025 questions |
+| Issue found | On the very first visit, `/practice` showed "Could not load …" once. That page loads about 110 files at the same time, and over the internet one of them failed briefly. |
+| Fix | `BEA.load` now retries a failed file twice (after 0.4 s and 1.6 s) before showing the error. Tested locally: real files load; a missing file still reports "Could not load" after about 2 s and leaves no stray script tags; question bank 4,025. |
+| Browser storage | The live-site origin was left empty after testing |
