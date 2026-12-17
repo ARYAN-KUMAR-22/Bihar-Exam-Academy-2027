@@ -210,6 +210,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/IoT architecture layers/.test(m.textContent), 'syllabus page no longer lists the IoT gaps');
 
+  // Phase 5 (P2-03): AI chapter (STET unit 13 gaps), its lab and the Syllabus page
+  m = await go('#/learn/cs-ai-search?t=0');
+  ok(/Artificial Intelligence: Search, Game Playing/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'AI chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-ai-search?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /AI search, game-tree and Bayes lab/.test(m.textContent), 'AI visualize shows diagrams and its lab');
+  const emgIds2 = Object.values(BEA.cat.subjects).find(s => s.code === 'EMG').chapters.map(c => c.id);
+  ok(emgIds2.indexOf('cs-ai-search') === emgIds2.indexOf('EMG.1') + 1, 'AI chapter sits right after EMG.1: ' + emgIds2.join(','));
+  m = await go('#/labs/ai-search');
+  ok(/S, A, C, G/.test(m.textContent) && /cost 4/.test(m.textContent) && /2 pruned/.test(m.textContent) && /10\.2 %/.test(m.textContent), 'AI lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/Knowledge representation \(semantic nets/.test(m.textContent), 'syllabus page no longer lists the AI gaps');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T16:14:30.806Z",
+ "generated": "2026-12-17T16:28:35.689Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -563,14 +563,8 @@
     {
      "n": 13,
      "name": "Artificial Intelligence",
-     "coverage": "partial",
-     "gaps": [
-      "State-space search: BFS, DFS, uniform cost, heuristic search, A*, hill climbing, minimax",
-      "Knowledge representation (semantic nets, frames, rules) and first-order logic inference",
-      "Bayesian networks and probabilistic reasoning",
-      "Planning",
-      "Expert systems"
-     ],
+     "coverage": "covered",
+     "gaps": [],
      "chapters": [
       {
        "id": "EMG.1",
@@ -583,9 +577,15 @@
        "kind": "quick",
        "score": 51,
        "band": "Weak"
+      },
+      {
+       "id": "cs-ai-search",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 56
+     "avgScore": 71
     },
     {
      "n": 14,
@@ -1193,6 +1193,12 @@
        "kind": "quick",
        "score": 61,
        "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-ai-search",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "EMG.2",
@@ -8839,6 +8845,41 @@
    "numerical": false
   },
   {
+   "id": "cs-ai-search",
+   "title": "Artificial Intelligence: Search, Game Playing, Knowledge, Reasoning, Planning and Expert Systems",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 7643,
+   "examples": 26,
+   "workedWithSteps": 26,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 2,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.6,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
    "id": "cs-iot",
    "title": "Internet of Things: Architecture, Protocols, Industrial IoT and Security",
    "academy": "cs",
@@ -9484,6 +9525,11 @@
   {
    "sev": "info",
    "ch": "mains-hindi",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-ai-search",
    "msg": "No linked PYQs (PYQ tab will be empty)"
   },
   {

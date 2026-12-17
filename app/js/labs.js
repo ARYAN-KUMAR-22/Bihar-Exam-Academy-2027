@@ -441,6 +441,32 @@
       }, S);
     } });
 
+  /* ---------- AI search and games lab (chapter cs-ai-search) ---------- */
+  lab({ id: 'ai-search', name: 'AI search, game-tree and Bayes lab', group: 'Artificial intelligence', exams: ['STET', 'TRE'], desc: 'Trace BFS, DFS, uniform-cost, greedy and A* search step by step on your own graph; minimax value and alpha-beta pruning on a game tree; Bayes’ rule for a test result.',
+    render: function (el) {
+      var GR = 'S A 1\nS G 12\nA B 3\nA C 1\nB D 3\nC D 1\nC G 2\nD G 3', HV = 'S 4, A 2, B 6, C 2, D 3, G 0';
+      var S = [{ name: 'A* on the chapter graph', v: { g: GR, start: 'S', goal: 'G', algo: 'ASTAR', h: HV, und: 'no', tree: '[[3,12,8],[2,4,6],[14,5,2]]', prior: '0.01', sens: '0.9', fp: '0.08' } },
+        { name: 'BFS on a tree', v: { g: 'A B\nA C\nB D\nB E\nC F\nC G\nE H\nF I', start: 'A', goal: 'G', algo: 'BFS', h: '', und: 'no', tree: '[[[3,5],[6,9]],[[1,2],[0,-1]]]', prior: '0.02', sens: '0.95', fp: '0.05' } },
+        { name: 'UCS on a road map (undirected)', v: { g: 'Patna Gaya 100\nPatna Nalanda 90\nNalanda Gaya 70\nGaya Aurangabad 80\nNalanda Aurangabad 170', start: 'Patna', goal: 'Aurangabad', algo: 'UCS', h: '', und: 'yes', tree: '[[4,7],[2,9]]', prior: '0.001', sens: '0.99', fp: '0.01' } }];
+      el.innerHTML = shell('<label class="f" for="lab-g">Graph: one edge per line — from to cost</label><textarea id="lab-g" name="g" rows="6">' + esc(GR) + '</textarea>' +
+        input('start', 'Start node', 'S') + input('goal', 'Goal node', 'G') + select('algo', 'Algorithm', [['BFS', 'Breadth-first (BFS)'], ['DFS', 'Depth-first (DFS)'], ['UCS', 'Uniform-cost (UCS)'], ['GREEDY', 'Greedy best-first (h)'], ['ASTAR', 'A* (g + h)']], 'ASTAR') +
+        input('h', 'Heuristic h (for greedy and A*): node value, …', HV) + select('und', 'Edges go both ways?', [['no', 'No (directed)'], ['yes', 'Yes (undirected)']], 'no') +
+        input('tree', 'Game tree as nested lists (root is MAX), e.g. [[3,12,8],[2,4,6],[14,5,2]]', '[[3,12,8],[2,4,6],[14,5,2]]') +
+        input('prior', 'Bayes: P(disease)', '0.01') + input('sens', 'P(positive | disease)', '0.9') + input('fp', 'P(positive | no disease)', '0.08'), S,
+        'Conventions (same as the chapter): children are taken in alphabetical order; the goal test is made when a node is taken out of the frontier; BFS marks a node when it is added; DFS behaves like recursive DFS; UCS, greedy and A* break ties by name; A* re-opens a node if it finds a cheaper path to it. Minimax: MAX takes the largest child value, MIN the smallest; alpha-beta prunes the rest of a node’s children once α ≥ β. Bayes: P(D | +) = P(+ | D)P(D) / P(+).');
+      wire(el, function () {
+        var algo = v(el, 'algo'), r = E.search(v(el, 'g'), v(el, 'start').trim(), v(el, 'goal').trim(), algo, v(el, 'h'), v(el, 'und') === 'yes');
+        var tr = r.trace.map(function (x, i) { return [i + 1, esc(x.expand), esc(x.frontier.join(', ') || '(empty)')]; });
+        var mm = E.minimax(v(el, 'tree'), false), ab = E.minimax(v(el, 'tree'), true), b = E.bayes(v(el, 'prior'), v(el, 'sens'), v(el, 'fp'));
+        return '<h3>' + esc(algo === 'ASTAR' ? 'A*' : algo) + ' search</h3>' + table(['Step', 'Expand', algo === 'DFS' ? 'Frontier after (top of stack first)' : algo === 'BFS' ? 'Frontier after (queue front first)' : 'Frontier after (' + (algo === 'UCS' ? 'g' : algo === 'GREEDY' ? 'h' : 'f = g + h') + ')'], tr) +
+          '<p><strong>Expansion order:</strong> ' + esc(r.order.join(', ')) + '</p>' +
+          (r.found ? '<p><strong>Path:</strong> ' + esc(r.path.join(' → ')) + ' · <strong>cost ' + r.cost + '</strong> · ' + r.expanded + ' nodes expanded</p>' : '<p class="err">Goal not reached from the start node.</p>') +
+          '<h3>Game tree</h3><p>Minimax value <strong>' + mm.value + '</strong>; values of MAX’s moves: ' + mm.childValues.join(', ') + ' → best move ' + mm.bestMove + '.</p>' +
+          '<p>Alpha-beta: same value ' + ab.value + '; leaves looked at ' + ab.leavesVisited + ' of ' + ab.totalLeaves + ' (' + esc(ab.visitedLeaves.join(', ')) + '); <strong>' + ab.leavesPruned + ' pruned</strong>.</p>' +
+          '<h3>Bayes’ rule</h3><div class="trace">P(+) = ' + esc(v(el, 'sens')) + ' × ' + esc(v(el, 'prior')) + ' + ' + esc(v(el, 'fp')) + ' × (1 − ' + esc(v(el, 'prior')) + ') = ' + b.pPositive.toPrecision(4) + '\nP(D | +) = ' + (+v(el, 'sens') * +v(el, 'prior')).toPrecision(4) + ' ÷ ' + b.pPositive.toPrecision(4) + ' = ' + b.posterior.toPrecision(4) + '</div><p>A positive result means about <strong>' + f2(b.posterior * 100) + ' %</strong> chance of the disease.</p>';
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

@@ -18,12 +18,13 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
 <script src="../content/cs/os-protection-security.js"></script>
 <script src="../content/cs/iot.js"></script>
+<script src="../content/cs/ai-search-knowledge.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -242,6 +243,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('IoT chapter', 'count', function () { eq('IoT chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- AI: textbook values (Russell & Norvig instances), then every engine-checked item in content/cs/ai-search-knowledge.js ---------- */
+  run('AI', 'Minimax tree', function () { var r = E.minimax([[3, 12, 8], [2, 4, 6], [14, 5, 2]], true); eq('AI', 'Value 3; alpha-beta prunes 2 leaves (4 and 6)', [r.value, r.leavesPruned, r.childValues], [3, 2, [3, 2, 2]]); });
+  run('AI', '8-puzzle', function () { eq('AI', '7 2 4 / 5 _ 6 / 8 3 1 → h1 = 8, h2 = 18', E.puzzleH('724506831', '012345678'), { misplaced: 8, manhattan: 18 }); });
+  run('AI', 'Burglary network', function () { var N = { B: { parents: [], p: 0.001 }, E: { parents: [], p: 0.002 }, A: { parents: ['B', 'E'], p: { TT: 0.95, TF: 0.94, FT: 0.29, FF: 0.001 } }, J: { parents: ['A'], p: { T: 0.9, F: 0.05 } }, M: { parents: ['A'], p: { T: 0.7, F: 0.01 } } }; eq('AI', 'P(B | j, m) ≈ 0.284; P(j, m, a, ¬b, ¬e) ≈ 0.000628', [Math.round(E.bnQuery(N, 'B', { J: 1, M: 1 }).pTrue * 1000) / 1000, Math.round(E.bnJoint(N, { J: 1, M: 1, A: 1, B: 0, E: 0 }).p * 1e6) / 1e6], [0.284, 0.000628]); });
+  run('AI', 'Horn forward chaining', function () { eq('AI', 'P⇒Q, L∧M⇒P, B∧L⇒M, A∧P⇒L, A∧B⇒L with A, B proves Q', E.forwardChain('P -> Q\nL & M -> P\nB & L -> M\nA & P -> L\nA & B -> L', 'A, B', 'Q').proved, true); });
+  run('AI', 'Information gain', function () { eq('AI', 'Play-tennis Outlook: H = 0.940, gain = 0.247', [Math.round(E.infoGain([9, 5], [[2, 3], [4, 0], [3, 2]]).parentEntropy * 1000) / 1000, Math.round(E.infoGain([9, 5], [[2, 3], [4, 0], [3, 2]]).gain * 1000) / 1000], [0.94, 0.247]); });
+  run('AI', 'UCS vs BFS', function () { var g = 'S A 1\nS G 12\nA B 3\nA C 1\nB D 3\nC D 1\nC G 2\nD G 3'; eq('AI', 'BFS finds cost 12, UCS finds cost 4', [E.search(g, 'S', 'G', 'BFS').cost, E.search(g, 'S', 'G', 'UCS').cost], [12, 4]); });
+  (function () {
+    var L = window.__aiLesson; if (!L) { run('AI chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('AI chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('AI chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('AI chapter', 'count', function () { eq('AI chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
