@@ -1,5 +1,10 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 4: Bihar Rivers depth (branch academy-v2)
+- `content/bihar/bihar-rivers.js`: every figure that was marked "verify" is now checked at its source and cited: flood-affected area 68,800 of 94,163 km² = 73.06% (Water Resources Department FMIS); Ramsar list updated from 3 to **6 sites** (Gokul Jalashay and Udaipur Jheel designated 13 May 2025; Gogabil, Nov 2025 per Bihar government, certificate 2 Feb 2026); Kosi–Mechi link facts from the PIB release of 28 March 2025.
+- Added: three-group overview, south-bank river features (Karmanasa, Sone, Phalgu "antahsalila", Ajay), ahar–pyne explained, Bhabar/Terai/Khadar/Bhangar, Kosi westward shift, makhana GI, India–Nepal Kosi (1954/1966) and Gandak (1959) agreements, barrage vs dam, embankment debate, answer-writing method; 4 solved examples, 10 more practice questions (22), 2 more Mains questions (one with a model answer), 6 more flashcards.
+- Proxy score 85 → 96.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 4: Mauryan Empire benchmark extension (branch academy-v2)
 - New `content/gs-plus/anc-mauryas-plus.js` extends the imported NCERT-based lesson `anc-mauryas` (sections 1–7 unchanged) with sections A–I: rise of Magadha; Chandragupta, Bindusara and Ashoka with foreign contacts; every class of Ashokan inscription (major and minor rock and pillar edicts, Kalinga, cave and bilingual inscriptions); administration from the Arthashastra and Megasthenes (officials, mandala and six-fold policy, city council diagram, taxes); economy and the Sudarshana lake; Bihar's Mauryan sites by district; court and popular art and the Persian-influence debate; the decline debate by historian; real BPSC questions from the PYQ library with their key status.
 - Adds 4 solved examples, 21 practice questions (AI-generated, labelled), 3 Mains questions (2 with model answers), 16 flashcards, a city-council SVG, two trees and a dynasty flow. Sources named; facts beyond the NCERT pages are marked "added".

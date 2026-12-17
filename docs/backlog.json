@@ -264,15 +264,16 @@
       "title": "Benchmark: Bihar Rivers & Drainage expansion",
       "priority": "P1",
       "files": [
-        "content/bihar/bihar-rivers.js"
+        "content/bihar/bihar-rivers.js",
+        "scripts/dev/test-reader.js"
       ],
       "deps": [
         "P2-02"
       ],
       "accept": "Theory depth raised (proxy theory 8.4/20 today); figures marked verify are checked or kept labelled; proxy 90+",
-      "status": "todo",
-      "verification": "none",
-      "remaining": "all"
+      "status": "done",
+      "verification": "script: validate-content proxy 96 (was 85), 0 errors; test-reader 62/62 with 992 tabs; facts checked at source on 17 Dec 2026: WRD FMIS flood-affected area, Ramsar RSIS entries, Bihar govt Gogabeel page, PIB Kosi–Mechi release",
+      "remaining": "Human review; Economic Survey figures [Survey] are still as read in the BPSC-Saral project (2024-25); re-check Ramsar list before the exam"
     },
     {
       "id": "P5-01",

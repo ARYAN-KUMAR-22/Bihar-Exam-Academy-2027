@@ -62,6 +62,14 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   m = await go('#/learn/anc-mauryas?view=revision');
   ok(/Lauriya Nandangarh, Lauriya Araraj, Rampurwa/.test(m.textContent), 'anc-mauryas revision includes extension summary points');
 
+  // Bihar Rivers benchmark: checked figures and the new worked examples render
+  const LB = await BEA.getLesson('bih-rivers');
+  m = await go('#/learn/bih-rivers?t=' + LB.topics.findIndex(x => /^5\./.test(x.title)));
+  ok(/Gogabil/.test(m.textContent) && /Udaipur Jheel/.test(m.textContent) && /6 sites/.test(m.textContent), 'bih-rivers lists the six Ramsar sites');
+  m = await go('#/learn/bih-rivers?t=' + LB.topics.findIndex(x => /^7\./.test(x.title)));
+  ok(/6,282\.32 crore/.test(m.textContent) && /2,10,516 ha/.test(m.textContent) && m.querySelectorAll('.example').length === 1, 'bih-rivers section 7 shows the PIB Kosi–Mechi figures and a solved example');
+  ok(!/verify the latest number|\(verify\)/.test(JSON.stringify(LB)), 'bih-rivers has no unchecked "verify" figures left');
+
   // 3. reading time
   m = await go('#/learn/DB.5?t=2');
   ok(/reading ≈ \d+ min/.test(m.textContent) && /Topic 3 of \d+ · ≈ \d+ min/.test(m.textContent), 'reading time shown');

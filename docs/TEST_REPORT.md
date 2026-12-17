@@ -5,7 +5,7 @@
 |---|---|
 | Engine tests (`scripts/dev/run-engine-tests.js`) | PASS 109/109 (69 earlier + 6 new scheduling tests + 34 CPU-chapter answers re-checked) |
 | Content validator (`scripts/dev/validate-content.js`) | 176 chapters, 0 rule errors, 0 warnings; CPU Scheduling proxy 100/100; Mauryan Empire (imported + extension) 92 (automated structure checks, not a human review) |
-| Reader and navigation (`scripts/dev/test-reader.js`) | PASS 59/59: 992 lesson tabs opened across all 176 chapters, none empty, and every chapter opens with its tab bar; CPU chapter Gantt charts and lab samples; Mauryan extension (sections A–I, diagrams, real BPSC questions with key status, Mains tab, revision points); Visualize/Methods; reading time; resume at saved topic; arrow keys; chapter prev/next; code highlighter; 5 centre pages; every menu link renders without errors |
+| Reader and navigation (`scripts/dev/test-reader.js`) | PASS 62/62: 992 lesson tabs opened across all 176 chapters, none empty, and every chapter opens with its tab bar; CPU chapter Gantt charts and lab samples; Mauryan extension (sections A–I, diagrams, real BPSC questions with key status, Mains tab, revision points); Bihar Rivers (six Ramsar sites, PIB Kosi–Mechi figures, no unchecked "verify" left); Visualize/Methods; reading time; resume at saved topic; arrow keys; chapter prev/next; code highlighter; 5 centre pages; every menu link renders without errors |
 | Real browser | Not available in this environment; layout and scroll restore still need a look in Edge or Chrome |
 
 Date: 17 Dec 2026.
