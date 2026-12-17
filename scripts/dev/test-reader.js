@@ -157,6 +157,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   }
   ok(errors.length === 0, 'JS errors: ' + errors.slice(0, 5).join(' | '));
   console.log('progress before test (DB.5):', before === 'null' ? 'none' : 'existing');
+  // Phase 5 (P2-03): Data Converters and Logic Families chapter, its lab, and the Syllabus page no longer listing those gaps
+  m = await go('#/learn/cs-dl-converters?t=0');
+  ok(/Data Converters/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'converters chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-dl-converters?view=visual');
+  ok(m.querySelectorAll('svg').length >= 4 && /D\/A and A\/D converter calculator/.test(m.textContent), 'converters visualize shows diagrams and its lab');
+  const dlSub = Object.values(BEA.cat.subjects).find(s => s.code === 'DL');
+  ok(dlSub && dlSub.chapters[dlSub.chapters.length - 1].id === 'cs-dl-converters', 'converters chapter sits at the end of Digital Logic');
+  m = await go('#/labs/converter');
+  ok(/V_out = 6.25 V/.test(m.textContent) && /1010/.test(m.textContent) && /255 clocks|15 clocks/.test(m.textContent), 'converter lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/A\/D and D\/A conversion \(resolution/.test(m.textContent), 'syllabus page no longer lists the converters gap');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

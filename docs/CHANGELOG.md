@@ -1,7 +1,13 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 5 starts: Data Converters and Logic Families (branch academy-v2)
+- New full chapter `content/cs/dl-converters-families.js` (Digital Logic, after DL.5), filling two STET CS gaps: A/D and D/A conversion, and logic families. 11 sections: DAC step size (both conventions), % resolution, weighted-resistor and R-2R ladder; sampling, Nyquist, quantisation, ADC output code; flash, counter, successive-approximation, dual-slope and sigma-delta ADCs with conversion times; logic-family classification, noise margin, fan-out, propagation delay, speed-power product; TTL outputs and sub-families; ECL, CMOS (P = C V² f) and others; comparison, interfacing, wired logic; exam facts. 5 diagrams, 3 flowcharts/trees, 16 solved examples, 30 practice questions, 18 flashcards. Proxy 98.
+- New engines `E.dac`, `E.adc`, `E.sar`, `E.adcTimes`, `E.noiseMargin`, `E.fanOut`, `E.cmosPower`, and a new lab "D/A and A/D converter calculator" (`#/labs/converter`) that shows every working line and a SAR trace.
+- `tests/tests.html` re-computes every engine-tagged answer in the chapter ("Converters chapter", 21 items) plus 6 textbook checks: PASS 136/136.
+- The Syllabus page now shows STET unit 1 (Digital Logic) as covered.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 8 (pulled forward): answer-position bias removed (branch academy-v2)
-- `BEA.shuffleQ` (content.js) gives every AI-written MCQ a fixed option order from a hash of its id, used by practice cards and by every test. The right answer was option B in 43% of four-option questions; it is now 21.8% (A 25–36% including two-option and fixed-order items). The same question always shows the same order, and progress is still keyed by question id.
+- `BEA.shuffleQ` (content.js) gives every AI-written MCQ a fixed option order from a hash of its id, used by practice cards and by every test. The right answer was option B in 43% of four-option questions; it is now 21.8%. Across all 2,763 questions the right answer is now A 33%, B 24%, C 22%, D 21% (True/False and fixed-order items keep A a little higher). The same question always shows the same order, and progress is still keyed by question id.
 - Not shuffled: real BPSC PYQs (BPSC's order), True/False, options that refer to each other ("Both 1 and 2", "All of the above", "More than one of the above", Assertion–Reason), and questions whose explanation names an option letter. Per-option "why wrong" notes move with their option.
 - `scripts/dev/audit2.js` now reports the B share, checks the order is stable, and checks that no correct option text changed.
 

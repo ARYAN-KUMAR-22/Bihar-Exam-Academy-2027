@@ -599,6 +599,52 @@
     return { pipelined: piped, nonPipelined: non, speedup: non / piped, maxSpeedup: tn / tp, efficiency: (non / piped) / k, throughput: n / piped };
   };
 
+  /* =============== Data converters and logic families (DL chapter "cs-dl-converters") =============== */
+  function rnd(x) { return Math.round(x * 1e9) / 1e9; }
+  function bin(n, bits) { var b = n.toString(2); while (b.length < bits) b = '0' + b; return b; }
+  // D/A: mode 'ref' → step = Vref / 2^n (R-2R or weighted ladder driven by Vref);
+  //      mode 'fs'  → the full-scale output (all 1s) is given, so step = Vfs / (2^n − 1).
+  E.dac = function (bits, v, code, mode) {
+    bits = +bits; v = +v; if (!(bits >= 1 && bits <= 24)) throw new Error('Bits must be 1–24.');
+    var levels = Math.pow(2, bits), c = typeof code === 'string' ? parseInt(code, 2) : +code;
+    if (typeof code === 'string' && !/^[01]+$/.test(code)) throw new Error('Digital input must be binary (0 and 1 only).');
+    if (!(c >= 0 && c < levels)) throw new Error('Input does not fit in ' + bits + ' bits.');
+    var step = mode === 'fs' ? v / (levels - 1) : v / levels, fs = step * (levels - 1), out = step * c, steps = [];
+    steps.push(mode === 'fs' ? 'Step size = V_FS / (2^n − 1) = ' + v + ' / ' + (levels - 1) + ' = ' + rnd(step) + ' V' : 'Step size (1 LSB) = V_ref / 2^n = ' + v + ' / ' + levels + ' = ' + rnd(step) + ' V');
+    steps.push('Digital input ' + bin(c, bits) + ' = ' + c + ' in decimal');
+    steps.push('V_out = step × D = ' + rnd(step) + ' × ' + c + ' = ' + rnd(out) + ' V');
+    return { step: rnd(step), out: rnd(out), fullScale: rnd(fs), pctResolution: rnd(100 / (levels - 1)), levels: levels, code: c, steps: steps };
+  };
+  // A/D: input range 0 … Vref, step = Vref / 2^n. 'trunc' (most ADCs, and SAR) or 'round'.
+  E.adc = function (bits, vref, vin, mode) {
+    bits = +bits; vref = +vref; vin = +vin; var levels = Math.pow(2, bits), step = vref / levels;
+    if (!(vin >= 0)) throw new Error('Input voltage must be 0 or more.');
+    var raw = vin / step, c = mode === 'round' ? Math.round(raw) : Math.floor(rnd(raw)), clipped = false;
+    if (c > levels - 1) { c = levels - 1; clipped = true; }
+    return { step: rnd(step), ratio: rnd(raw), code: c, binary: bin(c, bits), quantError: rnd(vin - c * step), clipped: clipped, maxQuantError: rnd(mode === 'round' ? step / 2 : step) };
+  };
+  // Successive approximation: try each bit from the MSB; keep it if the DAC output ≤ Vin.
+  E.sar = function (bits, step, vin) {
+    bits = +bits; step = +step; vin = +vin; var code = 0, trace = [];
+    for (var i = bits - 1; i >= 0; i--) {
+      var trial = code | (1 << i), vd = rnd(trial * step), keep = vd <= vin;
+      trace.push({ bit: i, trial: bin(trial, bits), vdac: vd, keep: keep });
+      if (keep) code = trial;
+    }
+    return { code: code, binary: bin(code, bits), vout: rnd(code * step), trace: trace, clocks: bits };
+  };
+  E.adcTimes = function (bits, fclkHz) {
+    bits = +bits; var t = 1 / +fclkHz, worst = Math.pow(2, bits) - 1;
+    return { flashComparators: worst, sarClocks: bits, sarTime: rnd(bits * t), counterWorstClocks: worst, counterWorstTime: rnd(worst * t), tclk: rnd(t) };
+  };
+  E.noiseMargin = function (voh, vol, vih, vil) {
+    var h = rnd(voh - vih), l = rnd(vil - vol); return { nmh: h, nml: l, nm: Math.min(h, l) };
+  };
+  E.fanOut = function (iol, iil, ioh, iih) {
+    var lo = Math.floor(rnd(iol / iil)), hi = Math.floor(rnd(ioh / iih)); return { low: lo, high: hi, fanout: Math.min(lo, hi) };
+  };
+  E.cmosPower = function (c, v, f) { return rnd(c * v * v * f); };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

@@ -21,8 +21,8 @@ BEA.reg.data('official-syllabus', {
       source: 'Adda247 "Bihar STET Computer Science Syllabus" page, which says BSEB released it for STET 2026 (read 17 Dec 2026). bsebstet.org had no syllabus PDF on 17 Dec 2026.',
       units: [
         { n: 1, name: 'Digital Logic', areas: 'Number systems and codes; binary arithmetic; Boolean algebra; gates and K-maps; combinational circuits; memory types; sequential circuits and flip-flops; A/D and D/A conversion; logic families',
-          maps: ['DL.1', 'DL.2', 'DL.3', 'DL.4', 'DL.5', 'FUN.3.1'], coverage: 'partial',
-          gaps: ['A/D and D/A conversion (resolution, step size, successive approximation, R-2R ladder)', 'Logic families (TTL, CMOS, ECL; fan-in, fan-out, noise margin, propagation delay)'] },
+          maps: ['DL.1', 'DL.2', 'DL.3', 'DL.4', 'DL.5', 'FUN.3.1', 'cs-dl-converters'], coverage: 'covered',
+          gaps: [] },
         { n: 2, name: 'Computer Organization & Architecture', areas: 'Number systems; error detection and correction codes; character and BCD codes; CPU and addressing modes; memory types; microprocessors and microcontrollers; gates and ALU design',
           maps: ['COA.1', 'COA.2', 'COA.3', 'COA.4', 'COA.5', 'DL.2'], coverage: 'partial',
           gaps: ['Microcontrollers (8051 overview, microprocessor vs microcontroller)', 'ALU design (arithmetic and logic unit built from adders and multiplexers)'] },

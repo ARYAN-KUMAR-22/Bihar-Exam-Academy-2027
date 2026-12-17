@@ -3,8 +3,8 @@
 ## Academy 2.0 (branch academy-v2) — exact next task
 1. Phase 4 is done (all five benchmarks P4-01 to P4-05). Next: Phase 3 remainder below, then Phase 5 CS expansion.
    Later: check the two flagged PYQ keys against the official PDFs [P8-05].
-2. Phase 3 is done. Phase 5 (CS expansion) is next: fill the STET CS gaps listed on the Syllabus page [P2-03], starting with A/D–D/A conversion and logic families, then microcontrollers and ALU design.
-3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
+2. Phase 5 (CS expansion) is under way [P2-03]. Done: A/D–D/A conversion and logic families (`content/cs/dl-converters-families.js`). Next, in this order: microcontrollers and ALU design (unit 2), OS protection (unit 5), IoT (unit 12), AI search and knowledge representation (unit 13), Fundamentals of E-Commerce (unit 14, missing), Multimedia (unit 15), Theory of Computation extras (unit 11), web tools (unit 10). Pattern: one new full chapter per gap group, engine-checked numericals, a lab where there is a calculation, then `subject` + `after` in `content/index/new-chapters.js` and the unit's `maps`/`gaps` in `content/index/official-syllabus.js`.
+3. Done: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.
 
 ## Earlier list (before Academy 2.0)

@@ -78,6 +78,37 @@
       }, S);
     } });
 
+  /* ---------- 3b. D/A and A/D converter calculator ---------- */
+  lab({ id: 'converter', name: 'D/A and A/D converter calculator', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'DAC step size, output and % resolution; ADC output code and quantisation error; a successive-approximation trace; flash, SAR and counter conversion times.',
+    render: function (el) {
+      var S = [{ name: '4-bit DAC, Vref 10 V, 1010', v: { bits: '4', volt: '10', conv: 'ref', code: '1010', vin: '6.3', clk: '1' } },
+        { name: '8-bit DAC, full scale 10.2 V', v: { bits: '8', volt: '10.2', conv: 'fs', code: '10000000', vin: '3.463', clk: '1' } },
+        { name: '8-bit ADC 0–5.12 V, Vin 3.463 V', v: { bits: '8', volt: '5.12', conv: 'ref', code: '10101101', vin: '3.463', clk: '1' } },
+        { name: '4-bit SAR, step 1 V, Vin 10.4 V', v: { bits: '4', volt: '16', conv: 'ref', code: '1010', vin: '10.4', clk: '1' } }];
+      el.innerHTML = shell(input('bits', 'Number of bits n', '4', 'number') + input('volt', 'Voltage (V_ref, or full-scale output)', '10') +
+        select('conv', 'The voltage above is…', [['ref', 'V_ref (step = V_ref / 2ⁿ; ADC range 0 to V_ref)'], ['fs', 'full-scale output (step = V_FS / (2ⁿ − 1))']], 'ref') +
+        input('code', 'DAC digital input (binary)', '1010') + input('vin', 'ADC analog input V_in (volts)', '6.3') + input('clk', 'Clock frequency (MHz)', '1'), S,
+        'DAC: V_out = step × D. Step = V_ref / 2ⁿ when the reference is given, or V_FS / (2ⁿ − 1) when the full-scale output is given; % resolution = 100 / (2ⁿ − 1). ADC: code = whole part of V_in / step. Successive approximation tries each bit from the MSB and keeps it if the DAC output ≤ V_in (n clocks). Flash needs 2ⁿ − 1 comparators; a counter ADC needs up to 2ⁿ − 1 clocks.');
+      wire(el, function () {
+        var n = +v(el, 'bits'), V = +v(el, 'volt'), conv = v(el, 'conv'), code = v(el, 'code').trim(), vin = +v(el, 'vin'), f = +v(el, 'clk') * 1e6;
+        if (!(n >= 1 && n <= 16)) throw new Error('Bits must be 1–16.');
+        if (!(V > 0)) throw new Error('Voltage must be more than 0.');
+        if (!(f > 0)) throw new Error('Clock must be more than 0 MHz.');
+        if (code.length > n) throw new Error('The DAC input has more than ' + n + ' bits.');
+        var d = E.dac(n, V, code, conv), step = d.step, vref = conv === 'fs' ? step * Math.pow(2, n) : V;
+        var a = E.adc(n, vref, vin), s = E.sar(n, step, vin), tm = E.adcTimes(n, f);
+        function us(x) { return f2(x * 1e6) + ' µs'; }
+        return '<h3>D/A converter</h3><p style="font-size:1.2em"><code>V_out = ' + d.out + ' V</code></p>' + d.steps.map(function (x) { return '<div class="trace">' + esc(x) + '</div>'; }).join('') +
+          table(['Quantity', 'Value'], [['Levels 2ⁿ', d.levels], ['Step size (1 LSB)', d.step + ' V'], ['Full-scale output (all 1s)', d.fullScale + ' V'], ['% resolution 100/(2ⁿ − 1)', f2(d.pctResolution * 1000) / 1000 + ' %']]) +
+          '<h3>A/D converter (range 0 to ' + f2(vref * 1000) / 1000 + ' V)</h3>' + (a.clipped ? '<p class="err">V_in is above the range; the output is stuck at all 1s.</p>' : '') +
+          '<div class="trace">' + esc('V_in / step = ' + vin + ' / ' + a.step + ' = ' + a.ratio + ' → whole part ' + a.code + ' = ' + a.binary + '₂') + '</div>' +
+          '<p class="small">Quantisation error (rounding down) = ' + a.quantError + ' V. A rounding ADC would give ' + E.adc(n, vref, vin, 'round').binary + '.</p>' +
+          '<h3>Successive-approximation trace</h3>' + table(['Clock', 'Trial code', 'DAC output', 'DAC ≤ V_in?', 'Bit'], s.trace.map(function (r, i) { return [i + 1, '<code>' + r.trial + '</code>', r.vdac + ' V', r.keep ? 'yes' : 'no', r.keep ? 'keep 1' : 'clear to 0']; })) +
+          '<p>Result <code>' + s.binary + '</code> after ' + s.clocks + ' clocks.</p>' +
+          '<h3>Conversion time at ' + v(el, 'clk') + ' MHz</h3>' + table(['ADC type', 'Work', 'Time'], [['Flash', tm.flashComparators + ' comparators, one step', '1 clock'], ['Successive approximation', n + ' clocks', us(tm.sarTime)], ['Counter (ramp), worst case', tm.counterWorstClocks + ' clocks', us(tm.counterWorstTime)]]);
+      }, S);
+    } });
+
   /* ---------- 4. CPU scheduling ---------- */
   lab({ id: 'cpu', name: 'CPU scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SJF, SRTF, priority, Round Robin, HRRN, LJF and LRTF with Gantt chart, CT, TAT, WT and RT.',
     render: function (el) {
