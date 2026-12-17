@@ -70,6 +70,24 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   ok(/6,282\.32 crore/.test(m.textContent) && /2,10,516 ha/.test(m.textContent) && m.querySelectorAll('.example').length === 1, 'bih-rivers section 7 shows the PIB Kosi–Mechi figures and a solved example');
   ok(!/verify the latest number|\(verify\)/.test(JSON.stringify(LB)), 'bih-rivers has no unchecked "verify" figures left');
 
+  // Fundamental Rights benchmark extension (sections E–I) and the PYQ review-flag overlay
+  const LF = await BEA.getLesson('pol-fr');
+  ok(LF.topics.length >= 17 && LF.topics.some(x => /^I\. What BPSC has asked/.test(x.title)) && Array.isArray(LF.intro.prereq) && LF.exam.pyqIds.length >= 8, 'pol-fr extended (topics ' + LF.topics.length + ', prereq list, pyqIds ' + (LF.exam.pyqIds || []).length + ')');
+  m = await go('#/learn/pol-fr?t=0');
+  ok(tabs().includes('Solved examples') && tabs().includes('Methods') && /Before you start:/.test(m.textContent), 'pol-fr opens with Before-you-start line and Solved/Methods tabs: ' + tabs().join('|'));
+  m = await go('#/learn/pol-fr?t=' + LF.topics.findIndex(x => /^I\./.test(x.title)));
+  ok(/Key under review/.test(m.textContent) && /71st \(2025\) Q63/.test(m.textContent) && m.querySelectorAll('.example').length === 3, 'pol-fr section I lists real BPSC questions with key status and 3 solved examples');
+  m = await go('#/learn/pol-fr?t=' + LF.topics.findIndex(x => /^H\./.test(x.title)));
+  ok(m.querySelector('.svg-fig svg') && /Prohibition/.test(m.textContent), 'pol-fr writ chooser SVG renders');
+  await BEA.loadPyq();
+  const keyedIds = BEA.pyqQuestions().map(x => x.id);
+  ok(!keyedIds.includes('pyq:60th62ndcceprelims-q126') && !keyedIds.includes('pyq:65thcceprelims-q7') && keyedIds.includes('pyq:60th62ndcceprelims-q125'), 'flagged PYQs are not scored; unflagged ones still are');
+  m = await go('#/learn/pol-fr?view=pyq');
+  await until(() => !/Loading questions/.test(doc.getElementById('main').textContent), 10000);
+  ok((m.textContent.match(/Answer key under review/g) || []).length === 2 && /key under review\)/.test(m.textContent), 'pol-fr PYQ tab shows both flagged questions with the review note');
+  m = await go('#/pyq?f=postmortem');
+  ok(/Answer key under review/.test(m.textContent), 'PYQ bank shows the review note for the flagged writ question');
+
   // 3. reading time
   m = await go('#/learn/DB.5?t=2');
   ok(/reading ≈ \d+ min/.test(m.textContent) && /Topic 3 of \d+ · ≈ \d+ min/.test(m.textContent), 'reading time shown');

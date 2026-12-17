@@ -1,7 +1,8 @@
 # Next steps
 
 ## Academy 2.0 (branch academy-v2) — exact next task
-1. Phase 4 (in progress): Fundamental Rights review [P4-03] next (proxy 82: add a prereq list, more depth per topic, link PYQs), DBMS review with diagrams [P4-01]. CPU Scheduling [P4-02], Mauryan Empire [P4-04] and Bihar Rivers [P4-05] are done.
+1. Phase 4 (in progress): DBMS review with 2–3 more diagrams [P4-01] next. CPU Scheduling [P4-02], Fundamental Rights [P4-03], Mauryan Empire [P4-04] and Bihar Rivers [P4-05] are done.
+   Later: check the two flagged PYQ keys against the official PDFs [P8-03].
 2. Phase 3 remainder: design tokens everywhere and code-colour contrast [P3-01]; official-unit coverage on the Syllabus page [P3-05].
 3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
 Run `scripts/dev/validate-content.js` after every content change.

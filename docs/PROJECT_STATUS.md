@@ -8,10 +8,10 @@ Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exa
 | 1 Audit and protection | Done | AUDIT_REPORT.md; 69/69 engine tests; 176 chapters open; 26 routes render without errors |
 | 2 Syllabus, coverage, rubric, validator | Done for readable sources | `content/index/official-syllabus.js`; `scripts/dev/validate-content.js` (0 rule errors); CONTENT_VALIDATION_REPORT.md; `docs/curriculum-matrix.json`; `docs/backlog.json` |
 | 3 Learning experience | Part 1 done & tested | Five centres, Visualize/Methods tabs, reading time, saved position, arrow keys, code highlighting; test-reader 53/53. Remaining: design tokens everywhere, syllabus unit coverage view |
-| 4 Benchmark chapters | 3 of 5 done & tested | CPU Scheduling (OS.2): engine-drawn Gantt charts, 34 answers re-checked automatically. Mauryan Empire: extension sections A–I, proxy 67 → 92, real BPSC questions shown with key status. Bihar Rivers: every "verify" figure checked at source, Ramsar list now 6 sites, proxy 85 → 96. Next: Fundamental Rights review, DBMS review |
+| 4 Benchmark chapters | 4 of 5 done & tested | CPU Scheduling (OS.2): engine-drawn Gantt charts, 34 answers re-checked automatically. Mauryan Empire: extension sections A–I, proxy 67 → 92, real BPSC questions shown with key status. Bihar Rivers: every "verify" figure checked at source, Ramsar list now 6 sites, proxy 85 → 96. Fundamental Rights: sections E–I, proxy 82 → 95, two suspect PYQ keys flagged and no longer scored. Next: DBMS review |
 | 5–11 | Not started | See DEVELOPMENT_ROADMAP.md |
 
-Proxy quality scores (automated, 17 Dec 2026): quick notes average 57 (47 weak, 41 usable), imported chapters 70, DBMS Normalization 91, CPU Scheduling 100, Mauryan Empire 92, Fundamental Rights 82, Bihar Rivers 96. STET CS (reported 2026 syllabus): 6 units covered, 8 partial, 1 missing.
+Proxy quality scores (automated, 17 Dec 2026): quick notes average 57 (47 weak, 41 usable), imported chapters 70, DBMS Normalization 91, CPU Scheduling 100, Mauryan Empire 92, Fundamental Rights 95, Bihar Rivers 96. STET CS (reported 2026 syllabus): 6 units covered, 8 partial, 1 missing.
 
 Status words used here:
 - **Done & tested**: built and checked in a real browser, or by the automatic tests.
@@ -49,7 +49,7 @@ Status words used here:
 
 | Content | Count | Standard reached |
 |---|---|---|
-| Full chapters written for this platform (benchmarks) | 3: DBMS Normalization (18 topics, 24 solved examples, 25 MCQs, 11 practice problems, 20 flashcards); Fundamental Rights extension (article explorer data for Articles 12–35 + 358–359, 5 topics, 10 MCQs, 3 Mains questions); Bihar Rivers & Drainage (9 topics, schematic map, 12 MCQs, 2 Mains questions, 10 flashcards) | 43-point standard (see CONTENT_COMPLETION_REGISTER.md for the check) |
+| Full chapters written for this platform (benchmarks) | 3: DBMS Normalization (18 topics, 24 solved examples, 25 MCQs, 11 practice problems, 20 flashcards); Fundamental Rights extension (article explorer data for Articles 12–35 + 358–359, 10 topics A–J, 7 solved examples, 25 practice questions, 4 Mains questions with model answers, 20 flashcards); Bihar Rivers & Drainage (9 topics, schematic map, 12 MCQs, 2 Mains questions, 10 flashcards) | 43-point standard (see CONTENT_COMPLETION_REGISTER.md for the check) |
 | Imported full chapters (BPSC-Saral) | 86 | Detailed, source-cited; most have linked real PYQs |
 | Quick-notes chapters (STET-TRE roadmap) | 88 chapters / 314 topics (the 89th, DB.5, is now covered by the full chapter) | **Below standard**: to be upgraded |
 | Real BPSC Prelims PYQs | 1,771 (1,326 with official-key answers) | Verified source |

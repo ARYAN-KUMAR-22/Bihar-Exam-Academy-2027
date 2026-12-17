@@ -225,13 +225,13 @@
     var ids = E.pyqIds || [];
     if (ids.length) {
       out += '<h2>Real BPSC questions linked to this chapter (' + ids.length + ')</h2><div id="pyqList"><p class="muted">Loading questions…</p></div>';
-      BEA.load('data/pyqs/bpsc-prelims.js').then(function () {
+      BEA.loadPyq().then(function () {
         var all = BEA.pyqQuestions(), byId = {}; all.forEach(function (x) { byId[x.id.slice(4)] = x; });
         var raw = {}; (BEA.data['pyq-prelims'] || []).forEach(function (x) { raw[x.id] = x; });
         var box = document.getElementById('pyqList'); if (!box) return;
         box.innerHTML = ids.map(function (id) {
           if (byId[id]) return BEA.questionCard(byId[id], { src: 'pyq' });
-          if (raw[id]) return BEA.questionCard({ id: 'pyq:' + id, type: 'mcq', q: raw[id].q, options: raw[id].options, answer: null, label: 'PYQ — ' + raw[id].exam + ' Q' + raw[id].qno + ' (no official key in the library)' }, { src: 'pyq' });
+          if (raw[id]) return BEA.questionCard(BEA.pyqUnscored(raw[id]), { src: 'pyq' });
           return '<p class="small err">Question ' + esc(id) + ' was not found in the PYQ bank.</p>';
         }).join('');
       });

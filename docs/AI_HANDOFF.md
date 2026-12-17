@@ -62,6 +62,8 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - A new full chapter is registered in `content/index/new-chapters.js`:
   - `covers: ['DB.5']` replaces a quick chapter (the quick notes stay available as a summary).
   - `covers: ['pol-fr']` on an imported chapter adds an *extension*: extra topics, practice and Mains.
+  - An extension may also add `prereq` (a list), `outcomes`, `summaryPoints` and `pyqIds`.
+  - PYQ keys that look wrong go in `data/pyqs/pyq-review-flags.js` (never edit `bpsc-prelims.js`); load PYQs with `BEA.loadPyq()` so flags apply. Flagged questions are shown but not scored.
   - Without `covers`, give `subject` and `after` to create a new chapter.
 - Read ARCHITECTURE.md and DATA_SCHEMA.md before you write content.
 

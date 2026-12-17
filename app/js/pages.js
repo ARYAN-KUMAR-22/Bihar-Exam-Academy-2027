@@ -227,7 +227,7 @@
     } else { box.innerHTML = grades; wire(); }
   }
   BEA.findQuestion = function (qid) {
-    if (/^pyq:/.test(qid)) return BEA.load('data/pyqs/bpsc-prelims.js').then(function () { return BEA.pyqQuestions().filter(function (q) { return q.id === qid; })[0]; });
+    if (/^pyq:/.test(qid)) return BEA.loadPyq().then(function () { return BEA.pyqQuestions().filter(function (q) { return q.id === qid; })[0]; });
     var chId = qid.split(/[:#]/)[0], legacy = /^[A-Z]+\.\d+\.\d+#/.test(qid);
     if (legacy) chId = qid.split('.').slice(0, 2).join('.');
     var ch = BEA.cat.chapters[chId];
@@ -397,7 +397,7 @@
     document.getElementById('deepBtn').onclick = function () {
       var box = document.getElementById('deep'); box.innerHTML = '<p class="muted">Loading all lessons (a few seconds)…</p>';
       var files = {}; allChapters().forEach(function (c) { files[c.kind === 'full' ? c.fullFile : c.file] = 1; if (c.plus) files[c.plus.file] = 1; });
-      Promise.all([BEA.loadAll(Object.keys(files)), BEA.load('data/pyqs/bpsc-prelims.js')]).then(function () {
+      Promise.all([BEA.loadAll(Object.keys(files)), BEA.loadPyq()]).then(function () {
         var out = [];
         Object.keys(BEA.lessons).forEach(function (id) { var l = BEA.lessons[id]; (l.topics || []).forEach(function (t, i) { var txt = JSON.stringify(t.blocks).toLowerCase(), at = txt.indexOf(low); if (at >= 0) { var chId = id === 'cs-dbms-normalization' ? 'DB.5' : id; out.push('<li><a href="#/learn/' + encodeURIComponent(chId) + '?t=' + i + '&find=' + encodeURIComponent(term) + '">' + esc(l.title + ' — ' + t.title) + '</a><div class="small muted">…' + esc(JSON.stringify(t.blocks).slice(Math.max(0, at - 60), at + 80).replace(/["{}\[\]]|\\n|"t":"\w+",|"text":/g, ' ')) + '…</div></li>'); } }); });
         Object.keys(LESSONS).forEach(function (id) { var o = LESSONS[id]; var txt = ((o.e || []).join(' ') + ' ' + (o.x || '')).toLowerCase(); if (txt.indexOf(low) >= 0) { var ch = id.split('.').slice(0, 2).join('.'); out.push('<li><a href="#/learn/' + ch + '?t=' + (+id.split('.')[2] - 1) + (BEA.cat.chapters[ch] && BEA.cat.chapters[ch].kind === 'full' ? '&quick=1' : '') + '">' + esc((BEA.cat.chapters[ch] || {}).title + ' — quick notes ' + id) + '</a></li>'); } });

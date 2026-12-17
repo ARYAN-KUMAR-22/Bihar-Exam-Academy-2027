@@ -1,5 +1,11 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 4: Fundamental Rights benchmark review (branch academy-v2)
+- `content/gs-plus/pol-fr-plus.js`: five new sections — E. Article 14 (two-part classification test, Royappa, reservation amendments and judgments to Janhit Abhiyan 2022); F. Article 19 (grounds in 19(2)–(6), V.G. Row reasonableness, proportionality); G. Articles 20–22 (three shields, growth of Article 21, preventive detention); H. writs and Article 32 vs 226 (writ-chooser SVG); I. the real BPSC FR questions from the PYQ library with key status. Revision list extended (now section J).
+- Adds a prereq list, outcomes and summary points, 3 analogy callouts, 7 solved examples, 15 more practice questions (25), a fourth Mains question and model answers for all four, 12 more flashcards; links 4 more PYQs. Proxy 82 → 95.
+- PYQ review flags: new `data/pyqs/pyq-review-flags.js` marks 2 questions whose stored key conflicts with the Constitution (60th–62nd Q126, 65th Q7). They stay visible with a "key under review" note but are no longer scored. The imported PYQ file is unchanged. `BEA.loadPyq`, `BEA.pyqFlag`, `BEA.pyqUnscored` in content.js; the PYQ tab, PYQ bank and tests use them.
+- `app/js/core.js`: an extension may add `pyqIds` to an imported lesson.
+
 ## 17 Dec 2026 — Academy 2.0 Phase 4: Bihar Rivers depth (branch academy-v2)
 - `content/bihar/bihar-rivers.js`: every figure that was marked "verify" is now checked at its source and cited: flood-affected area 68,800 of 94,163 km² = 73.06% (Water Resources Department FMIS); Ramsar list updated from 3 to **6 sites** (Gokul Jalashay and Udaipur Jheel designated 13 May 2025; Gogabil, Nov 2025 per Bihar government, certificate 2 Feb 2026); Kosi–Mechi link facts from the PIB release of 28 March 2025.
 - Added: three-group overview, south-bank river features (Karmanasa, Sone, Phalgu "antahsalila", Ajay), ahar–pyne explained, Bhabar/Terai/Khadar/Bhangar, Kosi westward shift, makhana GI, India–Nepal Kosi (1954/1966) and Gandak (1959) agreements, barrage vs dam, embankment debate, answer-writing method; 4 solved examples, 10 more practice questions (22), 2 more Mains questions (one with a model answer), 6 more flashcards.

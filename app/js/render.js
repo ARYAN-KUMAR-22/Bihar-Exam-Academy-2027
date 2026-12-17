@@ -168,7 +168,7 @@
         return '<label class="opt"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="' + cid + '" value="' + i + '"><span class="ol">' + String.fromCharCode(65 + i) + '</span><span>' + md(o) + '</span></label>';
       }).join('') + '</div>' +
         (q.hint ? '<details class="qc-hint"><summary>Hint</summary>' + md(q.hint) + '</details>' : '') +
-        (q.answer === null || q.answer === undefined ? '<p class="muted small">No official answer key is available for this question, so it is not scored.</p>' : '<button class="btn" data-qc="check" data-cid="' + cid + '">Check answer</button>') + '<div class="qc-fb" hidden></div>';
+        (q.answer === null || q.answer === undefined ? (q.reviewNote ? '<aside class="callout warn"><div class="co-h">Answer key under review</div><div class="co-b">' + md(q.reviewNote) + '</div></aside>' : '<p class="muted small">No official answer key is available for this question, so it is not scored.</p>') : '<button class="btn" data-qc="check" data-cid="' + cid + '">Check answer</button>') + '<div class="qc-fb" hidden></div>';
     }
     return '<div class="qcard' + (opt.compact ? ' compact' : '') + '" id="' + cid + '">' + head + body + '</div>';
   };

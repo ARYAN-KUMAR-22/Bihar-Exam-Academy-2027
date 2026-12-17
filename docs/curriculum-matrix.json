@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T15:12:45.396Z",
+ "generated": "2026-12-17T15:27:37.598Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -1250,8 +1250,8 @@
       {
        "id": "pol-fr",
        "kind": "imported",
-       "score": 82,
-       "band": "Good"
+       "score": 95,
+       "band": "Exceptional"
       },
       {
        "id": "pol-dpsp",
@@ -1494,7 +1494,7 @@
        "band": "Usable, needs work"
       }
      ],
-     "avgScore": 71
+     "avgScore": 72
     },
     {
      "n": 3,
@@ -1898,8 +1898,8 @@
       {
        "id": "pol-fr",
        "kind": "imported",
-       "score": 82,
-       "band": "Good"
+       "score": 95,
+       "band": "Exceptional"
       },
       {
        "id": "pol-dpsp",
@@ -2336,8 +2336,8 @@
       {
        "id": "pol-fr",
        "kind": "imported",
-       "score": 82,
-       "band": "Good"
+       "score": 95,
+       "band": "Exceptional"
       },
       {
        "id": "pol-dpsp",
@@ -7023,24 +7023,24 @@
     "CCE",
     "TRE"
    ],
-   "topics": 12,
-   "words": 3865,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 24,
-   "flashcards": 26,
-   "diagrams": 4,
-   "hinglish": 9,
-   "pyqIds": 4,
+   "topics": 17,
+   "words": 8132,
+   "examples": 7,
+   "workedWithSteps": 7,
+   "practice": 39,
+   "flashcards": 38,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 8,
    "plus": true,
-   "score": 82,
-   "band": "Good",
+   "score": 95,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 10.7,
-    "beginner": 5,
+    "theory": 15.9,
+    "beginner": 10,
     "numerical": "n/a",
-    "examples": 9.2,
+    "examples": 10,
     "practice": 10,
     "accuracy": 5,
     "diagrams": 5,

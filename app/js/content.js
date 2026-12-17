@@ -179,7 +179,7 @@
     if (opts.chapters) chs = chs.filter(function (c) { return opts.chapters.indexOf(c.id) >= 0; });
     var richer = chs.filter(function (c) { return c.kind !== 'quick'; });
     richer.forEach(function (c) { jobs.push(BEA.getLesson(c.id)); });
-    if (opts.pyq) jobs.push(BEA.load('data/pyqs/bpsc-prelims.js'));
+    if (opts.pyq) jobs.push(BEA.loadPyq());
     return Promise.all(jobs).then(function () {
       var out = [];
       chs.forEach(function (c) {
@@ -208,9 +208,20 @@
     if ((q.type === 'mcq' || q.type === 'ar' || q.type === 'match' || !q.type) && q.options && typeof q.answer === 'number') return Object.assign({}, q, { type: 'mcq' });
     return null;
   };
+  // Load the PYQ bank together with the review-flag overlay (plus any extra files)
+  BEA.loadPyq = function (extra) { return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/pyq-review-flags.js'].concat(extra || [])); };
+  // A question whose stored key looks wrong for its text: shown, never auto-scored
+  BEA.pyqFlag = function (id) { return (D['pyq-flags'] || {})[String(id).replace(/^pyq:/, '')] || null; };
+  // Card data for a PYQ that is not auto-scored (no key, deleted, or key under review)
+  BEA.pyqUnscored = function (p) {
+    var f = BEA.pyqFlag(p.id);
+    var why = f ? 'key under review' : p.status === 'deleted-by-bpsc' ? 'deleted by BPSC' : 'no official key in the library';
+    return { id: 'pyq:' + p.id, type: 'mcq', q: p.q, options: p.options, answer: null, label: 'PYQ — ' + p.exam + ' Q' + p.qno + ' (' + why + ')',
+      reviewNote: f ? 'Not scored. The library holds ' + f.libraryKey + '. ' + f.reason : null };
+  };
   BEA.pyqQuestions = function () {
     var map = (D['pyq-chapters'] || {}).map || {};
-    return (D['pyq-prelims'] || []).filter(function (p) { return typeof p.answer === 'number' && (!p.status || p.status === 'ok'); }).map(function (p) {
+    return (D['pyq-prelims'] || []).filter(function (p) { return typeof p.answer === 'number' && (!p.status || p.status === 'ok') && !BEA.pyqFlag(p.id); }).map(function (p) {
       var cid = map[p.id], c = BEA.cat.chapters[cid];
       return { id: 'pyq:' + p.id, type: 'mcq', q: p.q, options: p.options, answer: p.answer, explain: p.officialRemark ? 'BPSC remark: ' + p.officialRemark : 'Answer from the ' + p.keyType + ' official BPSC key.',
         label: 'PYQ — ' + p.exam + ' Q' + p.qno + ' (' + p.keyType + ' key)', src: 'pyq', exams: ['CCE'], exam: p.exam, year: p.year,

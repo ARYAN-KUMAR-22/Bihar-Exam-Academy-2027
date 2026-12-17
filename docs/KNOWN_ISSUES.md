@@ -14,6 +14,7 @@ Measured on 17 Dec 2026 (AUDIT_REPORT.md, CONTENT_VALIDATION_REPORT.md). Backlog
 - AI-generated MCQs put the answer at B in 43% of questions and at D in 9%. [P8-01]
 - 71 duplicate AI question texts. [P8-04]
 - PYQ subject tags are often wrong (examples in AUDIT_REPORT.md); 268 PYQs are mapped to "current-affairs", which is not a chapter; 9 duplicate PYQs across papers. [P8-02]
+- Two stored PYQ keys conflict with the Constitution (60th–62nd Q126, 65th Q7); they are flagged and not scored until checked against the official PDFs. Other keys have not been swept for the same problem. [P8-03]
 - No real STET/TRE question texts are available; STET/TRE mocks use AI-generated questions.
 
 ## Exam facts

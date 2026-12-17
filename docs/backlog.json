@@ -233,9 +233,9 @@
         "P2-02"
       ],
       "accept": "Imported chapter + extension reviewed; proxy 90+; PYQs linked",
-      "status": "todo",
-      "verification": "none",
-      "remaining": "all"
+      "status": "done",
+      "verification": "validate-content proxy 82 -> 95, 0 errors; test-reader 69/69 (993 tabs, pol-fr section I, writ SVG, flagged PYQs not scored, PYQ tab and bank show review note); engine tests 109/109",
+      "remaining": "Human review in a real browser; check the two flagged PYQ keys against the official booklets and key PDFs (P8-03)"
     },
     {
       "id": "P4-04",

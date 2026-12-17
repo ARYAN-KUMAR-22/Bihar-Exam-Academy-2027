@@ -27,6 +27,7 @@
       if (e.prereq && !l.intro.prereq) l.intro.prereq = [].concat(e.prereq); // always a list (rendered with .map)
       if (e.outcomes) l.intro.outcomes = (l.intro.outcomes || []).concat(e.outcomes);
     }
+    if (e.pyqIds) { l.exam = Object.assign({}, l.exam || {}); l.exam.pyqIds = (l.exam.pyqIds || []).concat(e.pyqIds.filter(function (id) { return (l.exam.pyqIds || []).indexOf(id) < 0; })); }
     if (e.summaryPoints) l.summary = Object.assign({}, l.summary || {}, { points: ((l.summary && l.summary.points) || []).concat(e.summaryPoints) });
   }
   BEA.lessons = lessons; BEA.data = data;
