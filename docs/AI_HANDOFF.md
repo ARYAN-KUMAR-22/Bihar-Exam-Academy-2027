@@ -5,6 +5,13 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - Study time: 2 hours a day for 150 days.
 - Language: simple English plus Hinglish.
 
+## Academy 2.0 — current work (read first)
+- Aryan asked (17 Dec 2026) for "Bihar Exam Academy 2.0": 11 phases, see MASTER_REQUIREMENTS.md and DEVELOPMENT_ROADMAP.md.
+- Work only on branch `academy-v2`; push it as checkpoints. Do not merge to `main` (the live site) without Aryan's yes.
+- Task list with acceptance criteria: `docs/backlog.json`. Exact next task: NEXT_STEPS.md (top).
+- Dev checks need Node + jsdom (a dev machine or cloud session, not Aryan's PC): see `scripts/dev/README.md`. Run `scripts/dev/validate-content.js` after content changes (must print 0 errors) and `scripts/dev/run-engine-tests.js` (69/69).
+- Exam facts: TRE 4.0 reports conflict; do not resolve by guessing. STET 2026 CS syllabus is "reported" (Adda247), not read from BSEB.
+
 ## Hard rules (from the user)
 - **Never** modify or delete `D:\bpsc-saral` or `D:\stet-tre-cs-roadmap-2027`. This project no longer needs them: byte-identical copies of the files it used are in `sources/` (do not edit those either).
 - **Never** invent PYQs, answers, exam dates, cut-offs or eligibility rules. Label every fact documented / reported / historical / unknown.

@@ -23,6 +23,11 @@ Byte-identical copies of every file below are kept in `sources/` (see `sources/R
 | TRE 4.0 | pw.live, careers360, adda247, prepp, testbook | Advertisement number (14/2026 vs 15/2026) and vacancies (32,388 vs 33,320) differ; pattern consistent; exam date not confirmed |
 | BPSC 72nd CCE | adda247, pw.live, careers360, studyiq, freepressjournal, testbook | Prelims postponed twice; new date not confirmed |
 
+| STET 2026 CS syllabus (15 units) and pattern | adda247.com/teaching-jobs-exam/bihar-stet-computer-science-syllabus (read 17 Dec 2026) | Unit list and pattern recorded as "reported"; Adda247 says BSEB released it; PDF hosted by Adda247, not read here |
+| STET official site | bsebstet.org (read 17 Dec 2026) | Only STET 2025 items; no syllabus PDF; no STET 2026 notice |
+| TRE 4.0 pattern and eligibility | testbook.com, pw.live, mytestseries, teachingpariksha, adda247 (17 Dec 2026) | Conflict: single paper vs Prelims + Mains; negative marking details differ; B.Ed for CS unclear. Recorded as conflicting |
+| BPSC official pages | bpsc.bihar.gov.in home, advertisement and syllabus pages (17 Dec 2026) | Home lists recent notices; advertisement and syllabus tables are dynamic and gave no PDF to the fetch tool |
+
 Official sites to check before any decision: bsebstet.org, biharboardonline.bihar.gov.in, bpsc.bihar.gov.in.
 
 ## 3. Sources behind the new benchmark chapters

@@ -19,6 +19,7 @@ BEA.reg.data('exams', {
         ['Negative marking', 'None reported for STET 2025', 'reported'],
         ['Pass marks (2025)', 'General 50%, BC 45.5%, EBC 42.5%, SC/ST/PwBD/women 40%', 'reported'],
         ['Syllabus level', 'Graduation-level Computer Science plus NCERT/BSEB Class 11–12 Computer Science content', 'reported'],
+        ['Computer Science syllabus (2026)', '15 units as reported by Adda247 (says BSEB released it): Digital Logic; Computer Organization & Architecture; Programming & Data Structures; Algorithms; Operating System; DBMS; Computer Networks; Software Engineering; OOP; Web-Based Application Development; Theory of Computation; IoT; Artificial Intelligence; Fundamentals of E-Commerce; Multimedia. bsebstet.org had no syllabus PDF on 17 Dec 2026.', 'reported'],
         ['B.Tech CSE eligibility', 'Reports list B.Tech/BE in CS/IT among accepted qualifications for Computer Science. Not confirmed from an official PDF here.', 'reported'],
         ['Final-year / 2027 graduates', 'Whether you may sit before your degree result depends on the cut-off date in the next bulletin. Not announced.', 'unknown'],
         ['Last exam held', '14 Oct – mid Nov 2025 (STET 2025); results Jan 2026', 'historical'],
@@ -32,16 +33,16 @@ BEA.reg.data('exams', {
       official: [['BPSC official site', 'https://bpsc.bihar.gov.in/'], ['BPSC advertisements', 'https://bpsc.bihar.gov.in/advertisement/']],
       facts: [
         ['Latest cycle', 'TRE 4.0 (2026). Advertisement number reported as 14/2026 by some sites and 15/2026 by others; vacancies reported as 32,388 then 33,320 after additions.', 'reported'],
-        ['Paper pattern', 'One objective paper, 150 questions, 2 h 30 min: Part I Language 30 (qualifying), Part II General Studies 40, Part III Computer Science 80. Merit from Parts II + III. (Same as TRE 2.0/3.0 booklets.)', 'reported'],
-        ['Negative marking', 'One-third mark per wrong answer (reported for TRE 4.0). TRE 1.0–3.0 booklets had none printed; check the advertisement.', 'reported'],
+        ['Paper pattern', 'Reports conflict. Testbook and earlier cycles: one objective paper, 150 questions, 2 h 30 min (Language 30 qualifying + General Studies 40 + Computer Science 80; merit from GS + CS). PW, mytestseries and teachingpariksha report two stages for TRE 4.0 (a Prelims paper of that shape, then a Mains). The official advertisement could not be read here (checked 17 Dec 2026).', 'reported'],
+        ['Negative marking', 'One-third mark per wrong answer is reported for TRE 4.0. One site (PW) also reports −1/3 for an unanswered question; another (mytestseries) says the Mains has no negative marking. TRE 1.0–3.0 booklets had none printed. Check the advertisement.', 'reported'],
         ['Qualifying marks', 'General 40%, BC 36.5%, EBC 34%, SC/ST/women/PwD 32%', 'reported'],
-        ['Education (CS, Classes 11–12)', 'Degree in CS/IT (B.Tech CS reported as accepted) + STET Paper II CS pass. Reports say B.Ed is NOT mandatory for Computer Science. Confirm in the advertisement.', 'reported'],
+        ['Education (CS, Classes 11–12)', 'Adda247 lists B.E./B.Tech CS or IT, B.Sc CS, BCA, MCA, Master\u2019s in CS or NIELIT A level, plus STET Paper II CS pass, and says B.Ed is not needed where the notification does not ask for it. Testbook describes the general Classes 11–12 rule as Master\u2019s + B.Ed + STET. Whether B.Ed is required for Computer Science is therefore unconfirmed; read the advertisement.', 'reported'],
         ['Age', 'Minimum 21; maximum 37 (UR male), 40 (UR female, BC, EBC), 42 (SC/ST); cut-off date set in each advertisement', 'reported'],
         ['Domicile', 'TRE 4.0 reportedly introduced domicile preference; check the advertisement.', 'reported'],
         ['TRE 4.0 exam date', 'Not confirmed as of 17 Dec 2026', 'unknown'],
         ['Next (TRE 5.0) cycle', 'Not announced', 'unknown']
       ],
-      mock: { questions: 150, minutes: 150, neg: 1 / 3, sections: [['Language (qualifying)', 30, 'lang'], ['General Studies', 40, 'gs'], ['Computer Science', 80, 'cs']], qualifying: ['Language (qualifying)'], note: 'Pattern and −1/3 marking as reported for TRE 4.0.' }
+      mock: { questions: 150, minutes: 150, neg: 1 / 3, sections: [['Language (qualifying)', 30, 'lang'], ['General Studies', 40, 'gs'], ['Computer Science', 80, 'cs']], qualifying: ['Language (qualifying)'], note: 'Single-paper pattern with −1/3 per wrong answer, as most reports give for TRE 4.0 (or its Prelims). Reports conflict; see the exam facts.' }
     },
     {
       id: 'CCE', name: 'BPSC Combined Competitive Examination (Bihar Civil Services)', short: 'CCE', body: 'Bihar Public Service Commission (BPSC)',

@@ -1,5 +1,15 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 2 (branch academy-v2)
+- New `content/index/official-syllabus.js`: official/reported units for STET CS (15 units, reported 2026 list), STET Part B, TRE, CCE Prelims (7 areas), Mains and Interview, each mapped to chapters with gaps listed. Not loaded by the app yet.
+- New `scripts/dev/validate-content.js`: content rules + 100-point rubric proxy + syllabus mapping check; writes CONTENT_VALIDATION_REPORT.md and `docs/curriculum-matrix.json`.
+- `content/index/exams.js`: TRE 4.0 pattern, negative marking and CS eligibility now record the conflicting reports; STET 2026 CS unit list added (reported).
+- `content/index/stet-syllabus.js`: Theory of Computation marked as in the STET syllabus (unit 11 of the reported 2026 list).
+- Docs: rubric added to CONTENT_QUALITY_STANDARD.md; new MASTER_REQUIREMENTS, DEVELOPMENT_ROADMAP, KNOWN_ISSUES, backlog.json; registers updated.
+
+## 17 Dec 2026 — Academy 2.0 Phase 1 (branch academy-v2)
+- AUDIT_REPORT.md and dev harness (`scripts/dev/`). No app changes.
+
 ## 17 Dec 2026 — published
 - Public repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027
 - Live site (GitHub Pages, `main` branch, root): https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/

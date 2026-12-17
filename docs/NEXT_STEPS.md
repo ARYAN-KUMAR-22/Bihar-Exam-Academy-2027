@@ -1,5 +1,13 @@
 # Next steps
 
+## Academy 2.0 (branch academy-v2) — exact next task
+1. Phase 3: hide empty lesson tabs [P3-04], then reader prev/next, reading time and saved position [P3-03], design tokens [P3-01], five-centre navigation [P3-02].
+2. Phase 4: OS CPU Scheduling full chapter [P4-02], every example checked by an E.schedule test; then Mauryan Empire [P4-04], Bihar Rivers [P4-05], Fundamental Rights [P4-03], DBMS review [P4-01].
+3. P0 pulled forward when convenient: deterministic option shuffle [P8-01].
+Run `scripts/dev/validate-content.js` after every content change.
+
+## Earlier list (before Academy 2.0)
+
 1. **Upgrade the numerical CS chapters to full chapters** (engines and labs already exist), in this order:
    - DL.1, DL.3, OS.2, OS.4, OS.3, CN.4, CN.3, COA.3, COA.5, ALG.2, DS.4.
    - Method: AI_HANDOFF.md, "How to add the next full chapter".
@@ -7,7 +15,7 @@
 3. Write full Teaching Aptitude chapters (PED.1–PED.3; STET has about 30 marks) and the Language chapter (LANG.1; TRE qualifying).
 4. Add real STET/TRE PYQs if official papers and keys are obtained (PYQ_VERIFICATION_REPORT.md).
 5. Re-check exam facts when new notices appear: STET 2026/27, TRE 4.0 date, 72nd CCE Prelims date.
-6. Still to write: MASTER_PROJECT_REQUIREMENTS.md and KNOWN_ISSUES.md.
+6. Done: MASTER_REQUIREMENTS.md and KNOWN_ISSUES.md (Academy 2.0).
 7. Known small issues to fix:
    - The combined path leaves about 10 h of mandatory topics unscheduled.
    - The PYQ→chapter map is AI-made.

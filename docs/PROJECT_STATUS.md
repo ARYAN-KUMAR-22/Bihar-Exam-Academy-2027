@@ -2,6 +2,15 @@
 
 Last updated: 17 Dec 2026. Published: https://aryan-kumar-22.github.io/Bihar-Exam-Academy-2027/ (repo https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027). The project is self-contained; see CHANGELOG.md.
 
+## Academy 2.0 (branch academy-v2, not yet live)
+| Phase | State | Evidence |
+|---|---|---|
+| 1 Audit and protection | Done | AUDIT_REPORT.md; 69/69 engine tests; 176 chapters open; 26 routes render without errors |
+| 2 Syllabus, coverage, rubric, validator | Done for readable sources | `content/index/official-syllabus.js`; `scripts/dev/validate-content.js` (0 rule errors); CONTENT_VALIDATION_REPORT.md; `docs/curriculum-matrix.json`; `docs/backlog.json` |
+| 3–11 | Not started | See DEVELOPMENT_ROADMAP.md |
+
+Proxy quality scores (automated, 17 Dec 2026): quick notes average 57 (47 weak, 41 usable), imported chapters 70, DBMS Normalization 91, Bihar Rivers 85. STET CS (reported 2026 syllabus): 6 units covered, 8 partial, 1 missing.
+
 Status words used here:
 - **Done & tested**: built and checked in a real browser, or by the automatic tests.
 - **Done, not fully tested**: built and loads without errors, but not every path was clicked through.
