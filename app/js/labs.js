@@ -147,6 +147,37 @@
       }, S);
     } });
 
+  /* ---------- 3d. Protection and security calculator ---------- */
+  lab({ id: 'protection', name: 'Protection and security calculator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'UNIX permissions between octal and rwx (with setuid, setgid, sticky), umask results, access matrix to access control lists and capability lists with a request check, and password-space counting.',
+    render: function (el) {
+      var MX = 'D1: F1 read; F3 read\nD2: Printer print\nD3: F2 read; F3 execute\nD4: F1 read,write; F3 read,write';
+      var S = [{ name: 'chmod 754, umask 022, textbook matrix', v: { perm: '754', mask: '022', mx: MX, req: 'D3 F3 read', n: '26', len: '4', rate: '1000' } },
+        { name: 'passwd (setuid), umask 027', v: { perm: '-rwsr-xr-x', mask: '027', mx: MX, req: 'D4 F1 write', n: '62', len: '8', rate: '1000000000' } },
+        { name: '/tmp (sticky), copy right', v: { perm: '1777', mask: '077', mx: 'D1: F owner; G read\nD2: F read*\nD3: G read,write', req: 'D2 F read', n: '10', len: '4', rate: '1' } }];
+      el.innerHTML = shell(input('perm', 'Permission: octal (754, 4755) or rwx string (rwxr-xr--)', '754') + input('mask', 'umask (octal)', '022') +
+        '<label class="f" for="lab-mx">Access matrix: one line per domain — Domain: object rights; object rights</label><textarea id="lab-mx" name="mx" rows="5">' + esc(MX) + '</textarea>' +
+        input('req', 'Request to check: domain object right', 'D3 F3 read') + input('n', 'Password: number of possible characters N', '26', 'number') + input('len', 'Password length L', '4', 'number') + input('rate', 'Guesses per second', '1000'), S,
+        'Permissions: r = 4, w = 2, x = 1 for owner, group and others; setuid 4000, setgid 2000, sticky 1000. umask: new file = 666 AND NOT umask, new directory = 777 AND NOT umask. An access control list is one column of the matrix (kept with the object); a capability list is one row (kept with the domain). A right with * (read*) may be copied. Password space = N^L; worst-case time = N^L / rate, average half.');
+      wire(el, function () {
+        var p = E.perm(v(el, 'perm')), u = E.umask(v(el, 'mask')), m = E.accessMatrix(v(el, 'mx'), v(el, 'req')), N = +v(el, 'n'), L = +v(el, 'len'), R = +v(el, 'rate');
+        if (L > 64) throw new Error('Length must be 64 or less.');
+        var pw = E.pwSpace(N, L, R);
+        function dur(sec) { return sec < 120 ? f2(sec) + ' s' : sec < 7200 ? f2(sec / 60) + ' minutes' : sec < 172800 ? f2(sec / 3600) + ' hours' : sec < 63072000 ? f2(sec / 86400) + ' days' : (sec / 31536000).toPrecision(3) + ' years'; }
+        function big(x) { return x < 1e15 ? Math.round(x).toLocaleString('en-IN') : x.toExponential(3); }
+        var cell = function (d, o) { var c = (m.caps[d] || []).filter(function (x) { return x.object === o; })[0]; return c ? esc(c.rights.join(', ')) : ''; };
+        return '<h3>Permission</h3><p style="font-size:1.2em"><code>' + p.octal + '</code> = <code>' + p.symbolic + '</code></p>' +
+          table(['Who', 'Rights'], [['Owner (u)', p.owner], ['Group (g)', p.group], ['Others (o)', p.others]]) +
+          '<p class="small">' + (p.setuid ? 'setuid is on: the program runs with its owner’s user ID. ' : '') + (p.setgid ? 'setgid is on: it runs with the file’s group ID. ' : '') + (p.sticky ? 'Sticky bit is on: in a shared directory only a file’s owner may delete it. ' : '') + (p.special ? '' : 'No special bits.') + '</p>' +
+          '<h3>umask ' + esc(v(el, 'mask')) + '</h3>' + table(['New', 'Start', 'Result', 'rwx'], [['File', '666', u.file, '<code>' + u.fileSym + '</code>'], ['Directory', '777', u.dir, '<code>' + u.dirSym + '</code>']]) +
+          '<h3>Access matrix</h3>' + table(['Domain'].concat(m.objects.map(esc)), m.domains.map(function (d) { return [esc(d)].concat(m.objects.map(function (o) { return cell(d, o); })); })) +
+          '<h4>Access control lists (one per object = columns)</h4>' + table(['Object', 'ACL'], m.objects.map(function (o) { return [esc(o), m.acl[o].map(function (x) { return esc(x.domain) + ': ' + esc(x.rights.join(', ')); }).join('; ')]; })) +
+          '<h4>Capability lists (one per domain = rows)</h4>' + table(['Domain', 'Capabilities'], m.domains.map(function (d) { return [esc(d), m.caps[d].length ? m.caps[d].map(function (x) { return esc(x.object) + ': ' + esc(x.rights.join(', ')); }).join('; ') : '(none)']; })) +
+          (m.request ? '<p><strong>Request ' + esc(m.request.domain + ' ' + m.request.right + ' ' + m.request.object) + ':</strong> cell = {' + esc(m.request.cell) + '} → ' + (m.request.allowed ? '<span class="ok">allowed</span>' : '<span class="err">denied</span>') + '</p>' : '') +
+          '<h3>Password space</h3><div class="trace">' + esc(N + '^' + L + ' = ' + big(pw.combos) + ' passwords; strength ' + f2(pw.bits) + ' bits') + '</div>' +
+          '<p>Trying all at ' + big(R) + ' per second: <strong>' + dur(pw.seconds) + '</strong> (average ' + dur(pw.avgSeconds) + ').</p>';
+      }, S);
+    } });
+
   /* ---------- 4. CPU scheduling ---------- */
   lab({ id: 'cpu', name: 'CPU scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SJF, SRTF, priority, Round Robin, HRRN, LJF and LRTF with Gantt chart, CT, TAT, WT and RT.',
     render: function (el) {

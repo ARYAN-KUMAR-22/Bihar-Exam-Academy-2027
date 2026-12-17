@@ -18,10 +18,11 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
+<script src="../content/cs/os-protection-security.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -186,6 +187,33 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('ALU chapter', 'count', function () { eq('ALU chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- OS protection & security: textbook values, then every engine-checked item in content/cs/os-protection-security.js ---------- */
+  run('Protection', 'chmod', function () { eq('Protection', '754 → rwxr-xr--, 1777 → rwxrwxrwt, rwxr-S--- → 2740', [E.perm('754').symbolic, E.perm('1777').symbolic, E.perm('rwxr-S---').octal], ['rwxr-xr--', 'rwxrwxrwt', '2740']); });
+  run('Protection', 'umask', function () { eq('Protection', 'umask 022 → 644/755; 002 → 664/775; 033 → 644 (not 633)', [E.umask('022').file, E.umask('022').dir, E.umask('002').file, E.umask('002').dir, E.umask('033').file], ['644', '755', '664', '775', '644']); });
+  run('Protection', 'Password space', function () { eq('Protection', '10 digits, length 6 → 1 000 000; 26 letters length 3 → 17 576', [E.pwSpace(10, 6, 1).combos, E.pwSpace(26, 3, 1).combos], [1000000, 17576]); });
+  run('Protection', 'Matrix → C-list', function () { eq('Protection', 'Capability list of D4 in the textbook matrix', E.accessMatrix('D1: F1 read; F3 read\nD2: Printer print\nD3: F2 read; F3 execute\nD4: F1 read,write; F3 read,write').caps.D4, [{ object: 'F1', rights: ['read', 'write'] }, { object: 'F3', rights: ['read', 'write'] }]); });
+  run('Protection', 'Copy right', function () { eq('Protection', 'read* in a cell allows read', E.accessMatrix('D2: F read*', 'D2 F read').request.allowed, true); });
+  (function () {
+    var L = window.__protLesson; if (!L) { run('Protection chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Protection chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Protection chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Protection chapter', 'count', function () { eq('Protection chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

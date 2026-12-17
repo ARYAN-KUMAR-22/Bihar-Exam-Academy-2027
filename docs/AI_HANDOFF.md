@@ -11,7 +11,7 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - Task list with acceptance criteria: `docs/backlog.json`. Exact next task: NEXT_STEPS.md (top).
 - Dev checks need Node + jsdom (a dev machine or cloud session, not Aryan's PC): see `scripts/dev/README.md`. Run `scripts/dev/validate-content.js` after content changes (must print 0 errors) and `scripts/dev/run-engine-tests.js` (136/136 after the Converters chapter).
 - Done so far: Phase 1, Phase 2, Phase 3 part 1, Phase 4 CPU Scheduling (`content/cs/os-cpu-scheduling.js`) and Mauryan Empire extension (`content/gs-plus/anc-mauryas-plus.js`). GS extension pattern: `BEA.reg.extend(id, {note, sources, prereq:[list], outcomes, summaryPoints, topics, practice, flashcards, mains})` plus a `covers:[id]` entry in new-chapters.js; never edit the imported file; `intro.prereq` must be a list. Show real BPSC questions only from data/pyqs with their key status, and never give an answer the library has no official key for. Pattern for numerical CS chapters: put Gantt-like results in engine-drawn blocks (`{t:'gantt', procs, algo, q, expect}`) and add `engine: {procs, algo, q, expect}` to numerical practice items; tests.html re-checks them all ("CPU chapter" group). Reuse the idea for paging, disk and Banker chapters.
-- Phase 5 progress: new full chapters `content/cs/dl-converters-families.js` (STET unit 1 gaps) and `content/cs/coa-alu-microcontrollers.js` (STET unit 2 gaps: ALU design, 8051). A gap chapter that does not replace a quick chapter uses `subject: 'L-<CODE>'` and `after: '<chapter id>'` in new-chapters.js (no `covers`). Numerical examples carry `engine: {fn, args, expect}` and tests.html re-runs them ("Converters chapter"); a lab is linked to a chapter in `LAB_CHAPTERS` (pages-learn.js). Then set the unit's `maps`/`gaps`/`coverage` in `content/index/official-syllabus.js`.
+- Phase 5 progress: new full chapters `content/cs/dl-converters-families.js` (STET unit 1 gaps) `content/cs/coa-alu-microcontrollers.js` (STET unit 2 gaps: ALU design, 8051) and `content/cs/os-protection-security.js` (STET unit 5 gap). A gap chapter that does not replace a quick chapter uses `subject: 'L-<CODE>'` and `after: '<chapter id>'` in new-chapters.js (no `covers`). Numerical examples carry `engine: {fn, args, expect}` and tests.html re-runs them ("Converters chapter"); a lab is linked to a chapter in `LAB_CHAPTERS` (pages-learn.js). Then set the unit's `maps`/`gaps`/`coverage` in `content/index/official-syllabus.js`.
 - Warning: `scripts/import-legacy.ps1` regenerates `content/index/stet-syllabus.js` and would undo the Phase 2 TOC change.
 - Exam facts: TRE 4.0 reports conflict; do not resolve by guessing. STET 2026 CS syllabus is "reported" (Adda247), not read from BSEB.
 
@@ -36,7 +36,7 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
   ```
 
   Then open http://localhost:5190 in a new tab.
-- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 161/161.
+- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 187/187.
 
 ## Repository and live site
 - Repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027 (public, branch `main`).

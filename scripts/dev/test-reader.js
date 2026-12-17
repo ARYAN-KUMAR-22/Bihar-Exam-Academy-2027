@@ -183,6 +183,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/Microcontrollers \(8051 overview/.test(m.textContent) && !/ALU design \(arithmetic/.test(m.textContent), 'syllabus page no longer lists the ALU and microcontroller gaps');
 
+  // Phase 5 (P2-03): Protection, Security and Recovery chapter (STET unit 5 gap), its lab and the Syllabus page
+  m = await go('#/learn/cs-os-protection?t=0');
+  ok(/Protection, Security and Recovery/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'protection chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-os-protection?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /Protection and security calculator/.test(m.textContent), 'protection visualize shows diagrams and its lab');
+  const osSub = Object.values(BEA.cat.subjects).find(s => s.code === 'OS');
+  ok(osSub && osSub.chapters[osSub.chapters.length - 1].id === 'cs-os-protection', 'protection chapter sits at the end of Operating Systems');
+  m = await go('#/labs/protection');
+  ok(/rwxr-xr--/.test(m.textContent) && /644/.test(m.textContent) && /denied/.test(m.textContent) && /456,976|4,56,976/.test(m.textContent), 'protection lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/OS protection \(domains, access matrix/.test(m.textContent), 'syllabus page no longer lists the OS protection gap');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

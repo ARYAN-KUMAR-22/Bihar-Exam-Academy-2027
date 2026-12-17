@@ -697,6 +697,68 @@
     return { divisor: rnd(n), exact: Math.abs(n - Math.round(n)) < 1e-6, th1: th1, hex: ('0' + th1.toString(16).toUpperCase()).slice(-2), actualBaud: rnd(k / Math.round(n)) };
   };
 
+  /* =============== Protection, security and recovery (chapter "cs-os-protection") =============== */
+  // UNIX permissions: accepts octal ("754", "4755") or a 9/10-character string ("rwxr-xr--", "-rwsr-xr-x").
+  E.perm = function (x) {
+    x = String(x).trim(); var special = 0, bitsArr = [];
+    if (/^[0-7]{3,4}$/.test(x)) {
+      var d = x.length === 4 ? x : '0' + x; special = +d[0]; bitsArr = [+d[1], +d[2], +d[3]];
+    } else {
+      var t = x.length === 10 ? x.slice(1) : x; if (!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(t)) throw new Error('Give octal (e.g. 754) or a string like rwxr-xr--.');
+      for (var i = 0; i < 3; i++) { var c = t.slice(i * 3, i * 3 + 3), v = (c[0] === 'r' ? 4 : 0) + (c[1] === 'w' ? 2 : 0) + (/[xst]/.test(c[2]) ? 1 : 0); bitsArr.push(v); if (/[sStT]/.test(c[2])) special += [4, 2, 1][i]; }
+    }
+    var who = ['owner', 'group', 'others'], sym = '', out = { special: special };
+    bitsArr.forEach(function (v, i) {
+      var r = v & 4 ? 'r' : '-', w = v & 2 ? 'w' : '-', xx = v & 1 ? 'x' : '-', sp = special & [4, 2, 1][i];
+      if (sp) xx = i < 2 ? (v & 1 ? 's' : 'S') : (v & 1 ? 't' : 'T');
+      sym += r + w + xx; out[who[i]] = (v & 4 ? 'read ' : '') + (v & 2 ? 'write ' : '') + (v & 1 ? 'execute' : '');
+      out[who[i]] = out[who[i]].trim() || 'none';
+    });
+    out.octal = (special ? String(special) : '') + bitsArr.join(''); out.symbolic = sym;
+    out.setuid = !!(special & 4); out.setgid = !!(special & 2); out.sticky = !!(special & 1);
+    return out;
+  };
+  // umask: new files start from 666, new directories from 777; the mask bits are removed (AND NOT, not subtraction).
+  E.umask = function (mask) {
+    mask = String(mask).trim(); if (!/^0?[0-7]{3}$/.test(mask)) throw new Error('umask must be 3 octal digits, e.g. 022.');
+    var m = parseInt(mask, 8), f = 438 & ~m, d = 511 & ~m, o = function (n) { return ('00' + n.toString(8)).slice(-3); };
+    return { file: o(f), dir: o(d), fileSym: E.perm(o(f)).symbolic, dirSym: E.perm(o(d)).symbolic };
+  };
+  // Password space: N characters, length L → N^L passwords; bits = L·log2 N; time to try all at a given rate.
+  E.pwSpace = function (charset, length, perSecond) {
+    var N = +charset, L = +length, R = +perSecond; if (!(N >= 2 && L >= 1 && R > 0)) throw new Error('Need at least 2 characters, length 1 and a positive guessing rate.');
+    var combos = Math.pow(N, L), sec = combos / R;
+    return { combos: combos, bits: rnd(L * Math.log(N) / Math.LN2), seconds: rnd(sec), avgSeconds: rnd(sec / 2), days: rnd(sec / 86400), years: rnd(sec / 31536000) };
+  };
+  // Access matrix → access control lists (by object) and capability lists (by domain); optional request check.
+  // Text: one line per domain, e.g. "D1: F1 read; F2 read,write; printer print"
+  E.accessMatrix = function (text, req) {
+    var acl = {}, caps = {}, order = [], objs = [];
+    String(text).split(/\n+/).forEach(function (line, i) {
+      line = line.trim(); if (!line) return; var m = line.match(/^([^:]+):(.*)$/); if (!m) throw new Error('Line ' + (i + 1) + ': write "Domain: object rights; object rights".');
+      var dom = m[1].trim(); order.push(dom); caps[dom] = [];
+      m[2].split(';').forEach(function (part) {
+        part = part.trim(); if (!part) return; var p = part.split(/\s+/), obj = p[0], rights = (p.slice(1).join('') || '').split(',').map(function (r) { return r.trim(); }).filter(Boolean);
+        if (!rights.length) throw new Error('Line ' + (i + 1) + ': give rights for ' + obj + '.');
+        caps[dom].push({ object: obj, rights: rights }); if (!acl[obj]) { acl[obj] = []; objs.push(obj); } acl[obj].push({ domain: dom, rights: rights });
+      });
+    });
+    var res = { domains: order, objects: objs, acl: acl, caps: caps };
+    if (req) {
+      var r = String(req).trim().split(/\s+/), d = r[0], o = r[1], right = r[2], cell = (caps[d] || []).filter(function (c) { return c.object === o; })[0];
+      var ok = !!cell && (cell.rights.indexOf(right) >= 0 || cell.rights.indexOf(right + '*') >= 0);
+      res.request = { domain: d, object: o, right: right, allowed: ok, cell: cell ? cell.rights.join(', ') : '(empty)' };
+    }
+    return res;
+  };
+  // Backups: full on day 0, then incremental or differential each day. Which sets are needed to restore after day k?
+  E.backupRestore = function (type, failAfterDay) {
+    var k = +failAfterDay; if (!(k >= 0 && k <= 30)) throw new Error('Day must be 0–30.');
+    var names = ['full (day 0)'];
+    if (k > 0) { if (type === 'incremental') for (var i = 1; i <= k; i++) names.push('incremental day ' + i); else names.push('differential day ' + k); }
+    return { sets: names, count: names.length };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

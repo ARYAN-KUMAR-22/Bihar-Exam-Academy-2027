@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T15:57:07.616Z",
+ "generated": "2026-12-17T16:06:43.966Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -271,10 +271,8 @@
     {
      "n": 5,
      "name": "Operating System",
-     "coverage": "partial",
-     "gaps": [
-      "OS protection (domains, access matrix, access control lists, capability lists) and OS-level security and recovery"
-     ],
+     "coverage": "covered",
+     "gaps": [],
      "chapters": [
       {
        "id": "OS.1",
@@ -305,9 +303,15 @@
        "kind": "quick",
        "score": 53,
        "band": "Weak"
+      },
+      {
+       "id": "cs-os-protection",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 65
+     "avgScore": 70
     },
     {
      "n": 6,
@@ -1033,6 +1037,12 @@
        "kind": "quick",
        "score": 53,
        "band": "Weak"
+      },
+      {
+       "id": "cs-os-protection",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
       },
       {
        "id": "DB.1",
@@ -8823,6 +8833,41 @@
    "numerical": false
   },
   {
+   "id": "cs-os-protection",
+   "title": "Protection, Security and Recovery in Operating Systems",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 5516,
+   "examples": 12,
+   "workedWithSteps": 12,
+   "practice": 30,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
    "id": "cs-coa-alu-mcu",
    "title": "ALU Design and Microcontrollers (8051)",
    "academy": "cs",
@@ -9398,6 +9443,11 @@
   {
    "sev": "info",
    "ch": "mains-hindi",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-os-protection",
    "msg": "No linked PYQs (PYQ tab will be empty)"
   },
   {
