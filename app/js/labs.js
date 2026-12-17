@@ -467,6 +467,34 @@
       }, S);
     } });
 
+  /* ---------- E-commerce calculator lab (chapter cs-ecommerce) ---------- */
+  lab({ id: 'ecommerce', name: 'E-commerce calculator lab', group: 'E-commerce and data', exams: ['STET', 'TRE'], desc: 'An online shop’s funnel numbers, the money a merchant receives after gateway fees and GST, a toy RSA signature, support-confidence-lift of a basket rule, and the number of cuboids in a data cube.',
+    render: function (el) {
+      var BK = 'bread, milk\nbread, diaper, beer, eggs\nmilk, diaper, beer, cola\nbread, milk, diaper, beer\nbread, milk, diaper, cola';
+      var S = [{ name: 'Chapter shop (Examples 3.2, 7.1, 6.3, 12.1)', v: { vis: '20000', cart: '1200', ord: '300', rev: '450000', amt: '2000', rate: '2', fix: '3', gst: '18', state: 'intra', p: '5', q: '11', e: '3', m: '9', tx: BK, x: 'diaper', y: 'beer', lv: '1, 1, 1' } },
+        { name: 'Festival week, inter-state sale', v: { vis: '40000', cart: '2400', ord: '600', rev: '900000', amt: '2500', rate: '1.5', fix: '2', gst: '12', state: 'inter', p: '17', q: '11', e: '7', m: '88', tx: BK, x: 'bread, milk', y: 'diaper', lv: '4, 3, 2' } },
+        { name: 'Small sale, tiny RSA', v: { vis: '5000', cart: '400', ord: '100', rev: '60000', amt: '200', rate: '1.8', fix: '0', gst: '18', state: 'intra', p: '3', q: '11', e: '7', m: '2', tx: BK, x: 'beer', y: 'diaper', lv: '1, 1, 1, 1' } }];
+      el.innerHTML = shell(input('vis', 'Visits', '20000', 'number') + input('cart', 'Visits with something added to the cart', '1200', 'number') + input('ord', 'Orders', '300', 'number') + input('rev', 'Revenue (₹)', '450000', 'number') +
+        input('amt', 'Payment amount (₹)', '2000', 'number') + input('rate', 'Gateway fee (% of amount, assumed)', '2', 'number') + input('fix', 'Fixed fee per payment (₹, assumed)', '3', 'number') + input('gst', 'GST rate (%, assumed)', '18', 'number') +
+        select('state', 'Seller and buyer', [['intra', 'Same state (CGST + SGST)'], ['inter', 'Different states (IGST)']], 'intra') +
+        input('p', 'RSA prime p', '5', 'number') + input('q', 'RSA prime q', '11', 'number') + input('e', 'Public exponent e', '3', 'number') + input('m', 'Message or hash number m (less than n)', '9', 'number') +
+        '<label class="f" for="lab-tx">Shopping baskets: one per line, items separated by commas</label><textarea id="lab-tx" name="tx" rows="5">' + esc(BK) + '</textarea>' +
+        input('x', 'Rule: if the basket has (X)', 'diaper') + input('y', 'then it also has (Y)', 'beer') + input('lv', 'Data cube: hierarchy levels of each dimension', '1, 1, 1'), S,
+        'Conversion = orders ÷ visits; abandonment = (carts − orders) ÷ carts; AOV = revenue ÷ orders. Gateway: fee = rate × amount + fixed fee; GST is charged on the fee; the merchant gets amount − fee − GST (money rounded to paise). The same GST rate is used for the invoice: half CGST and half SGST within a state, all IGST between states. RSA (teaching sizes only): n = pq, φ = (p − 1)(q − 1), d with e·d mod φ = 1, cipher = mᵉ mod n, signature = mᵈ mod n, verified if signatureᵉ mod n = m. Rule X ⇒ Y: support = baskets with both ÷ all; confidence = both ÷ baskets with X; lift = confidence ÷ (baskets with Y ÷ all). Cuboids = product of (levels + 1).');
+      wire(el, function () {
+        var f = E.ecomFunnel(v(el, 'vis'), v(el, 'cart'), v(el, 'ord'), v(el, 'rev')), s = E.mdrSettle(v(el, 'amt'), v(el, 'rate'), v(el, 'fix'), v(el, 'gst')),
+          g = E.gstInvoice(v(el, 'amt'), v(el, 'gst'), v(el, 'state') === 'inter'), r = E.rsaToy(v(el, 'p'), v(el, 'q'), v(el, 'e'), v(el, 'm')),
+          a = E.assocRule(v(el, 'tx'), v(el, 'x'), v(el, 'y')), c = E.cuboids(v(el, 'lv'));
+        function rs(x) { return '₹' + (+x).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        return '<h3>Shop funnel</h3>' + table(['Measure', 'Working', 'Value'], [['Conversion rate', esc(v(el, 'ord')) + ' ÷ ' + esc(v(el, 'vis')), '<strong>' + f2(f.conversionPct) + ' %</strong>'], ['Cart abandonment', '(' + esc(v(el, 'cart')) + ' − ' + esc(v(el, 'ord')) + ') ÷ ' + esc(v(el, 'cart')), f2(f.abandonPct) + ' %'], ['Average order value', esc(v(el, 'rev')) + ' ÷ ' + esc(v(el, 'ord')), rs(f.aov)], ['Revenue per visit', esc(v(el, 'rev')) + ' ÷ ' + esc(v(el, 'vis')), rs(f.revenuePerVisitor)]]) +
+          '<h3>Payment settlement</h3>' + table(['Line', 'Working', 'Amount'], [['Gateway fee', esc(v(el, 'rate')) + ' % of ' + esc(v(el, 'amt')) + ' + ' + esc(v(el, 'fix')), rs(s.fee)], ['GST on the fee', esc(v(el, 'gst')) + ' % of ' + f2(s.fee), rs(s.gst)], ['Total deduction', 'fee + GST', rs(s.deduction)], ['Merchant receives', esc(v(el, 'amt')) + ' − ' + f2(s.deduction), '<strong>' + rs(s.net) + '</strong> (' + f2(s.effectivePct) + ' % cost)']]) +
+          '<h3>GST on the invoice</h3><p>' + (v(el, 'state') === 'inter' ? 'IGST ' + rs(g.igst) : 'CGST ' + rs(g.cgst) + ' + SGST ' + rs(g.sgst)) + ' = tax ' + rs(g.tax) + '; invoice total <strong>' + rs(g.total) + '</strong>.</p>' +
+          '<h3>Toy RSA</h3><div class="trace">n = ' + esc(v(el, 'p')) + ' × ' + esc(v(el, 'q')) + ' = ' + r.n + ';  φ(n) = ' + r.phi + '\nd = ' + r.d + '   (check: ' + esc(v(el, 'e')) + ' × ' + r.d + ' = ' + (+v(el, 'e') * r.d) + ' ≡ 1 mod ' + r.phi + ')\nencrypt: ' + esc(v(el, 'm')) + '^' + esc(v(el, 'e')) + ' mod ' + r.n + ' = ' + r.cipher + ';  decrypt: ' + r.cipher + '^' + r.d + ' mod ' + r.n + ' = ' + r.decrypted + '\nsign: ' + esc(v(el, 'm')) + '^' + r.d + ' mod ' + r.n + ' = ' + r.signature + ';  verify: ' + r.signature + '^' + esc(v(el, 'e')) + ' mod ' + r.n + (r.verified ? ' = m ✓' : ' ≠ m ✗') + '</div>' +
+          '<h3>Basket rule</h3>' + table(['Measure', 'Working', 'Value'], [['Support', a.countXY + ' ÷ ' + a.n, '<strong>' + f2(a.supportPct) + ' %</strong>'], ['Confidence', a.countXY + ' ÷ ' + a.countX, '<strong>' + f2(a.confidencePct) + ' %</strong>'], ['Lift', 'confidence ÷ (' + a.countY + ' ÷ ' + a.n + ')', '<strong>' + (a.lift == null ? '—' : f2(a.lift)) + '</strong>' + (a.lift == null ? '' : a.lift > 1 ? ' (bought together more than by chance)' : a.lift < 1 ? ' (less than by chance)' : ' (independent)')]]) +
+          '<h3>Data cube</h3><p>' + c.dimensions + ' dimensions → <strong>' + c.cuboids + ' cuboids</strong> (' + c.withoutHierarchies + ' if no dimension had a hierarchy).</p>';
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

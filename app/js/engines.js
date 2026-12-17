@@ -944,6 +944,68 @@
     return { cf: rnd(r), rule: rule };
   };
 
+  /* =============== E-Commerce (chapter "cs-ecommerce") =============== */
+  // Funnel metrics from raw counts: visitors (sessions), carts (sessions that added to cart), orders, revenue (₹).
+  E.ecomFunnel = function (visitors, carts, orders, revenue) {
+    visitors = +visitors; carts = +carts; orders = +orders; revenue = +revenue;
+    if (!(visitors > 0)) throw new Error('Visitors must be more than 0.');
+    if (!(orders >= 0 && carts >= orders && visitors >= carts)) throw new Error('Need visitors ≥ carts ≥ orders ≥ 0.');
+    if (!(revenue >= 0)) throw new Error('Revenue must be 0 or more.');
+    return { conversionPct: rnd(orders / visitors * 100), cartRatePct: rnd(carts / visitors * 100),
+      abandonPct: carts ? rnd((carts - orders) / carts * 100) : 0, aov: orders ? rnd(revenue / orders) : 0, revenuePerVisitor: rnd(revenue / visitors) };
+  };
+  function paise(x) { return Math.round(x * 100 + 1e-9) / 100; }
+  // Merchant settlement for one payment: fee = amount × rate % + fixed fee; GST is charged on the fee; net = amount − fee − GST.
+  E.mdrSettle = function (amount, ratePct, fixed, gstPct) {
+    amount = +amount; ratePct = +ratePct; fixed = +(fixed || 0); gstPct = +(gstPct || 0);
+    if (!(amount > 0)) throw new Error('Amount must be more than 0.');
+    if (!(ratePct >= 0 && fixed >= 0 && gstPct >= 0)) throw new Error('Rates and fees cannot be negative.');
+    var fee = paise(amount * ratePct / 100 + fixed), gst = paise(fee * gstPct / 100), ded = paise(fee + gst);
+    return { fee: fee, gst: gst, deduction: ded, net: paise(amount - ded), effectivePct: rnd(ded / amount * 100) };
+  };
+  // GST on a taxable value: within one state → CGST + SGST (half each); between states → IGST (whole rate).
+  E.gstInvoice = function (base, ratePct, interState) {
+    base = +base; ratePct = +ratePct;
+    if (!(base >= 0 && ratePct >= 0)) throw new Error('Value and rate must be 0 or more.');
+    var tax = paise(base * ratePct / 100), half = paise(tax / 2);
+    return interState ? { igst: tax, cgst: 0, sgst: 0, tax: tax, total: paise(base + tax) }
+      : { igst: 0, cgst: half, sgst: paise(tax - half), tax: tax, total: paise(base + tax) };
+  };
+  // Toy RSA with small primes (teaching only): keys, encryption c = m^e mod n, decryption, and a signature s = h^d mod n.
+  function isPrimeN(x) { if (x < 2 || x % 1) return false; for (var i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; }
+  function gcdN(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function modPowB(b, e, m) { b = BigInt(b) % BigInt(m); e = BigInt(e); m = BigInt(m); var r = 1n; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return Number(r); }
+  E.rsaToy = function (p, q, e, m) {
+    p = +p; q = +q; e = +e; m = +m;
+    if (!isPrimeN(p) || !isPrimeN(q)) throw new Error('p and q must both be prime.');
+    if (p === q) throw new Error('p and q must be different primes.');
+    var n = p * q, phi = (p - 1) * (q - 1);
+    if (!(e > 1 && e < phi && e % 1 === 0) || gcdN(e, phi) !== 1) throw new Error('e must be between 1 and φ(n) = ' + phi + ' and share no factor with it.');
+    if (!(m >= 0 && m < n && m % 1 === 0)) throw new Error('The message number must be a whole number from 0 to n − 1 = ' + (n - 1) + '.');
+    var d = 1; while ((d * e) % phi !== 1) d++;   // small numbers: a simple search is enough and easy to follow
+    var c = modPowB(m, e, n), s = modPowB(m, d, n);
+    return { n: n, phi: phi, d: d, cipher: c, decrypted: modPowB(c, d, n), signature: s, verified: modPowB(s, e, n) === m };
+  };
+  // Market-basket association rule X ⇒ Y: support, confidence and lift. Transactions: one per line, items separated by commas or spaces.
+  function itemList(x) { return (Array.isArray(x) ? x : String(x).split(/[,\s]+/)).map(function (s) { return String(s).trim().toLowerCase(); }).filter(Boolean); }
+  E.assocRule = function (transactions, X, Y) {
+    var T = (Array.isArray(transactions) ? transactions : String(transactions).split(/[\n;]+/)).map(itemList).filter(function (t) { return t.length; });
+    X = itemList(X); Y = itemList(Y);
+    if (!T.length) throw new Error('Enter at least one transaction.');
+    if (!X.length || !Y.length) throw new Error('Both sides of the rule need at least one item.');
+    function has(t, s) { return s.every(function (i) { return t.indexOf(i) >= 0; }); }
+    var n = T.length, cx = 0, cy = 0, cxy = 0;
+    T.forEach(function (t) { var a = has(t, X), b = has(t, Y); if (a) cx++; if (b) cy++; if (a && b) cxy++; });
+    var conf = cx ? cxy / cx : 0, supY = cy / n;
+    return { n: n, countX: cx, countY: cy, countXY: cxy, supportPct: rnd(cxy / n * 100), confidencePct: rnd(conf * 100), lift: supY ? rnd(conf / supY) : null };
+  };
+  // Data cube: number of cuboids = Π (L_i + 1), L_i = hierarchy levels of dimension i (no hierarchies: 2^n).
+  E.cuboids = function (levels) {
+    var L = (Array.isArray(levels) ? levels : String(levels).split(/[,\s]+/)).filter(function (x) { return x !== ''; }).map(Number);
+    if (!L.length || L.some(function (x) { return !(x >= 1 && x % 1 === 0); })) throw new Error('Give each dimension’s number of levels as a whole number ≥ 1.');
+    return { dimensions: L.length, cuboids: L.reduce(function (a, x) { return a * (x + 1); }, 1), withoutHierarchies: Math.pow(2, L.length) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

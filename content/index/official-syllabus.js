@@ -54,8 +54,8 @@ BEA.reg.data('official-syllabus', {
           maps: ['EMG.1', 'DM.2', 'cs-ai-search'], coverage: 'covered',
           gaps: [] },
         { n: 14, name: 'Fundamentals of E-Commerce', areas: 'Framework; internet infrastructure; firewalls and network security; payment systems; EDI; digital libraries; data warehouses',
-          maps: ['WEB.1', 'SEC.2', 'SEC.3', 'DB.7'], coverage: 'missing',
-          gaps: ['No E-Commerce chapter: framework and models (B2B, B2C, C2C, C2B, G2C), electronic payment systems, EDI, digital libraries, e-commerce security'] },
+          maps: ['WEB.1', 'SEC.2', 'SEC.3', 'DB.7', 'cs-ecommerce'], coverage: 'covered',
+          gaps: [] },
         { n: 15, name: 'Multimedia', areas: 'Basics and applications; audio; graphics; text; animation; video; project design; tools; trends',
           maps: ['EMG.3'], coverage: 'partial',
           gaps: ['Audio (sampling, bit depth, MIDI, file size numericals)', 'Text and fonts in multimedia', 'Animation and video (frame rate, codecs, video file size numericals)', 'Multimedia project design and authoring tools'] }

@@ -18,13 +18,14 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
 <script src="../content/cs/os-protection-security.js"></script>
 <script src="../content/cs/iot.js"></script>
 <script src="../content/cs/ai-search-knowledge.js"></script>
+<script src="../content/cs/ecommerce.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -271,6 +272,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('AI chapter', 'count', function () { eq('AI chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- E-Commerce: textbook values, then every engine-checked item in content/cs/ecommerce.js ---------- */
+  run('E-Commerce', 'Stallings RSA', function () { eq('E-Commerce', 'p = 17, q = 11, e = 7: d = 23; 88 → 11 → 88', E.rsaToy(17, 11, 7, 88), { n: 187, phi: 160, d: 23, cipher: 11, decrypted: 88, signature: 11, verified: true }); });
+  run('E-Commerce', 'Market basket', function () { var T = 'bread, milk\nbread, diaper, beer, eggs\nmilk, diaper, beer, cola\nbread, milk, diaper, beer\nbread, milk, diaper, cola'; var r = E.assocRule(T, 'diaper', 'beer'); eq('E-Commerce', '{diaper} ⇒ {beer}: support 60 %, confidence 75 %, lift 1.25', [r.supportPct, r.confidencePct, r.lift], [60, 75, 1.25]); });
+  run('E-Commerce', 'Cuboids', function () { eq('E-Commerce', 'Han & Kamber: 3 dimensions → 8; levels 4, 3, 2 → 60', [E.cuboids([1, 1, 1]).cuboids, E.cuboids('4, 3, 2').cuboids], [8, 60]); });
+  run('E-Commerce', 'GST heads', function () { eq('E-Commerce', 'Intra-state splits CGST/SGST; inter-state is IGST', [E.gstInvoice(1000, 18, false).cgst, E.gstInvoice(1000, 18, true).igst], [90, 180]); });
+  run('E-Commerce', 'Settlement', function () { eq('E-Commerce', '₹2,000 at 2 % + ₹3, GST 18 % → net ₹1,949.26', E.mdrSettle(2000, 2, 3, 18).net, 1949.26); });
+  run('E-Commerce', 'Bad input', function () { var m = ''; try { E.rsaToy(4, 11, 3, 2); } catch (e) { m = e.message; } eq('E-Commerce', 'Non-prime p is refused', /prime/.test(m), true); });
+  (function () {
+    var L = window.__ecomLesson; if (!L) { run('E-Commerce chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('E-Commerce chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('E-Commerce chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('E-Commerce chapter', 'count', function () { eq('E-Commerce chapter', 'Engine-checked items found in the chapter (at least 20)', n >= 20, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

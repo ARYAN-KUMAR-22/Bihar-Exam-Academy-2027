@@ -223,6 +223,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/Knowledge representation \(semantic nets/.test(m.textContent), 'syllabus page no longer lists the AI gaps');
 
+  // Phase 5 (P2-03): E-Commerce chapter (STET unit 14, missing until now), its lab and the Syllabus page
+  m = await go('#/learn/cs-ecommerce?t=0');
+  ok(/Fundamentals of E-Commerce: Framework/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'E-Commerce chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-ecommerce?view=visual');
+  ok(m.querySelectorAll('svg').length >= 6 && /E-commerce calculator lab/.test(m.textContent), 'E-Commerce visualize shows diagrams and its lab');
+  const webIds = Object.values(BEA.cat.subjects).find(s => s.code === 'WEB').chapters.map(c => c.id);
+  ok(webIds.indexOf('cs-ecommerce') === webIds.indexOf('WEB.3') + 1, 'E-Commerce chapter sits right after WEB.3: ' + webIds.join(','));
+  m = await go('#/labs/ecommerce');
+  ok(/1\.5 %/.test(m.textContent) && /1,949\.26/.test(m.textContent) && /= m ✓/.test(m.textContent) && /1\.25/.test(m.textContent) && /8 cuboids/.test(m.textContent), 'E-commerce lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/No E-Commerce chapter/.test(m.textContent), 'syllabus page no longer lists the E-Commerce gap');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
