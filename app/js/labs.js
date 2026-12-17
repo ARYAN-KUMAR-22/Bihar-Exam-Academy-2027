@@ -122,6 +122,23 @@
       }, S);
     } });
 
+  /* ---------- 3a. Boolean expression lab ---------- */
+  lab({ id: 'boolean', name: 'Boolean expression lab', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'Type a Boolean expression to get its truth table, Σm and ΠM lists, canonical SOP and POS, minimal SOP and POS, complement and dual; compare two expressions for equality.',
+    render: function (el) {
+      var S = [{ name: 'AB′ + C', v: { f: "AB' + C", g: '' } }, { name: 'Consensus: AB + A′C + BC = AB + A′C?', v: { f: "AB + A'C + BC", g: "AB + A'C" } }, { name: 'De Morgan check: (AB)′ = A′B′?', v: { f: "(AB)'", g: "A'B'" } },
+        { name: 'A + BC = (A + B)(A + C)?', v: { f: 'A + BC', g: '(A + B)(A + C)' } }, { name: 'Odd parity A ⊕ B ⊕ C', v: { f: 'A^B^C', g: '' } }, { name: 'AB + A(B + C) + B(B + C)', v: { f: 'AB + A(B + C) + B(B + C)', g: '' } }];
+      el.innerHTML = shell(input('f', 'Expression F', "AB' + C") + input('g', 'Second expression G (optional, to test F = G)', ''), S,
+        'Write variables as capital letters. NOT: A\' (or ~A, !A). AND: AB, A·B, A*B or A&B. OR: A + B (or A|B). XOR: A ^ B or A ⊕ B. Brackets work as usual. Order: NOT, then AND, then XOR, then OR. The minimal forms use the Quine–McCluskey method with an exact search, so they are guaranteed minimal (when several answers are equally small, one is shown).');
+      wire(el, function () {
+        var f = v(el, 'f'), g = v(el, 'g').trim(), r = E.boolExpr(f), c = E.boolComplement(f), d = E.boolDual(f), V = r.vars.split('');
+        var out = '<h3>Truth table of F(' + V.join(', ') + ')</h3>' + (r.n <= 5 ? table(['m'].concat(V, ['F']), r.rows.map(function (x) { return [x.m].concat(x.bits.split(''), ['<strong>' + x.f + '</strong>']); })) : '<p class="small">' + r.rows.length + ' rows (table hidden for more than 5 variables).</p>') +
+          table(['Form', 'F'], [['Minterm list', '<code>' + r.sigma + '</code>'], ['Maxterm list', '<code>' + r.pi + '</code>'], ['Canonical SOP', '<code style="word-break:break-word">' + esc(r.canonicalSop) + '</code>'], ['Canonical POS', '<code style="word-break:break-word">' + esc(r.canonicalPos) + '</code>'],
+            ['Minimal SOP', '<strong><code>' + esc(r.minimalSop) + '</code></strong>'], ['Minimal POS', '<strong><code>' + esc(r.minimalPos) + '</code></strong>'], ['Complement F′ (De Morgan)', '<code>' + esc(c.complement) + '</code>'], ['Dual of F', '<code>' + esc(d.dual) + '</code>']]);
+        if (g) { var q = E.boolEquiv(f, g); out += '<h3>Is F = G?</h3>' + (q.equal ? '<p class="callout">Yes. F and G have the same truth table: both are Σm(' + q.left.join(', ') + ') over ' + q.vars.split('').join(', ') + '.</p>' : '<p class="callout limit">No. They differ in ' + q.differAt.length + ' row(s): ' + q.vars + ' = ' + q.differAt.join(', ') + '. F = Σm(' + q.left.join(', ') + '), G = Σm(' + q.right.join(', ') + ').</p>'); }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 3b. D/A and A/D converter calculator ---------- */
   lab({ id: 'converter', name: 'D/A and A/D converter calculator', group: 'Digital logic', exams: ['STET', 'TRE'], desc: 'DAC step size, output and % resolution; ADC output code and quantisation error; a successive-approximation trace; flash, SAR and counter conversion times.',
     render: function (el) {

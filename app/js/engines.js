@@ -1482,6 +1482,100 @@
     return { precision: prec, sign: sign, exponent: exp, mantissa: man, biasedExponent: e, unbiased: kind === 'normal' ? e - bias : null, significand: kind === 'normal' ? 1 + frac : frac, value: value, kind: kind };
   };
 
+  /* =============== Boolean expressions: truth tables, canonical forms, POS, equivalence (chapter "cs-dl-boolean-algebra") =============== */
+  // Grammar: OR (+ | ∨) < XOR (⊕ ^) < AND (· * . & ∧ or juxtaposition) < NOT (postfix ' or ′, prefix ~ ! ¬). Variables are single capital letters; 0 and 1 are constants.
+  E.boolParse = function (src) {
+    var s = String(src || '').replace(/\s+/g, ''), i = 0;
+    if (!s) throw new Error('Type a Boolean expression such as AB\' + C.');
+    function peek() { return s[i]; }
+    function fail(msg) { throw new Error(msg + ' (at position ' + (i + 1) + ' of "' + s + '")'); }
+    function orE() { var n = xorE(); while (peek() === '+' || peek() === '|' || peek() === '∨') { i++; n = { op: '+', a: n, b: xorE() }; } return n; }
+    function xorE() { var n = andE(); while (peek() === '⊕' || peek() === '^') { i++; n = { op: '^', a: n, b: andE() }; } return n; }
+    function startsAtom(c) { return c && (/[A-Z01(~!¬]/.test(c)); }
+    function andE() { var n = notE(); for (;;) { var c = peek(); if (c === '·' || c === '*' || c === '.' || c === '&' || c === '∧') { i++; n = { op: '&', a: n, b: notE() }; } else if (startsAtom(c)) n = { op: '&', a: n, b: notE() }; else return n; } }
+    function notE() { var c = peek(); if (c === '~' || c === '!' || c === '¬') { i++; return { op: '!', a: notE() }; } var n = atom(); while (peek() === "'" || peek() === '′' || peek() === '’') { i++; n = { op: '!', a: n }; } return n; }
+    function atom() { var c = peek(); if (c === '(') { i++; var n = orE(); if (peek() !== ')') fail('Missing )'); i++; return n; } if (c === '0' || c === '1') { i++; return { op: 'c', v: +c }; } if (/[A-Z]/.test(c || '')) { i++; return { op: 'v', v: c }; } if (c && /[a-z]/.test(c)) fail('Use capital letters for variables'); fail(c ? 'Unexpected "' + c + '"' : 'The expression ends too early'); }
+    var tree = orE(); if (i < s.length) fail('Unexpected "' + s[i] + '"');
+    var vars = []; (function walk(n) { if (n.op === 'v' && vars.indexOf(n.v) < 0) vars.push(n.v); if (n.a) walk(n.a); if (n.b) walk(n.b); })(tree);
+    vars.sort(); if (vars.length > 8) throw new Error('Use at most 8 variables.');
+    return { tree: tree, vars: vars };
+  };
+  function boolEval(n, env) { switch (n.op) { case 'c': return n.v; case 'v': return env[n.v]; case '!': return 1 - boolEval(n.a, env); case '&': return boolEval(n.a, env) & boolEval(n.b, env); case '+': return boolEval(n.a, env) | boolEval(n.b, env); default: return boolEval(n.a, env) ^ boolEval(n.b, env); } }
+  function mtTerm(m, vars, kind) { // kind 'min' → AB'C ; 'max' → (A' + B + C')
+    var n = vars.length, out = [];
+    for (var k = 0; k < n; k++) { var bit = (m >> (n - 1 - k)) & 1; out.push(kind === 'min' ? vars[k] + (bit ? '' : "'") : vars[k] + (bit ? "'" : '')); }
+    return kind === 'min' ? out.join('') : '(' + out.join(' + ') + ')';
+  }
+  // Truth table and canonical forms of an expression. vars (optional) fixes the variable list and order, e.g. 'ABC'.
+  E.boolExpr = function (expr, varsOpt) {
+    var P = E.boolParse(expr), vars = varsOpt ? String(varsOpt).split('') : P.vars;
+    P.vars.forEach(function (v) { if (vars.indexOf(v) < 0) throw new Error('Variable ' + v + ' is not in the list ' + vars.join('') + '.'); });
+    if (!vars.length) vars = ['A'];
+    var n = vars.length, rows = [], minterms = [], maxterms = [];
+    for (var m = 0; m < (1 << n); m++) { var env = {}; for (var k = 0; k < n; k++) env[vars[k]] = (m >> (n - 1 - k)) & 1; var f = boolEval(P.tree, env); rows.push({ m: m, bits: padBits(m, n), f: f }); (f ? minterms : maxterms).push(m); }
+    return { vars: vars.join(''), n: n, rows: rows, minterms: minterms, maxterms: maxterms,
+      sigma: 'Σm(' + minterms.join(', ') + ')', pi: 'ΠM(' + maxterms.join(', ') + ')',
+      canonicalSop: minterms.length ? minterms.map(function (m) { return mtTerm(m, vars, 'min'); }).join(' + ') : '0',
+      canonicalPos: maxterms.length ? maxterms.map(function (m) { return mtTerm(m, vars, 'max'); }).join('') : '1',
+      minimalSop: E.sortedSop(n, minterms, []).replace(/[A-H]/g, function (c) { return vars['ABCDEFGH'.indexOf(c)]; }),
+      minimalPos: E.minimizePos(n, minterms, []).pos.replace(/[A-H]/g, function (c) { return vars['ABCDEFGH'.indexOf(c)]; }) };
+  };
+  // Minimal SOP with its terms in textbook order (A before B, plain before complemented).
+  function termKey(t, flip) { return t.split('').map(function (c) { return c === '-' ? 2 : (c === (flip ? '0' : '1') ? 0 : 1); }); }
+  function cmpKey(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+  E.sortedSop = function (nv, minterms, dcs) { var r = E.minimize(nv, minterms, dcs || []); if (!r.cover.length) return r.sop; return r.cover.slice().sort(function (x, y) { return cmpKey(termKey(x.t), termKey(y.t)); }).map(function (p) { return p.term; }).join(' + '); };
+  // Prime implicants (Quine–McCluskey) in textbook order, with the essential ones marked.
+  E.qmPrimes = function (nv, minterms, dcs) {
+    var r = E.minimize(nv, minterms, dcs || []), srt = function (a) { return a.slice().sort(function (x, y) { return cmpKey(termKey(x.t), termKey(y.t)); }); };
+    return { primes: srt(r.pis).map(function (p) { return p.term; }), covers: srt(r.pis).map(function (p) { return p.term + ' = m(' + p.ms.join(',') + ')'; }), essential: srt(r.essential).map(function (p) { return p.term; }), sop: E.sortedSop(nv, minterms, dcs) };
+  };
+  function padBits(m, n) { var s = m.toString(2); while (s.length < n) s = '0' + s; return s; }
+  // Minimal POS: group the 0s (minimal SOP of F'), then apply De Morgan to each product term.
+  E.minimizePos = function (nv, minterms, dcs) {
+    dcs = dcs || []; var lim = 1 << nv, zeros = [];
+    for (var m = 0; m < lim; m++) if (minterms.indexOf(m) < 0 && dcs.indexOf(m) < 0) zeros.push(m);
+    if (!zeros.length) return { pos: '1', fbarSop: '0', groups: [], zeros: [] };
+    var r = E.minimize(nv, zeros, dcs);
+    if (r.sop === '1') return { pos: '0', fbarSop: '1', groups: r.cover, zeros: zeros };
+    var sums = r.cover.slice().sort(function (x, y) { return cmpKey(termKey(x.t, true), termKey(y.t, true)); }).map(function (p) { var lits = []; for (var i = 0; i < nv; i++) { if (p.t[i] === '0') lits.push('ABCDEFGH'[i]); else if (p.t[i] === '1') lits.push('ABCDEFGH'[i] + "'"); } return lits.length > 1 ? '(' + lits.join(' + ') + ')' : lits[0]; });
+    return { pos: sums.join(''), fbarSop: r.sop, groups: r.cover, zeros: zeros, sums: sums };
+  };
+  // Are two expressions equal for every input? Gives the first row where they differ.
+  E.boolEquiv = function (e1, e2) {
+    var a = E.boolParse(e1), b = E.boolParse(e2), vars = a.vars.concat(b.vars.filter(function (v) { return a.vars.indexOf(v) < 0; })).sort();
+    var A = E.boolExpr(e1, vars.join('')), B = E.boolExpr(e2, vars.join('')), diff = [];
+    A.rows.forEach(function (r, i) { if (r.f !== B.rows[i].f) diff.push(r.bits); });
+    return { equal: diff.length === 0, vars: vars.join(''), differAt: diff, left: A.minterms, right: B.minterms };
+  };
+  // Complement by De Morgan on the expression tree (pushes NOT inward), and the dual (swap + and ·, 0 and 1).
+  E.boolComplement = function (expr) {
+    var P = E.boolParse(expr);
+    function neg(n) { switch (n.op) { case 'c': return { op: 'c', v: 1 - n.v }; case 'v': return { op: '!', a: n }; case '!': return n.a; case '&': return { op: '+', a: neg(n.a), b: neg(n.b) }; case '+': return { op: '&', a: neg(n.a), b: neg(n.b) }; default: return { op: '^', a: neg(n.a), b: n.b }; } }
+    var out = boolStr(neg(P.tree));
+    return { complement: out, check: E.boolEquiv('(' + expr + ")'", out).equal };
+  };
+  E.boolDual = function (expr) {
+    var P = E.boolParse(expr);
+    function du(n) { switch (n.op) { case 'c': return { op: 'c', v: 1 - n.v }; case 'v': return n; case '!': return { op: '!', a: du(n.a) }; case '&': return { op: '+', a: du(n.a), b: du(n.b) }; case '+': return { op: '&', a: du(n.a), b: du(n.b) }; default: return { op: '^', a: du(n.a), b: du(n.b) }; } }
+    return { dual: boolStr(du(P.tree)) };
+  };
+  function boolStr(n, parent) {
+    switch (n.op) {
+      case 'c': return String(n.v);
+      case 'v': return n.v;
+      case '!': var x = boolStr(n.a, '!'); return (n.a.op === 'v' || n.a.op === 'c' || n.a.op === '!') ? x + "'" : '(' + x + ")'";
+      case '&': return boolStr(n.a, '&') + (n.a.op === 'c' || n.b.op === 'c' ? '·' : '') + boolStr(n.b, '&');
+      case '+': var t = boolStr(n.a, '+') + ' + ' + boolStr(n.b, '+'); return (parent === '&' || parent === '!' || parent === '^') ? '(' + t + ')' : t;
+      default: var u = boolStr(n.a, '^') + ' ⊕ ' + boolStr(n.b, '^'); return (parent === '&' || parent === '!') ? '(' + u + ')' : u;
+    }
+  }
+  // Minterm list → maxterm list and the other canonical form (n variables).
+  E.canonicalConvert = function (nv, minterms) {
+    var lim = 1 << nv, M = []; for (var m = 0; m < lim; m++) if (minterms.indexOf(m) < 0) M.push(m);
+    var vars = 'ABCDEFGH'.slice(0, nv).split('');
+    return { maxterms: M, sop: minterms.map(function (m) { return mtTerm(m, vars, 'min'); }).join(' + ') || '0', pos: M.map(function (m) { return mtTerm(m, vars, 'max'); }).join('') || '1', functions: Math.pow(2, lim) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

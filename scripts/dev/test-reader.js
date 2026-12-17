@@ -301,6 +301,20 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const dlIds = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
   ok(dlIds.filter(id => id === 'DL.1').length === 1 && !dlIds.includes('cs-dl-number-systems'), 'DL.1 is upgraded in place, not added twice: ' + dlIds.join(','));
 
+  // Phase 5 (P5-01): DL.3 logic gates and Boolean algebra is now a full chapter (same id), with the K-map lab and the new Boolean expression lab
+  m = await go('#/learn/DL.3?t=0');
+  ok(/Logic Gates and Boolean Algebra: Laws, De Morgan/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'DL.3 renders as a full chapter with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/DL.3?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /Boolean expression lab/.test(m.textContent) && /K-map/.test(m.textContent), 'DL.3 visualize shows diagrams and both labs');
+  m = await go('#/learn/DL.3?t=7');
+  ok(/B′C′ \+ B′D′ \+ A′C′D/.test(m.textContent) && /A′C′ \+ BC/.test(m.textContent), 'DL.3 K-map topic shows its worked answers');
+  m = await go('#/labs/boolean');
+  ok(/Σm\(1, 3, 4, 5, 7\)/.test(m.textContent) && /\(A \+ C\)\(B' \+ C\)/.test(m.textContent), 'Boolean expression lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 6 && !outs.some(o => o.startsWith('ERR')) && /Yes\. F and G/.test(outs[1]) && /No\. They differ in 2 row/.test(outs[2]) && /Yes\. F and G/.test(outs[3]) && /Σm\(1, 2, 4, 7\)/.test(outs[4]) && /B \+ AC|AC \+ B/.test(outs[5]), 'Boolean expression lab: all 6 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const dl3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DL').chapters.map(c => c.id);
+  ok(dl3Ids.filter(id => id === 'DL.3').length === 1 && !dl3Ids.includes('cs-dl-boolean-algebra'), 'DL.3 is upgraded in place, not added twice: ' + dl3Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -31,6 +31,7 @@
 <script src="../content/cs/web-server-tools.js"></script>
 <script src="../content/cs/cn-network-layer.js"></script>
 <script src="../content/cs/dl-number-systems.js"></script>
+<script src="../content/cs/dl-boolean-algebra.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -467,6 +468,37 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Number systems chapter', 'count', function () { eq('Number systems chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+
+  /* ---------- Boolean algebra: expressions, canonical forms, POS, equivalence ---------- */
+  run('Boolean algebra', 'Parser and truth table', function () { var r = E.boolExpr("AB' + C"), x = E.boolExpr('A^B^C'), y = E.boolExpr('~(A&B)');
+    eq('Boolean algebra', "AB' + C = Σm(1,3,4,5,7) = ΠM(0,2,6); XOR chain = odd parity; ~(A&B) = NAND; bad input refused", [r.minterms, r.maxterms, r.canonicalPos, x.minterms, y.minterms, (function () { try { E.boolParse('A+'); return 'no error'; } catch (e) { return 'error'; } })(), (function () { try { E.boolParse('ab'); return 'no error'; } catch (e) { return 'error'; } })()],
+      [[1, 3, 4, 5, 7], [0, 2, 6], "(A + B + C)(A + B' + C)(A' + B' + C)", [1, 2, 4, 7], [0, 1, 2], 'error', 'error']); });
+  run('Boolean algebra', 'Laws and theorems', function () { eq('Boolean algebra', 'Absorption, redundant literal, OR-distributive, consensus, De Morgan (and the false A′B′ form)', [E.boolExpr('A + AB').minimalSop, E.boolExpr("A + A'B").minimalSop, E.boolEquiv('A + BC', '(A + B)(A + C)').equal, E.boolEquiv("AB + A'C + BC", "AB + A'C").equal, E.boolEquiv("(A + B)'", "A'B'").equal, E.boolEquiv("(AB)'", "A'B'").differAt], ['A', 'A + B', true, true, true, ['01', '10']]); });
+  run('Boolean algebra', 'Complement and dual', function () { eq('Boolean algebra', '(AB + C)′ = (A′ + B′)C′; (A + B′C)′ = A′(B + C′); dual of A + A′B = A(A′ + B); dual of A·1 = A + 0', [E.boolComplement('AB + C').complement, E.boolComplement("A + B'C").complement, E.boolComplement("A + B'C").check, E.boolDual("A + A'B").dual, E.boolDual('A·1').dual], ["(A' + B')C'", "A'(B + C')", true, "A(A' + B)", 'A + 0']); });
+  run('Boolean algebra', 'Minimal SOP and POS', function () { eq('Boolean algebra', 'Σm(0,1,2,5,8,9,10): SOP A′C′D + B′C′ + B′D′, POS (A′ + B′)(B′ + D)(C′ + D′); with don’t-cares A′D + CD and (A′ + C)D', [E.sortedSop(4, [0, 1, 2, 5, 8, 9, 10]), E.minimizePos(4, [0, 1, 2, 5, 8, 9, 10]).pos, E.sortedSop(4, [1, 3, 7, 11, 15], [0, 2, 5]), E.minimizePos(4, [1, 3, 7, 11, 15], [0, 2, 5]).pos, E.minimizePos(3, [0, 1, 2, 3, 4, 5, 6, 7]).pos, E.minimizePos(3, []).pos], ["A'C'D + B'C' + B'D'", "(A' + B')(B' + D)(C' + D')", "A'D + CD", "(A' + C)D", '1', '0']); });
+  run('Boolean algebra', 'Prime implicants', function () { var q = E.qmPrimes(3, [0, 1, 2, 5, 6, 7]), c = E.canonicalConvert(3, [1, 3, 5, 6]);
+    eq('Boolean algebra', 'Cyclic map Σm(0,1,2,5,6,7): six PIs, none essential, 3-term cover; Σm(1,3,5,6) = ΠM(0,2,4,7); 256 functions of 3 variables', [q.primes.length, q.essential, q.sop.split(' + ').length, c.maxterms, c.functions], [6, [], 3, [0, 2, 4, 7], 256]); });
+
+  (function () {
+    var L = window.__boolLesson; if (!L) { run('Boolean algebra chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Boolean algebra chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Boolean algebra chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Boolean algebra chapter', 'count', function () { eq('Boolean algebra chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
