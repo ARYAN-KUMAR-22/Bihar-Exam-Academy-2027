@@ -1061,6 +1061,143 @@
     return { step: rnd(step), values: v, inBetweens: n - 2 };
   };
 
+  /* =============== Grammars, automata and computability (chapter "cs-toc-cfg-tm") =============== */
+  // Grammar text: one rule per line, "S -> AB | a". Variables: a capital letter, optionally followed by digits or primes (S, A1, B′).
+  // Every other non-space character is a terminal. ε (or "e" alone, or "#") is the empty string.
+  function cfgParse(text) {
+    var lines = String(text).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean), P = {}, order = [], start = null;
+    if (!lines.length) throw new Error('Enter at least one rule, such as S -> aSb | ε.');
+    lines.forEach(function (l) {
+      var m = l.match(/^([A-Z][0-9′']*)\s*(->|→)\s*(.*)$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like S -> aSb | ε.');
+      var A = m[1]; if (start === null) start = A; if (!P[A]) { P[A] = []; order.push(A); }
+      m[3].split('|').forEach(function (alt) {
+        alt = alt.replace(/\s+/g, ''); var toks = [];
+        if (alt === '' || alt === 'ε' || alt === 'e' || alt === '#') { P[A].push([]); return; }
+        var re = /[A-Z][0-9′']*|./g, t; while ((t = re.exec(alt))) toks.push(t[0]);
+        P[A].push(toks);
+      });
+    });
+    return { P: P, vars: order, start: start };
+  }
+  function isVar(t) { return /^[A-Z]/.test(t); }
+  E.cfgParse = cfgParse;
+  // Nullable variables, generating variables (derive some terminal string), reachable symbols, useless variables, unit pairs.
+  E.cfgAnalyse = function (text) {
+    var G = cfgParse(text), P = G.P, V = Object.keys(P), nullable = {}, gen = {}, ch = true;
+    V.forEach(function (A) { (P[A].some(function (r) { return !r.length; })) && (nullable[A] = true); });
+    while (ch) { ch = false; V.forEach(function (A) { if (!nullable[A] && P[A].some(function (r) { return r.length && r.every(function (x) { return nullable[x]; }); })) { nullable[A] = true; ch = true; } }); }
+    ch = true;
+    while (ch) { ch = false; V.forEach(function (A) { if (!gen[A] && P[A].some(function (r) { return r.every(function (x) { return !isVar(x) || gen[x]; }); })) { gen[A] = true; ch = true; } }); }
+    var reach = {}, stack = [G.start]; reach[G.start] = true;
+    while (stack.length) { var A = stack.pop(); (P[A] || []).forEach(function (r) { if (!r.every(function (x) { return !isVar(x) || gen[x]; })) return; r.forEach(function (x) { if (isVar(x) && !reach[x]) { reach[x] = true; stack.push(x); } }); }); }
+    var unit = [];
+    V.forEach(function (A) { var seen = {}, st = [A]; seen[A] = true; while (st.length) { var B = st.pop(); (P[B] || []).forEach(function (r) { if (r.length === 1 && isVar(r[0]) && !seen[r[0]]) { seen[r[0]] = true; st.push(r[0]); if (r[0] !== A) unit.push(A + '⇒' + r[0]); } }); } });
+    function sorted(o) { return Object.keys(o).filter(function (k) { return o[k]; }).sort(); }
+    return { start: G.start, variables: V.slice().sort(), nullable: sorted(nullable), generating: sorted(gen), reachable: sorted(reach).filter(isVar),
+      useless: V.filter(function (A) { return !gen[A] || !reach[A]; }).sort(), unitPairs: unit.sort(), startNullable: !!nullable[G.start] };
+  };
+  // Normal-form check: CNF = every rule A → BC or A → a (S → ε allowed if S is not on any right side); GNF = A → aα with α only variables.
+  E.cfgNormalForm = function (text) {
+    var G = cfgParse(text), P = G.P, cnf = [], gnf = [], startOnRight = false;
+    Object.keys(P).forEach(function (A) { P[A].forEach(function (r) { if (r.indexOf(G.start) >= 0) startOnRight = true; }); });
+    Object.keys(P).forEach(function (A) {
+      P[A].forEach(function (r) {
+        var s = A + ' → ' + (r.length ? r.join('') : 'ε');
+        var okC = (r.length === 2 && isVar(r[0]) && isVar(r[1])) || (r.length === 1 && !isVar(r[0])) || (!r.length && A === G.start && !startOnRight);
+        var okG = (r.length >= 1 && !isVar(r[0]) && r.slice(1).every(isVar)) || (!r.length && A === G.start && !startOnRight);
+        if (!okC) cnf.push(s); if (!okG) gnf.push(s);
+      });
+    });
+    return { isCNF: !cnf.length, isGNF: !gnf.length, notCNF: cnf, notGNF: gnf };
+  };
+  // Lengths: in CNF a string of length n ≥ 1 needs exactly 2n − 1 rule uses; in GNF exactly n.
+  E.cnfSteps = function (n) { n = +n; if (!(n >= 1 && n % 1 === 0)) throw new Error('Length must be a whole number of 1 or more.'); return { cnfSteps: 2 * n - 1, gnfSteps: n, cnfBinaryRules: n - 1, cnfTerminalRules: n }; };
+  // CYK membership for a grammar in CNF. table[len-1][i] = variables deriving w[i .. i+len-1].
+  E.cyk = function (text, w) {
+    var G = cfgParse(text), nf = E.cfgNormalForm(text); w = String(w).replace(/\s+/g, '');
+    if (!nf.isCNF) throw new Error('CYK needs the grammar in Chomsky normal form. Not in CNF: ' + nf.notCNF.join(', '));
+    if (!w.length) return { accepted: G.P[G.start].some(function (r) { return !r.length; }), table: [], n: 0 };
+    var n = w.length, T = [];
+    for (var len = 1; len <= n; len++) {
+      T.push([]);
+      for (var i = 0; i + len <= n; i++) {
+        var set = {};
+        Object.keys(G.P).forEach(function (A) {
+          G.P[A].forEach(function (r) {
+            if (len === 1 && r.length === 1 && r[0] === w[i]) set[A] = true;
+            if (len > 1 && r.length === 2) for (var k = 1; k < len; k++) if (T[k - 1][i].indexOf(r[0]) >= 0 && T[len - k - 1][i + k].indexOf(r[1]) >= 0) set[A] = true;
+          });
+        });
+        T[len - 1].push(Object.keys(set).sort());
+      }
+    }
+    return { accepted: T[n - 1][0].indexOf(G.start) >= 0, table: T, n: n, top: T[n - 1][0] };
+  };
+  // Turing machine. Rules "q0,a -> q1,X,R" (moves L, R or S). Blank "_". Halts in the accept or reject state, or when no rule applies (reject).
+  E.tm = function (rulesText, input, opt) {
+    opt = opt || {}; var start = opt.start || 'q0', acc = opt.accept || 'qa', rej = opt.reject || 'qr', max = opt.maxSteps || 2000, R = {};
+    String(rulesText).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      var m = l.match(/^(\w+)\s*,\s*(\S)\s*(->|→)\s*(\w+)\s*,\s*(\S)\s*,\s*([LRS])$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like q0,a -> q1,X,R.');
+      var k = m[1] + ',' + m[2]; if (R[k]) throw new Error('Two rules for (' + m[1] + ', ' + m[2] + '): a standard Turing machine is deterministic.'); R[k] = [m[4], m[5], m[6]];
+    });
+    var tape = String(input).replace(/\s+/g, '').split(''), h = 0, q = start, steps = 0, trace = [];
+    if (!tape.length) tape = ['_'];
+    function cfg() { var t = tape.slice(); while (t.length > 1 && t[t.length - 1] === '_' && t.length - 1 > h) t.pop(); return t.slice(0, h).join('') + '[' + q + ']' + t.slice(h).join(''); }
+    trace.push(cfg());
+    while (q !== acc && q !== rej && steps < max) {
+      var r = R[q + ',' + tape[h]]; if (!r) break;
+      tape[h] = r[1]; q = r[0]; if (r[2] === 'R') { h++; if (h === tape.length) tape.push('_'); } else if (r[2] === 'L') { if (h === 0) tape.unshift('_'); else h--; }
+      steps++; if (trace.length < 60) trace.push(cfg());
+    }
+    var out = tape.join('').replace(/^_+|_+$/g, '');
+    return { accepted: q === acc, halted: steps < max, state: q, steps: steps, tape: out, trace: trace };
+  };
+  // Pushdown automaton (non-deterministic), acceptance by final state or by empty stack. Rules "q0,a,Z -> q0,AZ" (ε written e or ε).
+  // The stack string is written top first. Breadth-first search over configurations, limited to keep it fast.
+  E.pda = function (rulesText, input, opt) {
+    opt = opt || {}; var start = opt.start || 'q0', Z = opt.bottom || 'Z', finals = (opt.finals || 'qf').split(/[\s,]+/), mode = opt.mode || 'final', rules = [];
+    String(rulesText).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      var m = l.match(/^(\w+)\s*,\s*(\S)\s*,\s*(\S)\s*(->|→)\s*(\w+)\s*,\s*(\S+)$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like q0,a,Z -> q0,AZ.');
+      function eps(x) { return x === 'e' || x === 'ε' ? '' : x; }
+      rules.push({ q: m[1], a: eps(m[2]), X: m[3], p: m[5], push: eps(m[6]) });
+    });
+    var w = String(input).replace(/\s+/g, ''), seen = {}, queue = [{ q: start, i: 0, st: Z, path: [] }], found = null, visited = 0;
+    while (queue.length && visited < 20000) {
+      var c = queue.shift(), key = c.q + '|' + c.i + '|' + c.st; if (seen[key]) continue; seen[key] = true; visited++;
+      if (c.i === w.length && ((mode === 'final' && finals.indexOf(c.q) >= 0) || (mode === 'empty' && c.st === ''))) { found = c; break; }
+      if (c.st.length > w.length * 2 + 10) continue;
+      rules.forEach(function (r) {
+        if (r.q !== c.q || !c.st.length || r.X !== c.st[0]) return;
+        if (r.a && w[c.i] !== r.a) return;
+        var ni = c.i + (r.a ? 1 : 0), ns = r.push + c.st.slice(1);
+        queue.push({ q: r.p, i: ni, st: ns, path: c.path.concat(['(' + r.p + ', ' + (w.slice(ni) || 'ε') + ', ' + (ns || 'ε') + ')']) });
+      });
+    }
+    return { accepted: !!found, moves: found ? found.path.length : null, path: found ? ['(' + start + ', ' + (w || 'ε') + ', ' + Z + ')'].concat(found.path) : [], explored: visited };
+  };
+  // Post Correspondence Problem: check a proposed index sequence against tiles [[top, bottom], ...] (indices from 1).
+  E.pcp = function (tiles, seq) {
+    if (typeof tiles === 'string') tiles = tiles.split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { var p = l.split('/'); if (p.length !== 2) throw new Error('Write each tile as top/bottom, such as ab/a.'); return [p[0].trim(), p[1].trim()]; });
+    if (typeof seq === 'string') seq = seq.split(/[\s,]+/).filter(Boolean).map(Number);
+    var top = '', bottom = '';
+    seq.forEach(function (k) { if (!(k >= 1 && k <= tiles.length && k % 1 === 0)) throw new Error('Tile number ' + k + ' does not exist.'); top += tiles[k - 1][0]; bottom += tiles[k - 1][1]; });
+    return { top: top, bottom: bottom, match: !!seq.length && top === bottom };
+  };
+  // Closure of language classes under an operation (standard textbook results). (E.closure is the attribute closure used by DBMS.)
+  E.langClosure = function (cls, op) {
+    var T = { regular: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: true },
+      dcfl: { union: false, concatenation: false, star: false, intersection: false, complement: true, difference: false, reversal: false, homomorphism: false },
+      cfl: { union: true, concatenation: true, star: true, intersection: false, complement: false, difference: false, reversal: true, homomorphism: true },
+      csl: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: false },
+      recursive: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: false },
+      re: { union: true, concatenation: true, star: true, intersection: true, complement: false, difference: false, reversal: true, homomorphism: true } };
+    if (!T[cls] || !(op in T[cls])) throw new Error('Unknown class or operation.');
+    return { closed: T[cls][op] };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

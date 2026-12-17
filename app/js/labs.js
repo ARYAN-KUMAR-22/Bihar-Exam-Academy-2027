@@ -523,6 +523,48 @@
       }, S);
     } });
 
+  /* ---------- 18d. Grammar, PDA and Turing machine lab (chapter cs-toc-cfg-tm) ---------- */
+  lab({ id: 'toc', name: 'Grammar, PDA and Turing machine lab', group: 'Theory of computation', exams: ['STET', 'TRE'], desc: 'Nullable, unit, generating and useless symbols of your grammar; whether it is in Chomsky or Greibach normal form; the CYK table for a string; step-by-step traces of a pushdown automaton and a Turing machine; and a check of a Post correspondence sequence.',
+    render: function (el) {
+      var G1 = 'S -> AB | BC\nA -> BA | a\nB -> CC | b\nC -> AB | a',
+        P1 = 'q0,a,Z -> q0,AZ\nq0,a,A -> q0,AA\nq0,b,A -> q1,e\nq1,b,A -> q1,e\nq1,e,Z -> qf,Z',
+        T1 = 'q0,0 -> q0,0,R\nq0,1 -> q0,1,R\nq0,_ -> q1,_,L\nq1,1 -> q1,0,L\nq1,0 -> qa,1,S\nq1,_ -> qa,1,S',
+        T2 = 'q0,a -> q1,X,R\nq1,a -> q1,a,R\nq1,Y -> q1,Y,R\nq1,b -> q2,Y,L\nq2,Y -> q2,Y,L\nq2,a -> q2,a,L\nq2,X -> q0,X,R\nq0,Y -> q3,Y,R\nq3,Y -> q3,Y,R\nq3,_ -> qa,_,S',
+        PC = 'a/baa\nab/aa\nbba/bb';
+      var S = [{ name: 'Textbook CYK, aⁿbⁿ PDA, binary increment (Examples 4.1, 7.1, 8.1, 12.2)', v: { g: G1, w: 'baaba', pda: P1, pin: 'aabb', mode: 'final', tm: T1, tin: '1011', pcp: PC, seq: '3, 2, 3, 1' } },
+        { name: 'Sipser grammar before CNF, aⁿbⁿ Turing machine', v: { g: 'S -> ASA | aB\nA -> B | S\nB -> b | ε', w: 'ab', pda: P1, pin: 'aab', mode: 'final', tm: T2, tin: 'aabb', pcp: 'ab/a\nb/bb', seq: '1, 2' } },
+        { name: 'Grammar with useless symbols, rejected strings', v: { g: 'S -> AB | a\nA -> b\nB -> BC\nC -> c', w: 'a', pda: P1, pin: 'abb', mode: 'final', tm: T2, tin: 'aab', pcp: 'aab/aa\nba/b', seq: '1, 2' } }];
+      el.innerHTML = shell('<label class="f" for="lab-g">Grammar: one variable per line, e.g. S -> AB | a (capital letters are variables; ε, e or # means empty)</label><textarea id="lab-g" name="g" rows="5">' + esc(G1) + '</textarea>' +
+        input('w', 'String to test with CYK (grammar must be in CNF)', 'baaba') +
+        '<label class="f" for="lab-pda">PDA moves: state,input,top -> new state,push (e = nothing; push is written top first)</label><textarea id="lab-pda" name="pda" rows="5">' + esc(P1) + '</textarea>' +
+        input('pin', 'PDA input (start q0, stack Z, final state qf)', 'aabb') + select('mode', 'PDA accepts by', [['final', 'final state qf'], ['empty', 'empty stack']], 'final') +
+        '<label class="f" for="lab-tm">Turing machine rules: state,read -> new state,write,move (L, R or S; _ is the blank)</label><textarea id="lab-tm" name="tm" rows="6">' + esc(T1) + '</textarea>' +
+        input('tin', 'TM input (start q0, accept state qa)', '1011') +
+        '<label class="f" for="lab-pcp">PCP tiles: one per line, top/bottom</label><textarea id="lab-pcp" name="pcp" rows="3">' + esc(PC) + '</textarea>' +
+        input('seq', 'PCP sequence of tile numbers', '3, 2, 3, 1'), S,
+        'Grammar: nullable variables derive ε; a unit pair A ⇒ B comes from rules A → B; a symbol is useless if it generates no terminal string or cannot be reached from the start. CNF allows only A → BC and A → a (and S → ε if S is on no right side); GNF allows only A → a followed by variables. CYK fills the table by substring length and accepts if the start variable is in the top cell. The PDA is searched for any accepting run (it may be non-deterministic) and the shortest one is shown. The TM stops in qa (accept), when no rule applies (reject), or after 2,000 steps (treated as still running). PCP: join the top strings and the bottom strings of the chosen tiles and compare.');
+      wire(el, function () {
+        var g = v(el, 'g'), an = E.cfgAnalyse(g), nf = E.cfgNormalForm(g), out = '';
+        function L(a) { return a.length ? esc(a.join(', ')) : '—'; }
+        out += '<h3>Grammar</h3>' + table(['Property', 'Result'], [['Start variable', esc(an.start)], ['Variables', L(an.variables)], ['Nullable', L(an.nullable) + (an.startNullable ? ' (ε is in the language)' : '')], ['Unit pairs', L(an.unitPairs)], ['Generating', L(an.generating)], ['Reachable', L(an.reachable)], ['Useless', '<strong>' + L(an.useless) + '</strong>']]) +
+          '<p><strong>Chomsky normal form:</strong> ' + (nf.isCNF ? 'yes' : 'no — ' + esc(nf.notCNF.join('; '))) + '<br><strong>Greibach normal form:</strong> ' + (nf.isGNF ? 'yes' : 'no — ' + esc(nf.notGNF.join('; '))) + '</p>';
+        if (nf.isCNF && v(el, 'w').trim()) {
+          var c = E.cyk(g, v(el, 'w').trim()), rows = [];
+          for (var len = c.n; len >= 1; len--) rows.push(['length ' + len].concat(c.table[len - 1].map(function (x) { return x.length ? '{' + esc(x.join(', ')) + '}' : '∅'; })));
+          out += '<h3>CYK for “' + esc(v(el, 'w').trim()) + '”</h3>' + table(['Substring length'].concat(v(el, 'w').trim().split('').map(function (ch, i) { return 'from ' + (i + 1) + ' (' + esc(ch) + ')'; })), rows) +
+            '<p>Top cell {' + esc(c.top.join(', ')) + '}: <strong>' + (c.accepted ? 'accepted' : 'rejected') + '</strong>.</p>';
+        } else out += '<p>CYK needs the grammar in Chomsky normal form, so it is not run here.</p>';
+        var p = E.pda(v(el, 'pda'), v(el, 'pin'), { mode: v(el, 'mode') });
+        out += '<h3>PDA on “' + esc(v(el, 'pin')) + '”</h3>' + (p.accepted ? '<div class="trace">' + esc(p.path.join(' ⊢ ')) + '</div><p><strong>Accepted</strong> in ' + p.moves + ' moves.</p>' : '<p><strong>Rejected</strong>: no sequence of moves reads the whole input and ends ' + (v(el, 'mode') === 'empty' ? 'with an empty stack' : 'in qf') + ' (' + p.explored + ' configurations tried).</p>');
+        var t = E.tm(v(el, 'tm'), v(el, 'tin'));
+        out += '<h3>Turing machine on “' + esc(v(el, 'tin')) + '”</h3><div class="trace">' + esc(t.trace.join('\n')) + (t.steps >= t.trace.length ? '\n…' : '') + '</div><p>' + (t.accepted ? '<strong>Accepted</strong>' : t.halted ? '<strong>Rejected</strong> (stopped in state ' + esc(t.state) + ')' : '<strong>Still running</strong> after ' + t.steps + ' steps') + ' after ' + t.steps + ' steps; tape: <code>' + esc(t.tape || '(blank)') + '</code>.</p>';
+        var tiles = v(el, 'pcp').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var q = x.split('/'); return [q[0].trim(), (q[1] || '').trim()]; }),
+          seq = v(el, 'seq').split(/[\s,]+/).filter(Boolean).map(Number), pc = E.pcp(tiles, seq);
+        out += '<h3>Post correspondence</h3><div class="trace">top:    ' + esc(pc.top) + '\nbottom: ' + esc(pc.bottom) + '</div><p>' + (pc.match ? '<strong>Match</strong>: this sequence is a solution.' : '<strong>No match</strong> for this sequence.') + '</p>';
+        return out;
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

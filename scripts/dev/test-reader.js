@@ -249,6 +249,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   await sleep(400);
   ok(!/Multimedia project design and authoring tools/.test(m.textContent), 'syllabus page no longer lists the Multimedia gaps');
 
+  // Phase 5 (P2-03): Theory of Computation extras (STET unit 11 gaps: CFG normal forms, recursive vs RE, halting problem), its lab and the Syllabus page
+  m = await go('#/learn/cs-toc-cfg-tm?t=0');
+  ok(/Grammars, Normal Forms, Pushdown Automata/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'TOC chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-toc-cfg-tm?view=visual');
+  ok(m.querySelectorAll('svg').length >= 5 && /Grammar, PDA and Turing machine lab/.test(m.textContent), 'TOC visualize shows diagrams and its lab');
+  const tocIds = Object.values(BEA.cat.subjects).find(s => s.code === 'TOC').chapters.map(c => c.id);
+  ok(tocIds.indexOf('cs-toc-cfg-tm') === tocIds.indexOf('TOC.2') + 1, 'TOC chapter sits right after TOC.2: ' + tocIds.join(','));
+  m = await go('#/labs/toc');
+  ok(/Chomsky normal form:\s*yes/.test(m.textContent) && /Top cell \{A, C, S\}: accepted/.test(m.textContent) && /\(qf, ε, Z\)/.test(m.textContent) && /1\[qa\]100/.test(m.textContent) && /Match/.test(m.textContent), 'TOC lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/more than an idea|Normal forms of CFG \(Chomsky and Greibach\)/.test(m.textContent), 'syllabus page no longer lists the TOC gaps');
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
