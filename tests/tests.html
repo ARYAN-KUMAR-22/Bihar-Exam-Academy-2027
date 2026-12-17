@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -36,6 +36,7 @@
 <script src="../content/cs/os-synchronization-deadlock.js"></script>
 <script src="../content/cs/os-memory-management.js"></script>
 <script src="../content/cs/cn-data-link-layer.js"></script>
+<script src="../content/cs/coa-memory-organization.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -611,6 +612,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Data link layer chapter', 'count', function () { eq('Data link layer chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+
+  /* ---------- Memory organization: chips, interleaving, cache timing, mapping, replacement, write policies ---------- */
+  run('Memory organization', 'Chips and decoders', function () { eq('Memory organization', '1K × 8 → 10/8; 64K × 8 → 16 lines; 2K × 8 from 128 × 8 → 16 chips, 4 × 16 decoder; 64K × 16 from 16K × 8 → 8 chips, 2 × 4; 1M × 32 from 256K × 8 → 16 chips', [E.chipLines('1K', 8).addressLines, E.chipLines('1K', 8).dataLines, E.chipLines('64K', 8).addressLines, E.memChips('2K', 8, 128, 8).chips, E.memChips('2K', 8, 128, 8).decoder, E.memChips('64K', 16, '16K', 8).chips, E.memChips('64K', 16, '16K', 8).decoder, E.memChips('1M', 32, '256K', 8).chips], [10, 8, 16, 16, '4 × 16', 8, '2 × 4', 16]); });
+  run('Memory organization', 'Interleaving', function () { eq('Memory organization', '13 low → M1 w3; 13 high/64 → M0 w13; 37 high → M2 w5; 37 low → M1 w9; 8 words, 4 modules, 100 ns → 800 vs 200', [E.interleave(13, 4, 'low').module, E.interleave(13, 4, 'low').word, E.interleave(13, 4, 'high', 64).module, E.interleave(37, 4, 'high', 64).module, E.interleave(37, 4, 'high', 64).word, E.interleave(37, 4, 'low').word, E.interleaveTime(8, 4, 100).without, E.interleaveTime(8, 4, 100).with], [1, 3, 0, 2, 5, 9, 800, 200]); });
+  run('Memory organization', 'Access times', function () { eq('Memory organization', 'h 0.9/10/100 → 20 hier, 19 sim; 0.8/20/200 sim → 56; need 20 → 0.9; need 30 sim (210) → 0.9; penalty 8×10 → 80, AMAT 5; first 20 + 7×2 → 34; two-level 2.5, global 0.01', [E.cacheTime(0.9, 10, 100).tavg, E.cacheTime(0.9, 10, 100, 'simultaneous').tavg, E.cacheTime(0.8, 20, 200, 'simultaneous').tavg, E.hitRatioFor(20, 10, 100).h, E.hitRatioFor(30, 10, 210, 'simultaneous').h, E.missPenalty(1, 0.05, 8, 10).penalty, E.missPenalty(1, 0.05, 8, 10).amat, E.missPenalty(1, 0.05, 8, 2, 20).penalty, E.amat2(1, 0.05, 10, 0.2, 100).amat, E.amat2(1, 0.05, 10, 0.2, 100).globalMiss], [20, 19, 56, 0.9, 0.9, 80, 5, 34, 2.5, 0.01]); });
+  run('Memory organization', 'Address mapping and tag memory', function () { var d = E.cacheMap('0x1A2B', { addrBits: 16, cacheBytes: 2048, blockBytes: 16, ways: 1 }), s = E.cacheMap(1000, { addrBits: 16, cacheBytes: 2048, blockBytes: 16, ways: 4 }); eq('Memory organization', '0x1A2B direct → line 34 tag 3 offset 11; 1000 4-way → set 30 tag 1; 64 KB 16 B direct tag memory 73728; 4-way 77824 with 4 comparators', [d.index, d.tag, d.offset, d.fields, s.index, s.tag, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 1 }, 2).totalBits, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 4 }, 1).totalBits, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 4 }, 1).comparators], [34, 3, 11, '00011 | 0100010 | 1011', 30, 1, 73728, 77824, 4]); });
+  run('Memory organization', 'Cache simulation', function () { eq('Memory organization', '0 8 0 6 8 on 4 lines: direct MMMMM, 2-way MMHMM, fully MMHMH; 7 0 1 2 0 3 0 4 LRU final 3 0 4 2, FIFO 3 4 1 2; 3-line LRU 10 misses, FIFO 3 hits', [E.cacheSim('0 8 0 6 8', 4, 1).pattern, E.cacheSim('0 8 0 6 8', 4, 2).pattern, E.cacheSim('0 8 0 6 8', 4, 4).pattern, E.cacheSim('7 0 1 2 0 3 0 4', 4, 4, 'LRU').final, E.cacheSim('7 0 1 2 0 3 0 4', 4, 4, 'FIFO').final, E.cacheSim('1 2 3 4 1 2 5 1 2 3 4 5', 3, 3, 'LRU').misses, E.cacheSim('1 2 3 4 1 2 5 1 2 3 4 5', 3, 3, 'FIFO').hits], ['MMMMM', 'MMHMM', 'MMHMH', [[3, 0, 4, 2]], [[3, 4, 1, 2]], 10, 3]); });
+  run('Memory organization', 'Write policies and cost', function () { eq('Memory organization', 'write-through 0.8/0.9/10/100 → 36; write-back 30% dirty → 130, 23; cost 1024 at 0.1 + 64K at 0.001 → 167.936', [E.writeThroughTime(0.8, 0.9, 10, 100).tavg, E.writeBackTime(0.9, 10, 100, 0.3).missPenalty, E.writeBackTime(0.9, 10, 100, 0.3).tavg, E.memCost([[1024, 0.1], [65536, 0.001]]).total], [36, 130, 23, 167.936]); });
+  (function () {
+    var L = window.__coaMemLesson; if (!L) { run('Memory organization chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Memory organization chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Memory organization chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Memory organization chapter', 'count', function () { eq('Memory organization chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
   })();
 
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */

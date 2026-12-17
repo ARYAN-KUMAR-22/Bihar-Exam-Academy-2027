@@ -378,6 +378,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   const cn3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
   ok(cn3Ids.filter(id => id === 'CN.3').length === 1 && !cn3Ids.includes('cs-cn-data-link-layer'), 'CN.3 is upgraded in place, not added twice: ' + cn3Ids.join(','));
 
+  m = await go('#/learn/COA.3?t=6');
+  ok(/20 ns and 19 ns/.test(m.textContent) && /Penalty 34; AMAT 2\.7 cycles/.test(m.textContent), 'COA.3 access-time topic shows its worked answers');
+  m = await go('#/learn/COA.3?t=8');
+  ok(/Line 34, tag 3, offset 11/.test(m.textContent) && /73,728 bits/.test(m.textContent), 'COA.3 direct-mapping topic shows its worked answers');
+  m = await go('#/labs/memorg');
+  ok(/16\s*address lines,\s*8\s*data lines/.test(m.textContent), 'Memory organization lab computes the default sample: ' + m.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 15 && !outs.some(o => o.startsWith('ERR')) && /16 address lines/.test(outs[0]) && /16 chips: 16 rows of 1/.test(outs[1]) && /4 × 16/.test(outs[1]) && /8 chips: 4 rows of 2/.test(outs[2]) && /13\s*1\s*3/.test(outs[3]) && /37\s*2\s*5/.test(outs[4]) && /Hierarchical 20, simultaneous 19/.test(outs[5]) && /h = 0\.9 \(hierarchical\)/.test(outs[6]) && /Miss penalty 80, AMAT 5/.test(outs[7]) && /AMAT 2\.5/.test(outs[8]) && /Line 34, tag 3, offset 11/.test(outs[9]) && /Set 30, tag 1, offset 8/.test(outs[10]) && /1 hit, 4 misses/.test(outs[11]) && /3 hits, 9 misses/.test(outs[12]) && /Write-through 36, write-back 23/.test(outs[13]) && /0\.002523077/.test(outs[14]), 'Memory organization lab: all 15 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const coa3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'COA').chapters.map(c => c.id);
+  ok(coa3Ids.filter(id => id === 'COA.3').length === 1 && !coa3Ids.includes('cs-coa-memory-organization'), 'COA.3 is upgraded in place, not added twice: ' + coa3Ids.join(','));
+
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -494,6 +494,52 @@
       }, S);
     } });
 
+  lab({ id: 'memorg', name: 'Memory organization lab', group: 'Computer architecture', exams: ['STET', 'TRE'], desc: 'Address and data lines of a chip, building a memory from chips with a decoder, low-order and high-order interleaving, average access time in both models, the hit ratio needed, two-level caches, splitting an address into tag, index and offset, a cache simulator with LRU or FIFO, write-through and write-back times and the cost of a hierarchy.',
+    render: function (el) {
+      var S = [{ name: 'Lines of a 64K × 8 chip', v: { op: 'chip', a: '64K 8', b: '', c: '' } },
+        { name: '2K × 8 from 128 × 8 chips (Mano)', v: { op: 'chips', a: '2K 8', b: '128 8', c: '' } },
+        { name: '64K × 16 from 16K × 8 chips', v: { op: 'chips', a: '64K 16', b: '16K 8', c: '' } },
+        { name: 'Low-order interleaving, 4 modules', v: { op: 'interleave', a: '13 37 26', b: '4', c: 'low' } },
+        { name: 'High-order interleaving, 64 words', v: { op: 'interleave', a: '13 37 50', b: '4 64', c: 'high' } },
+        { name: 'Average access time, h = 0.9', v: { op: 'time', a: '0.9 10 100', b: '', c: '' } },
+        { name: 'Hit ratio needed for 20 ns', v: { op: 'need', a: '20 10 100', b: '', c: '' } },
+        { name: 'Miss penalty of an 8-word block', v: { op: 'penalty', a: '1 0.05 8 10', b: '', c: '' } },
+        { name: 'Two-level cache', v: { op: 'amat2', a: '1 0.05 10 0.2 100', b: '', c: '' } },
+        { name: 'Direct mapped: address 0x1A2B', v: { op: 'map', a: '0x1A2B', b: '16 2048 16', c: '1' } },
+        { name: '4-way: address 1000', v: { op: 'map', a: '1000', b: '16 2048 16', c: '4' } },
+        { name: 'Simulate 2-way LRU', v: { op: 'sim', a: '0 8 0 6 8', b: '4 2', c: 'LRU' } },
+        { name: 'FIFO, fully associative, 3 lines', v: { op: 'sim', a: '1 2 3 4 1 2 5 1 2 3 4 5', b: '3 3', c: 'FIFO' } },
+        { name: 'Write-through and write-back', v: { op: 'write', a: '0.8 0.9 10 100', b: '0.3', c: '' } },
+        { name: 'Cost of a two-level memory', v: { op: 'cost', a: '1024 0.1 65536 0.001', b: '', c: '' } }];
+      var ops = [['chip', 'Chip lines (A = words and width, e.g. 1K 8)'], ['chips', 'Memory from chips (A = memory words and width, B = chip words and width)'], ['interleave', 'Interleaving (A = addresses, B = modules and, for high-order, total words, C = low or high)'], ['time', 'Average access time (A = h, Tc, Tm)'], ['need', 'Hit ratio needed (A = target time, Tc, Tm)'], ['penalty', 'Miss penalty and AMAT (A = hit time, miss rate, words per block, time per word, optional first-word time)'], ['amat2', 'Two-level cache (A = t1, m1, t2, m2, Tm)'], ['map', 'Address split and mapping (A = address, decimal or 0x hex; B = address bits, cache bytes, block bytes; C = ways: 1 direct, 0 fully associative)'], ['sim', 'Cache simulator (A = block references, B = lines and ways, C = LRU or FIFO)'], ['write', 'Write policies (A = read fraction, h, Tc, Tm; B = fraction of misses with a dirty block)'], ['cost', 'Cost per bit (A = size and cost per bit for each level)']];
+      el.innerHTML = shell(select('op', 'Question', ops, 'chip') + '<label class="f">A</label><textarea name="a" rows="2">64K 8</textarea>' + input('b', 'B', '') + input('c', 'C', ''), S,
+        'A W × w chip needs log₂ W address lines and w data lines. Chips = (W ÷ chip words) × (w ÷ chip width); decoder inputs = log₂ W − log₂ chip words. Low-order module = A mod m. Simultaneous T = h·Tc + (1 − h)·Tm; hierarchical T = Tc + (1 − h)·Tm. AMAT = hit time + miss rate × miss penalty. Offset = log₂ block, index = log₂ lines (or sets), tag = the rest. K is 1024 and M is 1024 × 1024.');
+      function f(x) { return String(+(+x).toPrecision(8)); }
+      function two(s) { var p = String(s).trim().split(/[\s,×x*]+/); return [p[0], +p[1]]; }
+      wire(el, function () {
+        var op = v(el, 'op'), a = v(el, 'a').trim(), b = v(el, 'b').trim(), c = v(el, 'c').trim(), r, n;
+        if (op === 'chip') { var p = two(a); r = E.chipLines(p[0], p[1]); return '<h3>' + r.addressLines + ' address lines, ' + r.dataLines + ' data lines</h3><p>Capacity ' + r.capacityBits + ' bits = ' + r.capacityBytes + ' bytes. Address plus data pins: ' + r.pins + '.</p>'; }
+        if (op === 'chips') { var m = two(a), ch = two(b); r = E.memChips(m[0], m[1], ch[0], ch[1]); return '<h3>' + r.chips + ' chips: ' + r.rows + ' row' + (r.rows === 1 ? '' : 's') + ' of ' + r.perRow + '</h3>' + table(['Quantity', 'Value'], [['Address lines of the memory', String(r.addressLines)], ['Lines to every chip', String(r.chipAddressLines)], ['Decoder', r.decoderInputs ? r.decoder + ' (' + r.decoderInputs + ' inputs)' : 'none needed'], ['Data lines', String(r.dataLines)]]); }
+        if (op === 'interleave') { n = nums(b); var mode = /high/i.test(c) ? 'high' : 'low';
+          return table(['Address', 'Module', 'Word in module'], nums(a).map(function (x) { var q = E.interleave(x, n[0], mode, n[1]); return [String(x), String(q.module), String(q.word)]; })) + '<p class="small">' + (mode === 'low' ? 'Low-order: module = address mod ' + n[0] + '.' : 'High-order: module = ⌊address ÷ ' + (n[1] / n[0]) + '⌋.') + ' With low-order interleaving, ' + n[0] + ' consecutive words can be read from the ' + n[0] + ' modules at the same time.</p>'; }
+        if (op === 'time') { n = nums(a); var hi = E.cacheTime(n[0], n[1], n[2]), si = E.cacheTime(n[0], n[1], n[2], 'simultaneous');
+          return '<h3>Hierarchical ' + f(hi.tavg) + ', simultaneous ' + f(si.tavg) + '</h3>' + table(['Model', 'Formula', 'Average', 'Speed-up over Tm'], [['Hierarchical', 'Tc + (1 − h)·Tm', f(hi.tavg), f(hi.speedup)], ['Simultaneous', 'h·Tc + (1 − h)·Tm', f(si.tavg), f(si.speedup)]]); }
+        if (op === 'need') { n = nums(a); var h1 = E.hitRatioFor(n[0], n[1], n[2]), h2 = E.hitRatioFor(n[0], n[1], n[2], 'simultaneous');
+          return '<h3>h = ' + f(h1.h) + ' (hierarchical), ' + f(h2.h) + ' (simultaneous)</h3><p>Hierarchical: h = 1 − (T − Tc) ÷ Tm. Simultaneous: h = (Tm − T) ÷ (Tm − Tc).</p>'; }
+        if (op === 'penalty') { n = nums(a); r = E.missPenalty(n[0], n[1], n[2], n[3], n[4]); return '<h3>Miss penalty ' + f(r.penalty) + ', AMAT ' + f(r.amat) + '</h3><p>' + (n[4] ? 'Penalty = first word + (b − 1) × time per word.' : 'Penalty = words per block × time per word.') + ' AMAT = hit time + miss rate × penalty.</p>'; }
+        if (op === 'amat2') { n = nums(a); r = E.amat2(n[0], n[1], n[2], n[3], n[4]); return '<h3>AMAT ' + f(r.amat) + '</h3>' + table(['Quantity', 'Value'], [['Time of an L1 miss = t2 + m2 × Tm', f(r.l2Time)], ['Global miss rate m1 × m2', f(r.globalMiss)], ['AMAT without the L2', f(r.withoutL2)]]); }
+        if (op === 'map') { n = nums(b); r = E.cacheMap(a, { addrBits: n[0], cacheBytes: n[1], blockBytes: n[2], ways: c === '' ? 1 : +c });
+          var kind = r.sets === 1 ? 'fully associative' : (r.sets === r.lines ? 'direct mapped' : (r.lines / r.sets) + '-way set associative');
+          return '<h3>' + (r.sets === 1 ? 'Any line' : (r.sets === r.lines ? 'Line ' : 'Set ') + r.index) + ', tag ' + r.tag + ', offset ' + r.offset + '</h3>' + table(['Field', 'Bits', 'Value'], [['Tag', String(r.tagBits), String(r.tag)], [r.sets === r.lines ? 'Line' : 'Set', String(r.indexBits), r.indexBits ? String(r.index) : '(none)'], ['Offset', String(r.offsetBits), String(r.offset)]]) + '<p>' + kind + ', ' + r.lines + ' lines, ' + r.sets + ' set' + (r.sets === 1 ? '' : 's') + '. Block number ' + r.block + '. Address: <code>' + r.fields + '</code>.</p>'; }
+        if (op === 'sim') { n = nums(b); r = E.cacheSim(a, n[0], n[1] || 1, /fifo/i.test(c) ? 'FIFO' : 'LRU');
+          return '<h3>' + r.hits + ' hit' + (r.hits === 1 ? '' : 's') + ', ' + r.misses + ' miss' + (r.misses === 1 ? '' : 'es') + ' (hit ratio ' + f(r.hitRatio) + ')</h3>' + table(['Block', 'Set', 'Result', 'Evicted'], r.trace.map(function (s) { return [String(s.ref), String(s.set), s.hit ? 'hit' : 'miss', s.evicted == null ? '' : String(s.evicted)]; })) + '<p>' + r.sets + ' set' + (r.sets === 1 ? '' : 's') + ' of ' + r.ways + ', ' + r.policy + '. Pattern ' + r.pattern + '; ' + r.compulsory + ' compulsory misses. Final contents: ' + r.final.map(function (x, i) { return 'set ' + i + ' {' + x.join(', ') + '}'; }).join('; ') + '.</p>'; }
+        if (op === 'write') { n = nums(a); var wt = E.writeThroughTime(n[0], n[1], n[2], n[3]), wb = E.writeBackTime(n[1], n[2], n[3], +b || 0);
+          return '<h3>Write-through ' + f(wt.tavg) + ', write-back ' + f(wb.tavg) + '</h3>' + table(['Policy', 'Working', 'Average'], [['Write-through (each write takes Tm)', 'reads ' + f(wt.read) + ' × ' + n[0] + ' + writes ' + f(wt.write) + ' × ' + f(1 - n[0]), f(wt.tavg)], ['Write-back (dirty blocks written on eviction)', 'Tc + (1 − h) × ' + f(wb.missPenalty), f(wb.tavg)]]); }
+        n = nums(a); var lv = []; for (var i = 0; i + 1 < n.length; i += 2) lv.push([n[i], n[i + 1]]); r = E.memCost(lv);
+        return '<h3>Average ' + f(r.perBit) + ' per bit</h3><p>Total cost ' + f(r.total) + ' for ' + r.size + ' bits.</p>';
+      }, S);
+    } });
+
   /* ---------- 7. Disk scheduling ---------- */
   lab({ id: 'disk', name: 'Disk scheduling simulator', group: 'Operating systems', exams: ['STET', 'TRE'], desc: 'FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with service order and total head movement.',
     render: function (el) {

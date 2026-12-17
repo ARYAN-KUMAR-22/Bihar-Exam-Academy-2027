@@ -1933,6 +1933,114 @@
     return { choices: k, range: [0, k - 1], maxWait: dlr((k - 1) * s), sameChoice: dlr(1 / k) };
   };
 
+  /* =============== Memory organization and cache (COA.3) =============== */
+  function mor(x) { return Math.round(x * 1e9) / 1e9; }
+  function mlog(n, what) { var l = Math.log2(n); if (!(n >= 1) || Math.abs(l - Math.round(l)) > 1e-9) throw new Error((what || 'The value') + ' must be a power of 2 (got ' + n + ').'); return Math.round(l); }
+  function memSize(x) { // '512K', '4M', 1024, '2^16'
+    if (typeof x === 'number') return x; var s = String(x).trim().replace(/\s+/g, ''), m;
+    if ((m = /^2\^(\d+)$/.exec(s))) return Math.pow(2, +m[1]);
+    if ((m = /^(\d+(?:\.\d+)?)([KMGT]?)i?B?$/i.exec(s))) return +m[1] * Math.pow(1024, ' KMGT'.indexOf(m[2].toUpperCase() || ' '));
+    throw new Error('"' + x + '" is not a size (use a number or forms like 64K, 4M).');
+  }
+  // A chip of W words × w bits: address lines log2 W, data lines w.
+  E.chipLines = function (words, width) {
+    var W = memSize(words), w = +width, a = mlog(W, 'The number of words');
+    return { addressLines: a, dataLines: w, capacityBits: W * w, capacityBytes: mor(W * w / 8), pins: a + w };
+  };
+  // Build a W × w memory from chips of cw × cwid: rows (banks) of chips, decoder for the rows.
+  E.memChips = function (words, width, chipWords, chipWidth) {
+    var W = memSize(words), w = +width, cW = memSize(chipWords), cw = +chipWidth;
+    if (W % cW || w % cw) throw new Error('The memory must be a whole number of chips in both length and width.');
+    var rows = W / cW, perRow = w / cw, aTotal = mlog(W, 'The number of words'), aChip = mlog(cW, 'The chip’s number of words'), dec = aTotal - aChip;
+    return { chips: rows * perRow, rows: rows, perRow: perRow, addressLines: aTotal, chipAddressLines: aChip, decoderInputs: dec, decoder: dec ? dec + ' × ' + Math.pow(2, dec) : 'none', dataLines: w };
+  };
+  // Interleaving with m modules. 'low': module = A mod m, word = ⌊A ÷ m⌋. 'high': module = ⌊A ÷ moduleWords⌋, word = A mod moduleWords.
+  E.interleave = function (addr, modules, mode, totalWords) {
+    var A = +addr, m = +modules, bits = mlog(m, 'The number of modules');
+    if (/high/i.test(mode || '')) { var T = memSize(totalWords); if (!T) throw new Error('High-order interleaving needs the memory size.'); var size = T / m; if (A >= T) throw new Error('Address beyond memory.'); return { module: Math.floor(A / size), word: A % size, moduleBits: bits, moduleWords: size, mode: 'high-order' }; }
+    return { module: A % m, word: Math.floor(A / m), moduleBits: bits, mode: 'low-order' };
+  };
+  // Time to read a block of b consecutive words: one module → b × t; m-way low-order interleaving → ⌈b ÷ m⌉ × t (accesses in each round overlap).
+  E.interleaveTime = function (blockWords, modules, t) {
+    var b = +blockWords, m = +modules, T = +t, without = b * T, withI = Math.ceil(b / m) * T;
+    return { without: mor(without), with: mor(withI), speedup: mor(without / withI) };
+  };
+  // Average access time. 'hier' (look-through: memory accessed only after a miss): Tc + (1 − h)·Tm. 'sim' (look-aside, in parallel): h·Tc + (1 − h)·Tm.
+  E.cacheTime = function (h, tc, tm, mode) {
+    h = +h; tc = +tc; tm = +tm; if (!(h >= 0 && h <= 1)) throw new Error('The hit ratio must be between 0 and 1.');
+    var sim = /sim|par/i.test(mode || ''), t = sim ? h * tc + (1 - h) * tm : h * tc + (1 - h) * (tc + tm);
+    return { tavg: mor(t), mode: sim ? 'simultaneous' : 'hierarchical', missTime: mor(sim ? tm : tc + tm), speedup: mor(tm / t), missRatio: mor(1 - h) };
+  };
+  // Hit ratio needed for a target average time.
+  E.hitRatioFor = function (target, tc, tm, mode) {
+    var T = +target, c = +tc, m = +tm, sim = /sim|par/i.test(mode || ''), h = sim ? (m - T) / (m - c) : (c + m - T) / m;
+    if (!(h >= 0 && h <= 1)) throw new Error('That average time cannot be reached with these access times.');
+    return { h: mor(h), percent: mor(h * 100) };
+  };
+  // Hit ratio from counts.
+  E.hitRatio = function (hits, total) { hits = +hits; total = +total; return { h: mor(hits / total), miss: mor(1 - hits / total), misses: total - hits }; };
+  // Two-level cache: AMAT = t1 + m1 × (t2 + m2 × tm), m1 and m2 local miss rates.
+  E.amat2 = function (t1, m1, t2, m2, tm) {
+    t1 = +t1; m1 = +m1; t2 = +t2; m2 = +m2; tm = +tm; var l2 = t2 + m2 * tm;
+    return { amat: mor(t1 + m1 * l2), l2Time: mor(l2), globalMiss: mor(m1 * m2), withoutL2: mor(t1 + m1 * tm) };
+  };
+  // Average access time with a block-transfer miss penalty: hit time + miss rate × penalty, penalty = words × time per word (or given).
+  E.missPenalty = function (hitTime, missRate, blockWords, wordTime, firstWord) {
+    var pen = firstWord != null ? +firstWord + (blockWords - 1) * +wordTime : blockWords * +wordTime;
+    return { penalty: mor(pen), amat: mor(+hitTime + +missRate * pen) };
+  };
+  // Where an address goes: o as for E.cacheSplit plus the address (number, or hex string like 0x1A2B).
+  E.cacheMap = function (address, o) {
+    var A = typeof address === 'string' ? (/^0x/i.test(address) ? parseInt(address, 16) : parseInt(address, 10)) : +address;
+    if (!(A >= 0)) throw new Error('Give the address as a number or as hex (0x…).');
+    var c = E.cacheSplit(o); if (A >= Math.pow(2, c.addrBits)) throw new Error('The address does not fit in ' + c.addrBits + ' bits.');
+    var blockBytes = Math.pow(2, c.offset), block = Math.floor(A / blockBytes), set = block % c.sets, tag = Math.floor(block / c.sets);
+    var b = A.toString(2); while (b.length < c.addrBits) b = '0' + b;
+    return { block: block, offset: A % blockBytes, index: set, tag: tag, tagBits: c.tag, indexBits: c.index, offsetBits: c.offset, binary: b, fields: b.slice(0, c.tag) + ' | ' + (c.index ? b.slice(c.tag, c.tag + c.index) + ' | ' : '') + b.slice(c.tag + c.index), lines: c.lines, sets: c.sets };
+  };
+  // Tag-directory size: lines × (tag + valid + dirty + LRU bits).
+  E.tagDirectory = function (o, extraBits) {
+    var c = E.cacheSplit(o), e = +extraBits || 0;
+    return { tagBits: c.tag, perLine: c.tag + e, totalBits: (c.tag + e) * c.lines, lines: c.lines, comparators: c.sets === c.lines ? 1 : c.lines / c.sets, comparatorBits: c.tag };
+  };
+  // Simulate a cache on a string of block numbers. lines, ways (1 = direct; = lines → fully associative), policy LRU or FIFO.
+  E.cacheSim = function (refs, lines, ways, policy) {
+    var R = Array.isArray(refs) ? refs.map(Number) : String(refs).trim().split(/[\s,]+/).map(Number), L = +lines, k = +ways || L, P = /fifo/i.test(policy || '') ? 'FIFO' : 'LRU';
+    if (L % k) throw new Error('The number of lines must divide by the associativity.');
+    if (R.some(function (x) { return !(x >= 0) || x % 1; })) throw new Error('References are block numbers (whole numbers ≥ 0).');
+    var S = L / k, sets = []; for (var i = 0; i < S; i++) sets.push([]);
+    var hits = 0, trace = [], seen = {}, compulsory = 0;
+    R.forEach(function (b, t) {
+      var s = b % S, set = sets[s], pos = -1; for (var j = 0; j < set.length; j++) if (set[j].b === b) pos = j;
+      var out = { ref: b, set: s, hit: pos >= 0, evicted: null };
+      if (pos >= 0) { hits++; if (P === 'LRU') set[pos].t = t; }
+      else {
+        if (!seen[b]) compulsory++;
+        if (set.length < k) set.push({ b: b, t: t, in: t });
+        else { var v = 0; for (var q = 1; q < set.length; q++) if ((P === 'LRU' ? set[q].t : set[q].in) < (P === 'LRU' ? set[v].t : set[v].in)) v = q; out.evicted = set[v].b; set[v] = { b: b, t: t, in: t }; }
+      }
+      seen[b] = 1; trace.push(out);
+    });
+    return { hits: hits, misses: R.length - hits, hitRatio: mor(hits / R.length), compulsory: compulsory, trace: trace, sets: S, ways: k, policy: P, final: sets.map(function (st) { return st.map(function (x) { return x.b; }); }), pattern: trace.map(function (x) { return x.hit ? 'H' : 'M'; }).join('') };
+  };
+  // Write-through traffic: every write goes to memory. Average time over reads and writes when a write always costs Tm
+  // (no write buffer) and reads use the hierarchical formula: fr × (Tc + (1 − h)Tm) + fw × Tm.
+  E.writeThroughTime = function (fracRead, h, tc, tm) {
+    var fr = +fracRead, fw = 1 - fr, rd = +tc + (1 - h) * +tm;
+    return { read: mor(rd), write: mor(+tm), tavg: mor(fr * rd + fw * +tm) };
+  };
+  // Write-back: a miss that evicts a dirty block costs 2 × Tm (write the old block, read the new); clean costs Tm.
+  E.writeBackTime = function (h, tc, tm, dirty) {
+    var d = +dirty, pen = (1 + d) * +tm;
+    return { missPenalty: mor(pen), tavg: mor(+tc + (1 - h) * pen) };
+  };
+  // Average cost per bit of a hierarchy: Σ size × cost ÷ Σ size.
+  E.memCost = function (levels) { // [[sizeBits, costPerBit], ...]
+    var L = levels.map(function (x) { return [memSize(x[0]), +x[1]]; }), tot = 0, cost = 0;
+    L.forEach(function (x) { tot += x[0]; cost += x[0] * x[1]; });
+    return { total: mor(cost), perBit: mor(cost / tot), size: tot };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
