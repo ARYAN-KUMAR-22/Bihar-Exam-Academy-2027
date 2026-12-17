@@ -229,7 +229,7 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   m = await go('#/learn/cs-ecommerce?view=visual');
   ok(m.querySelectorAll('svg').length >= 6 && /E-commerce calculator lab/.test(m.textContent), 'E-Commerce visualize shows diagrams and its lab');
   const webIds = Object.values(BEA.cat.subjects).find(s => s.code === 'WEB').chapters.map(c => c.id);
-  ok(webIds.indexOf('cs-ecommerce') === webIds.indexOf('WEB.3') + 1, 'E-Commerce chapter sits right after WEB.3: ' + webIds.join(','));
+  ok(webIds.indexOf('cs-ecommerce') === webIds.indexOf('WEB.3') + 2 && webIds.indexOf('cs-web-server-tools') === webIds.indexOf('WEB.3') + 1, 'E-Commerce chapter follows WEB.3 and the web tools chapter: ' + webIds.join(','));
   m = await go('#/labs/ecommerce');
   ok(/1\.5 %/.test(m.textContent) && /1,949\.26/.test(m.textContent) && /= m ✓/.test(m.textContent) && /1\.25/.test(m.textContent) && /8 cuboids/.test(m.textContent), 'E-commerce lab computes the default sample');
   m = await go('#/syllabus?exam=STET');
@@ -261,6 +261,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
   m = await go('#/syllabus?exam=STET');
   await sleep(400);
   ok(!/more than an idea|Normal forms of CFG \(Chomsky and Greibach\)/.test(m.textContent), 'syllabus page no longer lists the TOC gaps');
+
+  // Phase 5 (P2-03): server-side web tools (STET unit 10 gaps: Node.js, Git, PHP with MySQL, sessions, XML DOM), its lab and the Syllabus page
+  m = await go('#/learn/cs-web-server-tools?t=0');
+  ok(/Server-Side Web Development: Forms, Node\.js/.test(m.textContent) && tabs().includes('Visualize') && tabs().includes('Solved examples'), 'Web tools chapter renders with tabs: ' + tabs().join('|'));
+  m = await go('#/learn/cs-web-server-tools?view=visual');
+  ok(m.querySelectorAll('svg').length >= 6 && /Web tools calculator/.test(m.textContent), 'Web tools visualize shows diagrams and its lab');
+  m = await go('#/learn/cs-web-server-tools?t=10');
+  ok(m.querySelectorAll('pre code, .code').length >= 1 && /bind_param/.test(m.textContent), 'Web tools PHP topic shows its code blocks');
+  m = await go('#/labs/webtools');
+  ok(/POST \/login\.php HTTP\/1\.1/.test(m.textContent) && /Content-Length: 23/.test(m.textContent) && /allowed/.test(m.textContent) && /merge commit C4 \(parents C3, C2\)/.test(m.textContent) && /LIMIT 10 OFFSET 40/.test(m.textContent) && /01:30:00/.test(m.textContent) && /Python &amp; You|Python & You/.test(m.textContent), 'Web tools lab computes the default sample');
+  m = await go('#/syllabus?exam=STET');
+  await sleep(400);
+  ok(!/Node\.js beyond a one-line overview|Sessions and cookies, GET vs POST form handling/.test(m.textContent), 'syllabus page no longer lists the web tools gaps');
 
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);

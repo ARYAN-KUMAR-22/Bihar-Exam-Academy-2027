@@ -14,6 +14,7 @@
     js: 'var let const function return if else for while do switch case break continue new this class extends import export from try catch finally throw typeof instanceof null undefined true false await async document window console'
   };
   KW.cpp = KW.c + ' class public private protected virtual friend template typename new delete this namespace using std cout cin endl bool true false try catch throw operator inline';
+  KW.php = 'echo print if else elseif foreach as while for do switch case break continue function return new class public private protected static require require_once include include_once isset empty unset array null true false try catch finally throw die exit';
   KW.javascript = KW.js; KW.py = KW.python; KW.mysql = KW.sql;
   function highlight(code, lang) {
     code = String(code == null ? '' : code); lang = String(lang || '').toLowerCase();

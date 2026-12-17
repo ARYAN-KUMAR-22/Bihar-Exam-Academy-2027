@@ -565,6 +565,46 @@
       }, S);
     } });
 
+  /* ---------- 18e. Web tools lab (chapter cs-web-server-tools) ---------- */
+  lab({ id: 'webtools', name: 'Web tools calculator', group: 'Web technologies', exams: ['STET', 'TRE'], desc: 'The exact request a form sends by GET or POST (encoded data, URL, Content-Length); whether an npm version range accepts a version; the commit graph a list of Git commands makes; LIMIT and OFFSET for a results page; when a cookie expires; and a DOM query on your XML.',
+    render: function (el) {
+      var X1 = '<library>\n  <book id="b1" lang="en">\n    <title>Let Us C</title>\n    <price>350</price>\n  </book>\n  <book id="b2">\n    <title>Python &amp; You</title>\n    <price>420</price>\n  </book>\n</library>',
+        G1 = 'commit "init"\ncheckout -b feature\ncommit "contact form"\ncheckout main\ncommit "fix footer"\nmerge feature',
+        G2 = 'commit "init"\ncommit "add login page"\ncheckout -b feature\ncommit "form"\ncommit "validate form"\ncheckout main\nmerge feature';
+      var S = [{ name: 'Chapter examples 2.2, 5.1, 8.2, 11.1, 12.1, 13.1', v: { method: 'POST', action: '/login.php', fields: 'user=asha\npass=p@ss 1', range: '^4.18.2', ver: '4.19.0', git: G1, total: '47', per: '10', page: '5', at: '22:30', age: '10800', xml: X1, tag: 'title', attr: '' } },
+        { name: 'Search form by GET, tilde range, fast-forward merge', v: { method: 'GET', action: '/search', fields: 'q=bihar stet\npage=2', range: '~4.18.2', ver: '4.19.0', git: G2, total: '47', per: '10', page: '3', at: '10:00', age: '1440', xml: X1, tag: 'book', attr: 'lang' } },
+        { name: 'Edge cases: Hindi text, ^0.x range, page past the end, delete cookie, bad XML', v: { method: 'POST', action: '/save', fields: 'name=आशा\ncity=Gaya & Nalanda', range: '^0.2.3', ver: '0.3.0', git: 'commit "a"\nbranch f\nmerge f', total: '47', per: '10', page: '6', at: '09:00', age: '0', xml: '<marks><sub>CS</marks></sub>', tag: '', attr: '' } }];
+      el.innerHTML = shell(select('method', 'Form method', [['GET', 'GET'], ['POST', 'POST']], 'POST') + input('action', 'Form action (path)', '/login.php') +
+        '<label class="f" for="lab-fields">Form fields: one name=value per line</label><textarea id="lab-fields" name="fields" rows="3">user=asha\npass=p@ss 1</textarea>' +
+        input('range', 'npm version range (^, ~, exact, >=, 1.x, *)', '^4.18.2') + input('ver', 'Version to test', '4.19.0') +
+        '<label class="f" for="lab-git">Git commands, one per line (commit "msg", branch x, checkout x, checkout -b x, switch x, switch -c x, merge x)</label><textarea id="lab-git" name="git" rows="6">' + esc(G1) + '</textarea>' +
+        input('total', 'Total rows (SELECT COUNT(*))', '47', 'number') + input('per', 'Rows per page', '10', 'number') + input('page', 'Page number', '5', 'number') +
+        input('at', 'Cookie set at (hh:mm or hh:mm:ss)', '22:30') + input('age', 'Max-Age in seconds', '10800', 'number') +
+        '<label class="f" for="lab-xml">XML document</label><textarea id="lab-xml" name="xml" rows="8">' + esc(X1) + '</textarea>' +
+        input('tag', 'getElementsByTagName( ) — leave empty to skip', 'title') + input('attr', 'getAttribute( ) on those elements — leave empty to skip', ''), S,
+        'Form data: each name and value is encoded (letters, digits and * - . _ stay, a space becomes +, every other UTF-8 byte becomes %XX) and the pairs are joined by &. GET appends it to the action after ?; POST sends it as the body with Content-Length = its length in bytes. npm ranges: ^ allows anything below the next change of the left-most non-zero number; ~ allows only patch changes. Git: each commit gets the next number C1, C2, …; a merge is “already up to date” if the other branch is behind, a fast-forward if the current branch is behind, and otherwise a merge commit with two parents; the log follows first parents. Paging: OFFSET = (page − 1) × rows per page and pages = ⌈total ÷ rows per page⌉. Cookie: expiry = time set + Max-Age; Max-Age 0 deletes it at once. XML: the parser checks one root, closed and properly nested tags and quoted attributes, then builds the element tree.');
+      wire(el, function () {
+        var out = '', h = E.httpForm(v(el, 'method'), v(el, 'action'), v(el, 'fields'));
+        out += '<h3>HTTP request (' + h.method + ')</h3><div class="trace">' + esc(h.requestLine + '\nHost: example.in' + (h.method === 'POST' ? '\nContent-Type: ' + h.contentType + '\nContent-Length: ' + h.contentLength + '\n\n' + h.body : '\n\n(no body)')) + '</div>' +
+          '<p>' + (h.inUrl ? 'The data is in the URL (' + h.urlLength + ' characters), so it shows in the address bar, history and server logs. PHP reads it from <code>$_GET</code>.' : 'The data is in the body (' + h.contentLength + ' bytes) and not in the URL. PHP reads it from <code>$_POST</code>. Without HTTPS it is still readable on the network.') + '</p>';
+        var sv = E.semver(v(el, 'range'), v(el, 'ver'));
+        out += '<h3>npm range</h3><p><code>' + esc(v(el, 'range')) + '</code> allows versions ' + (sv.from ? '≥ ' + esc(sv.from) : 'from any') + (sv.below ? ' and &lt; ' + esc(sv.below) : '') + '. Version <code>' + esc(v(el, 'ver')) + '</code>: <strong>' + (sv.satisfies ? 'allowed' : 'not allowed') + '</strong>.</p>';
+        var g = E.git(v(el, 'git'));
+        out += '<h3>Git history</h3><ol>' + g.events.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+          table(['Branch', 'Points to'], Object.keys(g.branches).map(function (b) { return [esc(b) + (b === g.head ? ' (HEAD)' : ''), g.branches[b]]; })) +
+          '<p>' + g.commits + ' commits; merge commits: ' + (g.mergeCommits.length ? g.mergeCommits.join(', ') : 'none') + '. <code>git log</code> on ' + esc(g.head) + ' (first parents): ' + g.log.join(' → ') + '.</p>';
+        var pg = E.paginate(+v(el, 'total'), +v(el, 'per'), +v(el, 'page'));
+        out += '<h3>Paging</h3><p>' + pg.pages + ' pages. Page ' + esc(v(el, 'page')) + ': <code>… ORDER BY id ' + pg.sql + '</code> (MySQL short form <code>' + pg.shortSql + '</code>). ' + (pg.exists ? 'It shows rows ' + pg.first + ' to ' + pg.last + ' (' + pg.rowsOnPage + ' rows).' : '<strong>No rows</strong>: this page is past the end, so the script should show “no such page”.') + '</p>';
+        var ck = E.cookieExpiry(v(el, 'at'), +v(el, 'age'));
+        out += '<h3>Cookie</h3><p>' + (ck.deleteNow ? 'Max-Age 0 or less: the browser <strong>deletes the cookie at once</strong>.' : 'The browser sends the cookie until <strong>' + ck.expiresAt + '</strong>' + (ck.days ? ' (' + ck.days + ' day' + (ck.days > 1 ? 's' : '') + ' later)' : ' the same day') + '.') + '</p>';
+        var xd = E.xmlDom(v(el, 'xml'), v(el, 'tag').trim(), v(el, 'attr').trim());
+        out += '<h3>XML DOM</h3>' + (!xd.wellFormed ? '<p><strong>Not well-formed</strong>: ' + esc(xd.error) + '</p>' :
+          '<p>Well-formed. Root element <code>' + esc(xd.root) + '</code>, ' + xd.elements + ' element nodes, depth ' + xd.depth + '; the root has ' + xd.rootChildren + ' child element' + (xd.rootChildren === 1 ? '' : 's') + '.</p>' +
+          (v(el, 'tag').trim() ? table(['#', 'Element', 'textContent'].concat(v(el, 'attr').trim() ? ['getAttribute(\'' + esc(v(el, 'attr').trim()) + '\')'] : []), xd.texts.map(function (tx, i) { return [String(i), esc(v(el, 'tag').trim()), esc(tx)].concat(v(el, 'attr').trim() ? [xd.attrs[i] == null ? 'null' : '"' + esc(xd.attrs[i]) + '"'] : []); })) + '<p>getElementsByTagName(\'' + esc(v(el, 'tag').trim()) + '\').length = <strong>' + xd.matches + '</strong>.</p>' : ''));
+        return out;
+      }, S);
+    } });
+
   /* ---------- 19. Bihar rivers map quiz (uses the schematic map from the benchmark chapter) ---------- */
   lab({ id: 'bihar-rivers', name: 'Bihar rivers map quiz', group: 'Bihar Special', exams: ['CCE', 'TRE', 'STET'], desc: 'Identify rivers on a schematic map of Bihar and learn which bank of the Ganga they join.',
     render: function (el) {

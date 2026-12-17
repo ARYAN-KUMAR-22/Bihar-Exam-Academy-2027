@@ -1198,6 +1198,131 @@
     return { closed: T[cls][op] };
   };
 
+  /* =============== Web server tools: forms, npm versions, Git, PHP–MySQL paging, cookies, XML DOM (chapter "cs-web-server-tools") =============== */
+  // Parse "name=value" lines (or "name=value&name2=value2") into [[name, value], ...]. Values are kept exactly as typed (spaces included).
+  function webFields(text) {
+    var lines = String(text).indexOf('\n') >= 0 ? String(text).split('\n') : String(text).split('&').reduce(function (a, seg) {
+      // a piece with no "=" (as in "city=Gaya & Nalanda") belongs to the value before it
+      if (a.length && seg.indexOf('=') < 0) a[a.length - 1] += '&' + seg; else a.push(seg); return a; }, []);
+    return lines.map(function (l) { return l.replace(/\r$/, ''); }).filter(function (l) { return l.trim(); }).map(function (l) {
+      var i = l.indexOf('='); if (i < 1) throw new Error('Write each field as name=value, such as city=Patna.'); return [l.slice(0, i).trim(), l.slice(i + 1)];
+    });
+  }
+  // application/x-www-form-urlencoded (the HTML form rule): letters, digits and * - . _ stay; a space becomes +; every other byte of the UTF-8 text becomes %XX.
+  function formEnc(s) {
+    var out = '', b = unescape(encodeURIComponent(String(s)));
+    for (var i = 0; i < b.length; i++) { var c = b.charAt(i), k = b.charCodeAt(i);
+      if (/[A-Za-z0-9*\-._]/.test(c)) out += c; else if (c === ' ') out += '+'; else out += '%' + (k < 16 ? '0' : '') + k.toString(16).toUpperCase(); }
+    return out;
+  }
+  E.formEncode = function (text) {
+    var f = webFields(text), enc = f.map(function (p) { return formEnc(p[0]) + '=' + formEnc(p[1]); }).join('&');
+    return { fields: f.length, encoded: enc, bytes: enc.length };
+  };
+  // What the browser sends for <form method="GET|POST" action="...">: request line, headers that change, body and Content-Length.
+  E.httpForm = function (method, action, text) {
+    method = String(method).toUpperCase(); if (method !== 'GET' && method !== 'POST') throw new Error('A form method is GET or POST.');
+    var q = E.formEncode(text).encoded, path = String(action || '/').trim() || '/';
+    if (method === 'GET') { var url = path + (q ? '?' + q : ''); return { method: method, requestLine: 'GET ' + url + ' HTTP/1.1', url: url, urlLength: url.length, body: '', contentLength: 0, inUrl: true }; }
+    return { method: method, requestLine: 'POST ' + path + ' HTTP/1.1', url: path, urlLength: path.length, body: q, contentLength: q.length, contentType: 'application/x-www-form-urlencoded', inUrl: false };
+  };
+  // npm semantic-version ranges: exact 1.2.3, ^1.2.3, ~1.2.3, >=1.2.3, 1.2.x / 1.x / *. Returns the allowed interval and whether a version fits.
+  function sv(v) { var m = String(v).trim().replace(/^v/, '').match(/^(\d+)\.(\d+)\.(\d+)$/); if (!m) throw new Error('Write a version as major.minor.patch, such as 4.18.2.'); return [+m[1], +m[2], +m[3]]; }
+  function svCmp(a, b) { for (var i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; }
+  E.semver = function (range, version) {
+    var r = String(range).trim(), lo, hi = null, m;
+    if (r === '*' || r === 'x' || r === '') { lo = [0, 0, 0]; }
+    else if ((m = r.match(/^(\d+)\.(x|\*)(\.(x|\*))?$/))) { lo = [+m[1], 0, 0]; hi = [+m[1] + 1, 0, 0]; }
+    else if ((m = r.match(/^(\d+)\.(\d+)\.(x|\*)$/))) { lo = [+m[1], +m[2], 0]; hi = [+m[1], +m[2] + 1, 0]; }
+    else if (r[0] === '^') { lo = sv(r.slice(1)); hi = lo[0] > 0 ? [lo[0] + 1, 0, 0] : lo[1] > 0 ? [0, lo[1] + 1, 0] : [0, 0, lo[2] + 1]; }
+    else if (r[0] === '~') { lo = sv(r.slice(1)); hi = [lo[0], lo[1] + 1, 0]; }
+    else if (r.slice(0, 2) === '>=') { lo = sv(r.slice(2)); }
+    else { lo = sv(r); hi = [lo[0], lo[1], lo[2] + 1]; }
+    var v = sv(version), ok = svCmp(v, lo) >= 0 && (!hi || svCmp(v, hi) < 0);
+    return { satisfies: ok, from: lo.join('.'), below: hi ? hi.join('.') : null };
+  };
+  // A tiny Git simulator: commit "msg", branch b, checkout b / switch b, checkout -b b / switch -c b, merge b, log.
+  // Commits are numbered C1, C2, ...; a merge is fast-forward, a merge commit, or "already up to date". (File contents and conflicts are not modelled.)
+  E.git = function (text) {
+    var C = {}, n = 0, br = { main: null }, head = 'main', events = [];
+    function anc(x, y) { // is x an ancestor of (or equal to) y?
+      var st = [y], seen = {}; while (st.length) { var k = st.pop(); if (!k || seen[k]) continue; if (k === x) return true; seen[k] = true; st.push.apply(st, C[k].parents); } return false; }
+    function mk(msg, parents) { n++; var id = 'C' + n; C[id] = { id: id, msg: msg, parents: parents.filter(Boolean) }; br[head] = id; return id; }
+    String(text).split(/\n|;/).map(function (l) { return l.trim().replace(/^git\s+/, ''); }).filter(Boolean).forEach(function (l) {
+      var m;
+      if ((m = l.match(/^commit(?:\s+-m)?\s*(?:"([^"]*)"|'([^']*)'|(.*))$/))) { var msg = (m[1] || m[2] || m[3] || '').trim() || 'commit'; var id = mk(msg, [br[head]]); events.push(id + ' on ' + head + ': ' + msg); }
+      else if ((m = l.match(/^(?:checkout\s+-b|switch\s+-c)\s+(\S+)$/))) { if (m[1] in br) throw new Error('Branch ' + m[1] + ' already exists.'); br[m[1]] = br[head]; head = m[1]; events.push('new branch ' + m[1] + ' at ' + (br[head] || '(no commit)') + ', HEAD → ' + head); }
+      else if ((m = l.match(/^branch\s+(\S+)$/))) { if (m[1] in br) throw new Error('Branch ' + m[1] + ' already exists.'); br[m[1]] = br[head]; events.push('new branch ' + m[1] + ' at ' + (br[head] || '(no commit)')); }
+      else if ((m = l.match(/^(?:checkout|switch)\s+(\S+)$/))) { if (!(m[1] in br)) throw new Error('No branch called ' + m[1] + '.'); head = m[1]; events.push('HEAD → ' + head + ' (' + (br[head] || 'no commit') + ')'); }
+      else if ((m = l.match(/^merge\s+(\S+)$/))) {
+        var o = m[1]; if (!(o in br)) throw new Error('No branch called ' + o + '.'); var a = br[head], b = br[o];
+        if (!b || anc(b, a)) events.push('merge ' + o + ' into ' + head + ': already up to date');
+        else if (!a || anc(a, b)) { br[head] = b; events.push('merge ' + o + ' into ' + head + ': fast-forward to ' + b); }
+        else { var mid = mk('Merge ' + o + ' into ' + head, [a, b]); events.push('merge ' + o + ' into ' + head + ': merge commit ' + mid + ' (parents ' + a + ', ' + b + ')'); }
+      }
+      else if (/^(log|status|init|add\b.*)$/.test(l)) { /* no effect on the graph */ }
+      else throw new Error('Cannot read "' + l + '". Use commit "msg", branch x, checkout x, checkout -b x, merge x.');
+    });
+    var log = [], k = br[head], seen = {};
+    // first-parent log of the current branch, newest first
+    while (k && !seen[k]) { seen[k] = true; log.push(k); k = C[k].parents[0]; }
+    var mergeCommits = Object.keys(C).filter(function (id) { return C[id].parents.length > 1; });
+    var all = {}; (function walk(x) { if (!x || all[x]) return; all[x] = true; C[x].parents.forEach(walk); })(br[head]);
+    return { head: head, headCommit: br[head], branches: br, commits: n, mergeCommits: mergeCommits, log: log, reachable: Object.keys(all).length, events: events };
+  };
+  // Paging a MySQL result: page p (from 1) of k rows each, out of total rows.
+  E.paginate = function (total, perPage, page) {
+    total = +total; perPage = +perPage; page = +page;
+    if (!(total >= 0 && perPage >= 1 && page >= 1) || total % 1 || perPage % 1 || page % 1) throw new Error('Rows, rows per page and page number must be whole numbers (rows per page and page at least 1).');
+    var pages = Math.max(1, Math.ceil(total / perPage)), offset = (page - 1) * perPage, first = offset + 1, last = Math.min(total, offset + perPage);
+    return { pages: pages, offset: offset, limit: perPage, sql: 'LIMIT ' + perPage + ' OFFSET ' + offset, shortSql: 'LIMIT ' + offset + ', ' + perPage, first: first <= total ? first : null, last: first <= total ? last : null, rowsOnPage: Math.max(0, last - offset), exists: page <= pages };
+  };
+  // When a cookie set at hh:mm(:ss) with Max-Age seconds stops being sent (same day clock, wraps past midnight).
+  E.cookieExpiry = function (setAt, maxAge) {
+    var m = String(setAt).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/); if (!m) throw new Error('Write the time as hh:mm or hh:mm:ss (24-hour).');
+    maxAge = +maxAge; if (!(maxAge % 1 === 0)) throw new Error('Max-Age is a whole number of seconds.');
+    if (maxAge <= 0) return { deleteNow: true, expiresAt: null, days: 0 };
+    var s = (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) + maxAge, d = Math.floor(s / 86400), r = s % 86400;
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return { deleteNow: false, expiresAt: p(Math.floor(r / 3600)) + ':' + p(Math.floor(r % 3600 / 60)) + ':' + p(r % 60), days: d };
+  };
+  // A small XML parser that builds a DOM-like tree, checks well-formedness and answers getElementsByTagName(tag) and attribute look-ups.
+  function xmlParse(text) {
+    var s = String(text).replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[\s\S]*?>/i, ''), i = 0, root = null, stack = [], count = 0;
+    function ent(t) { return t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      var txt = lt < 0 ? s.slice(i) : s.slice(i, lt);
+      if (txt.trim()) { if (!stack.length) throw new Error('Text outside the root element: "' + txt.trim().slice(0, 20) + '".'); stack[stack.length - 1].children.push({ text: ent(txt) }); }
+      if (lt < 0) break;
+      var gt = s.indexOf('>', lt); if (gt < 0) throw new Error('A tag is not closed with >.');
+      var tag = s.slice(lt + 1, gt).trim(), m;
+      if (tag[0] === '/') { var nm = tag.slice(1).trim(), top = stack.pop(); if (!top) throw new Error('Closing tag </' + nm + '> has no opening tag.'); if (top.name !== nm) throw new Error('Tags are not properly nested: <' + top.name + '> is closed by </' + nm + '>.'); }
+      else if ((m = tag.match(/^([A-Za-z_][\w.\-:]*)([\s\S]*?)(\/?)$/))) {
+        var el = { name: m[1], attrs: {}, children: [] }, ar = /([A-Za-z_][\w.\-:]*)\s*=\s*("([^"]*)"|'([^']*)')/g, a, rest = m[2].replace(ar, '').trim();
+        if (rest) throw new Error('Attribute values must be in quotes (in <' + m[1] + '>).');
+        while ((a = ar.exec(m[2]))) { if (a[1] in el.attrs) throw new Error('Attribute ' + a[1] + ' appears twice in <' + m[1] + '>.'); el.attrs[a[1]] = ent(a[3] != null ? a[3] : a[4]); }
+        count++;
+        if (stack.length) stack[stack.length - 1].children.push(el); else { if (root) throw new Error('More than one root element (<' + root.name + '> and <' + el.name + '>).'); root = el; }
+        if (!m[3]) stack.push(el);
+      } else throw new Error('Cannot read the tag <' + tag.slice(0, 20) + '>.');
+      i = gt + 1;
+    }
+    if (stack.length) throw new Error('<' + stack[stack.length - 1].name + '> is never closed.');
+    if (!root) throw new Error('There is no root element.');
+    return { root: root, count: count };
+  }
+  function xmlText(n) { return n.text != null ? n.text : n.children.map(xmlText).join(''); }
+  E.xmlDom = function (text, tag, attr) {
+    var r; try { r = xmlParse(text); } catch (e) { return { wellFormed: false, error: e.message }; }
+    var found = [], depth = 0;
+    (function walk(n, d) { if (n.text != null) return; depth = Math.max(depth, d); if (!tag || n.name === tag || tag === '*') found.push(n); n.children.forEach(function (c) { walk(c, d + 1); }); })(r.root, 1);
+    return { wellFormed: true, root: r.root.name, elements: r.count, depth: depth, matches: tag ? found.length : null,
+      texts: tag ? found.map(function (n) { return xmlText(n).trim(); }) : null,
+      attrs: tag && attr ? found.map(function (n) { return attr in n.attrs ? n.attrs[attr] : null; }) : null,
+      rootChildren: r.root.children.filter(function (c) { return c.text == null; }).length };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
