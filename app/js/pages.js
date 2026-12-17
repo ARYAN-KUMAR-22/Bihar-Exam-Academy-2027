@@ -49,6 +49,31 @@
   }
   BEA.barChart = barChart;
 
+  /* ================= The five learning centres ================= */
+  BEA.CENTRES = [
+    { id: 'study', name: 'Study Room', about: 'Where each study day starts: today\'s plan from the 150-day planner, the lesson you were reading, and your own notes.',
+      tools: [['#/', 'Today', 'Today\'s tasks, the lesson to continue and your streak.'], ['#/planner', '150-day planner', 'Day-by-day plan for your exam path, with what fits in 300 hours and what does not.'], ['#/notes', 'Notes & bookmarks', 'Every note, highlight and bookmark you saved in lessons.']] },
+    { id: 'library', name: 'Knowledge Library', about: 'Every chapter for STET, TRE and BPSC CCE, organised by subject, with its coverage of the official syllabus.',
+      tools: [['#/library', 'All chapters', 'Browse or filter every chapter in your path.'], ['#/syllabus', 'Syllabus coverage', 'Which syllabus lines each chapter teaches, and what is still thin.'], ['#/current-affairs', 'Current affairs', 'Verified entries you add, plus imported roundups marked unverified.']] },
+    { id: 'problems', name: 'Problem Solving Academy', about: 'Practice for numericals and concepts: labs that show every intermediate step, and a question bank you can filter by chapter and difficulty.',
+      tools: [['#/labs', 'Virtual labs', 'Number systems, K-maps, CPU scheduling, paging, subnetting, normal forms and more, step by step.'], ['#/practice', 'Question bank', 'Auto-scored questions by chapter; each shows where it came from.']] },
+    { id: 'exam', name: 'Examination Centre', about: 'Exam conditions: full mocks with each exam\'s timing and negative marking, real BPSC papers, answer writing and the latest exam facts.',
+      tools: [['#/tests', 'Mock tests', 'Full, sectional, chapter, past-paper and mistakes-only tests.'], ['#/pyq', 'PYQ bank', 'Real BPSC Prelims and Mains questions with official keys where they exist.'], ['#/mains', 'Answer writing', 'Write Mains answers and check them against a rubric.'], ['#/recruitment', 'Recruitment & eligibility', 'Exam facts with their status: documented, reported, historical or unknown.']] },
+    { id: 'progress', name: 'Revision & Progress', about: 'Spaced revision on the 1-3-7-14-30 day schedule and analytics built only from your real attempts.',
+      tools: [['#/revision', 'Revision', 'Chapters and cards due today.'], ['#/analytics', 'Analytics', 'Study time, accuracy by subject, mock trend and weak chapters.'], ['#/settings', 'Settings & backup', 'Exam path, theme, and backup or restore of your progress.']] }
+  ];
+  BEA.route('/centre/([a-z]+)', function (id) {
+    var c = BEA.CENTRES.filter(function (x) { return x.id === id; })[0], m = main();
+    if (!c) { m.innerHTML = '<div class="page"><h1>Not found</h1><p><a href="#/">Go to Today</a></p></div>'; return; }
+    var live = '';
+    if (id === 'study' && S.lastLesson && BEA.cat.chapters[S.lastLesson]) live = '<p><a class="btn" href="#/learn/' + encodeURIComponent(S.lastLesson) + '">Continue: ' + esc(BEA.cat.chapters[S.lastLesson].title) + '</a></p>';
+    if (id === 'progress') { var due = BEA.srsDue().length; live = '<p class="lead">' + (due ? due + ' revision item' + (due > 1 ? 's are' : ' is') + ' due today.' : 'Nothing is due for revision today.') + '</p>'; }
+    if (id === 'library') { var n = allChapters().length, q = allChapters().filter(function (x) { return x.kind === 'quick'; }).length; live = '<p class="small muted">' + n + ' chapters; ' + q + ' are still quick notes and are being rewritten as full chapters.</p>'; }
+    if (id === 'problems') live = '<p class="small muted">' + BEA.LABS.length + ' labs. Every lab calculation is checked by the automatic engine tests.</p>';
+    m.innerHTML = '<div class="page"><h1>' + esc(c.name) + '</h1><p class="lead">' + esc(c.about) + '</p>' + live + '<div class="grid g3 centre-tools">' +
+      c.tools.map(function (t) { return '<a class="card" href="' + t[0] + '" style="text-decoration:none;color:inherit"><h3 style="margin-top:0">' + esc(t[1]) + '</h3><p class="small">' + esc(t[2]) + '</p></a>'; }).join('') + '</div></div>';
+  }, { nav: function (id) { return 'centre-' + id; }, title: 'Centre' });
+
   /* ================= Onboarding / Dashboard ================= */
   BEA.route('/', function () {
     if (!S.profile.start) return onboarding();

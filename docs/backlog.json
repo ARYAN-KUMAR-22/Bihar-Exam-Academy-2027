@@ -1,70 +1,473 @@
 {
-  "updated": "2026-12-17",
-  "legend": {
-    "priority": "P0 blocks other work or harms the student now; P1 core of Academy 2.0; P2 important; P3 nice to have",
-    "status": "todo | doing | done | blocked",
-    "verification": "none | script (automated check passes) | reviewed (read against the rubric) | user (Aryan confirmed)"
+ "updated": "2026-12-17",
+ "legend": {
+  "priority": "P0 blocks other work or harms the student now; P1 core of Academy 2.0; P2 important; P3 nice to have",
+  "status": "todo | doing | done | blocked",
+  "verification": "none | script (automated check passes) | reviewed (read against the rubric) | user (Aryan confirmed)"
+ },
+ "tasks": [
+  {
+   "id": "P1-01",
+   "phase": 1,
+   "title": "Audit repo, data, tests and routes",
+   "priority": "P0",
+   "files": [
+    "docs/AUDIT_REPORT.md",
+    "scripts/dev/audit.js",
+    "scripts/dev/audit2.js"
+   ],
+   "deps": [],
+   "accept": "Audit lists measured figures only; engine tests and route sweep run",
+   "status": "done",
+   "verification": "script",
+   "remaining": ""
   },
-  "tasks": [
-    { "id": "P1-01", "phase": 1, "title": "Audit repo, data, tests and routes", "priority": "P0", "files": ["docs/AUDIT_REPORT.md", "scripts/dev/audit.js", "scripts/dev/audit2.js"], "deps": [],
-      "accept": "Audit lists measured figures only; engine tests and route sweep run", "status": "done", "verification": "script", "remaining": "" },
-    { "id": "P1-02", "phase": 1, "title": "Create academy-v2 branch and dev harness", "priority": "P0", "files": ["scripts/dev/harness.js", "scripts/dev/run-engine-tests.js"], "deps": [],
-      "accept": "Branch pushed; 69/69 engine tests pass in jsdom", "status": "done", "verification": "script", "remaining": "" },
-
-    { "id": "P2-01", "phase": 2, "title": "Official syllabus register (machine-readable)", "priority": "P1", "files": ["content/index/official-syllabus.js", "docs/OFFICIAL_SYLLABUS_REGISTER.md", "content/index/exams.js"], "deps": [],
-      "accept": "Every exam paper has units with source status, mapped chapters and gaps; conflicting reports recorded as conflicting", "status": "done", "verification": "script",
-      "remaining": "Read the official STET bulletin and TRE 4.0 advertisement when they can be fetched; upgrade statuses from reported to documented" },
-    { "id": "P2-02", "phase": 2, "title": "Content validator, rubric proxy and curriculum matrix", "priority": "P1", "files": ["scripts/dev/validate-content.js", "docs/CONTENT_VALIDATION_REPORT.md", "docs/curriculum-matrix.json", "docs/CONTENT_QUALITY_STANDARD.md"], "deps": ["P2-01"],
-      "accept": "Script runs with 0 rule errors; report lists score per chapter and coverage per official unit", "status": "done", "verification": "script", "remaining": "Show official-unit coverage inside the app (P3-05)" },
-    { "id": "P2-03", "phase": 2, "title": "Fill STET CS syllabus gaps", "priority": "P1", "files": ["content/index/stet-syllabus.js", "content/cs/*"], "deps": ["P2-01"],
-      "accept": "No STET unit marked missing; each gap in official-syllabus.js has a topic with theory, examples and practice",
-      "status": "todo", "verification": "none",
-      "remaining": "New chapter: Fundamentals of E-Commerce. New topics: A/D and D/A conversion, logic families, microcontrollers, ALU design, OS protection, Node.js/Git/PHP-MySQL/sessions, CFG normal forms, R vs RE languages, halting problem, IoT architecture/protocols/security, AI search/KR/Bayesian/planning/expert systems, multimedia audio/video/animation" },
-
-    { "id": "P3-01", "phase": 3, "title": "Design system tokens and components", "priority": "P1", "files": ["app/css/app.css"], "deps": [],
-      "accept": "Documented tokens for colour, type scale, spacing, radius, elevation; light and dark contrast AA; existing pages unchanged in behaviour", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P3-02", "phase": 3, "title": "Five learning centres in navigation", "priority": "P1", "files": ["app/js/core.js", "app/js/pages.js"], "deps": ["P3-01"],
-      "accept": "Study Room, Knowledge Library, Problem Solving Academy, Examination Centre, Revision & Progress reachable; every existing route still works", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P3-03", "phase": 3, "title": "Lesson reader: prev/next, reading time, saved position, font size, focus mode", "priority": "P1", "files": ["app/js/pages-learn.js", "app/css/app.css"], "deps": ["P3-01"],
-      "accept": "Each control works in jsdom test and keeps state in bea2027.v1 without breaking v1 data", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P3-04", "phase": 3, "title": "Hide empty lesson tabs", "priority": "P1", "files": ["app/js/pages-learn.js"], "deps": [],
-      "accept": "No tab opens to an empty view (94 chapters have no linked PYQs today)", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P3-05", "phase": 3, "title": "Official-unit coverage view in the Syllabus page", "priority": "P2", "files": ["app/js/pages.js", "content/index/official-syllabus.js"], "deps": ["P2-01"],
-      "accept": "Syllabus page shows each official unit with coverage, gaps and links to chapters", "status": "todo", "verification": "none", "remaining": "all" },
-
-    { "id": "P4-01", "phase": 4, "title": "Benchmark: DBMS Normalization review", "priority": "P1", "files": ["content/cs/dbms-normalization.js"], "deps": ["P2-02"],
-      "accept": "Reviewed score 90+; add diagrams (proxy diagrams 1.7/5); every example re-checked by engine tests", "status": "todo", "verification": "script", "remaining": "Add 2–3 diagrams; human-style review pass" },
-    { "id": "P4-02", "phase": 4, "title": "Benchmark: OS CPU Scheduling full chapter", "priority": "P1", "files": ["content/cs/os-cpu-scheduling.js", "content/index/new-chapters.js", "tests/tests.html"], "deps": ["P2-02"],
-      "accept": "Covers OS.2 fully; Gantt charts; FCFS/SJF/SRTF/Priority/RR/MLQ/MLFQ worked examples each verified by E.schedule tests; lab embed; proxy 90+", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P4-03", "phase": 4, "title": "Benchmark: Polity Fundamental Rights", "priority": "P1", "files": ["content/gs-plus/pol-fr-plus.js"], "deps": ["P2-02"],
-      "accept": "Imported chapter + extension reviewed; proxy 90+; PYQs linked", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P4-04", "phase": 4, "title": "Benchmark: Mauryan Empire full chapter", "priority": "P1", "files": ["content/gs-plus/anc-mauryas-plus.js"], "deps": ["P2-02"],
-      "accept": "Extends anc-mauryas (1,651 words today); sources named; proxy 90+", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P4-05", "phase": 4, "title": "Benchmark: Bihar Rivers & Drainage expansion", "priority": "P1", "files": ["content/bihar/bihar-rivers.js"], "deps": ["P2-02"],
-      "accept": "Theory depth raised (proxy theory 8.4/20 today); figures marked verify are checked or kept labelled; proxy 90+", "status": "todo", "verification": "none", "remaining": "all" },
-
-    { "id": "P5-01", "phase": 5, "title": "Upgrade CS quick-notes chapters to full chapters", "priority": "P1", "files": ["content/cs/*", "content/index/new-chapters.js"], "deps": ["P4-02"],
-      "accept": "88 quick chapters replaced (covers) by full chapters scoring 75+; numerical topics have worked examples verified by engine tests", "status": "todo", "verification": "none", "remaining": "88 chapters; order by STET weight" },
-    { "id": "P5-02", "phase": 5, "title": "Numerical methods library", "priority": "P1", "files": ["content/cs/*", "tests/tests.html"], "deps": ["P5-01"],
-      "accept": "Every numerical type in the brief has a method card and 3+ verified examples", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P6-01", "phase": 6, "title": "GS and Bihar chapter expansion", "priority": "P2", "files": ["content/gs-plus/*", "content/bihar/*"], "deps": ["P4-03", "P4-04", "P4-05"],
-      "accept": "86 imported chapters raised to 75+ with structured examples and explained practice", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P7-01", "phase": 7, "title": "Teaching aptitude, language, Mains and interview modules", "priority": "P2", "files": ["content/*"], "deps": [], "accept": "PED full chapters; interview chapter; language basics", "status": "todo", "verification": "none", "remaining": "all" },
-
-    { "id": "P8-01", "phase": 8, "title": "Remove answer-position bias in AI questions", "priority": "P0", "files": ["app/js/content.js"], "deps": [],
-      "accept": "Deterministic option shuffle per question; B share near 25% in audit2; progress records keyed by id still match", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P8-02", "phase": 8, "title": "PYQ clean-up: duplicates, subject tags, current-affairs home", "priority": "P1", "files": ["data/pyqs/*", "docs/PYQ_VERIFICATION_REPORT.md"], "deps": [],
-      "accept": "9 duplicates linked; wrong tags corrected with a log; 268 current-affairs PYQs reachable from a page", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P8-03", "phase": 8, "title": "Question provenance labels (verified / reconstructed / generated / mock)", "priority": "P1", "files": ["app/js/content.js", "app/js/render.js"], "deps": [],
-      "accept": "Every question shows one of the four labels; no AI question shown as PYQ", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P8-04", "phase": 8, "title": "Remove 71 duplicate AI question texts", "priority": "P2", "files": ["data/questions/legacy-cs-bank.js", "content/legacy-cs/*"], "deps": [], "accept": "audit2 duplicate-text count 0 without losing progress ids", "status": "todo", "verification": "none", "remaining": "all" },
-
-    { "id": "P9-01", "phase": 9, "title": "Seven mastery states and SRS 1/3/7/14/30", "priority": "P1", "files": ["app/js/core.js"], "deps": [],
-      "accept": "States Not started, Learning, Learned, Practised, Proficient, Mastered, Revision required; old v1 progress maps without loss", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P9-02", "phase": 9, "title": "Mistake notebook and analytics", "priority": "P2", "files": ["app/js/pages.js"], "deps": ["P9-01"], "accept": "Wrong answers collected per chapter with re-test; analytics from real attempts only", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P9-03", "phase": 9, "title": "150-day planner linked to lessons", "priority": "P2", "files": ["app/js/planner.js"], "deps": ["P5-01"], "accept": "Every day links to a lesson or test; total ≈ 300 h; says what cannot fit", "status": "todo", "verification": "none", "remaining": "Planner exists; re-link after new chapters" },
-
-    { "id": "P10-01", "phase": 10, "title": "Final QA", "priority": "P1", "files": ["docs/TEST_REPORT.md"], "deps": ["P3-03", "P4-02", "P8-01"], "accept": "Engine tests, validator, route sweep pass; manual check list done", "status": "todo", "verification": "none", "remaining": "all" },
-    { "id": "P11-01", "phase": 11, "title": "Merge academy-v2 to main (deploy)", "priority": "P1", "files": [], "deps": ["P10-01"], "accept": "Only after Aryan says yes", "status": "blocked", "verification": "none", "remaining": "Waiting for Aryan's approval" }
-  ]
+  {
+   "id": "P1-02",
+   "phase": 1,
+   "title": "Create academy-v2 branch and dev harness",
+   "priority": "P0",
+   "files": [
+    "scripts/dev/harness.js",
+    "scripts/dev/run-engine-tests.js"
+   ],
+   "deps": [],
+   "accept": "Branch pushed; 69/69 engine tests pass in jsdom",
+   "status": "done",
+   "verification": "script",
+   "remaining": ""
+  },
+  {
+   "id": "P2-01",
+   "phase": 2,
+   "title": "Official syllabus register (machine-readable)",
+   "priority": "P1",
+   "files": [
+    "content/index/official-syllabus.js",
+    "docs/OFFICIAL_SYLLABUS_REGISTER.md",
+    "content/index/exams.js"
+   ],
+   "deps": [],
+   "accept": "Every exam paper has units with source status, mapped chapters and gaps; conflicting reports recorded as conflicting",
+   "status": "done",
+   "verification": "script",
+   "remaining": "Read the official STET bulletin and TRE 4.0 advertisement when they can be fetched; upgrade statuses from reported to documented"
+  },
+  {
+   "id": "P2-02",
+   "phase": 2,
+   "title": "Content validator, rubric proxy and curriculum matrix",
+   "priority": "P1",
+   "files": [
+    "scripts/dev/validate-content.js",
+    "docs/CONTENT_VALIDATION_REPORT.md",
+    "docs/curriculum-matrix.json",
+    "docs/CONTENT_QUALITY_STANDARD.md"
+   ],
+   "deps": [
+    "P2-01"
+   ],
+   "accept": "Script runs with 0 rule errors; report lists score per chapter and coverage per official unit",
+   "status": "done",
+   "verification": "script",
+   "remaining": "Show official-unit coverage inside the app (P3-05)"
+  },
+  {
+   "id": "P2-03",
+   "phase": 2,
+   "title": "Fill STET CS syllabus gaps",
+   "priority": "P1",
+   "files": [
+    "content/index/stet-syllabus.js",
+    "content/cs/*"
+   ],
+   "deps": [
+    "P2-01"
+   ],
+   "accept": "No STET unit marked missing; each gap in official-syllabus.js has a topic with theory, examples and practice",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "New chapter: Fundamentals of E-Commerce. New topics: A/D and D/A conversion, logic families, microcontrollers, ALU design, OS protection, Node.js/Git/PHP-MySQL/sessions, CFG normal forms, R vs RE languages, halting problem, IoT architecture/protocols/security, AI search/KR/Bayesian/planning/expert systems, multimedia audio/video/animation"
+  },
+  {
+   "id": "P3-01",
+   "phase": 3,
+   "title": "Design system tokens and components",
+   "priority": "P1",
+   "files": [
+    "app/css/app.css"
+   ],
+   "deps": [],
+   "accept": "Documented tokens for colour, type scale, spacing, radius, elevation; light and dark contrast AA; existing pages unchanged in behaviour",
+   "status": "doing",
+   "verification": "none",
+   "remaining": "Tokens added (spacing, radius, type, code colours); existing rules still use literal values; contrast of new code colours not measured"
+  },
+  {
+   "id": "P3-02",
+   "phase": 3,
+   "title": "Five learning centres in navigation",
+   "priority": "P1",
+   "files": [
+    "app/js/core.js",
+    "app/js/pages.js"
+   ],
+   "deps": [
+    "P3-01"
+   ],
+   "accept": "Study Room, Knowledge Library, Problem Solving Academy, Examination Centre, Revision & Progress reachable; every existing route still works",
+   "status": "done",
+   "verification": "script",
+   "remaining": "Hub pages are simple link pages; add live figures per centre as features grow"
+  },
+  {
+   "id": "P3-03",
+   "phase": 3,
+   "title": "Lesson reader: prev/next, reading time, saved position, font size, focus mode",
+   "priority": "P1",
+   "files": [
+    "app/js/pages-learn.js",
+    "app/css/app.css"
+   ],
+   "deps": [
+    "P3-01"
+   ],
+   "accept": "Each control works in jsdom test and keeps state in bea2027.v1 without breaking v1 data",
+   "status": "done",
+   "verification": "script",
+   "remaining": "Saved position stores topic + scroll; check scroll restore in a real browser"
+  },
+  {
+   "id": "P3-04",
+   "phase": 3,
+   "title": "Hide empty lesson tabs",
+   "priority": "P1",
+   "files": [
+    "app/js/pages-learn.js"
+   ],
+   "deps": [],
+   "accept": "No tab opens to an empty view (94 chapters have no linked PYQs today)",
+   "status": "done",
+   "verification": "script",
+   "remaining": ""
+  },
+  {
+   "id": "P3-06",
+   "phase": 3,
+   "title": "Visualize and Methods lesson tabs; code highlighting",
+   "priority": "P1",
+   "files": [
+    "app/js/pages-learn.js",
+    "app/js/render.js"
+   ],
+   "deps": [],
+   "accept": "Tabs appear only when the chapter has diagrams/labs or methods; code blocks coloured for C, C++, Java, Python, SQL, JS",
+   "status": "done",
+   "verification": "script",
+   "remaining": ""
+  },
+  {
+   "id": "P3-05",
+   "phase": 3,
+   "title": "Official-unit coverage view in the Syllabus page",
+   "priority": "P2",
+   "files": [
+    "app/js/pages.js",
+    "content/index/official-syllabus.js"
+   ],
+   "deps": [
+    "P2-01"
+   ],
+   "accept": "Syllabus page shows each official unit with coverage, gaps and links to chapters",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P4-01",
+   "phase": 4,
+   "title": "Benchmark: DBMS Normalization review",
+   "priority": "P1",
+   "files": [
+    "content/cs/dbms-normalization.js"
+   ],
+   "deps": [
+    "P2-02"
+   ],
+   "accept": "Reviewed score 90+; add diagrams (proxy diagrams 1.7/5); every example re-checked by engine tests",
+   "status": "todo",
+   "verification": "script",
+   "remaining": "Add 2–3 diagrams; human-style review pass"
+  },
+  {
+   "id": "P4-02",
+   "phase": 4,
+   "title": "Benchmark: OS CPU Scheduling full chapter",
+   "priority": "P1",
+   "files": [
+    "content/cs/os-cpu-scheduling.js",
+    "content/index/new-chapters.js",
+    "tests/tests.html"
+   ],
+   "deps": [
+    "P2-02"
+   ],
+   "accept": "Covers OS.2 fully; Gantt charts; FCFS/SJF/SRTF/Priority/RR/MLQ/MLFQ worked examples each verified by E.schedule tests; lab embed; proxy 90+",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P4-03",
+   "phase": 4,
+   "title": "Benchmark: Polity Fundamental Rights",
+   "priority": "P1",
+   "files": [
+    "content/gs-plus/pol-fr-plus.js"
+   ],
+   "deps": [
+    "P2-02"
+   ],
+   "accept": "Imported chapter + extension reviewed; proxy 90+; PYQs linked",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P4-04",
+   "phase": 4,
+   "title": "Benchmark: Mauryan Empire full chapter",
+   "priority": "P1",
+   "files": [
+    "content/gs-plus/anc-mauryas-plus.js"
+   ],
+   "deps": [
+    "P2-02"
+   ],
+   "accept": "Extends anc-mauryas (1,651 words today); sources named; proxy 90+",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P4-05",
+   "phase": 4,
+   "title": "Benchmark: Bihar Rivers & Drainage expansion",
+   "priority": "P1",
+   "files": [
+    "content/bihar/bihar-rivers.js"
+   ],
+   "deps": [
+    "P2-02"
+   ],
+   "accept": "Theory depth raised (proxy theory 8.4/20 today); figures marked verify are checked or kept labelled; proxy 90+",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P5-01",
+   "phase": 5,
+   "title": "Upgrade CS quick-notes chapters to full chapters",
+   "priority": "P1",
+   "files": [
+    "content/cs/*",
+    "content/index/new-chapters.js"
+   ],
+   "deps": [
+    "P4-02"
+   ],
+   "accept": "88 quick chapters replaced (covers) by full chapters scoring 75+; numerical topics have worked examples verified by engine tests",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "88 chapters; order by STET weight"
+  },
+  {
+   "id": "P5-02",
+   "phase": 5,
+   "title": "Numerical methods library",
+   "priority": "P1",
+   "files": [
+    "content/cs/*",
+    "tests/tests.html"
+   ],
+   "deps": [
+    "P5-01"
+   ],
+   "accept": "Every numerical type in the brief has a method card and 3+ verified examples",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P6-01",
+   "phase": 6,
+   "title": "GS and Bihar chapter expansion",
+   "priority": "P2",
+   "files": [
+    "content/gs-plus/*",
+    "content/bihar/*"
+   ],
+   "deps": [
+    "P4-03",
+    "P4-04",
+    "P4-05"
+   ],
+   "accept": "86 imported chapters raised to 75+ with structured examples and explained practice",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P7-01",
+   "phase": 7,
+   "title": "Teaching aptitude, language, Mains and interview modules",
+   "priority": "P2",
+   "files": [
+    "content/*"
+   ],
+   "deps": [],
+   "accept": "PED full chapters; interview chapter; language basics",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P8-01",
+   "phase": 8,
+   "title": "Remove answer-position bias in AI questions",
+   "priority": "P0",
+   "files": [
+    "app/js/content.js"
+   ],
+   "deps": [],
+   "accept": "Deterministic option shuffle per question; B share near 25% in audit2; progress records keyed by id still match",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P8-02",
+   "phase": 8,
+   "title": "PYQ clean-up: duplicates, subject tags, current-affairs home",
+   "priority": "P1",
+   "files": [
+    "data/pyqs/*",
+    "docs/PYQ_VERIFICATION_REPORT.md"
+   ],
+   "deps": [],
+   "accept": "9 duplicates linked; wrong tags corrected with a log; 268 current-affairs PYQs reachable from a page",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P8-03",
+   "phase": 8,
+   "title": "Question provenance labels (verified / reconstructed / generated / mock)",
+   "priority": "P1",
+   "files": [
+    "app/js/content.js",
+    "app/js/render.js"
+   ],
+   "deps": [],
+   "accept": "Every question shows one of the four labels; no AI question shown as PYQ",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P8-04",
+   "phase": 8,
+   "title": "Remove 71 duplicate AI question texts",
+   "priority": "P2",
+   "files": [
+    "data/questions/legacy-cs-bank.js",
+    "content/legacy-cs/*"
+   ],
+   "deps": [],
+   "accept": "audit2 duplicate-text count 0 without losing progress ids",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P9-01",
+   "phase": 9,
+   "title": "Seven mastery states and SRS 1/3/7/14/30",
+   "priority": "P1",
+   "files": [
+    "app/js/core.js"
+   ],
+   "deps": [],
+   "accept": "States Not started, Learning, Learned, Practised, Proficient, Mastered, Revision required; old v1 progress maps without loss",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P9-02",
+   "phase": 9,
+   "title": "Mistake notebook and analytics",
+   "priority": "P2",
+   "files": [
+    "app/js/pages.js"
+   ],
+   "deps": [
+    "P9-01"
+   ],
+   "accept": "Wrong answers collected per chapter with re-test; analytics from real attempts only",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P9-03",
+   "phase": 9,
+   "title": "150-day planner linked to lessons",
+   "priority": "P2",
+   "files": [
+    "app/js/planner.js"
+   ],
+   "deps": [
+    "P5-01"
+   ],
+   "accept": "Every day links to a lesson or test; total ≈ 300 h; says what cannot fit",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "Planner exists; re-link after new chapters"
+  },
+  {
+   "id": "P10-01",
+   "phase": 10,
+   "title": "Final QA",
+   "priority": "P1",
+   "files": [
+    "docs/TEST_REPORT.md"
+   ],
+   "deps": [
+    "P3-03",
+    "P4-02",
+    "P8-01"
+   ],
+   "accept": "Engine tests, validator, route sweep pass; manual check list done",
+   "status": "todo",
+   "verification": "none",
+   "remaining": "all"
+  },
+  {
+   "id": "P11-01",
+   "phase": 11,
+   "title": "Merge academy-v2 to main (deploy)",
+   "priority": "P1",
+   "files": [],
+   "deps": [
+    "P10-01"
+   ],
+   "accept": "Only after Aryan says yes",
+   "status": "blocked",
+   "verification": "none",
+   "remaining": "Waiting for Aryan's approval"
+  }
+ ]
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 17 Dec 2026 — Academy 2.0 Phase 3, part 1 (branch academy-v2)
+- Menu regrouped into the five learning centres (Study Room, Knowledge Library, Problem Solving Academy, Examination Centre, Revision & Progress); each centre heading opens a hub page (`#/centre/<id>`). Every earlier menu link is kept.
+- Lesson reader: tabs renamed to the brief's sections (Learn, Visualize, Methods, Solved examples, Practice, PYQs, Assessment, Revise); new Visualize tab (all diagrams of the chapter + its virtual labs) and Methods tab (formula sheet, method steps, recognise/shortcut/limit/mistake callouts, method table of solved examples); Practice and Assessment tabs hidden when a chapter has no auto-scored questions.
+- Reading time per topic and per chapter (about 150 words a minute plus 1 minute per worked example), with minutes left.
+- Saved reading position: opening a chapter without a topic resumes the last topic and scroll position (stored as `pos` inside the existing progress entry; v1 data unchanged otherwise).
+- ← / → keys move between topics; previous/next chapter links in the side panel and at the end of the last topic.
+- Offline code highlighting for C, C++, Java, Python, SQL and JavaScript.
+- Design tokens added to app.css (spacing, radius, type sizes, code colours).
+- New check: `scripts/dev/test-reader.js` (46/46; 987 lesson tabs opened, none empty).
+
 ## 17 Dec 2026 — Academy 2.0 Phase 2 (branch academy-v2)
 - New `content/index/official-syllabus.js`: official/reported units for STET CS (15 units, reported 2026 list), STET Part B, TRE, CCE Prelims (7 areas), Mains and Interview, each mapped to chapters with gaps listed. Not loaded by the app yet.
 - New `scripts/dev/validate-content.js`: content rules + 100-point rubric proxy + syllabus mapping check; writes CONTENT_VALIDATION_REPORT.md and `docs/curriculum-matrix.json`.

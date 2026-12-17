@@ -1,0 +1,89 @@
+/* Phase 3 checks: lesson tabs never empty, Visualize/Methods tabs, reading time, saved position,
+   arrow keys, chapter prev/next, code highlighting, five centre pages, and every route still renders.
+   Run: NODE_PATH=<dir with jsdom> node scripts/dev/test-reader.js   (repo served on :5190) */
+const { open, until, sleep } = require('./harness');
+let pass = 0, fail = 0;
+const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg); } };
+
+(async () => {
+  const { win, errors } = open('index.html');
+  await until(() => win.BEA && win.BEA.cat && win.document.querySelector('#main .page, #main .ob, #main h1'), 20000);
+  const BEA = win.BEA, doc = win.document;
+  const before = JSON.stringify(BEA.state.progress['DB.5'] || null);
+  const go = async (h) => { win.location.hash = h; await sleep(20); await until(() => !doc.querySelector('#main .loading'), 20000); await sleep(120); return doc.getElementById('main'); };
+  const tabs = () => [...doc.querySelectorAll('.tabs a')].map(a => a.textContent);
+
+  // 1. every tab of every chapter renders something (no empty tabs)
+  let emptyTabs = [], checked = 0;
+  for (const c of (process.env.QUICK ? [] : Object.values(BEA.cat.chapters))) {
+    await go('#/learn/' + encodeURIComponent(c.id) + '?t=0');
+    const views = [...doc.querySelectorAll('.tabs a')].map(a => new URL(a.href, 'http://x/').hash || a.getAttribute('href'));
+    for (const h of views) {
+      if (/view=learn|view=notes/.test(h)) continue;
+      const m = await go(h); checked++;
+      const body = m.querySelector('#lessonEl'); const txt = body ? body.textContent.replace(/\s+/g, ' ') : '';
+      const header = body && body.querySelector('header') ? body.querySelector('header').textContent.length : 0;
+      if (txt.length - header < 60 || /No practice questions in this chapter yet|no auto-scorable questions/.test(txt)) emptyTabs.push(h);
+    }
+  }
+  ok(emptyTabs.length === 0, 'empty tabs: ' + emptyTabs.slice(0, 10).join(', '));
+  console.log('tabs checked', checked);
+
+  // 2. benchmark tabs
+  await go('#/learn/DB.5?t=0');
+  const t = tabs();
+  ok(t.includes('Visualize') && t.includes('Methods') && t.includes('Assessment') && t.includes('Revise'), 'DB.5 tabs: ' + t.join('|'));
+  let m = await go('#/learn/DB.5?view=visual');
+  ok(/Closure, candidate key/.test(m.textContent) && /Decomposition checker/.test(m.textContent), 'DB.5 visualize lists its labs');
+  m = await go('#/learn/DB.5?view=methods');
+  ok(m.querySelectorAll('.formula, .steps, .callout').length > 3, 'DB.5 methods has formulas/steps/callouts');
+  m = await go('#/learn/OS.2?view=visual');
+  ok(/CPU scheduling simulator/.test(m.textContent), 'OS.2 visualize links CPU lab');
+
+  // 3. reading time
+  m = await go('#/learn/DB.5?t=2');
+  ok(/reading ≈ \d+ min/.test(m.textContent) && /Topic 3 of \d+ · ≈ \d+ min/.test(m.textContent), 'reading time shown');
+
+  // 4. saved position: open topic 4, then the bare chapter link resumes there
+  await go('#/learn/DB.5?t=4');
+  m = await go('#/library');
+  m = await go('#/learn/DB.5');
+  const on = doc.querySelector('.r-nav a.on');
+  const L5 = await BEA.getLesson('DB.5');
+  ok(on && on.textContent.indexOf(L5.topics[4].title) === 0, 'resume at topic 5, got: ' + (on && on.textContent));
+
+  // 5. arrow keys
+  await go('#/learn/DB.5?t=1');
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await sleep(50);
+  await until(() => /t=2/.test(win.location.hash), 3000).catch(() => {});
+  ok(/t=2/.test(win.location.hash), 'ArrowRight goes to next topic: ' + win.location.hash);
+  await go(win.location.hash);
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await sleep(50);
+  await until(() => /t=1/.test(win.location.hash), 3000).catch(() => {});
+  ok(/t=1/.test(win.location.hash), 'ArrowLeft goes back: ' + win.location.hash);
+
+  // 6. chapter prev/next in the side nav
+  m = await go('#/learn/OS.2?t=0');
+  ok(/Previous chapter/.test(m.querySelector('.r-nav').textContent) && /Next chapter/.test(m.querySelector('.r-nav').textContent), 'OS.2 has prev/next chapter links');
+
+  // 7. code highlighting
+  const h = BEA.highlight('int x = 5; // c', 'c');
+  ok(/tk-k">int</.test(h) && /tk-n">5</.test(h) && /tk-c">\/\/ c</.test(h), 'highlighter');
+  ok(BEA.highlight('<b>', 'unknown') === '&lt;b&gt;', 'unknown language is escaped only');
+
+  // 8. centres and route sweep
+  for (const id of ['study', 'library', 'problems', 'exam', 'progress']) {
+    m = await go('#/centre/' + id);
+    ok(m.querySelectorAll('.centre-tools a').length >= 2 && doc.querySelector('.nav a.on'), 'centre ' + id);
+  }
+  const navLinks = [...doc.querySelectorAll('#side a[href^="#/"]')].map(a => a.getAttribute('href'));
+  for (const r of navLinks) {
+    m = await go(r);
+    const txt = m.textContent;
+    ok(!/Page not found|Something went wrong|\bundefined\b|\bNaN\b/.test(txt) && txt.length > 80, 'route ' + r);
+  }
+  ok(errors.length === 0, 'JS errors: ' + errors.slice(0, 5).join(' | '));
+  console.log('progress before test (DB.5):', before === 'null' ? 'none' : 'existing');
+  console.log(`PASS ${pass} / ${pass + fail}`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

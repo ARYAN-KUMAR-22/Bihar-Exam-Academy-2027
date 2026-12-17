@@ -5,6 +5,34 @@
   var CALLOUT = { fact: ['Key fact', 'i'], exam: ['Exam focus', '★'], bihar: ['Bihar link', 'B'], warn: ['Careful', '!'], tip: ['Tip', '✓'], source: ['Source', '§'],
     example: ['Worked example', '✎'], trap: ['Conceptual trap', '!'], shortcut: ['Exam shortcut', '⚡'], limit: ['Limit of the shortcut', '⚠'], analogy: ['Real-life analogy', '≈'], why: ['Why it works', '?'], mistake: ['Common mistake', '✗'], exception: ['Exception', '≠'], recognise: ['How to recognise this question type', '⌕'] };
 
+  /* Small offline syntax highlighter: comments, strings, numbers, keywords. Text is escaped piece by piece. */
+  var KW = {
+    c: 'auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while include define printf scanf malloc free NULL',
+    java: 'abstract boolean break byte case catch char class continue default do double else extends final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws try void while true false String System',
+    python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print range len self',
+    sql: 'select from where and or not insert into values update set delete create table alter drop primary key foreign references join inner left right full outer on group by having order asc desc distinct as in between like is null count sum avg min max union all exists view index grant revoke commit rollback savepoint unique check default',
+    js: 'var let const function return if else for while do switch case break continue new this class extends import export from try catch finally throw typeof instanceof null undefined true false await async document window console'
+  };
+  KW.cpp = KW.c + ' class public private protected virtual friend template typename new delete this namespace using std cout cin endl bool true false try catch throw operator inline';
+  KW.javascript = KW.js; KW.py = KW.python; KW.mysql = KW.sql;
+  function highlight(code, lang) {
+    code = String(code == null ? '' : code); lang = String(lang || '').toLowerCase();
+    var words = KW[lang]; if (!words) return esc(code);
+    var set = {}; words.split(' ').forEach(function (w) { set[lang === 'sql' || lang === 'mysql' ? w.toLowerCase() : w] = 1; });
+    var cm = lang === 'python' || lang === 'py' ? /#[^\n]*/.source : lang === 'sql' || lang === 'mysql' ? /--[^\n]*|\/\*[\s\S]*?\*\//.source : /\/\/[^\n]*|\/\*[\s\S]*?\*\//.source;
+    var re = new RegExp('(' + cm + ')|(' + /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/.source + ')|(' + /\b\d+(?:\.\d+)?\b/.source + ')|([A-Za-z_][A-Za-z0-9_]*)', 'g');
+    var out = '', last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index)); last = re.lastIndex;
+      if (m[1]) out += '<span class="tk-c">' + esc(m[1]) + '</span>';
+      else if (m[2]) out += '<span class="tk-s">' + esc(m[2]) + '</span>';
+      else if (m[3]) out += '<span class="tk-n">' + esc(m[3]) + '</span>';
+      else out += set[lang === 'sql' || lang === 'mysql' ? m[4].toLowerCase() : m[4]] ? '<span class="tk-k">' + esc(m[4]) + '</span>' : esc(m[4]);
+    }
+    return out + esc(code.slice(last));
+  }
+  BEA.highlight = highlight;
+
   BEA.renderBlocks = function (blocks) { return (blocks || []).map(BEA.renderBlock).join(''); };
   BEA.renderBlock = function (b) {
     switch (b.t) {
@@ -24,7 +52,7 @@
       case 'bars': return bars(b);
       case 'formula': return '<div class="formula"><div class="f-main">' + BEA.trusted(b.html) + '</div>' + (b.name ? '<div class="f-name">' + md(b.name) + '</div>' : '') +
         (b.vars ? '<table class="f-vars"><tbody>' + b.vars.map(function (v) { return '<tr><th>' + BEA.trusted(v[0]) + '</th><td>' + md(v[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') + '</div>';
-      case 'code': return '<figure class="code"><figcaption>' + esc(b.lang || 'code') + (b.title ? ' · ' + esc(b.title) : '') + '</figcaption><pre><code>' + esc(b.code) + '</code></pre></figure>';
+      case 'code': return '<figure class="code"><figcaption>' + esc(b.lang || 'code') + (b.title ? ' · ' + esc(b.title) : '') + '</figcaption><pre><code>' + highlight(b.code, b.lang) + '</code></pre></figure>';
       case 'svg': return '<figure class="svg-fig">' + (b.title ? '<div class="blk-title">' + md(b.title) + '</div>' : '') + BEA.trusted(b.svg) + (b.caption ? '<figcaption>' + md(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'example': return example(b);
       case 'steps': return '<div class="steps">' + (b.title ? '<div class="blk-title">' + md(b.title) + '</div>' : '') + '<ol>' + b.items.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ol></div>';

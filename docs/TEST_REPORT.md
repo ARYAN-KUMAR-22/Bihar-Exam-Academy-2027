@@ -1,5 +1,13 @@
 # Test report
 
+## Academy 2.0 checks (branch academy-v2, 17 Dec 2026, jsdom)
+| Check | Result |
+|---|---|
+| Engine tests (`scripts/dev/run-engine-tests.js`) | PASS 69/69 |
+| Content validator (`scripts/dev/validate-content.js`) | 176 chapters, 0 rule errors, 0 warnings |
+| Reader and navigation (`scripts/dev/test-reader.js`) | PASS 46/46: 987 lesson tabs opened across all 176 chapters, none empty; Visualize/Methods; reading time; resume at saved topic; arrow keys; chapter prev/next; code highlighter; 5 centre pages; every menu link renders without errors |
+| Real browser | Not available in this environment; layout and scroll restore still need a look in Edge or Chrome |
+
 Date: 17 Dec 2026.
 
 Setup:
