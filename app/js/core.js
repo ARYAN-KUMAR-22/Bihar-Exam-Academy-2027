@@ -71,7 +71,7 @@
   function blank() {
     return {
       v: 1, created: new Date().toISOString(),
-      profile: { name: 'Aryan Kumar', start: null, path: 'combined', dailyMin: 120 },
+      profile: { name: '', start: null, path: 'combined', dailyMin: 120 },
       progress: {},      // lessonId -> {opened, read:{topicId:1}, completed, sec}
       attempts: [],      // {qid, ok, ts, src, lesson, subject, exam, sec, d}
       srs: {},           // itemId -> {kind, ref, due, step, last, lapses}

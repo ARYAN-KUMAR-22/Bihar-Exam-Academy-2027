@@ -65,7 +65,7 @@
     var rec = BEA.data.exams.recruitment.filter(function (r) { return exams.indexOf(r.exam) >= 0 && r.certainty !== 'historical'; });
     var subj = {}; allChapters().filter(function (c) { return BEA.chapterInPath(c); }).forEach(function (c) { var s = subj[c.academy] = subj[c.academy] || { n: 0, read: 0 }; s.n++; if (BEA.chStatus(c).level >= 2) s.read++; });
     var days7 = [], lab7 = []; for (var i = 6; i >= 0; i--) { var dd = BEA.addDays(BEA.today(), -i); days7.push(Math.round((S.study[dd] || 0) / 60)); lab7.push(BEA.parseDate(dd).toLocaleDateString('en-IN', { weekday: 'short' })); }
-    m.innerHTML = '<div class="page"><div class="hero"><div class="card"><div class="row" style="justify-content:space-between"><div><div class="muted small">Namaste, ' + esc(S.profile.name.split(' ')[0]) + ' · ' + esc(BEA.PATHS[S.profile.path].name) + '</div>' +
+    m.innerHTML = '<div class="page"><div class="hero"><div class="card"><div class="row" style="justify-content:space-between"><div><div class="muted small">Namaste, ' + esc((S.profile.name || 'Student').split(' ')[0]) + ' · ' + esc(BEA.PATHS[S.profile.path].name) + '</div>' +
       (before ? '<div class="daynum">Starts ' + BEA.fmtDate(S.profile.start) + '</div>' : after ? '<div class="daynum">Plan complete</div>' : '<div class="daynum">Day ' + day + ' <span class="muted" style="font-size:1rem;font-weight:500">of 150 · ' + (150 - day) + ' days left</span></div>') +
       '<div class="small" style="margin-top:6px">' + esc(today.phase.name) + ' — ' + esc(today.phase.goal) + '</div></div></div>' +
       '<h2 style="font-size:1rem;margin-top:14px">' + (before ? 'Day 1 schedule' : 'Today’s schedule') + ' <span class="muted small">(' + today.total + ' min)</span></h2><div id="todayTasks">' + taskList(today) + '</div>' +
@@ -103,7 +103,7 @@
   function onboarding() {
     var m = main();
     m.innerHTML = '<div class="page narrow"><h1>Welcome to Bihar Exam Academy 2027</h1><p class="lead">Your personal coaching platform for Bihar STET Paper II (Computer Science), BPSC TRE Classes 11–12 Computer Science and the BPSC Combined Competitive Examination. Everything is stored on this computer; nothing is sent anywhere.</p>' +
-      '<div class="card"><form id="ob"><label class="f" for="obName">Your name</label><input id="obName" type="text" value="' + esc(S.profile.name) + '" style="width:100%">' +
+      '<div class="card"><form id="ob"><label class="f" for="obName">Your name</label><input id="obName" type="text" value="' + esc(S.profile.name) + '" placeholder="Your name" autocomplete="name" style="width:100%">' +
       '<label class="f" for="obStart">Day 1 of your 150-day plan</label><input id="obStart" type="date" value="' + BEA.today() + '">' +
       '<label class="f">Preparation path</label>' + Object.keys(BEA.PATHS).map(function (k) { return '<label style="display:block;margin:4px 0"><input type="radio" name="path" value="' + k + '"' + (k === 'combined' ? ' checked' : '') + '> <strong>' + BEA.PATHS[k].name + '</strong> — ' + BEA.PATHS[k].exams.map(function (e) { return BEA.EXAM_NAMES[e]; }).join(', ') + '</label>'; }).join('') +
       '<p class="small muted">You can change the path at any time in Settings. Progress in shared chapters counts for every exam.</p><button class="btn">Create my plan</button></form></div>' +

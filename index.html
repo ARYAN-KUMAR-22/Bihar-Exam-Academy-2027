@@ -9,6 +9,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="app/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app/css/app.css">
+<link rel="preload" as="script" href="app/js/core.js">
+<link rel="preload" as="script" href="content/index/exams.js">
+<link rel="preload" as="script" href="content/index/new-chapters.js">
+<link rel="preload" as="script" href="content/index/gs-index.js">
+<link rel="preload" as="script" href="content/index/stet-syllabus.js">
+<link rel="preload" as="script" href="data/current-affairs/weeks-index.js">
+<link rel="preload" as="script" href="data/current-affairs/manual-entries.js">
+<link rel="preload" as="script" href="app/js/content.js">
+<link rel="preload" as="script" href="app/js/render.js">
+<link rel="preload" as="script" href="app/js/engines.js">
+<link rel="preload" as="script" href="app/js/labs.js">
+<link rel="preload" as="script" href="app/js/planner.js">
+<link rel="preload" as="script" href="app/js/pages.js">
+<link rel="preload" as="script" href="app/js/pages-learn.js">
+<link rel="preload" as="script" href="app/js/pages-test.js">
+<link rel="preload" as="script" href="app/js/boot.js">
 <script>/* apply theme before paint */(function(){try{var s=JSON.parse(localStorage.getItem('bea2027.v1')||'{}').settings||{};var t=s.theme||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.setProperty('--font',(s.font||18)+'px');}catch(e){}})();</script>
 </head>
 <body>
@@ -57,24 +73,52 @@
 </div>
 <noscript><p style="padding:20px">This study platform needs JavaScript. Please enable it in your browser.</p></noscript>
 
-<!-- Engine -->
-<script src="app/js/core.js"></script>
+<!-- Scripts load one after another in a fixed order. Each file is retried twice, so one failed request
+     on GitHub Pages no longer removes whole pages ("Page not found") until the user reloads. -->
 <script>/* globals used by imported legacy content files */var LESSONS={};function L(id,o){LESSONS[id]=o}var BANK=[],PASS={};function B(t,q,o,a,w,p){BANK.push([t,q,o,a,w,p||""])}</script>
-<!-- Always-loaded indexes (small) -->
-<script src="content/index/exams.js"></script>
-<script src="content/index/new-chapters.js"></script>
-<script src="content/index/gs-index.js"></script>
-<script src="content/index/stet-syllabus.js"></script>
-<script src="data/current-affairs/weeks-index.js"></script>
-<script src="data/current-affairs/manual-entries.js"></script>
-<script src="app/js/content.js"></script>
-<script src="app/js/render.js"></script>
-<script src="app/js/engines.js"></script>
-<script src="app/js/labs.js"></script>
-<script src="app/js/planner.js"></script>
-<script src="app/js/pages.js"></script>
-<script src="app/js/pages-learn.js"></script>
-<script src="app/js/pages-test.js"></script>
-<script src="app/js/boot.js"></script>
+<script>
+(function () {
+  var files = [
+    'app/js/core.js',
+    'content/index/exams.js',
+    'content/index/new-chapters.js',
+    'content/index/gs-index.js',
+    'content/index/stet-syllabus.js',
+    'data/current-affairs/weeks-index.js',
+    'data/current-affairs/manual-entries.js',
+    'app/js/content.js',
+    'app/js/render.js',
+    'app/js/engines.js',
+    'app/js/labs.js',
+    'app/js/planner.js',
+    'app/js/pages.js',
+    'app/js/pages-learn.js',
+    'app/js/pages-test.js',
+    'app/js/boot.js'
+  ];
+  var i = 0;
+  function fail(src) {
+    var m = document.getElementById('main');
+    if (m) m.innerHTML = '<div class="page"><div class="callout warn"><strong>Part of the app did not load</strong> (' + src + '). Check your connection and <button class="btn sm" onclick="location.reload()">Reload</button></div></div>';
+  }
+  function next() {
+    if (i >= files.length) return;
+    var src = files[i], tries = 0;
+    (function attempt() {
+      var s = document.createElement('script');
+      s.src = tries ? src + '?retry=' + tries : src;
+      s.async = false;
+      s.onload = function () { i++; next(); };
+      s.onerror = function () {
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (++tries <= 2) return setTimeout(attempt, 400 * tries * tries);
+        fail(src);
+      };
+      document.body.appendChild(s);
+    })();
+  }
+  next();
+})();
+</script>
 </body>
 </html>
