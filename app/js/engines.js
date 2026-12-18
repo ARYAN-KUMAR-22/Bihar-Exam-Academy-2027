@@ -2568,6 +2568,78 @@
     return { rows: r, cols: c, nonZero: t.length, triplets: t, transpose: tr, denseCells: r * c, tripletCells: 3 * (t.length + 1), sparsity: Math.round((r * c - t.length) / (r * c) * 10000) / 10000, worthIt: 3 * (t.length + 1) < r * c };
   };
 
+  /* =============== Linked lists (DS.2) =============== */
+  // ops on a linked list. opts.kind 'single' | 'double' | 'circular' (circular keeps only a tail pointer); opts.tail: keep a tail pointer.
+  // moves = number of p = p->next steps before the change; comparisons = data comparisons (search, delete by value, sorted insert).
+  E.llOps = function (list, ops, opts) {
+    opts = opts || {}; var kind = opts.kind || 'single', tail = kind === 'circular' ? true : !!opts.tail, a = list.slice(), steps = [], M = 0, C = 0;
+    ops.forEach(function (o) {
+      var n = a.length, mv = 0, cmp = 0, txt, k, i;
+      switch (o[0]) {
+        case 'ib': a.unshift(o[1]); txt = 'insert ' + o[1] + ' at the beginning'; break;
+        case 'ie': mv = tail || n === 0 ? 0 : n - 1; a.push(o[1]); txt = 'insert ' + o[1] + ' at the end'; break;
+        case 'ip': k = o[1]; if (k < 1 || k > n + 1) throw new Error('Position ' + k + ' is outside 1…' + (n + 1) + '.');
+          mv = k === 1 ? 0 : (k === n + 1 && tail ? 0 : k - 2); a.splice(k - 1, 0, o[2]); txt = 'insert ' + o[2] + ' at position ' + k; break;
+        case 'is': for (i = 0; i < n && a[i] < o[1]; i++); cmp = Math.min(i + 1, n); mv = Math.max(i - 1, 0); a.splice(i, 0, o[1]); txt = 'insert ' + o[1] + ' in sorted order (position ' + (i + 1) + ')'; break;
+        case 'db': if (!n) throw new Error('Underflow: the list is empty.'); txt = 'delete the first node (' + a[0] + ')'; a.shift(); break;
+        case 'de': if (!n) throw new Error('Underflow: the list is empty.'); mv = kind === 'double' && tail ? 0 : Math.max(n - 2, 0); txt = 'delete the last node (' + a[n - 1] + ')'; a.pop(); break;
+        case 'dp': k = o[1]; if (k < 1 || k > n) throw new Error('Position ' + k + ' is outside 1…' + n + '.'); mv = k === 1 ? 0 : k - 2; txt = 'delete position ' + k + ' (' + a[k - 1] + ')'; a.splice(k - 1, 1); break;
+        case 'dv': i = a.indexOf(o[1]); cmp = i < 0 ? n : i + 1; mv = i <= 0 ? Math.max(i, 0) : i - 1; if (i < 0) txt = 'delete ' + o[1] + ': not found'; else { a.splice(i, 1); txt = 'delete ' + o[1] + ' (position ' + (i + 1) + ')'; } if (i < 0) mv = Math.max(n - 1, 0); break;
+        case 's': i = a.indexOf(o[1]); cmp = i < 0 ? n : i + 1; mv = i < 0 ? Math.max(n - 1, 0) : i; txt = 'search ' + o[1] + (i < 0 ? ': not found' : ': found at position ' + (i + 1)); break;
+        default: throw new Error('Unknown operation "' + o[0] + '".');
+      }
+      M += mv; C += cmp; steps.push({ op: txt, moves: mv, comparisons: cmp, list: a.slice() });
+    });
+    return { list: a, steps: steps, moves: M, comparisons: C, length: a.length };
+  };
+  E.llReverse = function (list) {
+    var a = list.slice(), steps = [], done = [];
+    for (var i = 0; i < a.length; i++) { done.unshift(a[i]); steps.push({ curr: a[i], prev: i ? a[i - 1] : null, next: i + 1 < a.length ? a[i + 1] : null, reversed: done.slice(), rest: a.slice(i + 1) }); }
+    return { reversed: done, iterations: a.length, linkChanges: a.length, steps: steps, head: a.length ? a[a.length - 1] : null };
+  };
+  E.llFind = function (list, k) { // slow/fast middle (second middle when even) and k-th node from the end
+    var n = list.length; if (!n) throw new Error('The list is empty.');
+    var slow = 0, fast = 0, it = 0; while (fast < n && fast + 1 < n) { slow++; fast += 2; it++; }
+    var r = { middle: list[slow], middlePos: slow + 1, iterations: it };
+    if (k != null) { if (k < 1 || k > n) throw new Error('k must be 1…' + n + '.'); r.kthFromEnd = list[n - k]; r.kthPos = n - k + 1; }
+    return r;
+  };
+  E.floyd = function (n, loopTo) { // nodes 1..n; node n points to node loopTo (0 = NULL, no loop)
+    function nx(x) { return x === n ? (loopTo ? loopTo : 0) : x + 1; }
+    var s = 1, f = 1, it = 0;
+    while (true) { if (!f || !nx(f)) return { loop: false, steps: it, fastEnd: true }; s = nx(s); f = nx(nx(f)); it++; if (!f) return { loop: false, steps: it, fastEnd: true }; if (s === f) break; }
+    var meet = s, p = 1, q = s, st = 0; while (p !== q) { p = nx(p); q = nx(q); st++; }
+    return { loop: true, meetAt: meet, steps: it, loopStart: p, loopLength: n - loopTo + 1, phase2: st };
+  };
+  E.josephus = function (n, k) {
+    if (n < 1 || k < 1) throw new Error('n and k must be at least 1.');
+    var a = []; for (var i = 1; i <= n; i++) a.push(i); var out = [], pos = 0;
+    while (a.length > 1) { pos = (pos + k - 1) % a.length; out.push(a.splice(pos, 1)[0]); if (pos === a.length) pos = 0; }
+    var r = { order: out, survivor: a[0] };
+    if (k === 2) { var L = 1; while (L * 2 <= n) L *= 2; r.formula = '2(' + n + ' − ' + L + ') + 1 = ' + (2 * (n - L) + 1); }
+    return r;
+  };
+  function polyNorm(t) { var m = {}; t.forEach(function (x) { m[x[1]] = (m[x[1]] || 0) + x[0]; }); return Object.keys(m).map(Number).sort(function (a, b) { return b - a; }).filter(function (e) { return m[e] !== 0; }).map(function (e) { return [m[e], e]; }); }
+  function polyText(t) {
+    if (!t.length) return '0';
+    return t.map(function (x, i) { var c = x[0], e = x[1], ac = Math.abs(c), body = e === 0 ? String(ac) : (ac === 1 ? '' : ac) + 'x' + (e === 1 ? '' : '^' + e); return (i ? (c < 0 ? ' − ' : ' + ') : (c < 0 ? '−' : '')) + body; }).join('');
+  }
+  E.polyAdd = function (p, q) { // terms [[coef, exp], …] in decreasing exponent order, as in a linked list
+    var i = 0, j = 0, r = [], cmp = 0;
+    while (i < p.length && j < q.length) { cmp++; if (p[i][1] > q[j][1]) r.push(p[i++].slice()); else if (p[i][1] < q[j][1]) r.push(q[j++].slice()); else { var c = p[i][0] + q[j][0]; if (c) r.push([c, p[i][1]]); i++; j++; } }
+    while (i < p.length) r.push(p[i++].slice()); while (j < q.length) r.push(q[j++].slice());
+    return { terms: r, text: polyText(r), comparisons: cmp, nodes: r.length };
+  };
+  E.polyMul = function (p, q) {
+    var raw = []; p.forEach(function (a) { q.forEach(function (b) { raw.push([a[0] * b[0], a[1] + b[1]]); }); });
+    var r = polyNorm(raw); return { terms: r, text: polyText(r), products: raw.length, nodes: r.length };
+  };
+  E.llMemory = function (n, data, ptr, kind, cap) { // bytes for n nodes; kind 'single' | 'double'; optional array capacity to compare
+    var node = data + ptr * (kind === 'double' ? 2 : 1), r = { nodeBytes: node, total: n * node, pointerBytes: n * (node - data), overhead: Math.round((node - data) / node * 10000) / 100 };
+    if (cap != null) { r.arrayBytes = cap * data; r.linkedSmallerUpTo = Math.ceil(cap * data / node) - 1; }
+    return r;
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

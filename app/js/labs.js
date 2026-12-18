@@ -934,6 +934,79 @@
       }, S);
     } });
 
+  /* ---------- Linked list lab (DS.2) ---------- */
+  lab({ id: 'linkedlist', name: 'Linked list lab', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Run insertions, deletions and searches on singly, doubly or circular lists with the moves and comparisons for each; trace a reversal; find the middle and k-th-from-end nodes; detect a loop with Floyd’s method; solve the Josephus problem; add and multiply polynomials stored as lists.',
+    render: function (el) {
+      var S = [
+        { name: 'Singly list: mixed operations', v: { mode: 'ops', list: '10 20 30 40', ops: 'ib 5; ie 50; ip 3 15; dv 30; s 40', kind: 'single' } },
+        { name: 'Doubly list with tail', v: { mode: 'ops', list: '10 20 30 40', ops: 'ie 50; de; dp 2', kind: 'doubletail' } },
+        { name: 'Circular list with tail', v: { mode: 'ops', list: '10 20 30', ops: 'ib 5; ie 40; db; de', kind: 'circular' } },
+        { name: 'Reverse 1 2 3 4', v: { mode: 'rev', list: '1 2 3 4' } },
+        { name: 'Middle and 3rd from end', v: { mode: 'find', list: '3 8 1 9 4 7 2', k: '3' } },
+        { name: 'Floyd: 10 nodes, loop to 4', v: { mode: 'floyd', n: '10', k: '4' } },
+        { name: 'Josephus n = 7, k = 3', v: { mode: 'jos', n: '7', k: '3' } },
+        { name: 'Add two polynomials', v: { mode: 'poly', p: '3x^4 + 2x^2 + 1', q: '5x^3 - 2x^2 + 4x', op: 'add' } },
+        { name: 'Multiply (x^2+x+1)(x-1)', v: { mode: 'poly', p: 'x^2 + x + 1', q: 'x - 1', op: 'mul' } }];
+      el.innerHTML = shell(
+        select('mode', 'What to do', [['ops', 'Insert, delete and search'], ['rev', 'Reverse a list'], ['find', 'Middle node and k-th from the end'], ['floyd', 'Loop detection (Floyd)'], ['jos', 'Josephus problem'], ['poly', 'Polynomial addition or multiplication']], 'ops') +
+        '<div data-m="ops rev find">' + input('list', 'List values (space separated, first is the head)', '10 20 30 40') + '</div>' +
+        '<div data-m="ops">' + input('ops', 'Operations: ib v, ie v, ip k v, is v (sorted), db, de, dp k, dv v, s v; separated by ;', 'ib 5; ie 50; ip 3 15; dv 30; s 40') +
+        select('kind', 'List kind', [['single', 'Singly linked, head only'], ['singletail', 'Singly linked, head and tail'], ['double', 'Doubly linked, head only'], ['doubletail', 'Doubly linked, head and tail'], ['circular', 'Circular, tail pointer only']], 'single') + '</div>' +
+        '<div data-m="floyd jos">' + input('n', 'n (number of nodes or people)', '10') + '</div>' +
+        '<div data-m="find floyd jos">' + input('k', 'k (k-th from end; node the last node links back to, 0 for none; Josephus step)', '4') + '</div>' +
+        '<div data-m="poly">' + input('p', 'P(x), e.g. 3x^4 + 2x^2 + 1', '3x^4 + 2x^2 + 1') + input('q', 'Q(x)', '5x^3 - 2x^2 + 4x') + select('op', 'Operation', [['add', 'P + Q'], ['mul', 'P × Q']], 'add') + '</div>',
+        S, 'Insert after p: new→next = p→next, then p→next = new. Moves count p = p→next steps; comparisons count data comparisons. Reversal: next = curr→next; curr→next = prev; prev = curr; curr = next. Floyd: slow 1 step, fast 2 steps; restart one at the head to find the loop start. Polynomial addition merges two lists sorted by decreasing power.');
+      var show = function () { var md0 = v(el, 'mode'); BEA.$$('[data-m]', el).forEach(function (d) { d.style.display = d.getAttribute('data-m').split(' ').indexOf(md0) >= 0 ? '' : 'none'; }); };
+      el.querySelector('[name=mode]').addEventListener('change', show);
+      function poly(sv) {
+        var str = sv.replace(/\s+/g, '').replace(/−/g, '-'); if (!str) throw new Error('Enter a polynomial.');
+        var terms = str.replace(/-/g, '+-').split('+').filter(Boolean).map(function (tm) {
+          var m = tm.match(/^(-?\d*)(x(?:\^(\d+))?)?$/);
+          if (!m || ((m[1] === '' || m[1] === '-') && !m[2])) throw new Error('Cannot read the term "' + tm + '". Write terms like 3x^2, -x, 7.');
+          var c = m[1] === '' ? 1 : m[1] === '-' ? -1 : +m[1], e = m[2] ? (m[3] ? +m[3] : 1) : 0; return [c, e];
+        });
+        var mp = {}; terms.forEach(function (x) { mp[x[1]] = (mp[x[1]] || 0) + x[0]; });
+        return Object.keys(mp).map(Number).sort(function (a, b) { return b - a; }).filter(function (e) { return mp[e] !== 0; }).map(function (e) { return [mp[e], e]; });
+      }
+      function nodes(ts) { return ts.map(function (x) { return '[' + x[0] + ' | ' + x[1] + ']'; }).join(' → ') + ' → NULL'; }
+      wire(el, function () {
+        show();
+        var mode = v(el, 'mode');
+        if (mode === 'ops') {
+          var kd = v(el, 'kind'), opts = { kind: kd.indexOf('double') === 0 ? 'double' : kd === 'circular' ? 'circular' : 'single', tail: /tail/.test(kd) };
+          var ops = v(el, 'ops').split(';').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+            var q = x.split(/\s+/), c = q[0], need = { ib: 1, ie: 1, is: 1, dv: 1, s: 1, dp: 1, ip: 2, db: 0, de: 0 }[c];
+            if (need == null || q.length !== need + 1) throw new Error('Cannot read the operation "' + x + '".');
+            return [c].concat(q.slice(1).map(function (z) { if (isNaN(+z)) throw new Error('"' + z + '" is not a number.'); return +z; }));
+          });
+          var r = E.llOps(nums(v(el, 'list')), ops, opts), arrowS = opts.kind === 'double' ? ' ⇄ ' : ' → ';
+          return '<h3>Step by step</h3>' + table(['Operation', 'Moves', 'Comparisons', 'List after'], r.steps.map(function (s) { return [esc(s.op), s.moves, s.comparisons, (s.list.join(arrowS) || 'empty') + (opts.kind === 'circular' && s.list.length ? ' (→ back to ' + s.list[0] + ')' : '')]; })) +
+            '<p><strong>Final list: ' + (r.list.join(arrowS) || 'empty') + '. Total moves ' + r.moves + ', comparisons ' + r.comparisons + '.</strong></p>';
+        }
+        if (mode === 'rev') {
+          var rv = E.llReverse(nums(v(el, 'list')));
+          return '<h3>Iterative reversal</h3>' + table(['Iteration', 'prev', 'curr', 'next', 'Reversed part', 'Still to do'], rv.steps.map(function (s, i) { return [i + 1, s.prev == null ? 'NULL' : s.prev, s.curr, s.next == null ? 'NULL' : s.next, s.reversed.join(' → ') + ' → NULL', s.rest.length ? s.rest.join(' → ') + ' → NULL' : '—']; })) +
+            '<p><strong>Reversed: ' + rv.reversed.join(' → ') + '; head = ' + rv.head + '; ' + rv.linkChanges + ' links changed.</strong></p>';
+        }
+        if (mode === 'find') {
+          var L = nums(v(el, 'list')), kk = v(el, 'k').trim(), f = E.llFind(L, kk === '' ? null : +kk);
+          return '<h3>Two-pointer results</h3>' + table(['Quantity', 'Value'], [['Middle node (slow/fast, second middle when even)', '<strong>' + f.middle + '</strong> at node ' + f.middlePos], ['Loop iterations', f.iterations]].concat(f.kthFromEnd != null ? [[kk + '-th node from the end', '<strong>' + f.kthFromEnd + '</strong> at node ' + f.kthPos]] : []));
+        }
+        if (mode === 'floyd') {
+          var n = +v(el, 'n'), to = +v(el, 'k'); if (!(n >= 1) || !(to >= 0) || to > n) throw new Error('Use n ≥ 1 and a loop target between 0 and n.');
+          var fl = E.floyd(n, to);
+          return '<h3>Floyd’s cycle detection</h3>' + (fl.loop ? table(['Quantity', 'Value'], [['Slow and fast meet at node', '<strong>' + fl.meetAt + '</strong> after ' + fl.steps + ' steps'], ['Loop starts at node', '<strong>' + fl.loopStart + '</strong> (' + fl.phase2 + ' steps after restarting at node 1)'], ['Loop length', fl.loopLength + ' nodes']]) : '<p><strong>No loop: fast reached NULL after ' + fl.steps + ' steps.</strong></p>');
+        }
+        if (mode === 'jos') {
+          var j = E.josephus(+v(el, 'n'), +v(el, 'k'));
+          return '<h3>Josephus problem</h3><p>Order of leaving: ' + j.order.join(', ') + '</p><p><strong>Survivor: ' + j.survivor + '</strong>' + (j.formula ? ' (formula for k = 2: ' + esc(j.formula) + ')' : '') + '</p>';
+        }
+        var P = poly(v(el, 'p')), Q = poly(v(el, 'q')), res = v(el, 'op') === 'mul' ? E.polyMul(P, Q) : E.polyAdd(P, Q);
+        return '<h3>Polynomials as lists (coefficient | exponent)</h3>' + table(['List', 'Nodes'], [['P', nodes(P)], ['Q', nodes(Q)], ['Result', nodes(res.terms)]]) +
+          '<p><strong>Result: ' + esc(res.text) + '</strong> (' + (res.products != null ? res.products + ' products before combining' : res.comparisons + ' exponent comparisons') + ', ' + res.nodes + ' nodes).</p>';
+      }, S);
+    } });
+
   /* ---------- 16. Stack: infix → postfix and evaluation ---------- */
   lab({ id: 'stack', name: 'Stack: infix → postfix & evaluation', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Operator-stack conversion with the stack after each token, and postfix evaluation.',
     render: function (el) {

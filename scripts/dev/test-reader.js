@@ -441,6 +441,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 8 && !outs.some(o => o.startsWith('ERR')) && /= 234/.test(outs[0]) && /= 248/.test(outs[1]) && /= 1264/.test(outs[2]) && /= 2112/.test(outs[3]) && /would be at 2108/.test(outs[3]) && /Final array: 10 15 20 40 50; total shifts 6/.test(outs[4]) && /\(from 1\) ?25/.test(outs[5]) && /\(from 1\) ?149/.test(outs[6]) && /= 18 cells/.test(outs[7]) && /Sparsity 75%/.test(outs[7]) && hid[0] === '' && hid[4] === 'none', 'Array lab: all 8 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const ds1Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
   ok(ds1Ids.filter(id => id === 'DS.1').length === 1 && !ds1Ids.includes('cs-ds-arrays'), 'DS.1 is upgraded in place, not added twice: ' + ds1Ids.join(','));
+  m = await go('#/learn/DS.2?t=2');
+  ok(/5 → 10 → 20 → 30 → 40 → 50 → 60 after 9 comparisons/.test(m.textContent), 'DS.2 insertion topic shows its worked answers');
+  m = await go('#/learn/DS.2?t=5');
+  ok(/Loop found; meeting point 8; loop starts at node 4; loop length 7/.test(m.textContent), 'DS.2 pointer-tricks topic shows its worked answers');
+  m = await go('#/learn/DS.2?t=9');
+  ok(/x³ − 1/.test(m.textContent) && m.querySelector('a[href="#/labs/linkedlist"]'), 'DS.2 applications topic shows its worked answers and links the linked list lab');
+  m = await go('#/labs/linkedlist');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = [], hid = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); hid.push(m.querySelector('[data-m="poly"]').style.display); }
+    ok(btns.length === 9 && !outs.some(o => o.startsWith('ERR')) && /Final list: 5 → 10 → 15 → 20 → 40 → 50\. Total moves 12, comparisons 10/.test(outs[0]) && /Final list: 10 ⇄ 30 ⇄ 40\. Total moves 0/.test(outs[1]) && /Total moves 2/.test(outs[2]) && /head = 4/.test(outs[3]) && /9 at node 4/.test(outs[4]) && /4 at node 5/.test(outs[4]) && /8 after 7 steps/.test(outs[5]) && /Survivor: 4/.test(outs[6]) && /3x\^4 \+ 5x\^3 \+ 4x \+ 1/.test(outs[7]) && /x\^3 − 1/.test(outs[8]) && hid[0] === 'none' && hid[7] === '', 'Linked list lab: all 9 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const ds2Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
+  ok(ds2Ids.filter(id => id === 'DS.2').length === 1 && !ds2Ids.includes('cs-ds-linked-lists'), 'DS.2 is upgraded in place, not added twice: ' + ds2Ids.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

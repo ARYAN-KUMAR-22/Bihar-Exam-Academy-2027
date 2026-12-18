@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -42,6 +42,7 @@
 <script src="../content/cs/alg-search-sort.js"></script>
 <script src="../content/cs/ds-trees.js"></script>
 <script src="../content/cs/ds-arrays.js"></script>
+<script src="../content/cs/ds-linked-lists.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -781,6 +782,31 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Arrays chapter', 'count', function () { eq('Arrays chapter', 'Engine-checked items found in the chapter (at least 50)', n >= 50, true); });
+  })();
+  /* ---------- Linked lists: operations, reversal, two pointers, Josephus, polynomials ---------- */
+  run('Linked lists', 'Insert, delete and search', function () { eq('Linked lists', 'mixed singly ops; sorted inserts; three deletions; doubly with tail; circular with tail', [E.llOps([10, 20, 30, 40], [['ib', 5], ['ie', 50], ['ip', 3, 15], ['dv', 30], ['s', 40], ['s', 99]]).list, E.llOps([10, 20, 30, 40], [['ib', 5], ['ie', 50], ['ip', 3, 15], ['dv', 30], ['s', 40], ['s', 99]]).comparisons, E.llOps([10, 20, 40, 50], [['is', 30], ['is', 60], ['is', 5]]).comparisons, E.llOps([10, 20, 30, 40, 50], [['db'], ['de'], ['dp', 2]]).list, E.llOps([10, 20, 30, 40], [['ie', 50], ['de'], ['dp', 2]], { kind: 'double', tail: true }).moves, E.llOps([10, 20, 30], [['ib', 5], ['ie', 40], ['db'], ['de']], { kind: 'circular' }).moves], [[5, 10, 15, 20, 40, 50], 16, 9, [20, 40], 0, 2]); });
+  run('Linked lists', 'Operations refuse bad input', function () { var a = false, b = false; try { E.llOps([], [['db']]); } catch (e) { a = true; } try { E.llOps([1, 2], [['ip', 5, 9]]); } catch (e) { b = true; } eq('Linked lists', 'underflow and a bad position throw', [a, b], [true, true]); });
+  run('Linked lists', 'Reversal and two pointers', function () { eq('Linked lists', 'reverse 1..4; middle of 7 and 8 nodes; 3rd from end; Floyd 10→4 and 8→3; no loop', [E.llReverse([1, 2, 3, 4]).reversed, E.llFind([3, 8, 1, 9, 4, 7, 2], 3).middle, E.llFind([3, 8, 1, 9, 4, 7, 2], 3).kthFromEnd, E.llFind([3, 8, 1, 9, 4, 7, 2, 6]).middlePos, E.floyd(10, 4).meetAt, E.floyd(10, 4).loopStart, E.floyd(8, 3).meetAt, E.floyd(6, 0).loop], [[4, 3, 2, 1], 9, 4, 5, 8, 4, 7, false]); });
+  run('Linked lists', 'Josephus and polynomials', function () { eq('Linked lists', 'J(7,3) order and survivor; J(41,3) = 31; J(100,2) = 73; polynomial sum and products', [E.josephus(7, 3).order, E.josephus(7, 3).survivor, E.josephus(41, 3).survivor, E.josephus(100, 2).survivor, E.polyAdd([[5, 3], [4, 1], [2, 0]], [[3, 4], [-4, 1], [7, 0]]).text, E.polyMul([[1, 2], [1, 1], [1, 0]], [[1, 1], [-1, 0]]).text, E.llMemory(1000, 4, 8, 'double').total], [[3, 6, 2, 7, 5, 1], 4, 31, 73, '3x^4 + 5x^3 + 9', 'x^3 − 1', 20000]); });
+  (function () {
+    var L = window.__dsListLesson; if (!L) { run('Linked lists chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Linked lists chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Linked lists chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Linked lists chapter', 'count', function () { eq('Linked lists chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });
