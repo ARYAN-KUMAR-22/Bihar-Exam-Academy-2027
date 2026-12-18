@@ -430,6 +430,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 14 && !outs.some(o => o.startsWith('ERR')) && /50 30 20 40 70 60 80/.test(outs[0]) && /RL case/.test(outs[1]) && /30 20 10 25 40 50/.test(outs[1]) && /60 30 20 40 70 80/.test(outs[2]) && /40 30 20 70 60 80/.test(outs[3]) && /D E B F G C A/.test(outs[4]) && /1 2 4 5 3 7 6 8/.test(outs[5]) && /- \* \+ a b c \/ d e/.test(outs[6]) && /value = 12/.test(outs[7]) && /Level 1: \[4\]/.test(outs[8]) && /4 splits/.test(outs[8]) && /Level 1: \[17\]/.test(outs[9]) && /6 splits/.test(outs[9]) && /\[15, 10, 5\]/.test(outs[10]) && /\[3, 7, 9\]/.test(outs[11]) && /Total = 224/.test(outs[12]) && /429/.test(outs[13]) && /2162160/.test(outs[13]), 'Tree lab: all 14 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const ds4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
   ok(ds4Ids.filter(id => id === 'DS.4').length === 1 && !ds4Ids.includes('cs-ds-trees'), 'DS.4 is upgraded in place, not added twice: ' + ds4Ids.join(','));
+  m = await go('#/learn/DS.1?t=3');
+  ok(/A\[4\]\[6\] at 4130; last element at 4398/.test(m.textContent), 'DS.1 two-dimensional arrays topic shows its worked answers');
+  m = await go('#/learn/DS.1?t=6');
+  ok(/Position 149; 298 cells/.test(m.textContent), 'DS.1 special matrices topic shows its worked answers');
+  m = await go('#/learn/DS.1?t=7');
+  ok(/18 cells; sparsity 75%/.test(m.textContent) && m.querySelector('a[href="#/labs/array"]'), 'DS.1 sparse matrices topic shows its worked answers and links the array lab');
+  m = await go('#/labs/array');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = [], hid = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); hid.push(m.querySelector('[data-m="addr"]').style.display); }
+    ok(btns.length === 8 && !outs.some(o => o.startsWith('ERR')) && /= 234/.test(outs[0]) && /= 248/.test(outs[1]) && /= 1264/.test(outs[2]) && /= 2112/.test(outs[3]) && /would be at 2108/.test(outs[3]) && /Final array: 10 15 20 40 50; total shifts 6/.test(outs[4]) && /\(from 1\) ?25/.test(outs[5]) && /\(from 1\) ?149/.test(outs[6]) && /= 18 cells/.test(outs[7]) && /Sparsity 75%/.test(outs[7]) && hid[0] === '' && hid[4] === 'none', 'Array lab: all 8 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const ds1Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
+  ok(ds1Ids.filter(id => id === 'DS.1').length === 1 && !ds1Ids.includes('cs-ds-arrays'), 'DS.1 is upgraded in place, not added twice: ' + ds1Ids.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

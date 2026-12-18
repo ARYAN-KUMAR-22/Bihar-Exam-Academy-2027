@@ -2523,6 +2523,51 @@
     return { codes: codes, lengths: lengths, totalBits: rnd(total), avgBits: rnd(total / W), merges: merges, fixedBits: Math.ceil(Math.log2(pairs.length)) };
   };
 
+  /* =============== Arrays (DS.1) =============== */
+  /* Address of an element of an n-dimensional array. dims = [[lb, ub], …], idx = [i1, i2, …], order 'row' or 'col'. */
+  E.arrAddr = function (base, w, dims, idx, order) {
+    if (!dims || !dims.length || !idx || idx.length !== dims.length) throw new Error('Give one index for each dimension.');
+    if (!(w > 0)) throw new Error('Element size must be positive.');
+    var sizes = dims.map(function (d) { if (d[1] < d[0]) throw new Error('Upper bound below lower bound.'); return d[1] - d[0] + 1; });
+    idx.forEach(function (x, k) { if (x < dims[k][0] || x > dims[k][1]) throw new Error('Index ' + x + ' is outside ' + dims[k][0] + '…' + dims[k][1] + '.'); });
+    var n = dims.length, offset = 0, terms = [];
+    for (var k = 0; k < n; k++) {
+      var mult = 1;
+      for (var m = 0; m < n; m++) if ((order === 'col') ? m < k : m > k) mult *= sizes[m];
+      var d = idx[k] - dims[k][0]; offset += d * mult; terms.push(d + ' × ' + mult);
+    }
+    var total = sizes.reduce(function (a, b) { return a * b; }, 1);
+    return { address: base + w * offset, offset: offset, sizes: sizes, total: total, bytes: total * w, last: base + w * (total - 1), terms: terms.join(' + ') };
+  };
+  /* Insert and delete in an array with shifting. ops: ['i', pos, val] or ['d', pos]; positions from 1. */
+  E.arrOps = function (arr, ops) {
+    var a = arr.slice(), steps = [], total = 0;
+    ops.forEach(function (o) {
+      var p = o[1];
+      if (o[0] === 'i') { if (p < 1 || p > a.length + 1) throw new Error('Insert position ' + p + ' is outside 1…' + (a.length + 1) + '.'); var sh = a.length - p + 1; a.splice(p - 1, 0, o[2]); total += sh; steps.push({ op: 'insert ' + o[2] + ' at ' + p, shifts: sh, array: a.slice() }); }
+      else { if (p < 1 || p > a.length) throw new Error('Delete position ' + p + ' is outside 1…' + a.length + '.'); var sh2 = a.length - p, v = a[p - 1]; a.splice(p - 1, 1); total += sh2; steps.push({ op: 'delete position ' + p + ' (' + v + ')', shifts: sh2, array: a.slice() }); }
+    });
+    return { array: a, steps: steps, shifts: total };
+  };
+  /* Position of a[i][j] (1-based) of an n×n special matrix stored in a 1-D array. Returns 1-based k and the element count. */
+  E.matIndex = function (n, i, j, kind, order) {
+    if (i < 1 || j < 1 || i > n || j > n) throw new Error('Index outside the matrix.');
+    var k = null, count;
+    if (kind === 'lower') { count = n * (n + 1) / 2; if (i >= j) k = order === 'col' ? (j - 1) * n - (j - 1) * (j - 2) / 2 + (i - j) + 1 : i * (i - 1) / 2 + j; }
+    else if (kind === 'upper') { count = n * (n + 1) / 2; if (i <= j) k = order === 'col' ? j * (j - 1) / 2 + i : (i - 1) * n - (i - 1) * (i - 2) / 2 + (j - i) + 1; }
+    else if (kind === 'tri') { count = 3 * n - 2; if (Math.abs(i - j) <= 1) k = 2 * i + j - 2; }
+    else if (kind === 'diag') { count = n; if (i === j) k = i; }
+    else throw new Error('Kind must be lower, upper, tri or diag.');
+    return { k: k, zero: k === null, count: count, full: n * n, saved: n * n - count };
+  };
+  /* Sparse matrix in triplet form (row, column, value; 0-based), with its transpose and storage counts. */
+  E.sparse = function (M) {
+    var r = M.length, c = M[0].length, t = [];
+    M.forEach(function (row, i) { if (row.length !== c) throw new Error('Rows must have the same length.'); row.forEach(function (v, j) { if (v !== 0) t.push([i, j, v]); }); });
+    var tr = t.map(function (x) { return [x[1], x[0], x[2]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return { rows: r, cols: c, nonZero: t.length, triplets: t, transpose: tr, denseCells: r * c, tripletCells: 3 * (t.length + 1), sparsity: Math.round((r * c - t.length) / (r * c) * 10000) / 10000, worthIt: 3 * (t.length + 1) < r * c };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

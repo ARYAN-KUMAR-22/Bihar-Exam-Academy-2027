@@ -885,6 +885,55 @@
       }, S);
     } });
 
+  /* ---------- Array lab (DS.1) ---------- */
+  lab({ id: 'array', name: 'Array and matrix storage lab', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Address of any element of a 1-D, 2-D or 3-D array in row-major or column-major order, shifts for insertions and deletions, the position of an element of a triangular or tridiagonal matrix, and the triplet form and transpose of a sparse matrix.',
+    render: function (el) {
+      var S = [
+        { name: '2-D row-major A[1..10][1..15]', v: { mode: 'addr', base: '100', w: '2', bounds: '1..10, 1..15', idx: '5, 8', order: 'row' } },
+        { name: '2-D column-major, same array', v: { mode: 'addr', base: '100', w: '2', bounds: '1..10, 1..15', idx: '5, 8', order: 'col' } },
+        { name: 'Negative bounds A[-2..2][2..22]', v: { mode: 'addr', base: '1000', w: '4', bounds: '-2..2, 2..22', idx: '1, 5', order: 'row' } },
+        { name: '3-D array A[1..5][1..4][1..3]', v: { mode: 'addr', base: '2000', w: '4', bounds: '1..5, 1..4, 1..3', idx: '3, 2, 2', order: 'row' } },
+        { name: 'Insert then delete', v: { mode: 'ops', arr: '10 20 30 40 50', ops: 'i 2 15; d 4' } },
+        { name: 'Lower triangular a74 (n = 10)', v: { mode: 'mat', n: '10', i: '7', j: '4', kind: 'lower', order: 'row' } },
+        { name: 'Tridiagonal a50,51 (n = 100)', v: { mode: 'mat', n: '100', i: '50', j: '51', kind: 'tri', order: 'row' } },
+        { name: 'Sparse 4 × 5 matrix', v: { mode: 'sparse', matrix: '0 3 0 0 0; 0 0 0 8 0; 5 0 0 0 6; 0 0 9 0 0' } }];
+      el.innerHTML = shell(
+        select('mode', 'What to work out', [['addr', 'Address of an array element'], ['ops', 'Insert and delete with shifts'], ['mat', 'Triangular, diagonal or tridiagonal position'], ['sparse', 'Sparse matrix: triplets and transpose']], 'addr') +
+        '<div data-m="addr">' + input('base', 'Base address B', '100') + input('w', 'Bytes per element w', '2') +
+        input('bounds', 'Index ranges, one per dimension (e.g. 1..10, 1..15)', '1..10, 1..15') + input('idx', 'Indexes of the element (e.g. 5, 8)', '5, 8') + '</div>' +
+        '<div data-m="addr mat">' + select('order', 'Storage order', [['row', 'Row-major'], ['col', 'Column-major']], 'row') + '</div>' +
+        '<div data-m="ops">' + input('arr', 'Array (space separated)', '10 20 30 40 50') + input('ops', 'Operations: i position value; d position (positions from 1)', 'i 2 15; d 4') + '</div>' +
+        '<div data-m="mat">' + input('n', 'Order n of the matrix', '10') + select('kind', 'Matrix kind', [['lower', 'Lower triangular'], ['upper', 'Upper triangular'], ['diag', 'Diagonal'], ['tri', 'Tridiagonal']], 'lower') +
+        input('i', 'Row i (from 1)', '7') + input('j', 'Column j (from 1)', '4') + '</div>' +
+        '<div data-m="sparse">' + input('matrix', 'Matrix rows separated by ; (numbers by spaces)', '0 3 0 0 0; 0 0 0 8 0; 5 0 0 0 6; 0 0 9 0 0') + '</div>',
+        S, 'Row-major: B + w[(i − Lr) × columns + (j − Lc)]. Column-major: B + w[(j − Lc) × rows + (i − Lr)]. Insert at p shifts n − p + 1 elements, delete shifts n − p. Lower triangular row-major k = i(i − 1)/2 + j; tridiagonal k = 2i + j − 2. Triplet form needs 3(t + 1) cells.');
+      var show = function () { var md0 = v(el, 'mode'); BEA.$$('[data-m]', el).forEach(function (d) { d.style.display = d.getAttribute('data-m').split(' ').indexOf(md0) >= 0 ? '' : 'none'; }); };
+      el.querySelector('[name=mode]').addEventListener('change', show);
+      wire(el, function () {
+        show();
+        var mode = v(el, 'mode');
+        if (mode === 'addr') {
+          var dims = v(el, 'bounds').split(',').map(function (x) { var m = x.trim().match(/^(-?\d+)\s*(?:\.\.|…|:)\s*(-?\d+)$/); if (!m) throw new Error('Write each range like 1..10 (got "' + x.trim() + '").'); return [+m[1], +m[2]]; });
+          var idx = nums(v(el, 'idx')), ord = v(el, 'order'), r = E.arrAddr(+v(el, 'base'), +v(el, 'w'), dims, idx, ord), o = E.arrAddr(+v(el, 'base'), +v(el, 'w'), dims, idx, ord === 'row' ? 'col' : 'row');
+          return '<h3>' + (ord === 'row' ? 'Row-major' : 'Column-major') + ' address</h3>' + table(['Quantity', 'Value'], [['Sizes of the dimensions', r.sizes.join(' × ')], ['Elements in the array', r.total], ['Elements before this one', esc(r.terms) + ' = ' + r.offset], ['Address', '<strong>' + v(el, 'base') + ' + ' + v(el, 'w') + ' × ' + r.offset + ' = ' + r.address + '</strong>'], ['Size in bytes', r.bytes], ['Address of the last element', r.last]]) +
+            '<p>In ' + (ord === 'row' ? 'column-major' : 'row-major') + ' order the same element would be at ' + o.address + ' (' + o.offset + ' elements before it).</p>';
+        }
+        if (mode === 'ops') {
+          var ops = v(el, 'ops').split(';').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var q = x.split(/\s+/); if (q[0] === 'i' && q.length === 3) return ['i', +q[1], +q[2]]; if (q[0] === 'd' && q.length === 2) return ['d', +q[1]]; throw new Error('Write operations like "i 2 15" or "d 4" (got "' + x + '").'); });
+          var a = E.arrOps(nums(v(el, 'arr')), ops);
+          return '<h3>Shifts step by step</h3>' + table(['Operation', 'Shifts', 'Array after'], a.steps.map(function (s) { return [esc(s.op), s.shifts, s.array.join(' ')]; })) + '<p><strong>Final array: ' + a.array.join(' ') + '; total shifts ' + a.shifts + '</strong></p>';
+        }
+        if (mode === 'mat') {
+          var m = E.matIndex(+v(el, 'n'), +v(el, 'i'), +v(el, 'j'), v(el, 'kind'), v(el, 'order'));
+          return '<h3>Packed storage</h3>' + table(['Quantity', 'Value'], [['Cells stored', m.count], ['Cells in the full matrix', m.full], ['Cells saved', m.saved], ['Position of a<sub>' + v(el, 'i') + ',' + v(el, 'j') + '</sub> (from 1)', m.zero ? 'not stored: this element is always 0' : '<strong>' + m.k + '</strong>']]);
+        }
+        var M = v(el, 'matrix').split(';').map(function (x) { return x.trim(); }).filter(Boolean).map(nums), sp = E.sparse(M);
+        var trip = function (h, list) { return table(['Row', 'Column', 'Value'], [h.map(function (x) { return '<strong>' + x + '</strong>'; })].concat(list)); };
+        return '<h3>Triplet form (0-based, header first)</h3>' + trip([sp.rows, sp.cols, sp.nonZero], sp.triplets) + '<h3>Transpose</h3>' + trip([sp.cols, sp.rows, sp.nonZero], sp.transpose) +
+          '<p>Dense form ' + sp.denseCells + ' cells; triplet form 3 × (' + sp.nonZero + ' + 1) = ' + sp.tripletCells + ' cells. Sparsity ' + Math.round(sp.sparsity * 100) + '%. ' + (sp.worthIt ? 'The triplet form is smaller.' : 'The triplet form is NOT smaller here.') + '</p>';
+      }, S);
+    } });
+
   /* ---------- 16. Stack: infix → postfix and evaluation ---------- */
   lab({ id: 'stack', name: 'Stack: infix → postfix & evaluation', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Operator-stack conversion with the stack after each token, and postfix evaluation.',
     render: function (el) {
