@@ -472,6 +472,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /6 tables/.test(outs[0]) && /Smallest 10, largest 10/.test(outs[0]) && /4 tables, allowed/.test(outs[0]) && /TRUNCATE TABLE result_2026\s*DDL/.test(outs[0]) && /^\s*1 table(?!s)/.test(outs[1]) && /Smallest 5, largest 15/.test(outs[1]) && /not allowed/.test(outs[1]) && /5 tables/.test(outs[2]) && /Impossible/.test(outs[2]) && /supervises_eid/.test(outs[2]), 'ER design lab: 3 samples give tables, pairs, specialisation and SQL groups: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
   const dbIds = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
   ok(dbIds.filter(id => id === 'DB.1' || id === 'DB.2').length === 2 && !dbIds.includes('cs-dbms-intro-er'), 'DB.1 and DB.2 are upgraded in place, not added twice: ' + dbIds.join(','));
+  m = await go('#/learn/DB.3?t=0');
+  ok(/Student 3 and 5; Course 3 and 4; Enrol 2 and 6/.test(m.textContent), 'DB.3 opens the relational model chapter with its worked answers');
+  m = await go('#/learn/DB.3?t=8');
+  ok(/\{Kunal\}/.test(m.textContent) && m.querySelector('a[href="#/labs/relalg"]'), 'DB.3 query-writing topic shows its worked answers and links the relational algebra lab');
+  m = await go('#/labs/relalg');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR') || /Query error/.test(o)) && /degree 1, cardinality 2/.test(outs[0]) && /Super keys: 12 of the 15/.test(outs[0]) && /Rows: from 20 to 20/.test(outs[0]) && /Deleted: 2, 4, 5/.test(outs[0]) && /degree 1, cardinality 2/.test(outs[1]) && /Candidate keys: AB, BC, BD/.test(outs[1]) && /mgr set to NULL for 2, 3/.test(outs[1]) && /degree 2, cardinality 8/.test(outs[2]) && /Super keys: 14 of the 31/.test(outs[2]) && /Rows: from 600 to 600/.test(outs[2]) && /Rejected: employee 5/.test(outs[2]), 'relational algebra lab samples run the query, super-key, bounds and referential-action engines: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds3 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds3.includes('DB.3') && !dbIds3.includes('cs-dbms-relational-model'), 'DB.3 is upgraded in place, not added twice');
+  m = await go('#/learn/DS.1?t=6');
+  ok(/a74/.test(m.textContent) && m.querySelector('sub') && !/&lt;|&gt;|<sub>/.test(m.textContent), 'chapter text shows subscripts and < signs, not raw markup (DS.1 special matrices)');
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -3043,6 +3043,197 @@
     return r;
   };
 
+  /* =============== Relational model: keys, constraints, relational algebra (DB.3) =============== */
+  /* Count super keys of a relation on attributes R (a string of capital letters) from its candidate keys
+     (array or comma list) or from functional dependencies (text with ->). */
+  E.superKeys = function (R, keysOrFds) {
+    R = String(R).replace(/[\s,{}()]/g, '');
+    if (!/^[A-Z]+$/.test(R)) throw new Error('Write the attributes as capital letters, e.g. ABCD.');
+    if (R.length > 16) throw new Error('At most 16 attributes.');
+    var keys, viaFd = typeof keysOrFds === 'string' && /->|→/.test(keysOrFds);
+    if (viaFd) keys = E.candidateKeys(R, E.parseFDs(keysOrFds)).keys;
+    else keys = (Array.isArray(keysOrFds) ? keysOrFds : String(keysOrFds).split(/[\s,;]+/)).map(function (k) { return String(k).replace(/[\s{}()]/g, ''); }).filter(Boolean);
+    if (!keys.length) throw new Error('Give at least one candidate key.');
+    keys.forEach(function (k) { k.split('').forEach(function (c) { if (R.indexOf(c) < 0) throw new Error('Key ' + k + ' uses ' + c + ', which is not in R.'); }); });
+    var n = R.length, masks = keys.map(function (k) { return k.split('').reduce(function (m, c) { return m | (1 << R.indexOf(c)); }, 0); }), count = 0, list = [];
+    for (var s = 1; s < (1 << n); s++) if (masks.some(function (m) { return (s & m) === m; })) { count++; if (n <= 5) list.push(R.split('').filter(function (c, i) { return s & (1 << i); }).join('')); }
+    list.sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); });
+    var minimal = keys.filter(function (k, i) { return !masks.some(function (m, j) { return j !== i && (masks[i] & m) === m && m !== masks[i]; }); });
+    return { count: count, total: Math.pow(2, n) - 1, keys: keys, minimal: minimal, list: n <= 5 ? list : null };
+  };
+
+  /* Relations as text: a header line Name(a, b, c), then one row per line (values separated by commas);
+     a blank line separates relations. NULL (or a dash) is a null. */
+  E.parseRelations = function (text) {
+    var db = {}, order = [];
+    String(text).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (block) {
+      var lines = block.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && l.charAt(0) !== '#'; });
+      if (!lines.length) return;
+      var h = lines[0].match(/^(\w+)\s*\(([^)]*)\)\s*$/); if (!h) throw new Error('A relation starts with a header like Student(roll, name): “' + lines[0] + '”.');
+      var attrs = h[2].split(',').map(function (a) { return a.trim(); }).filter(Boolean);
+      if (!attrs.length) throw new Error(h[1] + ' needs at least one attribute.');
+      attrs.forEach(function (a, i) { if (!/^\w+$/.test(a)) throw new Error('Bad attribute name “' + a + '”.'); if (attrs.indexOf(a) !== i) throw new Error(h[1] + ' repeats the attribute ' + a + '.'); });
+      var rows = lines.slice(1).map(function (l) {
+        var vals = l.split(',').map(function (x) { x = x.trim().replace(/^['"]|['"]$/g, ''); return /^(NULL|-)$/i.test(x) ? null : (x !== '' && !isNaN(+x) ? +x : x); });
+        if (vals.length !== attrs.length) throw new Error('Row “' + l + '” of ' + h[1] + ' has ' + vals.length + ' values, not ' + attrs.length + '.');
+        return vals;
+      });
+      if (db[h[1]]) throw new Error('Relation ' + h[1] + ' is given twice.');
+      db[h[1]] = { attrs: attrs.map(function (a) { return { name: a, rel: h[1] }; }), rows: rows }; order.push(h[1]);
+    });
+    if (!order.length) throw new Error('Give at least one relation.');
+    return { db: db, order: order };
+  };
+  function raDedup(rows) { var seen = {}, out = []; rows.forEach(function (r) { var k = JSON.stringify(r); if (!seen[k]) { seen[k] = 1; out.push(r); } }); return out; }
+  function raFind(attrs, ref) {
+    var p = ref.split('.'), hits = attrs.map(function (a, i) { return i; }).filter(function (i) { return p.length === 2 ? attrs[i].rel === p[0] && attrs[i].name === p[1] : attrs[i].name === ref; });
+    if (!hits.length) throw new Error('No attribute ' + ref + ' here (have: ' + attrs.map(function (a) { return a.rel ? a.rel + '.' + a.name : a.name; }).join(', ') + ').');
+    if (hits.length > 1) throw new Error('Attribute ' + ref + ' is ambiguous; write Relation.' + ref + '.');
+    return hits[0];
+  }
+  function raTok(s) {
+    var toks = [], re = /\s*(σ|π|ρ|∪|∩|−|×|⋈|⟕|⟖|⟗|÷|∧|∨|¬|<=|>=|<>|!=|≠|≤|≥|=|<|>|\(|\)|\[|\]|,|->|'[^']*'|"[^"]*"|-?\d+(?:\.\d+)?|[A-Za-z_]\w*(?:\.\w+)?|-)/y, m, i = 0;
+    s = String(s).replace(/\s+$/, '');
+    while (i < s.length) { re.lastIndex = i; m = re.exec(s); if (!m) throw new Error('Cannot read the query near “' + s.slice(i, i + 12) + '”.'); toks.push(m[1]); i = re.lastIndex; }
+    return toks;
+  }
+  var RA_WORD = { select: 'σ', sigma: 'σ', project: 'π', pi: 'π', rename: 'ρ', rho: 'ρ', union: '∪', intersect: '∩', minus: '−', '-': '−', cross: '×', times: '×', join: '⋈', natjoin: '⋈', ljoin: '⟕', rjoin: '⟖', fjoin: '⟗', divide: '÷', and: '∧', or: '∨', not: '¬', '≠': '!=', '<>': '!=', '≤': '<=', '≥': '>=' };
+  /* Evaluate a relational-algebra query on relations given as text (see E.parseRelations). Set semantics. */
+  E.relAlg = function (query, dbText) {
+    var P = typeof dbText === 'string' ? E.parseRelations(dbText) : dbText, db = P.db, steps = [];
+    var raw = raTok(query), toks = raw.map(function (t, i) { var w = RA_WORD[t.toLowerCase()]; if (!w) return t;
+      if (w === 'σ' || w === 'π' || w === 'ρ') return raw[i + 1] === '[' ? w : t;
+      return /^[A-Z]/.test(t) && /\w/.test(t) ? t : w; }), pos = 0;
+    function peek() { return toks[pos]; } function next() { return toks[pos++]; }
+    function want(t) { if (toks[pos] !== t) throw new Error('Expected “' + t + '” but found “' + (toks[pos] || 'end of query') + '”.'); pos++; }
+    function bracketTokens() { want('['); var depth = 1, out = []; while (pos < toks.length) { var t = next(); if (t === '[') depth++; if (t === ']' && !--depth) return out; out.push(t); } throw new Error('A [ is not closed.'); }
+    function lit(t) { if (/^['"]/.test(t)) return t.slice(1, -1); if (/^-?\d/.test(t)) return +t; return undefined; }
+    function compileCond(ct, attrs) {
+      var p = 0;
+      function or() { var a = and(); while (ct[p] === '∨') { p++; var b = and(), x = a; a = (function (x, b) { return function (r) { return x(r) || b(r); }; })(x, b); } return a; }
+      function and() { var a = not(); while (ct[p] === '∧') { p++; var b = not(), x = a; a = (function (x, b) { return function (r) { return x(r) && b(r); }; })(x, b); } return a; }
+      function not() { if (ct[p] === '¬') { p++; var a = not(); return function (r) { return !a(r); }; } if (ct[p] === '(') { p++; var e = or(); if (ct[p++] !== ')') throw new Error('A ( in the condition is not closed.'); return e; } return cmp(); }
+      function operand() { var t = ct[p++]; if (t === undefined) throw new Error('The condition ends too early.'); var l = lit(t); if (l !== undefined) return function () { return l; }; var i = raFind(attrs, t); return function (r) { return r[i]; }; }
+      function cmp() { var a = operand(), op = RA_WORD[ct[p]] || ct[p]; if (['=', '!=', '<', '>', '<=', '>='].indexOf(op) < 0) throw new Error('Expected a comparison (=, !=, <, >, <=, >=) in the condition.'); p++; var b = operand();
+        return function (r) { var x = a(r), y = b(r); if (x === null || y === null) return false; switch (op) { case '=': return x == y; case '!=': return x != y; case '<': return x < y; case '>': return x > y; case '<=': return x <= y; default: return x >= y; } }; }
+      var f = or(); if (p < ct.length) throw new Error('Cannot read the condition near “' + ct[p] + '”.'); return f;
+    }
+    function show(R) { return R.attrs.map(function (a) { return a.name; }).join(', '); }
+    function term() {
+      var t = peek();
+      if (t === '(') { next(); var e = expr(); want(')'); return e; }
+      if (t === 'σ') { next(); var ct = bracketTokens(); want('('); var R = expr(); want(')'); var f = compileCond(ct, R.attrs); var rows = R.rows.filter(f); steps.push('σ[' + ct.join(' ') + '] keeps ' + rows.length + ' of ' + R.rows.length + ' rows'); return { attrs: R.attrs, rows: rows }; }
+      if (t === 'π') { next(); var lt = bracketTokens().filter(function (x) { return x !== ','; }); want('('); var R2 = expr(); want(')'); var idx = lt.map(function (a) { return raFind(R2.attrs, a); });
+        var rows2 = raDedup(R2.rows.map(function (r) { return idx.map(function (i) { return r[i]; }); })); steps.push('π[' + lt.join(', ') + ']: ' + R2.rows.length + ' rows → ' + rows2.length + ' after removing duplicates'); return { attrs: idx.map(function (i) { return R2.attrs[i]; }), rows: rows2 }; }
+      if (t === 'ρ') { next(); var nt = bracketTokens(); want('('); var R3 = expr(); want(')'); var name = nt[0], attrs = R3.attrs.map(function (a) { return { name: a.name, rel: name }; });
+        if (nt[1] === '(') { var names = nt.slice(2, -1).filter(function (x) { return x !== ','; }); if (names.length !== attrs.length) throw new Error('ρ gives ' + names.length + ' names for ' + attrs.length + ' attributes.'); attrs = names.map(function (n) { return { name: n, rel: name }; }); }
+        else if (nt[1] === '->') { attrs = R3.attrs.map(function (a) { return { name: a.name, rel: a.rel }; }); for (var k = 0; k < nt.length; k += 4) { var i = raFind(attrs, nt[k]); attrs[i] = { name: nt[k + 2], rel: attrs[i].rel }; } }
+        steps.push('ρ renames to ' + nt.join('')); return { attrs: attrs, rows: R3.rows }; }
+      if (/^[A-Za-z_]\w*$/.test(t)) { next(); if (!db[t]) throw new Error('No relation called ' + t + '.'); return { attrs: db[t].attrs.slice(), rows: db[t].rows.slice() }; }
+      throw new Error('Unexpected “' + (t || 'end of query') + '”.');
+    }
+    function compatible(A, B, op) { if (A.attrs.length !== B.attrs.length) throw new Error(op + ' needs union-compatible relations: ' + A.attrs.length + ' and ' + B.attrs.length + ' columns.'); }
+    function binary(op, A, B, ct) {
+      var key = function (r) { return JSON.stringify(r); }, inB = {}, rows, attrs;
+      if (op === '∪' || op === '∩' || op === '−') {
+        compatible(A, B, op); B.rows.forEach(function (r) { inB[key(r)] = 1; });
+        rows = op === '∪' ? raDedup(A.rows.concat(B.rows)) : raDedup(A.rows.filter(function (r) { return op === '∩' ? inB[key(r)] : !inB[key(r)]; }));
+        steps.push(op + ': ' + A.rows.length + ' and ' + B.rows.length + ' rows → ' + rows.length); return { attrs: A.attrs, rows: rows };
+      }
+      if (op === '×' || (op === '⋈' && ct)) {
+        attrs = A.attrs.concat(B.attrs); rows = [];
+        A.rows.forEach(function (a) { B.rows.forEach(function (b) { rows.push(a.concat(b)); }); });
+        if (op === '×') { steps.push('×: ' + A.rows.length + ' × ' + B.rows.length + ' = ' + rows.length + ' rows, ' + attrs.length + ' columns'); return { attrs: attrs, rows: rows }; }
+        var f = compileCond(ct, attrs), kept = raDedup(rows.filter(f)); steps.push('⋈[' + ct.join(' ') + ']: ' + rows.length + ' combinations → ' + kept.length + ' rows'); return { attrs: attrs, rows: kept };
+      }
+      if (op === '⋈' || op === '⟕' || op === '⟖' || op === '⟗') {
+        var common = A.attrs.map(function (a) { return a.name; }).filter(function (n) { return B.attrs.some(function (b) { return b.name === n; }); });
+        var ia = common.map(function (n) { return A.attrs.map(function (a) { return a.name; }).indexOf(n); }), ib = common.map(function (n) { return B.attrs.map(function (b) { return b.name; }).indexOf(n); });
+        var rest = B.attrs.map(function (b, i) { return i; }).filter(function (i) { return ib.indexOf(i) < 0; });
+        attrs = A.attrs.concat(rest.map(function (i) { return B.attrs[i]; })); rows = [];
+        var usedB = {};
+        A.rows.forEach(function (a) { var hit = false; B.rows.forEach(function (b, j) { if (ia.every(function (x, k) { return a[x] !== null && a[x] == b[ib[k]]; })) { hit = true; usedB[j] = 1; rows.push(a.concat(rest.map(function (i) { return b[i]; }))); } });
+          if (!hit && (op === '⟕' || op === '⟗')) rows.push(a.concat(rest.map(function () { return null; }))); });
+        if (op === '⟖' || op === '⟗') B.rows.forEach(function (b, j) { if (usedB[j]) return; var r = A.attrs.map(function (x, i) { var k = ia.indexOf(i); return k >= 0 ? b[ib[k]] : null; }); rows.push(r.concat(rest.map(function (i) { return b[i]; }))); });
+        rows = raDedup(rows);
+        steps.push((op === '⋈' ? 'natural join' : op === '⟕' ? 'left outer join' : op === '⟖' ? 'right outer join' : 'full outer join') + (common.length ? ' on ' + common.join(', ') : ' (no common attribute, so it is a cartesian product)') + ': ' + rows.length + ' rows');
+        return { attrs: attrs, rows: rows };
+      }
+      if (op === '÷') {
+        var bn = B.attrs.map(function (b) { return b.name; }), ix = bn.map(function (n) { return raFind(A.attrs, n); }), keep = A.attrs.map(function (a, i) { return i; }).filter(function (i) { return ix.indexOf(i) < 0; });
+        if (!keep.length) throw new Error('÷ needs the dividend to have attributes the divisor does not.');
+        var have = {}; A.rows.forEach(function (r) { have[JSON.stringify(keep.map(function (i) { return r[i]; })) + '|' + JSON.stringify(ix.map(function (i) { return r[i]; }))] = 1; });
+        var cands = raDedup(A.rows.map(function (r) { return keep.map(function (i) { return r[i]; }); })), bRows = raDedup(B.rows);
+        rows = cands.filter(function (c) { return bRows.every(function (b) { return have[JSON.stringify(c) + '|' + JSON.stringify(b)]; }); });
+        steps.push('÷: ' + rows.length + ' of ' + cands.length + ' candidate rows pair with all ' + bRows.length + ' divisor rows'); return { attrs: keep.map(function (i) { return A.attrs[i]; }), rows: rows };
+      }
+      throw new Error('Unknown operator ' + op + '.');
+    }
+    function expr() {
+      var A = term();
+      while (['∪', '∩', '−', '×', '⋈', '⟕', '⟖', '⟗', '÷'].indexOf(peek()) >= 0) { var op = next(), ct = null; if (op === '⋈' && peek() === '[') ct = bracketTokens(); A = binary(op, A, term(), ct); }
+      return A;
+    }
+    var R = expr(); if (pos < toks.length) throw new Error('Unexpected “' + toks[pos] + '” after the end of the query.');
+    var names = R.attrs.map(function (a) { return a.name; }), dup = names.filter(function (n, i) { return names.indexOf(n) !== i; });
+    return { attrs: R.attrs.map(function (a) { return dup.indexOf(a.name) >= 0 && a.rel ? a.rel + '.' + a.name : a.name; }), rows: R.rows, degree: R.attrs.length, cardinality: R.rows.length, steps: steps,
+      text: R.rows.map(function (r) { return r.map(function (x) { return x === null ? 'NULL' : x; }).join(', '); }) };
+  };
+
+  /* Degree and the smallest and largest cardinality of a relational-algebra result.
+     r, s = rows of R and S; m, n = columns of R and S; c = common attributes (natural join). */
+  E.raBounds = function (op, r, s, m, n, c) {
+    r = +r; s = +(s || 0); m = +(m || 0); n = +(n || 0); c = +(c || 0);
+    if (!(r >= 0 && s >= 0)) throw new Error('Row counts must be 0 or more.');
+    var B = {
+      select: [m, 0, r, 'σ keeps the columns and any number of rows from none to all'],
+      project: [null, r ? 1 : 0, r, 'π removes duplicate rows, so at least 1 (if R is not empty) and at most r; exactly r if the list contains a key'],
+      'project-key': [null, r, r, 'projecting on a list that contains a key keeps every row'],
+      cross: [m + n, r * s, r * s, '× pairs every row of R with every row of S'],
+      union: [m, Math.max(r, s), r + s, '∪ needs union-compatible relations; overlap removes duplicates'],
+      intersect: [m, 0, Math.min(r, s), '∩ keeps rows in both'],
+      minus: [m, Math.max(0, r - s), r, 'R − S removes at most s rows of R'],
+      join: [m + n - c, 0, r * s, 'natural join: from no matches to every pair matching'],
+      'join-key': [m + n - c, 0, r, 'common attributes form a key of S: each R row matches at most one S row'],
+      'join-fk': [m + n - c, r, r, 'common attributes are S’s key and a NOT NULL foreign key in R: each R row matches exactly one S row'],
+      ljoin: [m + n - c, r, Math.max(r, r * s), 'left outer join keeps every R row at least once'],
+      fjoin: [m + n - c, Math.max(r, s), Math.max(r * s, r + s), 'full outer join keeps every row of both sides at least once'],
+      divide: [m - n, 0, s ? Math.floor(r / s) : r, 'R ÷ S: each answer row needs s rows of R']
+    }[op];
+    if (!B) throw new Error('Unknown operation ' + op + '.');
+    if ((op === 'union' || op === 'intersect' || op === 'minus') && m !== n) throw new Error(op + ' needs the same number of columns on both sides.');
+    return { degree: B[0], min: B[1], max: B[2], note: B[3] };
+  };
+
+  /* Delete rows from a self-referencing table rows = [[key, ref], …] (ref is a foreign key to key, or null)
+     with ON DELETE CASCADE, SET NULL or RESTRICT. */
+  E.cascadeDelete = function (rows, del, action) {
+    action = String(action || 'cascade').toLowerCase().replace(/\s|_/g, '');
+    var keys = rows.map(function (r) { return r[0]; }), dels = [].concat(del), gone = {}, order = [], q = dels.slice(), setNull = [];
+    dels.forEach(function (d) { if (keys.indexOf(d) < 0) throw new Error('No row with key ' + d + '.'); });
+    if (action === 'restrict' || action === 'noaction') {
+      var blockers = rows.filter(function (r) { return dels.indexOf(r[1]) >= 0 && dels.indexOf(r[0]) < 0; }).map(function (r) { return r[0]; });
+      if (blockers.length) return { allowed: false, blockedBy: blockers, deleted: [], remaining: rows.map(function (r) { return r.slice(); }) };
+      return { allowed: true, blockedBy: [], deleted: dels, remaining: rows.filter(function (r) { return dels.indexOf(r[0]) < 0; }) };
+    }
+    if (action === 'setnull') {
+      var rem = rows.filter(function (r) { return dels.indexOf(r[0]) < 0; }).map(function (r) { if (dels.indexOf(r[1]) >= 0) { setNull.push(r[0]); return [r[0], null]; } return r.slice(); });
+      return { allowed: true, deleted: dels, setNull: setNull, remaining: rem };
+    }
+    if (action !== 'cascade') throw new Error('Action must be cascade, set null or restrict.');
+    while (q.length) { var k = q.shift(); if (gone[k]) continue; gone[k] = 1; order.push(k); rows.forEach(function (r) { if (r[1] === k && !gone[r[0]]) q.push(r[0]); }); }
+    return { allowed: true, deleted: order, count: order.length, remaining: rows.filter(function (r) { return !gone[r[0]]; }) };
+  };
+
+  /* Does an instance allow these attributes to be a key? An instance can disprove a key, never prove one. */
+  E.keyHolds = function (relText, attrs) {
+    var P = E.parseRelations(relText), R = P.db[P.order[0]], names = R.attrs.map(function (a) { return a.name; });
+    var list = (Array.isArray(attrs) ? attrs : String(attrs).split(/[\s,]+/)).filter(Boolean), idx = list.map(function (a) { var i = names.indexOf(a); if (i < 0) throw new Error('No attribute ' + a + '.'); return i; });
+    var seen = {}, clashes = [], nulls = [];
+    R.rows.forEach(function (r, j) { var v = idx.map(function (i) { return r[i]; }); if (v.some(function (x) { return x === null; })) { nulls.push(j + 1); return; } var k = JSON.stringify(v); if (seen[k] !== undefined) clashes.push([seen[k] + 1, j + 1]); else seen[k] = j; });
+    return { possible: !clashes.length, clashes: clashes, nullRows: nulls, primaryOk: !clashes.length && !nulls.length };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

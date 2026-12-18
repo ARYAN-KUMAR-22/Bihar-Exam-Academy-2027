@@ -714,6 +714,47 @@
       }, S);
     } });
 
+  /* ---------- 9d. Relational algebra lab (DB.3) ---------- */
+  lab({ id: 'relalg', name: 'Relational algebra lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Run relational algebra queries (σ, π, ρ, ∪, ∩, −, ×, joins, outer joins, ÷) on a small database and see the result, its degree and cardinality and each step; count super keys; get result-size bounds; trace CASCADE, SET NULL and RESTRICT.',
+    render: function (el) {
+      var DB = 'Student(roll, name, dept)\n1, Asha, CS\n2, Ravi, EE\n3, Meena, CS\n4, Kunal, ME\n5, Neha, CS\n\nCourse(cid, title, dept)\nC1, DBMS, CS\nC2, OS, CS\nE1, Circuits, EE\nM1, Thermo, ME\n\nEnrol(roll, cid)\n1, C1\n1, C2\n2, E1\n3, C1\n3, C2\n4, C1',
+        EMP = '1, NULL\n2, 1\n3, 1\n4, 2\n5, 4\n6, 3';
+      var S = [{ name: 'CS students who are enrolled (join)', v: { db: DB, q: 'π[name](σ[dept = \'CS\'](Student) ⋈ Enrol)', ra: 'ABCD', keys: 'A, B', op: 'cross', r: '5', s: '4', m: '3', n: '3', c: '0', fk: EMP, del: '2', act: 'cascade' } },
+        { name: 'Every CS course (division)', v: { db: DB, q: 'Enrol ÷ π[cid](σ[dept = \'CS\'](Course))', ra: 'ABCD', keys: 'AB->C, C->D, D->A', op: 'divide', r: '6', s: '2', m: '2', n: '1', c: '0', fk: EMP, del: '1', act: 'set null' } },
+        { name: 'Full outer join and the dept trap', v: { db: DB, q: 'π[name, title]((π[roll, name](Student) ⟗ Enrol) ⟗ π[cid, title](Course))', ra: 'ABCDE', keys: 'AB, CD', op: 'join-fk', r: '600', s: '40', m: '4', n: '3', c: '1', fk: EMP, del: '4', act: 'restrict' } }];
+      var ops = [['select', 'σ selection'], ['project', 'π projection'], ['project-key', 'π on a list with a key'], ['union', '∪ union'], ['intersect', '∩ intersection'], ['minus', '− difference'], ['cross', '× product'], ['join', '⋈ natural join'], ['join-key', '⋈ on a key of S'], ['join-fk', '⋈ on a NOT NULL foreign key'], ['ljoin', '⟕ left outer join'], ['fjoin', '⟗ full outer join'], ['divide', '÷ division']];
+      el.innerHTML = shell('<label class="f" for="lab-db">Database: a header line <code>Name(a, b, c)</code> then one row per line, values separated by commas (NULL for null); a blank line between relations</label><textarea id="lab-db" name="db" rows="9">' + esc(DB) + '</textarea>' +
+        input('q', 'Query: σ[cond](R), π[a, b](R), ρ[T](R) or ρ[T(a, b)](R), R ∪ S, R ∩ S, R − S, R × S, R ⋈ S, R ⋈[cond] S, R ⟕ S, R ⟖ S, R ⟗ S, R ÷ S (words select, project, rename, union, intersect, minus, cross, join, ljoin, rjoin, fjoin, divide also work)', 'π[name](σ[dept = \'CS\'](Student) ⋈ Enrol)') +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('ra', 'Super keys: attributes (one letter each)', 'ABCD') + input('keys', 'Candidate keys (A, BC) or FDs (AB->C, C->D)', 'A, B') + '</div>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">' + select('op', 'Size bounds: operator', ops, 'cross') + input('r', '|R|', '5', 'number') + input('s', '|S|', '4', 'number') + input('m', 'degree of R', '3', 'number') + input('n', 'degree of S', '3', 'number') + input('c', 'common attributes', '0', 'number') + '</div>' +
+        '<label class="f" for="lab-fk">Self-referencing table Emp(eid, mgr): one “eid, mgr” pair per line</label><textarea id="lab-fk" name="fk" rows="5">' + esc(EMP) + '</textarea>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('del', 'Delete eid', '2', 'number') + select('act', 'ON DELETE', [['cascade', 'CASCADE'], ['set null', 'SET NULL'], ['restrict', 'RESTRICT / NO ACTION']], 'cascade') + '</div>', S,
+        'The lab uses set semantics, as relational algebra does: every result is a set, so duplicate rows are removed. Natural joins match every attribute with the same name. Super keys = attribute sets that contain a candidate key (2^(n−k) for one key, inclusion–exclusion for more).');
+      wire(el, function () {
+        var out = '', r;
+        try {
+          r = E.relAlg(v(el, 'q'), v(el, 'db'));
+          out += '<h3>Result: degree ' + r.degree + ', cardinality ' + r.cardinality + '</h3>';
+          out += r.rows.length ? table(r.attrs.map(esc), r.rows.map(function (row) { return row.map(function (x) { return x === null ? '<em>NULL</em>' : esc(String(x)); }); })) : '<p><strong>Empty relation</strong> (columns: ' + esc(r.attrs.join(', ')) + ').</p>';
+          out += '<ol class="small">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+        } catch (e) { out += '<h3>Query error</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var kt = v(el, 'keys'), k = E.superKeys(v(el, 'ra').replace(/[^A-Za-z]/g, ''), kt.indexOf('->') >= 0 ? kt : kt.split(/[\s,]+/).filter(Boolean));
+          out += '<h3>Super keys</h3><p>Candidate keys: <strong>' + esc(k.keys.join(', ')) + '</strong>. Super keys: <strong>' + k.count + '</strong> of the ' + k.total + ' non-empty attribute sets.' + (k.list ? ' List: ' + esc(k.list.join(', ')) + '.' : '') + '</p>';
+        } catch (e) { out += '<h3>Super keys</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var b = E.raBounds(v(el, 'op'), +v(el, 'r'), +v(el, 's'), +v(el, 'm'), +v(el, 'n'), +v(el, 'c'));
+          out += '<h3>Size bounds</h3><p>' + (b.degree == null ? 'Degree: the length of the projection list. ' : 'Degree <strong>' + b.degree + '</strong>. ') + 'Rows: from <strong>' + b.min + '</strong> to <strong>' + b.max + '</strong>. ' + esc(b.note) + '.</p>';
+        } catch (e) { out += '<h3>Size bounds</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var rows = v(el, 'fk').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var p = x.split(/[\s,]+/); return [+p[0], /^(null|-)?$/i.test(p[1] || '') ? null : +p[1]]; });
+          var c = E.cascadeDelete(rows, +v(el, 'del'), v(el, 'act'));
+          out += '<h3>ON DELETE ' + esc(v(el, 'act').toUpperCase()) + '</h3><p>' + (c.allowed ? 'Deleted: <strong>' + esc(c.deleted.join(', ')) + '</strong>' + (c.setNull && c.setNull.length ? '; mgr set to NULL for <strong>' + esc(c.setNull.join(', ')) + '</strong>' : '') + '.' : '<strong>Rejected</strong>: employee ' + esc(c.blockedBy.join(', ')) + ' still refer' + (c.blockedBy.length === 1 ? 's' : '') + ' to it.') + ' Remaining rows: ' + esc(c.remaining.map(function (x) { return '(' + x[0] + ', ' + (x[1] === null ? 'NULL' : x[1]) + ')'; }).join(' ')) + '.</p>';
+        } catch (e) { out += '<h3>Referential actions</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

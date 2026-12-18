@@ -198,7 +198,7 @@ BEA.reg.lesson({
       answer: '10 bits; 10,000 bits', verify: 'Faster links suffer longer bursts from the same noise ✓.' },
     { t: 'p', text: 'To find errors we add **redundant bits**. **Detection** only says “something is wrong” (then the frame is resent); **correction** also finds which bits are wrong and fixes them, which needs many more redundant bits. Correction is used where resending is costly, such as on long satellite links or in memory chips.' },
     { t: 'p', text: 'The **Hamming distance** d(x, y) between two codewords of the same length is the number of positions in which they differ (the number of 1s in x XOR y). The **minimum Hamming distance** dmin of a code is the smallest distance between any two of its codewords, and it decides how strong the code is.' },
-    { t: 'formula', name: 'Detection and correction power', html: 'detect up to s errors needs d<sub>min</sub> ≥ s + 1; &nbsp; correct up to t errors needs d<sub>min</sub> ≥ 2t + 1', vars: [['so', 'a code detects d<sub>min</sub> − 1 errors and corrects ⌊(d<sub>min</sub> − 1)/2⌋']] },
+    { t: 'formula', name: 'Detection and correction power', html: 'detect up to s errors needs d<sub>min</sub> ≥ s + 1; &nbsp; correct up to t errors needs d<sub>min</sub> ≥ 2t + 1', vars: [['so', 'a code detects d_{min} − 1 errors and corrects ⌊(d_{min} − 1)/2⌋']] },
     { t: 'example', n: '3.2', level: 1, title: 'Distance of two words',
       engine: { fn: 'hammingDistance', args: ['10101 11110'], expect: { distance: 3 } },
       problem: 'Find the Hamming distance between 10101 and 11110.',

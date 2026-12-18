@@ -49,7 +49,7 @@
   var VIEWS = [['learn', 'Learn'], ['visual', 'Visualize'], ['methods', 'Methods'], ['examples', 'Solved examples'], ['practice', 'Practice'], ['pyq', 'PYQs & exam focus'], ['assess', 'Assessment'], ['revision', 'Revise'], ['flashcards', 'Flashcards'], ['mains', 'Answer writing'], ['notes', 'My notes']];
   /* Virtual labs that teach each chapter (shown in the Visualize tab). */
   var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], ieee754: ['DL.1'], kmap: ['DL.3'], boolean: ['DL.3'], combo: ['DL.4'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], sync: ['OS.3'], paging: ['OS.4'], memory: ['OS.4'], datalink: ['CN.3'], memorg: ['COA.3'], pipeline: ['COA.5'], complexity: ['ALG.1'], disk: ['OS.5'],
-    fd: ['DB.5'], er: ['DB.1', 'DB.2'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], array: ['DS.1'], linkedlist: ['DS.2'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
+    fd: ['DB.5'], er: ['DB.1', 'DB.2'], relalg: ['DB.3'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], array: ['DS.1'], linkedlist: ['DS.2'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
     cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu', 'DL.4'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], multimedia: ['cs-multimedia'], toc: ['cs-toc-cfg-tm'], webtools: ['cs-web-server-tools'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
   function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
   BEA.labsFor = labsFor;
