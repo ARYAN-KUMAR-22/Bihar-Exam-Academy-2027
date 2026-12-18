@@ -49,6 +49,31 @@
   }
   BEA.barChart = barChart;
 
+  /* ================= The five learning centres ================= */
+  BEA.CENTRES = [
+    { id: 'study', name: 'Study Room', about: 'Where each study day starts: today\'s plan from the 150-day planner, the lesson you were reading, and your own notes.',
+      tools: [['#/', 'Today', 'Today\'s tasks, the lesson to continue and your streak.'], ['#/planner', '150-day planner', 'Day-by-day plan for your exam path, with what fits in 300 hours and what does not.'], ['#/notes', 'Notes & bookmarks', 'Every note, highlight and bookmark you saved in lessons.']] },
+    { id: 'library', name: 'Knowledge Library', about: 'Every chapter for STET, TRE and BPSC CCE, organised by subject, with its coverage of the official syllabus.',
+      tools: [['#/library', 'All chapters', 'Browse or filter every chapter in your path.'], ['#/syllabus', 'Syllabus coverage', 'Which syllabus lines each chapter teaches, and what is still thin.'], ['#/current-affairs', 'Current affairs', 'Verified entries you add, plus imported roundups marked unverified.']] },
+    { id: 'problems', name: 'Problem Solving Academy', about: 'Practice for numericals and concepts: labs that show every intermediate step, and a question bank you can filter by chapter and difficulty.',
+      tools: [['#/labs', 'Virtual labs', 'Number systems, K-maps, CPU scheduling, paging, subnetting, normal forms and more, step by step.'], ['#/practice', 'Question bank', 'Auto-scored questions by chapter; each shows where it came from.']] },
+    { id: 'exam', name: 'Examination Centre', about: 'Exam conditions: full mocks with each exam\'s timing and negative marking, real BPSC papers, answer writing and the latest exam facts.',
+      tools: [['#/tests', 'Mock tests', 'Full, sectional, chapter, past-paper and mistakes-only tests.'], ['#/pyq', 'PYQ bank', 'Real BPSC Prelims and Mains questions with official keys where they exist.'], ['#/mains', 'Answer writing', 'Write Mains answers and check them against a rubric.'], ['#/recruitment', 'Recruitment & eligibility', 'Exam facts with their status: documented, reported, historical or unknown.']] },
+    { id: 'progress', name: 'Revision & Progress', about: 'Spaced revision on the 1-3-7-14-30 day schedule and analytics built only from your real attempts.',
+      tools: [['#/revision', 'Revision', 'Chapters and cards due today.'], ['#/analytics', 'Analytics', 'Study time, accuracy by subject, mock trend and weak chapters.'], ['#/settings', 'Settings & backup', 'Exam path, theme, and backup or restore of your progress.']] }
+  ];
+  BEA.route('/centre/([a-z]+)', function (id) {
+    var c = BEA.CENTRES.filter(function (x) { return x.id === id; })[0], m = main();
+    if (!c) { m.innerHTML = '<div class="page"><h1>Not found</h1><p><a href="#/">Go to Today</a></p></div>'; return; }
+    var live = '';
+    if (id === 'study' && S.lastLesson && BEA.cat.chapters[S.lastLesson]) live = '<p><a class="btn" href="#/learn/' + encodeURIComponent(S.lastLesson) + '">Continue: ' + esc(BEA.cat.chapters[S.lastLesson].title) + '</a></p>';
+    if (id === 'progress') { var due = BEA.srsDue().length; live = '<p class="lead">' + (due ? due + ' revision item' + (due > 1 ? 's are' : ' is') + ' due today.' : 'Nothing is due for revision today.') + '</p>'; }
+    if (id === 'library') { var n = allChapters().length, q = allChapters().filter(function (x) { return x.kind === 'quick'; }).length; live = '<p class="small muted">' + n + ' chapters; ' + q + ' are still quick notes and are being rewritten as full chapters.</p>'; }
+    if (id === 'problems') live = '<p class="small muted">' + BEA.LABS.length + ' labs. Every lab calculation is checked by the automatic engine tests.</p>';
+    m.innerHTML = '<div class="page"><h1>' + esc(c.name) + '</h1><p class="lead">' + esc(c.about) + '</p>' + live + '<div class="grid g3 centre-tools">' +
+      c.tools.map(function (t) { return '<a class="card" href="' + t[0] + '" style="text-decoration:none;color:inherit"><h3 style="margin-top:0">' + esc(t[1]) + '</h3><p class="small">' + esc(t[2]) + '</p></a>'; }).join('') + '</div></div>';
+  }, { nav: function (id) { return 'centre-' + id; }, title: 'Centre' });
+
   /* ================= Onboarding / Dashboard ================= */
   BEA.route('/', function () {
     if (!S.profile.start) return onboarding();
@@ -202,7 +227,7 @@
     } else { box.innerHTML = grades; wire(); }
   }
   BEA.findQuestion = function (qid) {
-    if (/^pyq:/.test(qid)) return BEA.load('data/pyqs/bpsc-prelims.js').then(function () { return BEA.pyqQuestions().filter(function (q) { return q.id === qid; })[0]; });
+    if (/^pyq:/.test(qid)) return BEA.loadPyq().then(function () { return BEA.pyqQuestions().filter(function (q) { return q.id === qid; })[0]; });
     var chId = qid.split(/[:#]/)[0], legacy = /^[A-Z]+\.\d+\.\d+#/.test(qid);
     if (legacy) chId = qid.split('.').slice(0, 2).join('.');
     var ch = BEA.cat.chapters[chId];
@@ -322,6 +347,32 @@
   }, { nav: 'recruit', title: 'Recruitment' });
 
   /* ================= Syllabus coverage matrix ================= */
+  // Official (or reported) syllabus units for one exam, with coverage, gaps and links (content/index/official-syllabus.js)
+  function officialUnits(exam) {
+    BEA.load('content/index/official-syllabus.js').then(function () {
+      var box = document.getElementById('offUnits'), OS = BEA.data['official-syllabus']; if (!box || !OS) return;
+      var cat = BEA.cat, byCode = {}, topicCh = {};
+      cat.academies.forEach(function (a) { a.subjects.forEach(function (sb) { if (sb.code) byCode[sb.code] = sb; byCode[sb.id.replace(/^S-/, '')] = sb; }); });
+      Object.keys(cat.chapters).forEach(function (k) { (cat.chapters[k].topics || []).forEach(function (t) { if (t.id) topicCh[t.id] = k; }); });
+      var resolve = function (id) { return cat.chapters[id] ? [id] : topicCh[id] ? [topicCh[id]] : byCode[id] ? byCode[id].chapters.map(function (c) { return c.id; }) : []; };
+      var SRC = { documented: 'Read from an official document', reported: 'Reported by an exam-prep site (official PDF not read)', unknown: 'No official syllabus available' };
+      var COV = { covered: ['Covered', 'ok'], partial: ['Partly covered', 'warn'], missing: ['Not covered yet', 'bad'] };
+      var papers = OS.papers.filter(function (p) { return p.exam === exam; });
+      var counts = { covered: 0, partial: 0, missing: 0 };
+      papers.forEach(function (p) { p.units.forEach(function (u) { counts[u.coverage] = (counts[u.coverage] || 0) + 1; }); });
+      box.innerHTML = '<h2>Official syllabus units</h2><p>' + counts.covered + ' covered · ' + counts.partial + ' partly covered · ' + counts.missing + ' not covered yet. Each unit lists the chapters here that teach it and the gaps that still have no lesson. Checked on ' + BEA.fmtDate(OS.researched) + '.</p>' +
+        papers.map(function (p) {
+          return '<div class="card" style="margin:12px 0"><h3 style="margin-top:0">' + esc(p.name) + '</h3><p class="small"><strong>' + esc(SRC[p.status] || p.status) + '.</strong> ' + esc(p.source || '') + '</p>' +
+            '<div class="tbl-scroll"><table class="data"><thead><tr><th>Unit</th><th>Coverage</th><th>Chapters here</th><th>Gaps (no lesson yet)</th></tr></thead><tbody>' +
+            p.units.map(function (u) {
+              var seen = {}, chs = []; (u.maps || []).forEach(function (mm) { resolve(mm).forEach(function (id) { if (!seen[id] && cat.chapters[id]) { seen[id] = 1; chs.push(cat.chapters[id]); } }); });
+              var cv = COV[u.coverage] || [u.coverage, ''];
+              var links = chs.slice(0, 6).map(function (c) { return '<a href="#/learn/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>'; }).join('<br>') + (chs.length > 6 ? '<br><span class="small muted">and ' + (chs.length - 6) + ' more</span>' : '');
+              return '<tr><td><strong>' + u.n + '. ' + esc(u.name) + '</strong><div class="small muted">' + esc(u.areas || '') + '</div></td><td><span class="verdict ' + cv[1] + '">' + cv[0] + '</span></td><td>' + (links || '<span class="muted">—</span>') + '</td><td>' + ((u.gaps || []).length ? '<ul class="small">' + u.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' : '<span class="muted">None</span>') + '</td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+        }).join('');
+    }).catch(function () { var box = document.getElementById('offUnits'); if (box) box.innerHTML = '<p class="small err">The official syllabus list could not be loaded. Reload the page to try again.</p>'; });
+  }
   BEA.route('/syllabus', function (q) {
     var m = main(), exam = q.exam || 'STET';
     var chs = allChapters().filter(function (c) { return c.exams.indexOf(exam) >= 0; });
@@ -337,9 +388,11 @@
     var full = rows.filter(function (r) { return /Full/.test(r[4]); }).length;
     m.innerHTML = '<div class="page"><h1>Syllabus coverage matrix</h1><p class="lead">Every syllabus line mapped to the lesson that teaches it. Nothing is silently omitted: topics with only quick notes are shown as such. Theory status, numericals, practice, PYQ availability, how the syllabus line was verified, and your own completion.</p>' +
       '<div class="tabs">' + ['STET', 'TRE', 'CCE'].map(function (e) { return '<a href="#/syllabus?exam=' + e + '" class="' + (e === exam ? 'on' : '') + '">' + BEA.EXAM_NAMES[e] + '</a>'; }).join('') + '</div>' +
+      '<section id="offUnits" aria-live="polite"><p class="muted">Loading the official syllabus units…</p></section><h2>Every syllabus line in this platform</h2>' +
       '<p><strong>' + rows.length + '</strong> syllabus lines · <strong>' + full + '</strong> taught at full-chapter depth · <strong>' + (rows.length - full) + '</strong> quick notes only. <button class="btn sm quiet" id="csv">Download CSV</button></p>' +
       (exam !== 'CCE' ? '<div class="callout limit"><div class="co-h">About the STET/TRE syllabus lines</div><div class="co-b">The official STET/TRE PDFs were not read by this project; the earlier STET-TRE project also reports that it could not read them. The lines below are that project’s detailed outline, built from reports of the official syllabus and five real question papers. Check them against the next official bulletin/advertisement. "Reported" = named in reports of the official syllabus; "provisional" = commonly relevant but not confirmed.</div></div>' : '') +
       '<div class="tbl-scroll"><table class="data"><thead><tr><th>Exam</th><th>Subject</th><th>Chapter / lesson</th><th>Syllabus line</th><th>Theory</th><th>Numericals</th><th>Practice</th><th>PYQs</th><th>Verification</th><th>Your status</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td class="small">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+    officialUnits(exam);
     document.getElementById('csv').onclick = function () { BEA.download('coverage-' + exam + '.csv', rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/<[^>]+>/g, '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n'), 'text/csv'); };
   }, { nav: 'syllabus', title: 'Syllabus coverage' });
 
@@ -372,7 +425,7 @@
     document.getElementById('deepBtn').onclick = function () {
       var box = document.getElementById('deep'); box.innerHTML = '<p class="muted">Loading all lessons (a few seconds)…</p>';
       var files = {}; allChapters().forEach(function (c) { files[c.kind === 'full' ? c.fullFile : c.file] = 1; if (c.plus) files[c.plus.file] = 1; });
-      Promise.all([BEA.loadAll(Object.keys(files)), BEA.load('data/pyqs/bpsc-prelims.js')]).then(function () {
+      Promise.all([BEA.loadAll(Object.keys(files)), BEA.loadPyq()]).then(function () {
         var out = [];
         Object.keys(BEA.lessons).forEach(function (id) { var l = BEA.lessons[id]; (l.topics || []).forEach(function (t, i) { var txt = JSON.stringify(t.blocks).toLowerCase(), at = txt.indexOf(low); if (at >= 0) { var chId = id === 'cs-dbms-normalization' ? 'DB.5' : id; out.push('<li><a href="#/learn/' + encodeURIComponent(chId) + '?t=' + i + '&find=' + encodeURIComponent(term) + '">' + esc(l.title + ' — ' + t.title) + '</a><div class="small muted">…' + esc(JSON.stringify(t.blocks).slice(Math.max(0, at - 60), at + 80).replace(/["{}\[\]]|\\n|"t":"\w+",|"text":/g, ' ')) + '…</div></li>'); } }); });
         Object.keys(LESSONS).forEach(function (id) { var o = LESSONS[id]; var txt = ((o.e || []).join(' ') + ' ' + (o.x || '')).toLowerCase(); if (txt.indexOf(low) >= 0) { var ch = id.split('.').slice(0, 2).join('.'); out.push('<li><a href="#/learn/' + ch + '?t=' + (+id.split('.')[2] - 1) + (BEA.cat.chapters[ch] && BEA.cat.chapters[ch].kind === 'full' ? '&quick=1' : '') + '">' + esc((BEA.cat.chapters[ch] || {}).title + ' — quick notes ' + id) + '</a></li>'); } });

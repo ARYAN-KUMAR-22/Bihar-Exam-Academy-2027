@@ -179,7 +179,7 @@
     if (opts.chapters) chs = chs.filter(function (c) { return opts.chapters.indexOf(c.id) >= 0; });
     var richer = chs.filter(function (c) { return c.kind !== 'quick'; });
     richer.forEach(function (c) { jobs.push(BEA.getLesson(c.id)); });
-    if (opts.pyq) jobs.push(BEA.load('data/pyqs/bpsc-prelims.js'));
+    if (opts.pyq) jobs.push(BEA.loadPyq());
     return Promise.all(jobs).then(function () {
       var out = [];
       chs.forEach(function (c) {
@@ -199,8 +199,24 @@
         });
       }
       if (opts.pyq) out = out.concat(BEA.pyqQuestions());
-      return out;
+      return out.map(BEA.shuffleQ);
     });
+  };
+  // Answer-position balance: AI-written options put the right answer at B far too often (43%).
+  // Each AI question gets a fixed option order from a hash of its id, so it looks the same every time
+  // and progress records (keyed by id) still match. PYQs keep BPSC's order. Options that point at other
+  // options ("All of the above", "Both A and B", "1 and 2") or explanations that name a letter keep their order.
+  var LETTER_REF = /\b(all|none|both|neither|more than one|any)\b.*\b(above|of these|of them)\b|\b(both|only|either)\s+\(?[a-e1-4]\)?\s+(and|or)\b|\b[a-e1-4]\s+and\s+[a-e1-4]\b|^\s*\(?[a-e]\)?\s*(and|&|,)\s/i;
+  var EXPL_REF = /\b(option|choice|answer)\s*\(?[a-e]\)?(\s|\.|,|$)|\([a-e]\)|\b[A-E]\)|\boption\s+[1-5]\b/;
+  BEA.shuffleQ = function (q) {
+    if (!q || q._shuf || q.src === 'pyq' || /^PYQ/.test(q.label || '') || (q.type && q.type !== 'mcq') || !q.options || q.options.length < 3 || typeof q.answer !== 'number') return q;
+    if (q.options.some(function (o) { return LETTER_REF.test(String(o)); }) || EXPL_REF.test(String(q.explain || ''))) return Object.assign({}, q, { _shuf: true });
+    var h = 2166136261, id = String(q.id || q.q); for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var order = q.options.map(function (_, k) { return k; });
+    for (var j = order.length - 1; j > 0; j--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; var r = h % (j + 1), t = order[j]; order[j] = order[r]; order[r] = t; }
+    var out = Object.assign({}, q, { options: order.map(function (k) { return q.options[k]; }), answer: order.indexOf(q.answer), _shuf: true });
+    if (Array.isArray(q.why) && q.why.length === q.options.length) out.why = order.map(function (k) { return q.why[k]; }); // per-option reasons move with their option
+    return out;
   };
   // Keep only questions a test can auto-score (one correct option)
   BEA.normQ = function (q) {
@@ -208,9 +224,20 @@
     if ((q.type === 'mcq' || q.type === 'ar' || q.type === 'match' || !q.type) && q.options && typeof q.answer === 'number') return Object.assign({}, q, { type: 'mcq' });
     return null;
   };
+  // Load the PYQ bank together with the review-flag overlay (plus any extra files)
+  BEA.loadPyq = function (extra) { return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/pyq-review-flags.js'].concat(extra || [])); };
+  // A question whose stored key looks wrong for its text: shown, never auto-scored
+  BEA.pyqFlag = function (id) { return (D['pyq-flags'] || {})[String(id).replace(/^pyq:/, '')] || null; };
+  // Card data for a PYQ that is not auto-scored (no key, deleted, or key under review)
+  BEA.pyqUnscored = function (p) {
+    var f = BEA.pyqFlag(p.id);
+    var why = f ? 'key under review' : p.status === 'deleted-by-bpsc' ? 'deleted by BPSC' : 'no official key in the library';
+    return { id: 'pyq:' + p.id, type: 'mcq', q: p.q, options: p.options, answer: null, label: 'PYQ — ' + p.exam + ' Q' + p.qno + ' (' + why + ')',
+      reviewNote: f ? 'Not scored. The library holds ' + f.libraryKey + '. ' + f.reason : null };
+  };
   BEA.pyqQuestions = function () {
     var map = (D['pyq-chapters'] || {}).map || {};
-    return (D['pyq-prelims'] || []).filter(function (p) { return typeof p.answer === 'number' && (!p.status || p.status === 'ok'); }).map(function (p) {
+    return (D['pyq-prelims'] || []).filter(function (p) { return typeof p.answer === 'number' && (!p.status || p.status === 'ok') && !BEA.pyqFlag(p.id); }).map(function (p) {
       var cid = map[p.id], c = BEA.cat.chapters[cid];
       return { id: 'pyq:' + p.id, type: 'mcq', q: p.q, options: p.options, answer: p.answer, explain: p.officialRemark ? 'BPSC remark: ' + p.officialRemark : 'Answer from the ' + p.keyType + ' official BPSC key.',
         label: 'PYQ — ' + p.exam + ' Q' + p.qno + ' (' + p.keyType + ' key)', src: 'pyq', exams: ['CCE'], exam: p.exam, year: p.year,

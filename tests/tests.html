@@ -18,6 +18,32 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; } };</script>
+<script src="../content/cs/os-cpu-scheduling.js"></script>
+<script src="../content/cs/dl-converters-families.js"></script>
+<script src="../content/cs/coa-alu-microcontrollers.js"></script>
+<script src="../content/cs/os-protection-security.js"></script>
+<script src="../content/cs/iot.js"></script>
+<script src="../content/cs/ai-search-knowledge.js"></script>
+<script src="../content/cs/ecommerce.js"></script>
+<script src="../content/cs/multimedia.js"></script>
+<script src="../content/cs/toc-cfg-tm.js"></script>
+<script src="../content/cs/web-server-tools.js"></script>
+<script src="../content/cs/cn-network-layer.js"></script>
+<script src="../content/cs/dl-number-systems.js"></script>
+<script src="../content/cs/dl-boolean-algebra.js"></script>
+<script src="../content/cs/dl-combinational.js"></script>
+<script src="../content/cs/os-synchronization-deadlock.js"></script>
+<script src="../content/cs/os-memory-management.js"></script>
+<script src="../content/cs/cn-data-link-layer.js"></script>
+<script src="../content/cs/coa-memory-organization.js"></script>
+<script src="../content/cs/coa-pipelining-parallel.js"></script>
+<script src="../content/cs/alg-analysis.js"></script>
+<script src="../content/cs/alg-search-sort.js"></script>
+<script src="../content/cs/ds-trees.js"></script>
+<script src="../content/cs/ds-arrays.js"></script>
+<script src="../content/cs/ds-linked-lists.js"></script>
+<script src="../content/cs/ds-stacks-queues.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -90,6 +116,725 @@
   run('Disk', 'LOOK up', function () { eq('Disk', 'LOOK towards higher: 299 cylinders', E.disk(Q, 53, 'LOOK', { dir: 'up' }).total, 299); });
   run('Disk', 'C-SCAN up', function () { eq('Disk', 'C-SCAN towards higher (jump counted, 0–199): 382', E.disk(Q, 53, 'CSCAN', { dir: 'up', size: 200 }).total, 382); });
 
+  /* ---------- CPU scheduling: algorithms added for the CPU Scheduling chapter ---------- */
+  var ST = [{ id: 'A', at: 0, bt: 3 }, { id: 'B', at: 2, bt: 6 }, { id: 'C', at: 4, bt: 4 }, { id: 'D', at: 6, bt: 5 }, { id: 'E', at: 8, bt: 2 }];
+  run('CPU scheduling', 'Stallings FCFS/SRTF/HRRN', function () { eq('CPU scheduling', 'Stallings five-job set: mean TAT FCFS 8.6, SRTF 7.2, HRRN 8.0', [r2(E.schedule(ST, 'FCFS').avgTAT), r2(E.schedule(ST, 'SRTF').avgTAT), r2(E.schedule(ST, 'HRRN').avgTAT)], [8.6, 7.2, 8]); });
+  run('CPU scheduling', 'HRRN order', function () { eq('CPU scheduling', 'HRRN order A B C E D', E.schedule(ST, 'HRRN').gantt.map(function (g) { return g.id; }).join(''), 'ABCED'); });
+  run('CPU scheduling', 'LJF', function () { eq('CPU scheduling', 'LJF (2,4,8 at 0): CT 14, 12, 8', E.schedule([{ id: 'P1', at: 0, bt: 2 }, { id: 'P2', at: 0, bt: 4 }, { id: 'P3', at: 0, bt: 8 }], 'LJF').rows.map(function (x) { return x.ct; }), [14, 12, 8]); });
+  run('CPU scheduling', 'LRTF', function () { eq('CPU scheduling', 'LRTF (2,4,8 at 0): CT 12, 13, 14', E.schedule([{ id: 'P1', at: 0, bt: 2 }, { id: 'P2', at: 0, bt: 4 }, { id: 'P3', at: 0, bt: 8 }], 'LRTF').rows.map(function (x) { return x.ct; }), [12, 13, 14]); });
+  run('CPU scheduling', 'MLFQ', function () { eq('CPU scheduling', 'MLFQ 8/16/FCFS, bursts 20, 5, 30 at 0: CT 33, 13, 55', E.mlfq([{ id: 'P1', at: 0, bt: 20 }, { id: 'P2', at: 0, bt: 5 }, { id: 'P3', at: 0, bt: 30 }], [8, 16, 0]).rows.map(function (x) { return x.ct; }), [33, 13, 55]); });
+  run('CPU scheduling', 'MLFQ pre-emption', function () { eq('CPU scheduling', 'MLFQ: arrival in Q0 pre-empts Q1 (CT 24, 16)', E.mlfq([{ id: 'P1', at: 0, bt: 20 }, { id: 'P2', at: 12, bt: 4 }], [8, 16, 0]).rows.map(function (x) { return x.ct; }), [24, 16]); });
+
+  /* ---------- CPU chapter: every Gantt chart and engine-checked answer in content/cs/os-cpu-scheduling.js ---------- */
+  (function () {
+    var L = window.__cpuLesson; if (!L) { run('CPU chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x, i) { walk(x, where); }); return; }
+      var spec = v.t === 'gantt' && v.expect ? v : v.engine;
+      if (spec) { n++; check(spec, (v.title || v.n || v.id || v.q || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('CPU chapter', name, function () {
+        var ps = s.procs.map(function (p) { return { id: p[0], at: p[1], bt: p[2], pr: p[3] || 0 }; });
+        var r = s.algo === 'MLFQ' ? E.mlfq(ps, s.quanta) : E.schedule(ps, s.algo, s.q || 2), x = s.expect, got = {}, exp = {};
+        Object.keys(x).forEach(function (k) {
+          exp[k] = x[k];
+          if (k === 'ct') got[k] = r.rows.map(function (y) { return y.ct; });
+          else if (k === 'slices') got[k] = r.gantt.filter(function (g) { return g.id !== null; }).length;
+          else if (k === 'lastLevel') got[k] = r.rows[0].lvl;
+          else if (k === 'utilisationPct') got[k] = Math.round(r.utilisation * 1000) / 10;
+          else got[k] = r2(r[k]);
+        });
+        eq('CPU chapter', where + ' · ' + name + ' (' + s.algo + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('CPU chapter', 'count', function () { eq('CPU chapter', 'Engine-checked items found in the chapter (at least 25)', n >= 25, true); });
+  })();
+
+  /* ---------- Converters & logic families: textbook values, then every engine-checked item in content/cs/dl-converters-families.js ---------- */
+  run('Converters', 'DAC 4-bit', function () { var d = E.dac(4, 10, '1010'); eq('Converters', '4-bit DAC, Vref 10 V, 1010: step 0.625, out 6.25, FS 9.375', [d.step, d.out, d.fullScale], [0.625, 6.25, 9.375]); });
+  run('Converters', 'DAC % resolution', function () { eq('Converters', '8-bit % resolution = 100/255 = 0.392', Math.round(E.dac(8, 10.2, 0, 'fs').pctResolution * 1000) / 1000, 0.392); });
+  run('Converters', 'SAR trace', function () { eq('Converters', 'SAR 4-bit, step 1 V, Vin 10.4: trials keep/clear/keep/clear → 1010', [E.sar(4, 1, 10.4).trace.map(function (x) { return x.keep; }), E.sar(4, 1, 10.4).binary], [[true, false, true, false], '1010']); });
+  run('Converters', 'Exact boundary', function () { eq('Converters', 'ADC 8-bit 0–2.56 V, 1.28 V → 10000000 (no floating-point slip)', E.adc(8, 2.56, 1.28).binary, '10000000'); });
+  run('Converters', 'TTL fan-out', function () { eq('Converters', 'Standard TTL fan-out 10; 74LS 20', [E.fanOut(16, 1.6, 0.4, 0.04).fanout, E.fanOut(8, 0.4, 0.4, 0.02).fanout], [10, 20]); });
+  run('Converters', 'TTL noise margin', function () { eq('Converters', 'Standard TTL noise margin 0.4 V', E.noiseMargin(2.4, 0.4, 2.0, 0.8).nm, 0.4); });
+  (function () {
+    var L = window.__convLesson; if (!L) { run('Converters chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Converters chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Converters chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Converters chapter', 'count', function () { eq('Converters chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- ALU design & 8051: textbook values, then every engine-checked item in content/cs/coa-alu-microcontrollers.js ---------- */
+  run('ALU', 'CLA carries', function () { var r = E.cla('1011', '0110', 0); eq('ALU', 'CLA 1011 + 0110: C0..C4 = 0,0,1,1,1, sum 0001, value 17', [r.C, r.sum, r.value], [[0, 0, 1, 1, 1], '0001', 17]); });
+  run('ALU', 'Mano ALU table', function () { var a = '0110', b = '0011'; eq('ALU', 'A=0110, B=0011: 0000 A, 0001 A+1, 0101 A−B, 0110 A−1, 1000 AND, 1010 OR, 1100 XOR, 1110 NOT A', ['0000', '0001', '0101', '0110', '1000', '1010', '1100', '1110'].map(function (c) { return E.alu(c, a, b).F; }), ['0110', '0111', '0011', '0101', '0010', '0111', '0101', '1001']); });
+  run('ALU', 'Overflow', function () { eq('ALU', '4-bit: 0110+0101 overflows; 1100+0011 does not', [E.addSub('0110', '0101', 0).overflow, E.addSub('1100', '0011', 0).overflow], [1, 0]); });
+  run('ALU', '8051 timer', function () { eq('ALU', '12 MHz, 1 ms → FC18H (Mazidi)', E.timer51(12, 1000).hex, 'FC18'); });
+  run('ALU', '8051 baud', function () { eq('ALU', '11.0592 MHz: 9600 FD, 4800 FA, 2400 F4, 1200 E8', [9600, 4800, 2400, 1200].map(function (b) { return E.baud51(11.0592, b, 0).hex; }), ['FD', 'FA', 'F4', 'E8']); });
+  (function () {
+    var L = window.__aluLesson; if (!L) { run('ALU chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('ALU chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('ALU chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('ALU chapter', 'count', function () { eq('ALU chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- OS protection & security: textbook values, then every engine-checked item in content/cs/os-protection-security.js ---------- */
+  run('Protection', 'chmod', function () { eq('Protection', '754 → rwxr-xr--, 1777 → rwxrwxrwt, rwxr-S--- → 2740', [E.perm('754').symbolic, E.perm('1777').symbolic, E.perm('rwxr-S---').octal], ['rwxr-xr--', 'rwxrwxrwt', '2740']); });
+  run('Protection', 'umask', function () { eq('Protection', 'umask 022 → 644/755; 002 → 664/775; 033 → 644 (not 633)', [E.umask('022').file, E.umask('022').dir, E.umask('002').file, E.umask('002').dir, E.umask('033').file], ['644', '755', '664', '775', '644']); });
+  run('Protection', 'Password space', function () { eq('Protection', '10 digits, length 6 → 1 000 000; 26 letters length 3 → 17 576', [E.pwSpace(10, 6, 1).combos, E.pwSpace(26, 3, 1).combos], [1000000, 17576]); });
+  run('Protection', 'Matrix → C-list', function () { eq('Protection', 'Capability list of D4 in the textbook matrix', E.accessMatrix('D1: F1 read; F3 read\nD2: Printer print\nD3: F2 read; F3 execute\nD4: F1 read,write; F3 read,write').caps.D4, [{ object: 'F1', rights: ['read', 'write'] }, { object: 'F3', rights: ['read', 'write'] }]); });
+  run('Protection', 'Copy right', function () { eq('Protection', 'read* in a cell allows read', E.accessMatrix('D2: F read*', 'D2 F read').request.allowed, true); });
+  (function () {
+    var L = window.__protLesson; if (!L) { run('Protection chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Protection chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Protection chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Protection chapter', 'count', function () { eq('Protection chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- IoT: textbook values, then every engine-checked item in content/cs/iot.js ---------- */
+  run('IoT', 'Data volume', function () { eq('IoT', '500 sensors × 50 B every 60 s → 720 000 msgs, 36 MB/day', [E.iotData(500, 50, 60).messages, E.iotData(500, 50, 60).MB], [720000, 36]); });
+  run('IoT', 'Duty cycle', function () { eq('IoT', '1 s in 10 s at 30 mA → 10 %, 3 mA, 1000 mAh lasts 333.33 h', [E.battery(1000, 30, 0, 1000, 10).dutyPct, E.battery(1000, 30, 0, 1000, 10).avgMa, Math.round(E.battery(1000, 30, 0, 1000, 10).hours * 100) / 100], [10, 3, 333.33]); });
+  run('IoT', 'Sleep current', function () { eq('IoT', '100 ms/60 s at 20 mA, 10 µA asleep → avg ≈ 0.0433 mA', Math.round(E.battery(2000, 20, 10, 100, 60).avgMa * 10000) / 10000, 0.0433); });
+  run('IoT', 'MQTT QoS', function () { eq('IoT', 'Packets per message for QoS 0, 1, 2 = 1, 2, 4', [0, 1, 2].map(function (q) { return E.mqttPackets(q).perMessage; }), [1, 2, 4]); });
+  run('IoT', 'QoS 2 flow', function () { eq('IoT', 'QoS 2 handshake order', E.mqttPackets(2).flow, ['PUBLISH', 'PUBREC', 'PUBREL', 'PUBCOMP']); });
+  (function () {
+    var L = window.__iotLesson; if (!L) { run('IoT chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('IoT chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('IoT chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('IoT chapter', 'count', function () { eq('IoT chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- AI: textbook values (Russell & Norvig instances), then every engine-checked item in content/cs/ai-search-knowledge.js ---------- */
+  run('AI', 'Minimax tree', function () { var r = E.minimax([[3, 12, 8], [2, 4, 6], [14, 5, 2]], true); eq('AI', 'Value 3; alpha-beta prunes 2 leaves (4 and 6)', [r.value, r.leavesPruned, r.childValues], [3, 2, [3, 2, 2]]); });
+  run('AI', '8-puzzle', function () { eq('AI', '7 2 4 / 5 _ 6 / 8 3 1 → h1 = 8, h2 = 18', E.puzzleH('724506831', '012345678'), { misplaced: 8, manhattan: 18 }); });
+  run('AI', 'Burglary network', function () { var N = { B: { parents: [], p: 0.001 }, E: { parents: [], p: 0.002 }, A: { parents: ['B', 'E'], p: { TT: 0.95, TF: 0.94, FT: 0.29, FF: 0.001 } }, J: { parents: ['A'], p: { T: 0.9, F: 0.05 } }, M: { parents: ['A'], p: { T: 0.7, F: 0.01 } } }; eq('AI', 'P(B | j, m) ≈ 0.284; P(j, m, a, ¬b, ¬e) ≈ 0.000628', [Math.round(E.bnQuery(N, 'B', { J: 1, M: 1 }).pTrue * 1000) / 1000, Math.round(E.bnJoint(N, { J: 1, M: 1, A: 1, B: 0, E: 0 }).p * 1e6) / 1e6], [0.284, 0.000628]); });
+  run('AI', 'Horn forward chaining', function () { eq('AI', 'P⇒Q, L∧M⇒P, B∧L⇒M, A∧P⇒L, A∧B⇒L with A, B proves Q', E.forwardChain('P -> Q\nL & M -> P\nB & L -> M\nA & P -> L\nA & B -> L', 'A, B', 'Q').proved, true); });
+  run('AI', 'Information gain', function () { eq('AI', 'Play-tennis Outlook: H = 0.940, gain = 0.247', [Math.round(E.infoGain([9, 5], [[2, 3], [4, 0], [3, 2]]).parentEntropy * 1000) / 1000, Math.round(E.infoGain([9, 5], [[2, 3], [4, 0], [3, 2]]).gain * 1000) / 1000], [0.94, 0.247]); });
+  run('AI', 'UCS vs BFS', function () { var g = 'S A 1\nS G 12\nA B 3\nA C 1\nB D 3\nC D 1\nC G 2\nD G 3'; eq('AI', 'BFS finds cost 12, UCS finds cost 4', [E.search(g, 'S', 'G', 'BFS').cost, E.search(g, 'S', 'G', 'UCS').cost], [12, 4]); });
+  (function () {
+    var L = window.__aiLesson; if (!L) { run('AI chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('AI chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('AI chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('AI chapter', 'count', function () { eq('AI chapter', 'Engine-checked items found in the chapter (at least 15)', n >= 15, true); });
+  })();
+
+  /* ---------- E-Commerce: textbook values, then every engine-checked item in content/cs/ecommerce.js ---------- */
+  run('E-Commerce', 'Stallings RSA', function () { eq('E-Commerce', 'p = 17, q = 11, e = 7: d = 23; 88 → 11 → 88', E.rsaToy(17, 11, 7, 88), { n: 187, phi: 160, d: 23, cipher: 11, decrypted: 88, signature: 11, verified: true }); });
+  run('E-Commerce', 'Market basket', function () { var T = 'bread, milk\nbread, diaper, beer, eggs\nmilk, diaper, beer, cola\nbread, milk, diaper, beer\nbread, milk, diaper, cola'; var r = E.assocRule(T, 'diaper', 'beer'); eq('E-Commerce', '{diaper} ⇒ {beer}: support 60 %, confidence 75 %, lift 1.25', [r.supportPct, r.confidencePct, r.lift], [60, 75, 1.25]); });
+  run('E-Commerce', 'Cuboids', function () { eq('E-Commerce', 'Han & Kamber: 3 dimensions → 8; levels 4, 3, 2 → 60', [E.cuboids([1, 1, 1]).cuboids, E.cuboids('4, 3, 2').cuboids], [8, 60]); });
+  run('E-Commerce', 'GST heads', function () { eq('E-Commerce', 'Intra-state splits CGST/SGST; inter-state is IGST', [E.gstInvoice(1000, 18, false).cgst, E.gstInvoice(1000, 18, true).igst], [90, 180]); });
+  run('E-Commerce', 'Settlement', function () { eq('E-Commerce', '₹2,000 at 2 % + ₹3, GST 18 % → net ₹1,949.26', E.mdrSettle(2000, 2, 3, 18).net, 1949.26); });
+  run('E-Commerce', 'Bad input', function () { var m = ''; try { E.rsaToy(4, 11, 3, 2); } catch (e) { m = e.message; } eq('E-Commerce', 'Non-prime p is refused', /prime/.test(m), true); });
+  (function () {
+    var L = window.__ecomLesson; if (!L) { run('E-Commerce chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('E-Commerce chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('E-Commerce chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('E-Commerce chapter', 'count', function () { eq('E-Commerce chapter', 'Engine-checked items found in the chapter (at least 20)', n >= 20, true); });
+  })();
+
+  run('Multimedia', 'CD audio', function () { eq('Multimedia', '44.1 kHz × 16 bit × 2 = 1,411.2 kbit/s; 1 minute = 10,584,000 bytes', [E.audioSize(44100, 16, 2, 60).kbps, E.audioSize(44100, 16, 2, 60).bytes], [1411.2, 10584000]); });
+  run('Multimedia', 'Quantisation', function () { eq('Multimedia', '16 bits: 65,536 levels, SNR 98.08 dB', [E.audioQuant(16).levels, E.audioQuant(16).snrDb], [65536, 98.08]); });
+  run('Multimedia', 'Aliasing', function () { eq('Multimedia', '5 kHz sampled at 8 kHz is heard at 3 kHz', [E.sampling(5000, 8000).ok, E.sampling(5000, 8000).heardAt, E.sampling(5000, 11025).ok], [false, 3000, true]); });
+  run('Multimedia', 'RLE', function () { eq('Multimedia', 'AAAABBBCCD → 4A3B2C1D', E.rle('AAAABBBCCD').encoded, '4A3B2C1D'); });
+  run('Multimedia', 'Raw video', function () { eq('Multimedia', '1080p, 24 bpp, 25 fps = 1,244.16 Mbit/s', E.videoSize(1920, 1080, 24, 25, 60).mbps, 1244.16); });
+  run('Multimedia', 'Bad input', function () { var m = ''; try { E.tween(0, 10, 1); } catch (e) { m = e.message; } eq('Multimedia', 'Tweening needs at least 2 frames', /at least 2/.test(m), true); });
+
+  (function () {
+    var L = window.__mmLesson; if (!L) { run('Multimedia chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Multimedia chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Multimedia chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Multimedia chapter', 'count', function () { eq('Multimedia chapter', 'Engine-checked items found in the chapter (at least 20)', n >= 20, true); });
+  })();
+
+  /* ---------- Theory of computation: grammar, CYK, PDA, TM and PCP engines (chapter cs-toc-cfg-tm) ---------- */
+  var HU = 'S -> AB | BC\nA -> BA | a\nB -> CC | b\nC -> AB | a';
+  run('TOC', 'CYK baaba', function () { var c = E.cyk(HU, 'baaba'); eq('TOC', 'Hopcroft–Motwani–Ullman grammar accepts baaba; length-2 row {S,A},{B},{S,C},{S,A}', [c.accepted, c.table[1]], [true, [['A', 'S'], ['B'], ['C', 'S'], ['A', 'S']]]); });
+  run('TOC', 'Sipser CNF', function () { eq('TOC', 'Sipser’s converted grammar is in CNF; the original is not', [E.cfgNormalForm('S0 -> AA1 | UB | a | SA | AS\nS -> AA1 | UB | a | SA | AS\nA -> b | AA1 | UB | a | SA | AS\nA1 -> SA\nU -> a\nB -> b').isCNF, E.cfgNormalForm('S -> ASA | aB\nA -> B | S\nB -> b | ε').isCNF], [true, false]); });
+  run('TOC', 'Nullable', function () { var a = E.cfgAnalyse('S -> ASA | aB\nA -> B | S\nB -> b | ε'); eq('TOC', 'Nullable {A, B}; unit pairs A⇒B, A⇒S', [a.nullable, a.unitPairs], [['A', 'B'], ['A⇒B', 'A⇒S']]); });
+  run('TOC', 'TM increment', function () { var t = E.tm('q0,0 -> q0,0,R\nq0,1 -> q0,1,R\nq0,_ -> q1,_,L\nq1,1 -> q1,0,L\nq1,0 -> qa,1,S\nq1,_ -> qa,1,S', '1011'); eq('TOC', 'Binary increment: 1011 → 1100 in 8 steps', [t.accepted, t.tape, t.steps], [true, '1100', 8]); });
+  run('TOC', 'PDA anbn', function () { var P = 'q0,a,Z -> q0,AZ\nq0,a,A -> q0,AA\nq0,b,A -> q1,e\nq1,b,A -> q1,e\nq1,e,Z -> qf,Z'; eq('TOC', 'PDA accepts aabb in 5 moves, rejects aab', [E.pda(P, 'aabb').accepted, E.pda(P, 'aabb').moves, E.pda(P, 'aab').accepted], [true, 5, false]); });
+  run('TOC', 'PCP', function () { eq('TOC', 'Tiles a/baa, ab/aa, bba/bb with 3,2,3,1 match on bbaabbbaa', E.pcp([['a', 'baa'], ['ab', 'aa'], ['bba', 'bb']], [3, 2, 3, 1]), { top: 'bbaabbbaa', bottom: 'bbaabbbaa', match: true }); });
+  run('TOC', 'Names kept apart', function () { eq('TOC', 'DBMS attribute closure still works next to language closure', [E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, E.langClosure('cfl', 'intersection').closed], ['ABCGHI', false]); });
+  run('TOC', 'Bad input', function () { var m = ''; try { E.cyk('S -> aB\nB -> b', 'ab'); } catch (e) { m = e.message; } eq('TOC', 'CYK refuses a grammar that is not in CNF', m.length > 0, true); });
+
+  (function () {
+    var L = window.__tocLesson; if (!L) { run('TOC chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('TOC chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('TOC chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('TOC chapter', 'count', function () { eq('TOC chapter', 'Engine-checked items found in the chapter (at least 25)', n >= 25, true); });
+  })();
+
+  /* ---------- Web tools: form encoding, HTTP request, npm ranges, Git, paging, cookies, XML DOM (chapter cs-web-server-tools) ---------- */
+  run('Web tools', 'Form encoding', function () { eq('Web tools', 'Space → +, & → %26, % → %25; Hindi → UTF-8 bytes', [E.formEncode('name=Asha Kumari\ncity=Patna & Gaya\nmarks=95%').encoded, E.formEncode('name=आशा').encoded, E.formEncode('city=Gaya & Nalanda').encoded], ['name=Asha+Kumari&city=Patna+%26+Gaya&marks=95%25', 'name=%E0%A4%86%E0%A4%B6%E0%A4%BE', 'city=Gaya+%26+Nalanda']); });
+  run('Web tools', 'GET and POST', function () { var g = E.httpForm('GET', '/search', 'q=bihar stet\npage=2'), p = E.httpForm('post', '/login.php', 'user=asha\npass=p@ss 1'); eq('Web tools', 'GET puts data in the URL; POST in a 23-byte body', [g.requestLine, g.contentLength, p.requestLine, p.body, p.contentLength], ['GET /search?q=bihar+stet&page=2 HTTP/1.1', 0, 'POST /login.php HTTP/1.1', 'user=asha&pass=p%40ss+1', 23]); });
+  run('Web tools', 'npm ranges', function () { eq('Web tools', '^4.18.2 takes 4.19.0 not 5.0.0; ~4.18.2 not 4.19.0; ^0.2.3 not 0.3.0; ^0.0.3 below 0.0.4; 4.x below 5.0.0', [E.semver('^4.18.2', '4.19.0').satisfies, E.semver('^4.18.2', '5.0.0').satisfies, E.semver('^4.18.2', '4.18.1').satisfies, E.semver('~4.18.2', '4.19.0').satisfies, E.semver('^0.2.3', '0.3.0').satisfies, E.semver('^0.0.3', '0.0.3').below, E.semver('4.x', '4.2.0').below], [true, false, false, false, false, '0.0.4', '5.0.0']); });
+  run('Web tools', 'Git merges', function () {
+    var ff = E.git('commit "init"\ncommit "login"\ncheckout -b feature\ncommit "form"\ncommit "validate"\ncheckout main\nmerge feature'),
+      tw = E.git('commit "a"\ncheckout -b f\ncommit "b"\ncheckout main\ncommit "c"\nmerge f'), up = E.git('commit "a"\nbranch f\nmerge f');
+    eq('Web tools', 'Fast-forward to C4 with no merge commit; three-way merge commit C4; already up to date', [ff.headCommit, ff.mergeCommits, ff.log, tw.mergeCommits, tw.log, up.commits, up.events[up.events.length - 1].indexOf('up to date') >= 0], ['C4', [], ['C4', 'C3', 'C2', 'C1'], ['C4'], ['C4', 'C3', 'C1'], 1, true]); });
+  run('Web tools', 'Paging', function () { var a = E.paginate(47, 10, 5), b = E.paginate(47, 10, 6); eq('Web tools', '47 rows, 10 a page: 5 pages; page 5 = LIMIT 10 OFFSET 40, rows 41–47; page 6 does not exist', [a.pages, a.sql, a.shortSql, a.first, a.last, b.exists], [5, 'LIMIT 10 OFFSET 40', 'LIMIT 40, 10', 41, 47, false]); });
+  run('Web tools', 'Cookie expiry', function () { eq('Web tools', '22:30 + 10800 s = 01:30 next day; 10:00 + 1440 s = 10:24; Max-Age 0 deletes', [E.cookieExpiry('22:30', 10800).expiresAt, E.cookieExpiry('22:30', 10800).days, E.cookieExpiry('10:00', 1440).expiresAt, E.cookieExpiry('10:00', 0).deleteNow], ['01:30:00', 1, '10:24:00', true]); });
+  run('Web tools', 'XML DOM', function () { var X = '<library><book id="b1" lang="en"><title>Let Us C</title><price>350</price></book><book id="b2"><title>Python &amp; You</title><price>420</price></book></library>', d = E.xmlDom(X, 'title'), a = E.xmlDom(X, 'book', 'lang');
+    eq('Web tools', '7 elements, depth 3, titles decoded, missing attribute null', [d.root, d.elements, d.depth, d.texts, a.attrs], ['library', 7, 3, ['Let Us C', 'Python & You'], ['en', null]]); });
+  run('Web tools', 'Bad input', function () { eq('Web tools', 'Overlapping tags, two roots and unquoted attributes are not well-formed; a field without = is refused', [E.xmlDom('<a><b></a></b>').wellFormed, E.xmlDom('<a></a><b></b>').wellFormed, E.xmlDom('<a x=1></a>').wellFormed, (function () { try { E.formEncode('\n=x\n'); return 'no error'; } catch (e) { return 'error'; } })()], [false, false, false, 'error']); });
+
+  (function () {
+    var L = window.__webLesson; if (!L) { run('Web tools chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Web tools chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Web tools chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Web tools chapter', 'count', function () { eq('Web tools chapter', 'Engine-checked items found in the chapter (at least 25)', n >= 25, true); });
+  })();
+
+  run('Network layer', 'Host range', function () { var a = E.subnet('192.168.1.130', 26), b = E.subnet('172.20.77.10', 20); eq('Network layer', '192.168.1.130/26 → .128–.191, 62 hosts; 172.20.77.10/20 → 172.20.64.0–172.20.79.255', [a.network, a.broadcast, a.first, a.last, a.hosts, b.network, b.broadcast, b.mask], ['192.168.1.128', '192.168.1.191', '192.168.1.129', '192.168.1.190', 62, '172.20.64.0', '172.20.79.255', '255.255.240.0']); });
+  run('Network layer', 'FLSM', function () { var f = E.flsm('192.168.10.0', 24, 27); eq('Network layer', '/24 → /27: 8 subnets of 30 hosts; 3rd .64–.95; 8th ends .255', [f.borrowed, f.subnets, f.hosts, f.list[2].network, f.list[2].broadcast, f.list[7].broadcast, (function () { try { E.flsm('10.0.0.0', 24, 20); return 'no error'; } catch (e) { return 'error'; } })()], [3, 8, 30, '192.168.10.64', '192.168.10.95', '192.168.10.255', 'error']); });
+  run('Network layer', 'VLSM', function () { var v = E.vlsm('192.168.1.0', 24, 'LAN-A: 100\nLAN-B: 50\nLAN-C: 25\nLink-1: 2\nLink-2: 2'), w = E.vlsm('192.168.5.0', 26, 'Lab: 40, Office: 30'), u = E.vlsm('10.0.0.0', 24, [10, 60, 30]);
+    eq('Network layer', 'Largest first; free .232; a /26 cannot hold 40 + 30; order of the list does not matter', [v.allocations.map(function (a) { return a.network + '/' + a.prefix; }), v.nextFree, w.allFit, w.allocations[1].fits, u.allocations.map(function (a) { return a.need + '@' + a.network; })], [['192.168.1.0/25', '192.168.1.128/26', '192.168.1.192/27', '192.168.1.224/30', '192.168.1.228/30'], '192.168.1.232', false, false, ['60@10.0.0.0', '30@10.0.0.64', '10@10.0.0.96']]); });
+  run('Network layer', 'Aggregation', function () { var a = E.aggregate('192.168.0.0/24 192.168.1.0/24 192.168.2.0/24 192.168.3.0/24'), b = E.aggregate(['192.168.6.0/24', '192.168.7.0/24']), c = E.aggregate('192.168.1.0/24, 192.168.2.0/24');
+    eq('Network layer', 'Four /24s → /22 exact; 6+7 → /23; 1+2 → /22 with 512 extra; a host address is refused', [a.supernet, a.exact, b.supernet, c.supernet, c.exact, c.extra, (function () { try { E.aggregate('10.1.4.5/24 10.1.5.0/24'); return 'no error'; } catch (e) { return 'error'; } })()], ['192.168.0.0/22', true, '192.168.6.0/23', '192.168.0.0/22', false, 512, 'error']); });
+  run('Network layer', 'IPv6', function () { eq('Network layer', 'RFC 5952 short forms; longest run wins; a lone zero group stays 0; types', [E.ipv6('2001:0db8:0000:0000:0000:ff00:0042:8329').compressed, E.ipv6('2001:0:0:1:0:0:0:1').compressed, E.ipv6('2001:db8::1:0:0:1').compressed, E.ipv6('2001:db8:0:1:1:1:1:1').compressed, E.ipv6('::1').type, E.ipv6('fe80::1').expanded, (function () { try { E.ipv6('2001::1::1'); return 'no error'; } catch (e) { return 'error'; } })()],
+    ['2001:db8::ff00:42:8329', '2001:0:0:1::1', '2001:db8::1:0:0:1', '2001:db8:0:1:1:1:1:1', 'loopback (::1)', 'fe80:0000:0000:0000:0000:0000:0000:0001', 'error']); });
+  run('Network layer', 'Longest-prefix match', function () { var T = '10.0.0.0/8 -> R1\n10.1.0.0/16 -> R2\n10.1.5.0/24 -> R3\n0.0.0.0/0 -> ISP'; eq('Network layer', '10.1.5.9 → R3; 10.2.3.4 → R1; 8.8.8.8 → ISP; no default → no route', [E.lpm(T, '10.1.5.9').nextHop, E.lpm(T, '10.2.3.4').nextHop, E.lpm(T, '8.8.8.8').nextHop, E.lpm('10.0.0.0/8 -> R1', '8.8.8.8').nextHop], ['R3', 'R1', 'ISP', null]); });
+  run('Network layer', 'Distance vector', function () { var r = E.dvUpdate('A', { B: 2, C: 5 }, { B: { A: 2, B: 0, C: 1, D: 7 }, C: { A: 5, B: 1, C: 0, D: 2 } }), u = E.dvUpdate('A', { B: 1 }, { B: { B: 0 } });
+    eq('Network layer', 'C is cheaper through B (3) than direct (5); D 7 via C', [r.B.cost, r.C.cost, r.C.via, r.D.cost, r.D.via, u.B.cost], [2, 3, 'B', 7, 'C', 1]); });
+  run('Network layer', 'Bits to borrow', function () { var a = E.subnetsFor(24, 6), b = E.subnetsFor(24, 10); eq('Network layer', '6 subnets → borrow 3 (/27, 30 hosts); 10 → borrow 4 (/28, 14 hosts)', [a.borrow, a.newPrefix, a.hostsEach, b.newPrefix, b.hostsEach], [3, 27, 30, 28, 14]); });
+
+  (function () {
+    var L = window.__cnLesson; if (!L) { run('Network layer chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Network layer chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Network layer chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Network layer chapter', 'count', function () { eq('Network layer chapter', 'Engine-checked items found in the chapter (at least 35)', n >= 35, true); });
+  })();
+
+  /* ---------- Number systems II: complements, signed addition, multiply/divide, IEEE 754 ---------- */
+  run('Number systems', 'Complement subtraction', function () { var a = E.subComplement('1010', '0111', '2'), b = E.subComplement('0111', '1010', '2'), c = E.subComplement('1010', '0111', '1'), d = E.subComplement('0111', '1010', '1');
+    eq('Number systems', '10−7 = 0011 by 2’s and 1’s; 7−10 = −0011 by both (no carry)', [a.magnitude, a.carry, b.sumBits, b.value, c.sumBits, c.magnitude, d.sumBits, d.value, (function () { try { E.subComplement('102', '1'); return 'no error'; } catch (e) { return 'error'; } })()], ['0011', 1, '1101', -3, '0010', '0011', '1100', -3, 'error']); });
+  run('Number systems', 'Signed addition and overflow', function () { var a = E.signedAdd(100, 50, 8), b = E.signedAdd(-100, -50, 8), c = E.signedAdd(45, -20, 8), d = E.signedAdd(-128, -1, 8), e = E.signedAdd(-20, -30, 8);
+    eq('Number systems', '100+50 and −100−50 overflow; 45−20 = 25 with ignored carry; −128−1 overflows; −20−30 = −50', [a.sum, a.overflow, b.sum, b.overflow, c.sum, c.carryOut, c.overflow, d.overflow, e.value, e.overflow], ['10010110', true, '01101010', true, '00011001', 1, false, true, -50, false]); });
+  run('Number systems', 'Multiply and divide', function () { var m = E.binMul('1101', '101'), d = E.binDiv('11011', '101'), e = E.binDiv('101101', '110');
+    eq('Number systems', '1101×101 = 1000001; 11011÷101 = 101 r 10; 101101÷110 = 111 r 11; ÷0 refused', [m.product, m.partials, d.quotient, d.remainder, e.quotient, e.remainder, (function () { try { E.binDiv('101', '000'); return 'no error'; } catch (x) { return 'error'; } })()], ['1000001', ['1101', '00000', '110100'], '101', '10', '111', '11', 'error']); });
+  run('Number systems', 'IEEE 754 encode', function () { var a = E.ieee754('-13.625', 32), b = E.ieee754('0.1', 32), c = E.ieee754('0.1', 64);
+    eq('Number systems', '−13.625 → C15A0000 (exact); 0.1 → 3DCCCCCD single, 3FB999999999999A double (rounded); special values', [a.hex, a.exponent, a.mantissa, a.exact, b.hex, b.exact, c.hex, E.ieee754('-13.625', 64).hex, E.ieee754('0', 32).kind, E.ieee754('5e-45', 32).kind, E.ieee754('1e39', 32).hex, E.ieee754('85.125', 32).hex], ['C15A0000', '10000010', '10110100000000000000000', true, '3DCCCCCD', false, '3FB999999999999A', 'C02B400000000000', 'zero', 'subnormal', '7F800000', '42AA4000']); });
+  run('Number systems', 'IEEE 754 decode', function () { var a = E.ieee754Decode('C15A0000');
+    eq('Number systems', 'C15A0000 → −13.625; 3F800000 → 1; 7F800000 → infinity; 64-bit C02B4… → −13.625; bad input refused', [a.value, a.significand, E.ieee754Decode('3F800000').value, E.ieee754Decode('7F800000').kind, E.ieee754Decode('C02B400000000000').value, E.ieee754Decode('42AA4000').value, (function () { try { E.ieee754Decode('12345'); return 'no error'; } catch (x) { return 'error'; } })()], [-13.625, 1.703125, 1, 'infinity', -13.625, 85.125, 'error']); });
+
+  (function () {
+    var L = window.__dlnsLesson; if (!L) { run('Number systems chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Number systems chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Number systems chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Number systems chapter', 'count', function () { eq('Number systems chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+
+  /* ---------- Boolean algebra: expressions, canonical forms, POS, equivalence ---------- */
+  run('Boolean algebra', 'Parser and truth table', function () { var r = E.boolExpr("AB' + C"), x = E.boolExpr('A^B^C'), y = E.boolExpr('~(A&B)');
+    eq('Boolean algebra', "AB' + C = Σm(1,3,4,5,7) = ΠM(0,2,6); XOR chain = odd parity; ~(A&B) = NAND; bad input refused", [r.minterms, r.maxterms, r.canonicalPos, x.minterms, y.minterms, (function () { try { E.boolParse('A+'); return 'no error'; } catch (e) { return 'error'; } })(), (function () { try { E.boolParse('ab'); return 'no error'; } catch (e) { return 'error'; } })()],
+      [[1, 3, 4, 5, 7], [0, 2, 6], "(A + B + C)(A + B' + C)(A' + B' + C)", [1, 2, 4, 7], [0, 1, 2], 'error', 'error']); });
+  run('Boolean algebra', 'Laws and theorems', function () { eq('Boolean algebra', 'Absorption, redundant literal, OR-distributive, consensus, De Morgan (and the false A′B′ form)', [E.boolExpr('A + AB').minimalSop, E.boolExpr("A + A'B").minimalSop, E.boolEquiv('A + BC', '(A + B)(A + C)').equal, E.boolEquiv("AB + A'C + BC", "AB + A'C").equal, E.boolEquiv("(A + B)'", "A'B'").equal, E.boolEquiv("(AB)'", "A'B'").differAt], ['A', 'A + B', true, true, true, ['01', '10']]); });
+  run('Boolean algebra', 'Complement and dual', function () { eq('Boolean algebra', '(AB + C)′ = (A′ + B′)C′; (A + B′C)′ = A′(B + C′); dual of A + A′B = A(A′ + B); dual of A·1 = A + 0', [E.boolComplement('AB + C').complement, E.boolComplement("A + B'C").complement, E.boolComplement("A + B'C").check, E.boolDual("A + A'B").dual, E.boolDual('A·1').dual], ["(A' + B')C'", "A'(B + C')", true, "A(A' + B)", 'A + 0']); });
+  run('Boolean algebra', 'Minimal SOP and POS', function () { eq('Boolean algebra', 'Σm(0,1,2,5,8,9,10): SOP A′C′D + B′C′ + B′D′, POS (A′ + B′)(B′ + D)(C′ + D′); with don’t-cares A′D + CD and (A′ + C)D', [E.sortedSop(4, [0, 1, 2, 5, 8, 9, 10]), E.minimizePos(4, [0, 1, 2, 5, 8, 9, 10]).pos, E.sortedSop(4, [1, 3, 7, 11, 15], [0, 2, 5]), E.minimizePos(4, [1, 3, 7, 11, 15], [0, 2, 5]).pos, E.minimizePos(3, [0, 1, 2, 3, 4, 5, 6, 7]).pos, E.minimizePos(3, []).pos], ["A'C'D + B'C' + B'D'", "(A' + B')(B' + D)(C' + D')", "A'D + CD", "(A' + C)D", '1', '0']); });
+  run('Boolean algebra', 'Prime implicants', function () { var q = E.qmPrimes(3, [0, 1, 2, 5, 6, 7]), c = E.canonicalConvert(3, [1, 3, 5, 6]);
+    eq('Boolean algebra', 'Cyclic map Σm(0,1,2,5,6,7): six PIs, none essential, 3-term cover; Σm(1,3,5,6) = ΠM(0,2,4,7); 256 functions of 3 variables', [q.primes.length, q.essential, q.sop.split(' + ').length, c.maxterms, c.functions], [6, [], 3, [0, 2, 4, 7], 256]); });
+
+  (function () {
+    var L = window.__boolLesson; if (!L) { run('Boolean algebra chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Boolean algebra chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Boolean algebra chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Boolean algebra chapter', 'count', function () { eq('Boolean algebra chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+
+  /* ---------- Combinational circuits: adders, BCD, MUX, decoders, encoders, comparators, codes ---------- */
+  run('Combinational circuits', 'Adders and subtractors', function () { eq('Combinational circuits', 'FA(1,1,1) = 11; HA(1,1) carry 1; FS(0,1,1) = D0 B1; 1011 + 0110 = 1 0001; 4-bit delay 80/90 ns', [E.fullAdder(1, 1, 1), E.halfAdder(1, 1).carry, E.fullSub(0, 1, 1), E.rippleAdd('1011', '0110', 0).sum, E.rippleAdd('1111', '0001', 0).cout, E.rippleDelay(4, 20, 30).coutDelay, E.rippleDelay(4, 20, 30).lastSumDelay], [{ sum: 1, cout: 1 }, 1, { diff: 0, bout: 1 }, '0001', 1, 80, 90]); });
+  run('Combinational circuits', 'Look-ahead and BCD', function () { eq('Combinational circuits', 'C2 = G1 + P1G0 + P1P0C0; BCD 58 + 67 = 125 with 2 corrections; 8 + 9 = 0001 0111', [E.claExpr(2).last, E.bcdAdd('58', '67').bcd, E.bcdAdd('58', '67').corrections, E.bcdAdd('8', '9').bcd, E.bcdAdd('3', '4').corrections], ['C2 = G1 + P1G0 + P1P0C0', '0001 0010 0101', 2, '0001 0111', 0]); });
+  run('Combinational circuits', 'MUX and decoder', function () { eq('Combinational circuits', 'Σm(1,3,5,6) on 4:1 MUX = C, C, C, C′; trees 16:1 from 4:1 = 5, from 2:1 = 15; decoder 101 → D5; active-low 011', [E.muxImplement(3, [1, 3, 5, 6]).inputs, E.muxImplement(3, [0, 1], [6, 7]).inputs, E.treeCount(16, 4).count, E.treeCount(16, 2).count, E.decoder('101', 1).outputs, E.decoder('011', 1, true).outputs, E.decoder('011', 0).active], [['C', 'C', 'C', "C'"], ['1', '0', '0', '0'], 5, 15, '00100000', '11110111', 'none']); });
+  run('Combinational circuits', 'Encoder and comparator', function () { eq('Combinational circuits', 'Priority 00101100 → 101; none → V = 0; low-first 0110 → D1; 1011 vs 1001 → A > B at bit 1; equal numbers', [E.priorityEncode('00101100').code, E.priorityEncode('0000').valid, E.priorityEncode('0110', true).winner, E.magCompare('1011', '1001').result, E.magCompare('1011', '1001').decidedAtBit, E.magCompare('0110', '110').eq], ['101', 0, 'D1', 'A > B', 1, 1]); });
+  run('Combinational circuits', 'Codes, segments and parity', function () { eq('Combinational circuits', 'Gray 1011 ↔ 1110; 0110 Gray → 0100; 59 → XS-3 1000 1100; 47 → 2421 0100 1101; bad BCD refused; digit 7 = abc; segment e = Σm(0,2,6,8); parity', [E.codeConvert('1011', 'bin', 'gray').result, E.codeConvert('1110', 'gray', 'bin').result, E.codeConvert('0110', 'gray', 'bin').result, E.codeConvert('59', 'dec', 'xs3').result, E.codeConvert('47', 'dec', 'w2421').result, (function () { try { E.codeConvert('1010', 'bcd', 'dec'); return 'no error'; } catch (e) { return 'error'; } })(), E.sevenSeg(7).segments, E.segmentMinterms('e').minterms, E.parity('1011001', true).parityBit, E.parityCheck('10110011', true).error], ['1110', '1011', '0100', '1000 1100', '0100 1101', 'error', 'abc', [0, 2, 6, 8], 0, 1]); });
+
+  (function () {
+    var L = window.__combLesson; if (!L) { run('Combinational circuits chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Combinational circuits chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Combinational circuits chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Combinational circuits chapter', 'count', function () { eq('Combinational circuits chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
+  })();
+  /* ---------- Synchronization and deadlock: races, semaphores, graphs, detection, minimum resources ---------- */
+  run('Synchronization and deadlock', 'Race outcomes', function () { eq('Synchronization and deadlock', 'x = 5: +1/−1 → 4, 5, 6 (20 interleavings); +1/+1 → 6, 7; 0: +1/×2 → 0, 1, 2; bad op refused', [E.raceValues(5, '+1', '-1').values, E.raceValues(5, '+1', '-1').interleavings, E.raceValues(5, '+1', '+1').values, E.raceValues(0, '+1', '*2').values, E.raceValues(0, '+1', '*2').serialResults, (function () { try { E.raceValues(0, 'x', '+1'); return 'no error'; } catch (e) { return 'error'; } })()], [[4, 5, 6], 20, [6, 7], [0, 1, 2], [1, 2], 'error']); });
+  run('Synchronization and deadlock', 'Semaphore traces', function () { eq('Synchronization and deadlock', '10 − 6P + 4V = 8; 3 with 5P → −2 (2 blocked); mutex PPPVV → 0, max 2 blocked; 0 with P V', [E.semaphoreTrace(10, 'P P P P P P V V V V').final, E.semaphoreTrace(3, 'P P P P P').final, E.semaphoreTrace(3, 'P P P P P').blocked, E.semaphoreTrace(1, 'P P P V V').maxBlocked, E.semaphoreTrace(1, 'P P P V V').blocked, E.semaphoreTrace(0, 'wait signal').final, (function () { try { E.semaphoreTrace(1, 'P X'); return 'no error'; } catch (e) { return 'error'; } })()], [8, -2, 2, 2, 0, 0, 'error']); });
+  run('Synchronization and deadlock', 'Cycles in graphs', function () { eq('Synchronization and deadlock', 'RAG cycle P1, P2; chain has none; wait-for cycle P1-P2-P3 with P4 outside', [E.graphCycle('P1->R1, R1->P2, P2->R2, R2->P1').processes, E.graphCycle('P1->R1, R1->P2, P2->R2').cycle, E.graphCycle('P1->P2, P2->P3, P3->P1, P4->P1').processes, E.graphCycle('P1->P2, P2->P4, P4->P1, P3->P2').path], [['P1', 'P2'], false, ['P1', 'P2', 'P3'], 'P1 → P2 → P4 → P1']); });
+  run('Synchronization and deadlock', 'Detection and minimum resources', function () { eq('Synchronization and deadlock', 'Detection: no deadlock (7 2 6); with P2 asking 0 0 1 → P1–P4 deadlocked; minimum 3,3,3 → 7; 2,3,4 → 7; 6 units need 3 → 2 processes; 5 chopsticks → 4', [E.deadlockDetect([[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]], [0, 0, 0]).finalWork, E.deadlockDetect([[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 1], [1, 0, 0], [0, 0, 2]], [0, 0, 0]).deadlocked, E.deadlockFreeMin('3 3 3').minimum, E.deadlockFreeMin('2 3 4').minimum, E.deadlockFreeMaxProcs(6, 3).maxProcesses, E.deadlockFreeMaxProcs(5, 2).maxProcesses], [[7, 2, 6], [1, 2, 3, 4], 7, 7, 2, 4]); });
+  (function () {
+    var L = window.__osSyncLesson; if (!L) { run('Synchronization and deadlock chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Synchronization and deadlock chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Synchronization and deadlock chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Synchronization and deadlock chapter', 'count', function () { eq('Synchronization and deadlock chapter', 'Engine-checked items found in the chapter (at least 42)', n >= 42, true); });
+  })();
+
+  /* ---------- Memory management: placement, paging, TLB, faults, segments, working set ---------- */
+  run('Memory management', 'Placement strategies', function () { eq('Memory management', 'Holes 100 500 200 300 600, requests 212 417 112 426: first, best, worst, next', [E.memFit('100 500 200 300 600', '212 417 112 426', 'first').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'best').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'worst').placed, E.memFit('100 500 200 300 600', '212 417 112 426', 'next').placed, E.memFit('200 400 600 500 300 250', '357 210 468 491', 'worst').unallocated], [[500, 600, 288, 'wait'], [300, 500, 200, 600], [600, 500, 388, 'wait'], [500, 600, 183, 'wait'], [468, 491]]); });
+  run('Memory management', 'Paged addresses and fragmentation', function () { eq('Memory management', '2500/1 KB → 5572; 4000 → 10144; 1300/512 with page 2 absent → fault; beyond table → trap; 72766/2048 → 36 pages, 962 waste', [E.pageAddress(2500, 1024, [1, 4, 5, 7]).physical, E.pageAddress(4000, 1024, [3, 7, 2, 9]).physical, E.pageAddress(1300, 512, '3 6 x 2').valid, /^trap/.test(E.pageAddress(9000, 1024, [1, 2]).result), E.pageFrag(72766, 2048).pages, E.pageFrag(72766, 2048).waste], [5572, 10144, false, true, 36, 962]); });
+  run('Memory management', 'Paging sizes', function () { var a = E.pagingSizes({ logicalBits: 32, physicalBytes: 1073741824, pageBytes: 4096, pteBytes: 4 }); eq('Memory management', '32-bit/1 GB/4 KB/4 B: 20 page bits, 18 frame bits, 4 MB table, 2 levels; 48-bit/8 B → 4 levels; 64 KB/32 KB/1 KB → 64 pages, 32 frames; non-power-of-2 page refused', [a.pageBits, a.frameBits, a.pageTableBytes, a.levels, E.pagingSizes({ logicalBits: 48, pageBytes: 4096, pteBytes: 8 }).levels, E.pagingSizes({ logicalBytes: 65536, physicalBytes: 32768, pageBytes: 1024 }).pages, E.pagingSizes({ logicalBytes: 65536, physicalBytes: 32768, pageBytes: 1024 }).frames, (function () { try { E.pagingSizes({ logicalBits: 32, pageBytes: 3000 }); return 'no error'; } catch (e) { return 'error'; } })()], [20, 18, 4194304, 2, 4, 64, 32, 'error']); });
+  run('Memory management', 'Access times', function () { eq('Memory management', 'TLB 0.8/20/100 → 140; 0.9/0/100 → 110; two-level 0.98/20/100 → 124; faults 0.001/200/8 ms → 8199.8; max p for 220 ns → 2.5e-6', [E.tlbEat(0.8, 20, 100).eat, E.tlbEat(0.9, 0, 100).eat, E.tlbEat(0.98, 20, 100, 2).eat, E.faultEat(0.001, 200, 8000000).eat, E.maxFaultRate(200, 8000000, 220).p], [140, 110, 124, 8199.8, 0.0000025]); });
+  run('Memory management', 'Segments, allocation and working sets', function () { var T = [[219, 600], [2300, 14], [90, 100], [1327, 580], [1952, 96]]; eq('Memory management', '(0,430) → 649; (1,10) → 2310; (2,500) trap; proportional 10/127 of 62 → 4, 57; working set Δ 10 at t 10 and 26', [E.segAddress(T, 0, 430).physical, E.segAddress(T, 1, 10).physical, E.segAddress(T, 2, 500).valid, E.propAlloc('10 127', 62).frames, E.workingSet('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4', 10, 10).set, E.workingSet('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4', 10, 26).set], [649, 2310, false, [4, 57], [1, 2, 5, 6, 7], [3, 4]]); });
+  (function () {
+    var L = window.__osMemLesson; if (!L) { run('Memory management chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Memory management chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Memory management chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Memory management chapter', 'count', function () { eq('Memory management chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+
+  /* ---------- Data link layer: framing, error control, flow control, medium access ---------- */
+  run('Data link layer', 'Bit and byte stuffing', function () { eq('Data link layer', 'Tanenbaum stream → 3 stuffed 0s; 01111110 → 011111010; unstuff restores; six 1s refused; byte stuffing adds 2 ESC', [E.bitStuff('011011111111111111110010').stuffed, E.bitStuff('01111110').stuffed, E.bitUnstuff('011011111011111011111010010').data, (function () { try { E.bitUnstuff('0111111'); return 'no error'; } catch (e) { return 'error'; } })(), E.byteStuff('A FLAG B ESC C').stuffed, E.byteStuff('A FLAG B ESC C').added], ['011011111011111011111010010', '011111010', '011011111111111111110010', 'error', 'A ESC FLAG B ESC ESC C', 2]); });
+  run('Data link layer', 'Hamming distance and code power', function () { var c = E.hammingDistance('00000 01011 10101 11110'), d = E.hammingDistance('0000 1111'); eq('Data link layer', '10101/11110 → 3; code dmin 3 detects 2 corrects 1; 0000/1111 detects 3 corrects 1', [E.hammingDistance('10101 11110').distance, c.dmin, c.detect, c.correct, d.detect, d.correct], [3, 3, 2, 1, 3, 1]); });
+  run('Data link layer', 'Two-dimensional parity', function () { var b = E.parity2D('1100111 1011101 0111001 0101001'); eq('Data link layer', 'Row parities 1101, parity row 01010101; single error at (2,4); a two-bit row error is detected but not located', [b.rowParity, b.parityRow, E.parity2DCheck('11001111 10101011 01110010 01010011 01010101').errorAt, E.parity2DCheck(b.sent).ok, E.parity2DCheck('11001111 10100011 01110010 01010011 01010101').errorAt, E.parity2DCheck('11001111 10100011 01110010 01010011 01010101').ok], [[1, 1, 0, 1], '01010101', [2, 4], true, null, false]); });
+  run('Data link layer', 'Checksum and CRC polynomials', function () { eq('Data link layer', '8-bit checksum 01110000; receiver all 1s; corrupted word rejected; 16-bit checksum; x^4+x+1 → 10011 and back', [E.checksum('10110011 10101011 01011010 11010101').checksum, E.checksumCheck('10110011 10101011 01011010 11010101 01110000').ok, E.checksumCheck('10110011 10101011 01011010 11010111 01110000').ok, E.checksum('0110011001100000 0101010101010101 1000111100001100').checksum, E.polyBits('x^4+x+1').bits, E.polyBits('10011').poly], ['01110000', true, false, '1011010100111101', '10011', 'x^4 + x + 1']); });
+  run('Data link layer', 'Efficiency and windows', function () { var sat = E.linkEfficiency({ L: 8000, R: 1000000, d: 36000000, s: 300000000 }), w = E.windowSizes(3); eq('Data link layer', 'a = 1 → 1/3; Tt 1, Tp 2 → 0.2, W 4 → 0.8; satellite a 15, window 31; m 3 → GBN 7, SR 4; window 7 → SR 4 bits; GBN resends 2–6', [E.linkEfficiency({ L: 1000, R: 1000000, d: 200000, s: 200000000 }).percent, E.linkEfficiency({ tt: 1, tp: 2 }).efficiency, E.linkEfficiency({ tt: 1, tp: 2, W: 4 }).efficiency, sat.a, sat.windowFor100, w.gbnSender, w.srSender, E.seqBits(7, 'SR').bits, E.arqResend(5, 2, 'GBN').resend, E.arqResend(5, 2, 'SR').resend], [33.333333333, 0.2, 0.8, 15, 31, 7, 4, 4, [2, 3, 4, 5, 6], [2]]); });
+  run('Data link layer', 'ALOHA, CSMA/CD and back-off', function () { eq('Data link layer', 'pure G 0.5 → 0.1839; slotted G 1 → 0.3679; 1000 frames/s pure → 135; N 4 p 0.25 → 0.4219; 10 Mbps 25 μs → 500 bits; 1 Gbps 1 km → 10000; n 3 → 8 choices, 358.4 μs', [E.aloha(0.5, 'pure').S, E.aloha(1, 'slotted').S, E.alohaFrames(200000, 200, 1000, 'pure').perSecond, E.slottedSuccess(4, 0.25).P, E.csmacdFrame({ R: 10000000, tp: 0.000025 }).minBits, E.csmacdFrame({ R: 1000000000, d: 1000, s: 200000000 }).minBits, E.backoff(3).choices, E.backoff(3).maxWait], [0.1839, 0.3679, 135, 0.4219, 500, 10000, 8, 358.4]); });
+  (function () {
+    var L = window.__cnDllLesson; if (!L) { run('Data link layer chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Data link layer chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Data link layer chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Data link layer chapter', 'count', function () { eq('Data link layer chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+
+  /* ---------- Memory organization: chips, interleaving, cache timing, mapping, replacement, write policies ---------- */
+  run('Memory organization', 'Chips and decoders', function () { eq('Memory organization', '1K × 8 → 10/8; 64K × 8 → 16 lines; 2K × 8 from 128 × 8 → 16 chips, 4 × 16 decoder; 64K × 16 from 16K × 8 → 8 chips, 2 × 4; 1M × 32 from 256K × 8 → 16 chips', [E.chipLines('1K', 8).addressLines, E.chipLines('1K', 8).dataLines, E.chipLines('64K', 8).addressLines, E.memChips('2K', 8, 128, 8).chips, E.memChips('2K', 8, 128, 8).decoder, E.memChips('64K', 16, '16K', 8).chips, E.memChips('64K', 16, '16K', 8).decoder, E.memChips('1M', 32, '256K', 8).chips], [10, 8, 16, 16, '4 × 16', 8, '2 × 4', 16]); });
+  run('Memory organization', 'Interleaving', function () { eq('Memory organization', '13 low → M1 w3; 13 high/64 → M0 w13; 37 high → M2 w5; 37 low → M1 w9; 8 words, 4 modules, 100 ns → 800 vs 200', [E.interleave(13, 4, 'low').module, E.interleave(13, 4, 'low').word, E.interleave(13, 4, 'high', 64).module, E.interleave(37, 4, 'high', 64).module, E.interleave(37, 4, 'high', 64).word, E.interleave(37, 4, 'low').word, E.interleaveTime(8, 4, 100).without, E.interleaveTime(8, 4, 100).with], [1, 3, 0, 2, 5, 9, 800, 200]); });
+  run('Memory organization', 'Access times', function () { eq('Memory organization', 'h 0.9/10/100 → 20 hier, 19 sim; 0.8/20/200 sim → 56; need 20 → 0.9; need 30 sim (210) → 0.9; penalty 8×10 → 80, AMAT 5; first 20 + 7×2 → 34; two-level 2.5, global 0.01', [E.cacheTime(0.9, 10, 100).tavg, E.cacheTime(0.9, 10, 100, 'simultaneous').tavg, E.cacheTime(0.8, 20, 200, 'simultaneous').tavg, E.hitRatioFor(20, 10, 100).h, E.hitRatioFor(30, 10, 210, 'simultaneous').h, E.missPenalty(1, 0.05, 8, 10).penalty, E.missPenalty(1, 0.05, 8, 10).amat, E.missPenalty(1, 0.05, 8, 2, 20).penalty, E.amat2(1, 0.05, 10, 0.2, 100).amat, E.amat2(1, 0.05, 10, 0.2, 100).globalMiss], [20, 19, 56, 0.9, 0.9, 80, 5, 34, 2.5, 0.01]); });
+  run('Memory organization', 'Address mapping and tag memory', function () { var d = E.cacheMap('0x1A2B', { addrBits: 16, cacheBytes: 2048, blockBytes: 16, ways: 1 }), s = E.cacheMap(1000, { addrBits: 16, cacheBytes: 2048, blockBytes: 16, ways: 4 }); eq('Memory organization', '0x1A2B direct → line 34 tag 3 offset 11; 1000 4-way → set 30 tag 1; 64 KB 16 B direct tag memory 73728; 4-way 77824 with 4 comparators', [d.index, d.tag, d.offset, d.fields, s.index, s.tag, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 1 }, 2).totalBits, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 4 }, 1).totalBits, E.tagDirectory({ addrBits: 32, cacheBytes: 65536, blockBytes: 16, ways: 4 }, 1).comparators], [34, 3, 11, '00011 | 0100010 | 1011', 30, 1, 73728, 77824, 4]); });
+  run('Memory organization', 'Cache simulation', function () { eq('Memory organization', '0 8 0 6 8 on 4 lines: direct MMMMM, 2-way MMHMM, fully MMHMH; 7 0 1 2 0 3 0 4 LRU final 3 0 4 2, FIFO 3 4 1 2; 3-line LRU 10 misses, FIFO 3 hits', [E.cacheSim('0 8 0 6 8', 4, 1).pattern, E.cacheSim('0 8 0 6 8', 4, 2).pattern, E.cacheSim('0 8 0 6 8', 4, 4).pattern, E.cacheSim('7 0 1 2 0 3 0 4', 4, 4, 'LRU').final, E.cacheSim('7 0 1 2 0 3 0 4', 4, 4, 'FIFO').final, E.cacheSim('1 2 3 4 1 2 5 1 2 3 4 5', 3, 3, 'LRU').misses, E.cacheSim('1 2 3 4 1 2 5 1 2 3 4 5', 3, 3, 'FIFO').hits], ['MMMMM', 'MMHMM', 'MMHMH', [[3, 0, 4, 2]], [[3, 4, 1, 2]], 10, 3]); });
+  run('Memory organization', 'Write policies and cost', function () { eq('Memory organization', 'write-through 0.8/0.9/10/100 → 36; write-back 30% dirty → 130, 23; cost 1024 at 0.1 + 64K at 0.001 → 167.936', [E.writeThroughTime(0.8, 0.9, 10, 100).tavg, E.writeBackTime(0.9, 10, 100, 0.3).missPenalty, E.writeBackTime(0.9, 10, 100, 0.3).tavg, E.memCost([[1024, 0.1], [65536, 0.001]]).total], [36, 130, 23, 167.936]); });
+  (function () {
+    var L = window.__coaMemLesson; if (!L) { run('Memory organization chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Memory organization chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Memory organization chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Memory organization chapter', 'count', function () { eq('Memory organization chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
+  })();
+
+  /* ---------- Pipelining: timing, stalls, CPI, hazards, Amdahl, 8086 addresses ---------- */
+  run('Pipelining', 'Pipeline timing', function () { var a = E.pipePerf({ k: 4, n: 100, tp: 10 }), b = E.pipePerf({ k: 5, n: 10, tp: 1 }); eq('Pipelining', 'k 4, n 100, 10 ns → 103 cycles, 1030 vs 4000, S 3.883495146; k 5, n 10 → 14 cycles, S 3.571428571, efficiency 0.714285714', [a.cycles, a.pipelined, a.nonPipelined, a.speedup, b.cycles, b.speedup, b.efficiency], [103, 1030, 4000, 3.883495146, 14, 3.571428571, 0.714285714]); });
+  run('Pipelining', 'Unequal stages', function () { var a = E.pipePerf({ delays: [5, 8, 6, 7], latch: 1, n: 100 }), b = E.pipePerf({ delays: [150, 120, 160, 140, 110], latch: 10, n: 1000 }); eq('Pipelining', '5 8 6 7 + 1 → cycle 9, 927 vs 2600, max 2.888888889; 150…110 + 10 → cycle 170, latency 850, S 3.984063745', [a.cycle, a.pipelined, a.nonPipelined, a.maxSpeedup, b.cycle, b.latency, b.speedup], [9, 927, 2600, 2.888888889, 170, 850, 3.984063745]); });
+  run('Pipelining', 'Space-time and stalls', function () { var st = E.spaceTime(3, 2); eq('Pipelining', 'k 3, n 2 → 4 cycles, first out c3; k 5, n 10, 4 stalls, 2 ns → 18 cycles, 36 ns, ideal 14', [st.cycles, st.firstOut, st.grid[0], E.pipeStall(5, 10, 4, 2).cycles, E.pipeStall(5, 10, 4, 2).time, E.pipeStall(5, 10, 4, 2).ideal], [4, 3, [1, 2, 0, 0], 18, 36, 14]); });
+  run('Pipelining', 'CPI with hazards and branches', function () { eq('Pipelining', '20% × 3 → CPI 1.6, S 3.125; 12.5% × 1 + 10% × 2 → 1.325, S 3.773584906; 20% branches, 60% right, penalty 3 → 1.36', [E.pipeCpi(1, [[0.2, 3]], 5).cpi, E.pipeCpi(1, [[0.2, 3]], 5).speedup, E.pipeCpi(1, [[0.125, 1], [0.1, 2]], 5).cpi, E.pipeCpi(1, [[0.125, 1], [0.1, 2]], 5).speedup, E.branchCpi(0.2, 0.6, 3).cpi], [1.6, 3.125, 1.325, 3.773584906, 1.36]); });
+  run('Pipelining', 'Data hazards', function () { var h = E.hazards('ADD R1, R2, R3; SUB R4, R1, R5; AND R6, R1, R7; OR R1, R8, R9', 3), l = E.hazards('LW R1, 0(R2); ADD R3, R1, R4; SW R3, 4(R2)', 3); eq('Pipelining', 'four-instruction R1 example → 2 RAW, 2 WAR, 1 WAW; load, add, store → 2 RAW', [h.raw, h.war, h.waw, l.raw], [2, 2, 1, 2]); });
+  run('Pipelining', 'Amdahl, 8086 and CPU time', function () { eq('Pipelining', 'Amdahl 0.9/10 → 5.263157895, limit 10; 0.8/4 → 2.5; target 5 on 10 → 0.888888889; 1000:2345 → 12345; FFFF:0010 → 00000; 10⁶ × 2 at 500 MHz → 4 ms, 250 MIPS', [E.amdahl(0.9, 10).speedup, E.amdahl(0.9, 10).limit, E.amdahl(0.8, 4).speedup, E.amdahlFraction(5, 10).f, E.phys8086('1000', '2345').physical, E.phys8086('FFFF', '0010').physical, E.cpuPerf(1e6, 2, 500).ms, E.cpuPerf(1e6, 2, 500).mips], [5.263157895, 10, 2.5, 0.888888889, '12345', '00000', 4, 250]); });
+  (function () {
+    var L = window.__coaPipeLesson; if (!L) { run('Pipelining chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Pipelining chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Pipelining chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Pipelining chapter', 'count', function () { eq('Pipelining chapter', 'Engine-checked items found in the chapter (at least 40)', n >= 40, true); });
+  })();
+
+  /* ---------- Algorithm analysis: loops, growth, bounds, Master theorem, recurrences, practical limits ---------- */
+  run('Algorithm analysis', 'Loop counts', function () { eq('Algorithm analysis', 'doubling n 16 → 5; triangle n 10 → 55; n × log n at 8 → 32; i*i ≤ 100 → 10; halving 32 → 6; dependent doubling at 8 → 15', [E.loopCount(16, 'i=1; i<=n; i*=2').count, E.loopCount(10, 'i=1; i<=n; i++', 'j=1; j<=i; j++').count, E.loopCount(8, 'i=1; i<=n; i++', 'j=1; j<=n; j*=2').count, E.loopCount(100, 'i=1; i*i<=n; i++').count, E.loopCount(32, 'i=n; i>=1; i/=2').count, E.loopCount(8, 'i=1; i<=n; i*=2', 'j=1; j<=i; j++').count], [5, 55, 32, 10, 6, 15]); });
+  run('Algorithm analysis', 'Growth order and comparison', function () { eq('Algorithm analysis', 'seven functions in order; n log n = o(n^1.1); sqrt n = ω(log³ n); 2ⁿ = ω(n¹⁰⁰)', [E.growthRank('n^3, 2^n, n log n, sqrt n, n!, log n, n^2').text, E.growthCompare('n log n', 'n^1.1').cmp, E.growthCompare('n^0.5', 'log^3 n').cmp, E.growthCompare('2^n', 'n^100').cmp], ['log n < sqrt n < n log n < n^2 < n^3 < 2^n < n!', -1, 1, 1]); });
+  run('Algorithm analysis', 'Finding n₀', function () { eq('Algorithm analysis', '3n + 2 ≤ 4n → 2; 10n² + 4n + 2 ≤ 11n² → 5; ≤ 16n² → 1; 3n² + 5n + 1 ≤ 4n² → 6; 5n³ + 6 ≤ 100n² fails; n²/2 − 3n ≥ n²/14 → 7', [E.findN0([2, 3], 4, 1).n0, E.findN0([2, 4, 10], 11, 2).n0, E.findN0([2, 4, 10], 16, 2).n0, E.findN0([1, 5, 3], 4, 2).n0, E.findN0([6, 0, 0, 5], 100, 2).holds, E.findN0([0, -3, 0.5], 1 / 14, 2, 'omega').n0], [2, 5, 1, 6, false, 7]); });
+  run('Algorithm analysis', 'Master theorem', function () { eq('Algorithm analysis', 'merge sort, binary search, 4T(n/2)+n, 4T(n/2)+n², 4T(n/2)+n³, Strassen, Karatsuba, 3T(n/4)+n log n, 2T(n/2)+n log n, 2T(n/2)+n/log n', [E.master(2, 2, 1).result, E.master(1, 2, 0).result, E.master(4, 2, 1).result, E.master(4, 2, 2).result, E.master(4, 2, 3).result, E.master(7, 2, 2).result, E.master(3, 2, 1).result, E.master(3, 4, 1, 1).caseNo, E.master(2, 2, 1, 1).result, E.master(2, 2, 1, -1).result], ['Θ(n log n)', 'Θ(log n)', 'Θ(n^2)', 'Θ(n^2 log n)', 'Θ(n^3)', 'Θ(n^2.807)', 'Θ(n^1.585)', 3, 'Θ(n log^2 n)', 'Θ(n log log n)']); });
+  run('Algorithm analysis', 'Recurrence values', function () { eq('Algorithm analysis', '2T(n/2)+n at 16 → 80; 8T(n/2)+n² at 8 → 960; 3T(n/4)+n² at 64 → 5035; Hanoi 10 → 1023; T(n−1)+n at 100 → 5050; 3T(n−1) at 5 → 81', [E.recEval({ form: 'div', a: 2, b: 2, f: 'n', base: 1, n: 16 }).value, E.recEval({ form: 'div', a: 8, b: 2, f: 'n^2', base: 1, n: 8 }).value, E.recEval({ form: 'div', a: 3, b: 4, f: 'n^2', base: 1, n: 64 }).value, E.recEval({ form: 'sub', a: 2, d: 1, f: '1', base: 1, n: 10 }).value, E.recEval({ form: 'sub', a: 1, d: 1, f: 'n', base: 1, n: 100 }).value, E.recEval({ form: 'sub', a: 3, d: 1, f: '0', base: 1, n: 5 }).value], [80, 960, 5035, 1023, 5050, 81]); });
+  run('Algorithm analysis', 'Practical limits', function () { eq('Algorithm analysis', 'largest n in 1 s at 10⁸: n² 10000, n log n 4523071, 2ⁿ 26, n! 11; n² at 10⁶ → 10000 s; crossovers 44, 997, 10; linear search 100 → 50.5; doubling array 16 → 15 copies', [E.maxN('n^2', 1, 1e8).n, E.maxN('n log n', 1, 1e8).n, E.maxN('2^n', 1, 1e8).n, E.maxN('n!', 1, 1e8).n, E.runTime('n^2', 1e6, 1e8).seconds, E.crossover('8n^2', '64 n log n').n0, E.crossover('n^2', '100 n log n').n0, E.crossover('2^n', 'n^3', 100).n0, E.linearAvg(100).successful, E.dynArray(16).copies], [10000, 4523071, 26, 11, 10000, 44, 997, 10, 50.5, 15]); });
+  (function () {
+    var L = window.__algAnaLesson; if (!L) { run('Algorithm analysis chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Algorithm analysis chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Algorithm analysis chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Algorithm analysis chapter', 'count', function () { eq('Algorithm analysis chapter', 'Engine-checked items found in the chapter (at least 65)', n >= 65, true); });
+  })();
+  /* ---------- Searching and sorting: search traces, simple sorts, merge, quick, heap, linear-time sorts ---------- */
+  run('Searching and sorting', 'Searches', function () { var A = [3, 8, 12, 17, 23, 31, 42, 56, 64, 77]; eq('Searching and sorting', 'linear 3 → 4 comparisons; binary 42 → index 6, 4 comparisons; 5 → 3 comparisons; first and last 4 → 1, 3; n = 100 → max 7, average 5.8; interpolation 64 → 3 probes; jump 55 → 6 comparisons', [E.linSearch([12, 7, 25, 3, 18], 3).comparisons, E.binSearch(A, 42).index, E.binSearch(A, 42).comparisons, E.binSearch(A, 5).comparisons, E.binSearch([2, 4, 4, 4, 7, 9], 4, 'first').index, E.binSearch([2, 4, 4, 4, 7, 9], 4, 'last').index, E.binStats(100).max, E.binStats(100).avgSuccess, E.interpSearch([1, 2, 4, 8, 16, 32, 64, 128], 64).probes, E.jumpSearch([0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610], 55).comparisons], [4, 6, 4, 3, 1, 3, 7, 5.8, 3, 6]); });
+  run('Searching and sorting', 'Binary search refuses unsorted input', function () { var threw = false; try { E.binSearch([5, 1, 4], 4); } catch (e) { threw = true; } eq('Searching and sorting', 'unsorted array throws', threw, true); });
+  run('Searching and sorting', 'Simple sorts', function () { eq('Searching and sorting', 'bubble reverse 5 → 10/10; selection [4,2,4,1] → 1 2 4 4; insertion [31,41,59,26,41,58] → 9 comparisons, 5 shifts; inversions 13; Shell 9 elements → 24 comparisons, 9 moves', [E.sortTrace([5, 4, 3, 2, 1], 'bubble').comparisons, E.sortTrace([5, 4, 3, 2, 1], 'bubble').swaps, E.sortTrace([4, 2, 4, 1], 'selection').sorted, E.sortTrace([31, 41, 59, 26, 41, 58], 'insertion').comparisons, E.sortTrace([31, 41, 59, 26, 41, 58], 'insertion').swaps, E.inversions([35, 33, 42, 10, 14, 19, 27, 44]).count, E.shellSort([23, 29, 15, 19, 31, 7, 9, 5, 2]).comparisons, E.shellSort([23, 29, 15, 19, 31, 7, 9, 5, 2]).moves], [10, 10, [1, 2, 4, 4], 9, 5, 13, 24, 9]); });
+  run('Searching and sorting', 'Merge and quick sort', function () { eq('Searching and sorting', 'merge 8 elements → 17 comparisons; reverse 8 → 12; Lomuto [10,80,30,90,40,50,70] pivot at 4; quick on it → 13 comparisons; first-pivot partition of [5,3,8,4,2,7,1,10]', [E.mergeTrace([38, 27, 43, 3, 9, 82, 10, 15]).comparisons, E.mergeTrace([8, 7, 6, 5, 4, 3, 2, 1]).comparisons, E.partition([10, 80, 30, 90, 40, 50, 70], 'lomuto').pivotIndex, E.quickTrace([10, 80, 30, 90, 40, 50, 70], 'lomuto').comparisons, E.partition([5, 3, 8, 4, 2, 7, 1, 10], 'first').array], [17, 12, 4, 13, [2, 3, 1, 4, 5, 7, 8, 10]]); });
+  run('Searching and sorting', 'Heaps', function () { eq('Searching and sorting', 'bottom-up 11 keys; insertion method [10,20,15,30,40] → 5 swaps; heap sort [4,10,3,5,1] → 9 swaps', [E.heapBuild([1, 3, 5, 4, 6, 13, 10, 9, 8, 15, 17]).heap, E.heapBuild([10, 20, 15, 30, 40], 'max', 'insert').swaps, E.heapSort([4, 10, 3, 5, 1]).swaps], [[17, 15, 13, 9, 6, 5, 10, 4, 8, 3, 1], 5, 9]); });
+  run('Searching and sorting', 'Linear-time sorts and the lower bound', function () { eq('Searching and sorting', 'counting [4,1,3,4,3,1,0]; radix base 2 [5,3,7,1]; bucket 5 buckets; ⌈log₂ 5!⌉ = 7; log₂ 10! ≈ 21.79', [E.countingSort([4, 1, 3, 4, 3, 1, 0]).output, E.radixSort([5, 3, 7, 1], 2).sorted, E.bucketSort([0.42, 0.32, 0.23, 0.52, 0.25, 0.47, 0.51], 5).buckets[2], E.sortBound(5).minHeight, E.sortBound(10).log2], [[0, 1, 1, 3, 3, 4, 4], [1, 3, 5, 7], [0.42, 0.47, 0.51, 0.52], 7, 21.79106111]); });
+  (function () {
+    var L = window.__algSortLesson; if (!L) { run('Searching and sorting chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Searching and sorting chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Searching and sorting chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Searching and sorting chapter', 'count', function () { eq('Searching and sorting chapter', 'Engine-checked items found in the chapter (at least 62)', n >= 62, true); });
+  })();
+  /* ---------- Trees: counts, traversals, expression trees, BST, AVL, B-trees, heaps, Huffman ---------- */
+  run('Trees', 'Counts', function () { eq('Trees', 'binary tree 7 nodes; height 3; 3-ary with 10 internal; Catalan 10', [E.binTree(7).edges, E.binTree(7).nullLinks, E.binTree(7).shapes, E.binTree(7).labelled, E.binTreeH(3).maxNodes, E.binTreeH(3).minNodes, E.kAryTree(3, 10).leaves, E.binTree(10).shapes], [6, 8, 429, 2162160, 15, 4, 21, 16796]); });
+  run('Trees', 'Rebuilding and expression trees', function () { eq('Trees', 'in DBEAFCG + pre ABDECFG → post; in + post → pre; (a+b)*c-d/e; 2^3^2', [E.treeBuild('D B E A F C G'.split(' '), 'A B D E C F G'.split(' '), 'pre').post.join(''), E.treeBuild([4, 2, 5, 1, 6, 7, 3, 8], [4, 5, 2, 6, 7, 8, 3, 1], 'post').pre.join(' '), E.exprTree('(a+b)*c-d/e').prefix, E.exprTree('2^3^2').value, E.exprTree('(5+3)*(8-2)/4').value], ['DEBFGCA', '1 2 4 5 3 7 6 8', '- * + a b c / d e', 512, 12]); });
+  run('Trees', 'Rebuilding refuses mismatched traversals', function () { var threw = false; try { E.treeBuild(['A', 'B'], ['A', 'C'], 'pre'); } catch (e) { threw = true; } eq('Trees', 'mismatched keys throw', threw, true); });
+  run('Trees', 'BST search and delete', function () { var K = [50, 30, 70, 20, 40, 60, 80]; eq('Trees', 'search 60 and 65; delete 50 by successor and predecessor; delete 70 with 65 present', [E.bstSearch(K, 60).comparisons, E.bstSearch(K, 65).found, E.bstDelete(K, [50]).pre, E.bstDelete(K, [50], 'pred').pre, E.bstDelete(K.concat([65]), [70]).pre, E.bstDelete([10, 20, 30, 40, 50], []).height], [3, false, [60, 30, 20, 40, 70, 80], [40, 30, 20, 70, 60, 80], [50, 30, 20, 40, 80, 60, 65], 4]); });
+  run('Trees', 'AVL', function () { eq('Trees', 'AVL inserts; N(5) = 20; max height for 12 and 20 nodes', [E.bst([10, 20, 30, 40, 50, 25], true).pre, E.bst([30, 10, 20], true).pre, E.bst([1, 2, 3, 4, 5, 6, 7], true).pre, E.avlBounds(5).minNodes, E.avlHeight(12).maxHeight, E.avlHeight(20).maxHeight], [[30, 20, 10, 25, 40, 50], [20, 10, 30], [4, 2, 1, 3, 6, 5, 7], 20, 4, 5]); });
+  run('Trees', 'B-trees, heaps and Huffman', function () { eq('Trees', 'B-tree order 5 root and splits; bounds 1000/5; heap ops; Huffman totals', [E.btree([1, 12, 8, 2, 25, 5, 14, 28, 17, 7, 52, 16, 48, 68, 3, 26, 29, 53, 55, 45], 5).levels[0], E.btree([1, 12, 8, 2, 25, 5, 14, 28, 17, 7, 52, 16, 48, 68, 3, 26, 29, 53, 55, 45], 5).splits, E.btreeBounds(1000, 5).minLevels, E.btreeBounds(1000, 5).maxLevels, E.heapOps([15, 10, 20, 5, 30, 'd', 'd'], 'max').heap, E.heapOps([7, 3, 9, 1, 'd'], 'min').heap, E.huffman([['a', 45], ['b', 13], ['c', 12], ['d', 16], ['e', 9], ['f', 5]]).totalBits, E.huffman([['a', 10], ['e', 15], ['i', 12], ['s', 3], ['t', 4], ['sp', 13], ['nl', 1]]).totalBits], [[[17]], 6, 5, 6, [15, 10, 5], [3, 7, 9], 224, 146]); });
+  (function () {
+    var L = window.__dsTreeLesson; if (!L) { run('Trees chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Trees chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Trees chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Trees chapter', 'count', function () { eq('Trees chapter', 'Engine-checked items found in the chapter (at least 72)', n >= 72, true); });
+  })();
+  /* ---------- Arrays: address calculation, shifts, special and sparse matrices ---------- */
+  run('Arrays', 'Address calculation', function () { eq('Arrays', '1-D 528, 2096, 1216; 2-D row 234 col 248; negative bounds 1264/1072; 3-D 2112/2108; C double 2156', [E.arrAddr(500, 4, [[0, 9]], [7]).address, E.arrAddr(2000, 4, [[1, 50]], [25]).address, E.arrAddr(1200, 2, [[-5, 5]], [3]).address, E.arrAddr(100, 2, [[1, 10], [1, 15]], [5, 8], 'row').address, E.arrAddr(100, 2, [[1, 10], [1, 15]], [5, 8], 'col').address, E.arrAddr(1000, 4, [[-2, 2], [2, 22]], [1, 5], 'row').address, E.arrAddr(1000, 4, [[-2, 2], [2, 22]], [1, 5], 'col').address, E.arrAddr(2000, 4, [[1, 5], [1, 4], [1, 3]], [3, 2, 2], 'row').address, E.arrAddr(2000, 4, [[1, 5], [1, 4], [1, 3]], [3, 2, 2], 'col').address, E.arrAddr(1500, 8, [[0, 3], [0, 4], [0, 5]], [2, 3, 4], 'row').address], [528, 2096, 1216, 234, 248, 1264, 1072, 2112, 2108, 2156]); });
+  run('Arrays', 'Address refuses an index out of range', function () { var threw = false; try { E.arrAddr(0, 1, [[1, 5]], [9]); } catch (e) { threw = true; } eq('Arrays', 'index 9 of 1..5 throws', threw, true); });
+  run('Arrays', 'Insertion and deletion shifts', function () { eq('Arrays', 'insert 15 at 2 and delete 4 → 6 shifts; front insert 6; end insert 0; two deletions 8', [E.arrOps([10, 20, 30, 40, 50], [['i', 2, 15], ['d', 4]]).array, E.arrOps([10, 20, 30, 40, 50], [['i', 2, 15], ['d', 4]]).shifts, E.arrOps([5, 10, 15, 20, 25, 30], [['i', 1, 1]]).shifts, E.arrOps([5, 10, 15, 20, 25, 30], [['i', 7, 35]]).shifts, E.arrOps([5, 10, 15, 20, 25, 30], [['d', 2], ['d', 1]]).shifts], [[10, 15, 20, 40, 50], 6, 6, 0, 8]); });
+  run('Arrays', 'Special matrices', function () { eq('Arrays', 'lower row 25, col 31; upper row 25; tridiagonal 149 of 298; zero element; 4 × 4 lower col-major a42 = 4', [E.matIndex(10, 7, 4, 'lower', 'row').k, E.matIndex(10, 7, 4, 'lower', 'col').k, E.matIndex(10, 3, 8, 'upper', 'row').k, E.matIndex(100, 50, 51, 'tri').k, E.matIndex(100, 50, 51, 'tri').count, E.matIndex(5, 2, 4, 'lower').zero, E.matIndex(4, 4, 1, 'lower', 'col').k], [25, 31, 25, 149, 298, true, 4]); });
+  run('Arrays', 'Sparse matrices', function () { var M = [[0, 3, 0, 0, 0], [0, 0, 0, 8, 0], [5, 0, 0, 0, 6], [0, 0, 9, 0, 0]], r = E.sparse(M); eq('Arrays', 'triplets, transpose, 18 cells, 75% sparsity; 4 × 4 with 4 values → 15 cells', [r.triplets, r.transpose, r.tripletCells, r.sparsity, E.sparse([[0, 0, 3, 0], [0, 0, 0, 0], [5, 0, 0, 7], [0, 2, 0, 0]]).tripletCells], [[[0, 1, 3], [1, 3, 8], [2, 0, 5], [2, 4, 6], [3, 2, 9]], [[0, 2, 5], [1, 0, 3], [2, 3, 9], [3, 1, 8], [4, 2, 6]], 18, 0.75, 15]); });
+  (function () {
+    var L = window.__dsArrLesson; if (!L) { run('Arrays chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Arrays chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Arrays chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Arrays chapter', 'count', function () { eq('Arrays chapter', 'Engine-checked items found in the chapter (at least 50)', n >= 50, true); });
+  })();
+  /* ---------- Linked lists: operations, reversal, two pointers, Josephus, polynomials ---------- */
+  run('Linked lists', 'Insert, delete and search', function () { eq('Linked lists', 'mixed singly ops; sorted inserts; three deletions; doubly with tail; circular with tail', [E.llOps([10, 20, 30, 40], [['ib', 5], ['ie', 50], ['ip', 3, 15], ['dv', 30], ['s', 40], ['s', 99]]).list, E.llOps([10, 20, 30, 40], [['ib', 5], ['ie', 50], ['ip', 3, 15], ['dv', 30], ['s', 40], ['s', 99]]).comparisons, E.llOps([10, 20, 40, 50], [['is', 30], ['is', 60], ['is', 5]]).comparisons, E.llOps([10, 20, 30, 40, 50], [['db'], ['de'], ['dp', 2]]).list, E.llOps([10, 20, 30, 40], [['ie', 50], ['de'], ['dp', 2]], { kind: 'double', tail: true }).moves, E.llOps([10, 20, 30], [['ib', 5], ['ie', 40], ['db'], ['de']], { kind: 'circular' }).moves], [[5, 10, 15, 20, 40, 50], 16, 9, [20, 40], 0, 2]); });
+  run('Linked lists', 'Operations refuse bad input', function () { var a = false, b = false; try { E.llOps([], [['db']]); } catch (e) { a = true; } try { E.llOps([1, 2], [['ip', 5, 9]]); } catch (e) { b = true; } eq('Linked lists', 'underflow and a bad position throw', [a, b], [true, true]); });
+  run('Linked lists', 'Reversal and two pointers', function () { eq('Linked lists', 'reverse 1..4; middle of 7 and 8 nodes; 3rd from end; Floyd 10→4 and 8→3; no loop', [E.llReverse([1, 2, 3, 4]).reversed, E.llFind([3, 8, 1, 9, 4, 7, 2], 3).middle, E.llFind([3, 8, 1, 9, 4, 7, 2], 3).kthFromEnd, E.llFind([3, 8, 1, 9, 4, 7, 2, 6]).middlePos, E.floyd(10, 4).meetAt, E.floyd(10, 4).loopStart, E.floyd(8, 3).meetAt, E.floyd(6, 0).loop], [[4, 3, 2, 1], 9, 4, 5, 8, 4, 7, false]); });
+  run('Linked lists', 'Josephus and polynomials', function () { eq('Linked lists', 'J(7,3) order and survivor; J(41,3) = 31; J(100,2) = 73; polynomial sum and products', [E.josephus(7, 3).order, E.josephus(7, 3).survivor, E.josephus(41, 3).survivor, E.josephus(100, 2).survivor, E.polyAdd([[5, 3], [4, 1], [2, 0]], [[3, 4], [-4, 1], [7, 0]]).text, E.polyMul([[1, 2], [1, 1], [1, 0]], [[1, 1], [-1, 0]]).text, E.llMemory(1000, 4, 8, 'double').total], [[3, 6, 2, 7, 5, 1], 4, 31, 73, '3x^4 + 5x^3 + 9', 'x^3 − 1', 20000]); });
+  (function () {
+    var L = window.__dsListLesson; if (!L) { run('Linked lists chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Linked lists chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Linked lists chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Linked lists chapter', 'count', function () { eq('Linked lists chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+  /* ---------- Stacks and queues: operations, conversions, brackets, recursion, queues and deques ---------- */
+  run('Stacks and queues', 'Stack operations', function () { var s = E.stackOps([['push', 10], ['push', 20], ['push', 30], ['pop'], ['push', 40], ['peek'], ['push', 50], ['push', 60], ['pop'], ['pop']], 4), t = E.twoStacks(6, [['push1', 1], ['push1', 2], ['push2', 9], ['push2', 8], ['push2', 7], ['push1', 3], ['push1', 4]]); eq('Stacks and queues', 'array stack MAX 4 with an overflow; underflow; two stacks in 6 cells', [s.stack, s.popped, s.overflows, s.top, E.stackOps([['push', 5], ['pop'], ['pop'], ['push', 7]]).underflows, t.top1, t.top2, t.overflows], [[10, 20], [30, 50, 40], 1, 1, 1, 2, 3, 1]); });
+  run('Stacks and queues', 'Expression conversion', function () { eq('Stacks and queues', 'prefix of 4 expressions; postfix and prefix back to infix', [E.infixToPrefix('A+B*C-D/E').prefix, E.infixToPrefix('(A-B/C)*(A/K-L)').prefix, E.infixToPrefix('A-B-C').prefix, E.infixToPrefix('A^B^C').prefix, E.exprConvert('A B C * + D -', 'postfix').full, E.exprConvert('- A - B C', 'prefix').infix, E.exprConvert('A B ^ C ^', 'postfix').infix, E.exprConvert('* + A B - C D', 'prefix').postfix], ['- + A * B C / D E', '* - A / B C - / A K L', '- - A B C', '^ A ^ B C', '((A + (B * C)) - D)', 'A - (B - C)', '(A ^ B) ^ C', 'A B + C D - *']); });
+  run('Stacks and queues', 'Evaluation, brackets, recursion and Hanoi', function () { eq('Stacks and queues', 'prefix values; bracket checks; fib and fact calls; Hanoi moves and disk at move k', [E.evalPrefix('- * 2 3 / 8 4').value, E.evalPrefix('+ 9 * 2 6').value, E.evalPostfix('6 2 3 + - 3 8 2 / + * 2 ^ 3 +').value, E.balanced('{[()()]}').maxDepth, E.balanced('([)]').at, E.balanced('(()').balanced, E.balanced('())').reason, E.recTrace('fib', 10).calls, E.recTrace('fact', 5).calls, E.hanoi(10).moves, E.hanoi(5, 8).diskAt], [4, 21, 52, 3, 3, false, 'extra closing )', 177, 5, 1023, 4]); });
+  run('Stacks and queues', 'Queues, deques and output orders', function () { var ops = [['enq', 10], ['enq', 20], ['enq', 30], ['enq', 40], ['enq', 50], ['deq'], ['deq'], ['enq', 60], ['enq', 70], ['deq']]; eq('Stacks and queues', 'linear, circular and one-cell-empty queues; deque; output orders; priority queue; two-stack queue', [E.queueOps(ops, 5, 'linear').overflows, E.queueOps(ops, 5, 'circular').queue, E.queueOps(ops, 5, 'gap').queue, E.dequeOps([], [['ir', 1], ['ir', 2], ['if', 3], ['ir', 4], ['df'], ['dr']]).deleted, E.seqPossible([1, 2, 3], [3, 1, 2], 'stack').possible, E.seqPossible([1, 2, 3, 4], [4, 1, 3, 2], 'input').possible, E.seqPossible([1, 2, 3, 4], [4, 1, 3, 2], 'output').count, E.seqPossible([1, 2, 3, 4, 5], [1, 2, 3, 4, 5], 'stack').count, E.pqOps([['ins', 'A', 3], ['ins', 'B', 1], ['ins', 'C', 2], ['ins', 'D', 1], ['del'], ['del']]).deleted, E.twoStackQueue([['enq', 1], ['enq', 2], ['enq', 3], ['deq'], ['enq', 4], ['deq'], ['deq'], ['deq']]).stackOps], [2, [40, 50, 60, 70], [40, 60, 70], [3, 4], false, true, 22, 42, ['B', 'D'], 16]); });
+  run('Stacks and queues', 'Operations refuse bad input', function () { var a = false, b = false, c = false, d = false; try { E.dequeOps([], [['if', 1]], 'input'); } catch (e) { a = true; } try { E.hanoi(0); } catch (e) { b = true; } try { E.seqPossible([1, 2, 3], [1, 2, 4], 'stack'); } catch (e) { c = true; } try { E.evalPrefix('+ 1'); } catch (e) { d = true; } eq('Stacks and queues', 'restricted deque, zero disks, wrong output values and a short prefix all throw', [a, b, c, d], [true, true, true, true]); });
+  (function () {
+    var L = window.__dsSqLesson; if (!L) { run('Stacks and queues chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Stacks and queues chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Stacks and queues chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Stacks and queues chapter', 'count', function () { eq('Stacks and queues chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });
   run('DBMS', 'Ex 5.2 closures', function () { var f = F('AB->C, BC->AD, D->E, CF->B'); eq('DBMS', 'Ex 5.2: (AB)⁺ = ABCDE, (CF)⁺ = ABCDEF', [E.closure('AB', f).closure, E.closure('CF', f).closure], ['ABCDE', 'ABCDEF']); });

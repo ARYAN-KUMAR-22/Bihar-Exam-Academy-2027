@@ -46,7 +46,19 @@
   }, { nav: function (aid) { return 'acad-' + aid; }, title: 'Academy' });
 
   /* ================= Lesson reader ================= */
-  var VIEWS = [['learn', 'Lesson'], ['examples', 'Solved examples'], ['practice', 'Practice'], ['pyq', 'PYQs & exam focus'], ['revision', 'Revision notes'], ['flashcards', 'Flashcards'], ['mains', 'Answer writing'], ['assess', 'Chapter test'], ['notes', 'My notes']];
+  var VIEWS = [['learn', 'Learn'], ['visual', 'Visualize'], ['methods', 'Methods'], ['examples', 'Solved examples'], ['practice', 'Practice'], ['pyq', 'PYQs & exam focus'], ['assess', 'Assessment'], ['revision', 'Revise'], ['flashcards', 'Flashcards'], ['mains', 'Answer writing'], ['notes', 'My notes']];
+  /* Virtual labs that teach each chapter (shown in the Visualize tab). */
+  var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], ieee754: ['DL.1'], kmap: ['DL.3'], boolean: ['DL.3'], combo: ['DL.4'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], sync: ['OS.3'], paging: ['OS.4'], memory: ['OS.4'], datalink: ['CN.3'], memorg: ['COA.3'], pipeline: ['COA.5'], complexity: ['ALG.1'], disk: ['OS.5'],
+    fd: ['DB.5'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], array: ['DS.1'], linkedlist: ['DS.2'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
+    cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu', 'DL.4'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], multimedia: ['cs-multimedia'], toc: ['cs-toc-cfg-tm'], webtools: ['cs-web-server-tools'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
+  function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
+  BEA.labsFor = labsFor;
+  var VISUAL = ['svg', 'tree', 'flow', 'bars', 'gantt', 'lab'], METHOD_CALLOUTS = ['recognise', 'shortcut', 'limit', 'mistake', 'exception'];
+  function isMethodBlock(b) { return b.t === 'steps' || b.t === 'formula' || (b.t === 'callout' && METHOD_CALLOUTS.indexOf(b.kind) >= 0); }
+  /* Reading time for a beginner: about 150 words a minute, plus 1 minute for each worked example. */
+  function blockWords(v) { var n = 0; (function walk(x) { if (x == null) return; if (typeof x === 'string') { n += (x.replace(/<[^>]+>/g, ' ').match(/[A-Za-z0-9\u0900-\u097F]+/g) || []).length; return; } if (Array.isArray(x)) return x.forEach(walk); if (typeof x === 'object') for (var k in x) if (k !== 'svg' && k !== 'html' && k !== 'id' && k !== 't' && k !== 'kind') walk(x[k]); })(v); return n; }
+  function readMin(blocks) { var ex = (blocks || []).filter(function (b) { return b.t === 'example'; }).length; return Math.max(1, Math.round(blockWords(blocks) / 150 + ex)); }
+  BEA.readMin = readMin;
   BEA.route('/learn/([^/?]+)', function (cid, q) {
     var ch = BEA.cat.chapters[cid], m = main();
     if (!ch) { m.innerHTML = '<div class="page"><h1>Chapter not found</h1><p>No chapter has the id ' + esc(cid) + '. <a href="#/library">Open the library</a>.</p></div>'; return; }
@@ -57,6 +69,10 @@
   function views(L) {
     return VIEWS.filter(function (v) {
       if (v[0] === 'examples') return hasBlocks(L, ['example', 'practice']);
+      if (v[0] === 'visual') return hasBlocks(L, VISUAL) || labsFor(L.chapterId || L.id).length;
+      if (v[0] === 'methods') return (L.formulaSheet && L.formulaSheet.length) || L.topics.some(function (t) { return (t.blocks || []).some(isMethodBlock); });
+      if (v[0] === 'practice') return (L.practice || []).some(function (p) { return p.type !== 'mains'; });
+      if (v[0] === 'assess') return (L.practice || []).map(BEA.normQ).filter(Boolean).length > 0;
       if (v[0] === 'flashcards') return L.flashcards && L.flashcards.length;
       if (v[0] === 'mains') return (L.mainsPractice && L.mainsPractice.length) || (L.practice || []).some(function (p) { return p.type === 'mains'; }) || (L.exam && L.exam.mains && L.exam.mains.length);
       return true;
@@ -66,8 +82,13 @@
 
   function reader(ch, L, q, quick) {
     var pid = quick ? ch.id + '~quick' : ch.id, p = BEA.prog(pid), m = main();
+    L.chapterId = ch.id;
+    var resumed = false;
+    if (q.t == null && q.view == null && !q.find && p.pos && p.pos.t > 0 && p.pos.t < L.topics.length) { q = Object.assign({}, q, { t: p.pos.t }); resumed = true; }
     var view = q.view || 'learn', ti = Math.min(Math.max(+(q.t || 0), 0), L.topics.length - 1);
+    if (!views(L).some(function (v) { return v[0] === view; })) view = 'learn';
     var firstOpen = !p.opened;
+    if (view === 'learn') p.pos = { t: ti, y: p.pos && p.pos.t === ti ? p.pos.y || 0 : 0 };
     p.opened = p.opened || Date.now(); p.last = Date.now(); p.nTopics = L.topics.length; p.qTotal = (L.practice || []).length;
     if (!quick) { S.lastLesson = ch.id; } BEA.save();
     BEA.currentLessonId = pid;
@@ -76,12 +97,15 @@
     var bkKey = ch.id + ':' + ti, bk = !!S.bookmarks[bkKey];
     var lvl = S.settings.level || 'all';
     var mast = BEA.mastery(pid, L.topics.map(function (t) { return t.id; }), (L.practice || []).map(function (x) { return x.id; }));
+    var sibs = sub.chapters, si = sibs.map(function (c) { return c.id; }).indexOf(ch.id), prevCh = si > 0 ? sibs[si - 1] : null, nextCh = si >= 0 && si < sibs.length - 1 ? sibs[si + 1] : null;
+    var chMin = L.topics.reduce(function (a, t) { return a + readMin(t.blocks); }, 0), leftMin = L.topics.reduce(function (a, t) { return a + (p.read[t.id] ? 0 : readMin(t.blocks)); }, 0);
 
     var nav = '<div class="crumbs small"><a href="#/library/' + ch.academy + '">' + esc(acad.short) + '</a> › ' + esc(sub.name) + '</div><div class="small muted" style="margin:10px 0 4px">Topics</div>' +
       L.topics.map(function (t, i) { return '<a href="' + base + 't=' + i + '" class="' + (i === ti && view === 'learn' ? 'on ' : '') + (p.read[t.id] ? 'done' : '') + '">' + esc(t.title) + (t.level && t.level > 1 ? ' <span class="small muted">· ' + LVL[t.level] + '</span>' : '') + '</a>'; }).join('') +
+      '<div class="row small" style="justify-content:space-between;margin-top:12px">' + (prevCh ? '<a href="#/learn/' + encodeURIComponent(prevCh.id) + '" title="' + esc(prevCh.title) + '">← Previous chapter</a>' : '<span></span>') + (nextCh ? '<a href="#/learn/' + encodeURIComponent(nextCh.id) + '" title="' + esc(nextCh.title) + '">Next chapter →</a>' : '') + '</div>' +
       '<div class="small muted" style="margin:14px 0 4px">Other chapters in ' + esc(sub.name) + '</div>' + sub.chapters.map(function (c) { return '<a href="#/learn/' + encodeURIComponent(c.id) + '" class="' + (c.id === ch.id ? 'on' : '') + '">' + esc(c.title) + '</a>'; }).join('');
 
-    var head = '<header><div class="meta-row row">' + BEA.kindPill(quick ? 'quick' : L.kind || ch.kind) + ' ' + BEA.pills(ch.exams) + ' <span class="small muted">~' + Math.round(ch.est / 6) / 10 + ' h · ' + mast.label + ' · ' + mast.readPct + '% read' + (mast.attempted ? ' · ' + mast.attempted + '/' + mast.total + ' questions, ' + mast.acc + '%' : '') + '</span></div><h1>' + esc(L.title) + '</h1>' +
+    var head = '<header><div class="meta-row row">' + BEA.kindPill(quick ? 'quick' : L.kind || ch.kind) + ' ' + BEA.pills(ch.exams) + ' <span class="small muted">~' + Math.round(ch.est / 6) / 10 + ' h planned · reading ≈ ' + chMin + ' min' + (leftMin < chMin ? ' (' + leftMin + ' min left)' : '') + ' · ' + mast.label + ' · ' + mast.readPct + '% read' + (mast.attempted ? ' · ' + mast.attempted + '/' + mast.total + ' questions, ' + mast.acc + '%' : '') + '</span></div><h1>' + esc(L.title) + '</h1>' +
       '<div class="row small" role="toolbar" aria-label="Reading tools"><button class="btn quiet sm" id="bkBtn" aria-pressed="' + bk + '">' + (bk ? '★ Bookmarked' : '☆ Bookmark') + '</button><button class="btn quiet sm" id="fMinus" aria-label="Smaller text">A−</button><button class="btn quiet sm" id="fPlus" aria-label="Larger text">A+</button><button class="btn quiet sm" id="focusBtn">Focus mode</button><button class="btn quiet sm" id="hlBtn" title="Select text in the lesson first">Highlight selection</button>' +
       '<label>Level <select id="lvlSel" aria-label="Difficulty level filter"><option value="all">All levels</option><option value="1"' + (lvl == 1 ? ' selected' : '') + '>Foundation only</option><option value="2"' + (lvl == 2 ? ' selected' : '') + '>Up to exam level</option></select></label>' +
       '<form id="inFind" class="row" style="gap:4px"><input type="search" id="inFindQ" placeholder="Find in lesson" value="' + esc(q.find || '') + '" style="width:130px" aria-label="Find in this lesson"></form>' +
@@ -89,7 +113,9 @@
       '<nav class="tabs" aria-label="Lesson sections">' + views(L).map(function (v) { return '<a href="' + base + 'view=' + v[0] + (v[0] === 'learn' ? '&t=' + ti : '') + '" class="' + (view === v[0] ? 'on' : '') + '">' + v[1] + '</a>'; }).join('') + '</nav></header>';
 
     var body = '';
-    if (view === 'learn') body = learnView(ch, L, ti, p, base, lvl);
+    if (view === 'learn') body = learnView(ch, L, ti, p, base, lvl, nextCh);
+    else if (view === 'visual') body = visualView(ch, L, lvl);
+    else if (view === 'methods') body = methodsView(L);
     else if (view === 'examples') body = examplesView(L, lvl);
     else if (view === 'practice') body = practiceView(L);
     else if (view === 'pyq') body = '<div id="pyqBox">' + pyqView(ch, L) + '</div>';
@@ -112,7 +138,9 @@
     (S.highlights[pid] || []).forEach(function (h) { markText(document.getElementById('lessonEl'), h, 'hl'); });
     if (q.find) { var n = markText(document.getElementById('lessonEl'), q.find, 'find'); var first = BEA.$('mark.find', m); if (first) first.scrollIntoView({ block: 'center' }); else BEA.toast('"' + q.find + '" is not in this view.'); if (n > 1) BEA.toast(n + ' matches'); }
     wireReader(ch, L, pid, p, ti, base, bkKey, view, q);
+    wirePosition(p, ti, view, base, L, resumed, nextCh);
     if (firstOpen && !quick) BEA.toast('Chapter opened. Mark each topic as read when you finish it.');
+    else if (resumed) BEA.toast('Continuing where you stopped: topic ' + (ti + 1) + ' of ' + L.topics.length + '.');
   }
 
   function levelFilter(blocks, lvl) {
@@ -123,7 +151,7 @@
     }).join('');
   }
 
-  function learnView(ch, L, ti, p, base, lvl) {
+  function learnView(ch, L, ti, p, base, lvl, nextCh) {
     var t = L.topics[ti], out = '';
     if (ti === 0 && L.intro) {
       var I = L.intro;
@@ -134,13 +162,38 @@
       if (L.extNote) out += '<aside class="callout tip"><div class="co-h">Extension added by this platform</div><div class="co-b">' + md(L.extNote) + '</div></aside>';
     }
     if (lvl !== 'all' && t.level > +lvl) out += '<aside class="callout limit"><div class="co-h">' + LVL[t.level] + ' topic</div><div class="co-b">Your level filter is "' + (lvl == 1 ? 'Foundation only' : 'Up to exam level') + '". This topic is beyond it, but it is shown so nothing is hidden from the syllabus. Skip it on the first pass if you are short of time.</div></aside>';
-    out += '<section class="topic"><div class="topic-head"><h2>' + esc(t.title) + '</h2>' + (t.level ? '<span class="lvl l' + t.level + ' level-chip">' + LVL[t.level] + '</span>' : '') + '</div>' + levelFilter(t.blocks || [], lvl) +
+    out += '<section class="topic"><div class="topic-head"><h2>' + esc(t.title) + '</h2>' + (t.level ? '<span class="lvl l' + t.level + ' level-chip">' + LVL[t.level] + '</span>' : '') + '<span class="small muted read-time">Topic ' + (ti + 1) + ' of ' + L.topics.length + ' · ≈ ' + readMin(t.blocks) + ' min</span></div>' + levelFilter(t.blocks || [], lvl) +
       (t.source ? '<p class="small muted">Source: ' + esc(t.source) + '</p>' : '') + '</section>';
     var qs = (L.practice || []).filter(function (x) { return x.topicId === t.id; });
     if (qs.length) out += '<section><h3 class="bh">Check yourself: ' + qs.length + ' questions on this topic</h3>' + qs.map(function (x) { return BEA.questionCard(x, { src: 'practice' }); }).join('') + '</section>';
     out += '<div class="row" style="justify-content:space-between;margin:26px 0"><span>' + (ti > 0 ? '<a class="btn quiet" href="' + base + 't=' + (ti - 1) + '">← Previous</a>' : '') + '</span>' +
       '<button class="btn mark-read ' + (p.read[t.id] ? 'ghost' : '') + '" id="markRead">' + (p.read[t.id] ? '✓ Marked as read' : 'Mark this topic as read') + '</button>' +
-      '<span>' + (ti < L.topics.length - 1 ? '<a class="btn" href="' + base + 't=' + (ti + 1) + '">Next →</a>' : '<a class="btn" href="' + base + 'view=practice">Practice questions →</a>') + '</span></div>';
+      '<span>' + (ti < L.topics.length - 1 ? '<a class="btn" href="' + base + 't=' + (ti + 1) + '">Next →</a>' : (L.practice || []).some(function (x) { return x.type !== 'mains'; }) ? '<a class="btn" href="' + base + 'view=practice">Practice questions →</a>' : (nextCh ? '<a class="btn" href="#/learn/' + encodeURIComponent(nextCh.id) + '">Next chapter →</a>' : '')) + '</span></div>' +
+      (ti === L.topics.length - 1 && nextCh ? '<p class="small muted" style="text-align:right">Next chapter: <a href="#/learn/' + encodeURIComponent(nextCh.id) + '">' + esc(nextCh.title) + '</a></p>' : '') +
+      '<p class="small muted kbd-hint">Keys: ← previous topic · → next topic.</p>';
+    return out;
+  }
+
+  function visualView(ch, L, lvl) {
+    var out = '<p class="lead">Every diagram, flowchart, chart and interactive lab in this chapter in one place. Pictures first, then read the topic for the words.</p>';
+    L.topics.forEach(function (t, i) {
+      var bl = (t.blocks || []).filter(function (b) { return VISUAL.indexOf(b.t) >= 0; });
+      if (bl.length) out += '<h2>' + esc(t.title) + '</h2>' + BEA.renderBlocks(bl) + '<p class="small"><a href="#/learn/' + encodeURIComponent(ch.id) + '?t=' + i + '">Read this topic →</a></p>';
+    });
+    var labs = labsFor(ch.id);
+    if (labs.length) out += '<h2>Virtual labs for this chapter</h2><p class="small muted">Enter your own numbers; each lab shows every intermediate step.</p><div class="grid g3">' + labs.map(function (l) { return '<a class="card" href="#/labs/' + l.id + '" style="text-decoration:none;color:inherit"><h3 style="margin-top:0">' + esc(l.name) + '</h3><p class="small">' + esc(l.desc) + '</p></a>'; }).join('') + '</div>';
+    return out;
+  }
+
+  function methodsView(L) {
+    var out = '<p class="lead">How to solve questions on this chapter: formulas with their variables, step-by-step methods, how to recognise each question type, shortcuts and when they fail, and the usual mistakes.</p>';
+    if (L.formulaSheet && L.formulaSheet.length) out += '<h2>Formula & rule sheet</h2><table class="data">' + L.formulaSheet.map(function (f) { return '<tr><th>' + md(f[0]) + '</th><td>' + md(f[1]) + '</td></tr>'; }).join('') + '</table>';
+    L.topics.forEach(function (t, i) {
+      var bl = (t.blocks || []).filter(isMethodBlock), ex = (t.blocks || []).filter(function (b) { return b.t === 'example' && (b.method || b.recognise); });
+      if (!bl.length && !ex.length) return;
+      out += '<h2>' + esc(t.title) + '</h2>' + BEA.renderBlocks(bl);
+      if (ex.length) out += '<table class="data"><thead><tr><th>Solved example</th><th>How to recognise it</th><th>Method</th></tr></thead>' + ex.map(function (e) { return '<tr><td>' + esc((e.n ? e.n + ' ' : '') + (e.title || '')) + '</td><td>' + md(e.recognise || '—') + '</td><td>' + md(e.method || '—') + '</td></tr>'; }).join('') + '</table>';
+    });
     return out;
   }
 
@@ -172,13 +225,13 @@
     var ids = E.pyqIds || [];
     if (ids.length) {
       out += '<h2>Real BPSC questions linked to this chapter (' + ids.length + ')</h2><div id="pyqList"><p class="muted">Loading questions…</p></div>';
-      BEA.load('data/pyqs/bpsc-prelims.js').then(function () {
+      BEA.loadPyq().then(function () {
         var all = BEA.pyqQuestions(), byId = {}; all.forEach(function (x) { byId[x.id.slice(4)] = x; });
         var raw = {}; (BEA.data['pyq-prelims'] || []).forEach(function (x) { raw[x.id] = x; });
         var box = document.getElementById('pyqList'); if (!box) return;
         box.innerHTML = ids.map(function (id) {
           if (byId[id]) return BEA.questionCard(byId[id], { src: 'pyq' });
-          if (raw[id]) return BEA.questionCard({ id: 'pyq:' + id, type: 'mcq', q: raw[id].q, options: raw[id].options, answer: null, label: 'PYQ — ' + raw[id].exam + ' Q' + raw[id].qno + ' (no official key in the library)' }, { src: 'pyq' });
+          if (raw[id]) return BEA.questionCard(BEA.pyqUnscored(raw[id]), { src: 'pyq' });
           return '<p class="small err">Question ' + esc(id) + ' was not found in the PYQ bank.</p>';
         }).join('');
       });
@@ -296,6 +349,26 @@
     }
   }
 
+  /* Saved reading position (topic and scroll) and arrow-key topic navigation. */
+  function wirePosition(p, ti, view, base, L, resumed, nextCh) {
+    if (BEA._readerOff) BEA._readerOff();
+    var timer = null, hash = location.hash;
+    var onScroll = function () {
+      if (view !== 'learn' || location.hash !== hash) return;
+      clearTimeout(timer); timer = setTimeout(function () { p.pos = { t: ti, y: Math.round(window.scrollY || 0) }; BEA.save(); }, 400);
+    };
+    var onKey = function (e) {
+      if (view !== 'learn' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var tg = e.target && e.target.tagName; if (/INPUT|TEXTAREA|SELECT/.test(tg || '') || (e.target && e.target.isContentEditable)) return;
+      if (e.key === 'ArrowLeft' && ti > 0) { e.preventDefault(); BEA.go(base + 't=' + (ti - 1)); }
+      else if (e.key === 'ArrowRight' && ti < L.topics.length - 1) { e.preventDefault(); BEA.go(base + 't=' + (ti + 1)); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('keydown', onKey);
+    BEA._readerOff = function () { window.removeEventListener('scroll', onScroll); document.removeEventListener('keydown', onKey); clearTimeout(timer); BEA._readerOff = null; };
+    window.addEventListener('hashchange', function off() { if (!/^#\/learn\//.test(location.hash) && BEA._readerOff) BEA._readerOff(); window.removeEventListener('hashchange', off); });
+    if (resumed && p.pos && p.pos.y) setTimeout(function () { window.scrollTo(0, p.pos.y); }, 50);
+  }
+
   /* Wrap occurrences of text in <mark> inside root (text nodes only, safe). Returns the count. */
   function markText(root, text, cls) {
     if (!root || !text) return 0;
@@ -318,7 +391,7 @@
     main().innerHTML = '<div class="page"><h1>Virtual labs</h1><p class="lead">' + BEA.LABS.length + ' interactive simulators. Enter your own problem or pick a sample; every lab shows the intermediate steps so you can check your hand working — not just the answer. All calculations are verified by the automatic tests in <code>tests/tests.html</code>.</p>' +
       Object.keys(groups).map(function (g) { return '<h2>' + esc(g) + '</h2><div class="grid g3">' + groups[g].map(function (l) { return '<a class="card" href="#/labs/' + l.id + '" style="text-decoration:none;color:inherit"><h3 style="margin-top:0">' + esc(l.name) + '</h3><p class="small">' + esc(l.desc) + '</p>' + BEA.pills(l.exams) + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
   }, { nav: 'labs', title: 'Virtual labs' });
-  BEA.route('/labs/([a-z-]+)', function (id, q) {
+  BEA.route('/labs/([a-z0-9-]+)', function (id, q) {
     var l = BEA.LABS.filter(function (x) { return x.id === id; })[0], m = main();
     if (!l) { m.innerHTML = '<div class="page"><p>Unknown lab. <a href="#/labs">All labs</a></p></div>'; return; }
     m.innerHTML = '<div class="page"><div class="crumbs"><a href="#/labs">Virtual labs</a> › ' + esc(l.group) + '</div><h1>' + esc(l.name) + '</h1><p class="lead">' + esc(l.desc) + '</p><div id="labRoot"></div></div>';

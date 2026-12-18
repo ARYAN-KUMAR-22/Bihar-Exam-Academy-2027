@@ -5,6 +5,16 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - Study time: 2 hours a day for 150 days.
 - Language: simple English plus Hinglish.
 
+## Academy 2.0 — current work (read first)
+- Aryan asked (17 Dec 2026) for "Bihar Exam Academy 2.0": 11 phases, see MASTER_REQUIREMENTS.md and DEVELOPMENT_ROADMAP.md.
+- Work only on branch `academy-v2`; push it as checkpoints. Do not merge to `main` (the live site) without Aryan's yes.
+- Task list with acceptance criteria: `docs/backlog.json`. Exact next task: NEXT_STEPS.md (top).
+- Dev checks need Node + jsdom (a dev machine or cloud session, not Aryan's PC): see `scripts/dev/README.md`. Run `scripts/dev/validate-content.js` after content changes (must print 0 errors) and `scripts/dev/run-engine-tests.js` (136/136 after the Converters chapter).
+- Done so far: Phase 1, Phase 2, Phase 3 part 1, Phase 4 CPU Scheduling (`content/cs/os-cpu-scheduling.js`) and Mauryan Empire extension (`content/gs-plus/anc-mauryas-plus.js`). GS extension pattern: `BEA.reg.extend(id, {note, sources, prereq:[list], outcomes, summaryPoints, topics, practice, flashcards, mains})` plus a `covers:[id]` entry in new-chapters.js; never edit the imported file; `intro.prereq` must be a list. Show real BPSC questions only from data/pyqs with their key status, and never give an answer the library has no official key for. Pattern for numerical CS chapters: put Gantt-like results in engine-drawn blocks (`{t:'gantt', procs, algo, q, expect}`) and add `engine: {procs, algo, q, expect}` to numerical practice items; tests.html re-checks them all ("CPU chapter" group). Reuse the idea for paging, disk and Banker chapters.
+- Phase 5 progress: new full chapters `content/cs/dl-converters-families.js` (STET unit 1 gaps) `content/cs/coa-alu-microcontrollers.js` (STET unit 2 gaps: ALU design, 8051) and `content/cs/os-protection-security.js` (STET unit 5 gap). A gap chapter that does not replace a quick chapter uses `subject: 'L-<CODE>'` and `after: '<chapter id>'` in new-chapters.js (no `covers`). Numerical examples carry `engine: {fn, args, expect}` and tests.html re-runs them ("Converters chapter"); a lab is linked to a chapter in `LAB_CHAPTERS` (pages-learn.js). Then set the unit's `maps`/`gaps`/`coverage` in `content/index/official-syllabus.js`.
+- Warning: `scripts/import-legacy.ps1` regenerates `content/index/stet-syllabus.js` and would undo the Phase 2 TOC change.
+- Exam facts: TRE 4.0 reports conflict; do not resolve by guessing. STET 2026 CS syllabus is "reported" (Adda247), not read from BSEB.
+
 ## Hard rules (from the user)
 - **Never** modify or delete `D:\bpsc-saral` or `D:\stet-tre-cs-roadmap-2027`. This project no longer needs them: byte-identical copies of the files it used are in `sources/` (do not edit those either).
 - **Never** invent PYQs, answers, exam dates, cut-offs or eligibility rules. Label every fact documented / reported / historical / unknown.
@@ -26,7 +36,7 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
   ```
 
   Then open http://localhost:5190 in a new tab.
-- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 69/69.
+- Engine tests: http://localhost:5190/tests/tests.html. The page title shows `PASS n/n`. Currently 1355/1355.
 
 ## Repository and live site
 - Repository: https://github.com/ARYAN-KUMAR-22/Bihar-Exam-Academy-2027 (public, branch `main`).
@@ -53,6 +63,8 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
 - A new full chapter is registered in `content/index/new-chapters.js`:
   - `covers: ['DB.5']` replaces a quick chapter (the quick notes stay available as a summary).
   - `covers: ['pol-fr']` on an imported chapter adds an *extension*: extra topics, practice and Mains.
+  - An extension may also add `prereq` (a list), `outcomes`, `summaryPoints` and `pyqIds`.
+  - PYQ keys that look wrong go in `data/pyqs/pyq-review-flags.js` (never edit `bpsc-prelims.js`); load PYQs with `BEA.loadPyq()` so flags apply. Flagged questions are shown but not scored.
   - Without `covers`, give `subject` and `after` to create a new chapter.
 - Read ARCHITECTURE.md and DATA_SCHEMA.md before you write content.
 
@@ -67,7 +79,7 @@ You are continuing **Bihar Exam Academy 2027**: a local, offline study platform 
    - `exam {focus, pyqIds?, note}`
    - `sources[]`
    - `verifiedNote`
-2. Add an entry to `content/index/new-chapters.js` with `covers: ['<legacy chapter id>']`. Legacy ids are `CODE.n`; see `content/index/stet-syllabus.js`.
+2. Add an entry to `content/index/new-chapters.js` with `covers: ['<legacy chapter id>']` (or, for a new chapter that fills a syllabus gap, `subject` + `after`). Legacy ids are `CODE.n`; see `content/index/stet-syllabus.js`.
 3. If the chapter has numericals, add or extend an engine in `engines.js`. Add tests for every worked example in `tests/tests.html`, and a lab in `labs.js`.
 4. Open the chapter in the browser and check every tab. Run `tests/tests.html`.
 5. Update CONTENT_COMPLETION_REGISTER.md, PROJECT_STATUS.md and CHANGELOG.md.

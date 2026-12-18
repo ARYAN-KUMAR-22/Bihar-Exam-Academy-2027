@@ -1,0 +1,9747 @@
+{
+ "generated": "2026-12-18T01:02:06.850Z",
+ "researched": "2026-12-17",
+ "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
+ "papers": [
+  {
+   "id": "STET-CS",
+   "exam": "STET",
+   "name": "Bihar STET Paper II — Computer Science (Part A: subject, 100 marks)",
+   "sourceStatus": "reported",
+   "source": "Adda247 \"Bihar STET Computer Science Syllabus\" page, which says BSEB released it for STET 2026 (read 17 Dec 2026). bsebstet.org had no syllabus PDF on 17 Dec 2026.",
+   "units": [
+    {
+     "n": 1,
+     "name": "Digital Logic",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "DL.1",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DL.3",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.5",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "FUN.3",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-dl-converters",
+       "kind": "full",
+       "score": 98,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 77
+    },
+    {
+     "n": 2,
+     "name": "Computer Organization & Architecture",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "COA.1",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "COA.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "COA.3",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "COA.4",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "COA.5",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-coa-alu-mcu",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 74
+    },
+    {
+     "n": 3,
+     "name": "Programming & Data Structures",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "C.1",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "C.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.3",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.4",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "C.5",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.6",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DS.1",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.3",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.4",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "DS.6",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "ALG.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "ALG.3",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "PY.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.3",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.4",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.5",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 69
+    },
+    {
+     "n": 4,
+     "name": "Algorithms",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "ALG.1",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "ALG.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "ALG.3",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "ALG.4",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      }
+     ],
+     "avgScore": 77
+    },
+    {
+     "n": 5,
+     "name": "Operating System",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "OS.1",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OS.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.3",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-os-protection",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 84
+    },
+    {
+     "n": 6,
+     "name": "Database Management System",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "DB.1",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DB.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.3",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.4",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DB.5",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DB.6",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.7",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 62
+    },
+    {
+     "n": 7,
+     "name": "Computer Networks",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "CN.1",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "CN.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "CN.3",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "CN.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "CN.5",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 73
+    },
+    {
+     "n": 8,
+     "name": "Software Engineering",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "SE.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SE.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "SE.3",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SE.4",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "SE.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      }
+     ],
+     "avgScore": 56
+    },
+    {
+     "n": 9,
+     "name": "Object-Oriented Programming",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "OOP.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.2",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.3",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.4",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 62
+    },
+    {
+     "n": 10,
+     "name": "Web-Based Application Development",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "WEB.1",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "WEB.2",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "WEB.3",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-web-server-tools",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
+      },
+      {
+       "id": "cs-ecommerce",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DB.4",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 74
+    },
+    {
+     "n": 11,
+     "name": "Theory of Computation",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "TOC.1",
+       "kind": "quick",
+       "score": 54,
+       "band": "Weak"
+      },
+      {
+       "id": "TOC.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-toc-cfg-tm",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 69
+    },
+    {
+     "n": 12,
+     "name": "Internet of Things (IoT)",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "EMG.2",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-iot",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 79
+    },
+    {
+     "n": 13,
+     "name": "Artificial Intelligence",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "EMG.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DM.2",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-ai-search",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 71
+    },
+    {
+     "n": 14,
+     "name": "Fundamentals of E-Commerce",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "WEB.1",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SEC.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "SEC.3",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DB.7",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-ecommerce",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 68
+    },
+    {
+     "n": 15,
+     "name": "Multimedia",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "EMG.3",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-multimedia",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 76
+    }
+   ]
+  },
+  {
+   "id": "STET-PED",
+   "exam": "STET",
+   "name": "Bihar STET Paper II — Part B (50 marks)",
+   "sourceStatus": "reported",
+   "source": "Adda247 reports \"Teaching Art & Skills 50\"; another report splits Part B as Art of Teaching 30 + GK 5 + Environment 5 + Maths 5 + Reasoning 5. Official bulletin not read.",
+   "units": [
+    {
+     "n": 1,
+     "name": "Teaching art and skills (pedagogy)",
+     "coverage": "partial",
+     "gaps": [
+      "Only quick notes exist; no full pedagogy chapter yet"
+     ],
+     "chapters": [
+      {
+       "id": "PED.1",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PED.2",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PED.3",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 64
+    },
+    {
+     "n": 2,
+     "name": "General awareness, environment, maths, reasoning (one reported version only)",
+     "coverage": "partial",
+     "gaps": [
+      "Light coverage only; depends on which split the next bulletin confirms"
+     ],
+     "chapters": [
+      {
+       "id": "GS.1",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "GS.2",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "QA.1",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "QA.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "RE.1",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "RE.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "env-ecology",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 58
+    }
+   ]
+  },
+  {
+   "id": "TRE-CS",
+   "exam": "TRE",
+   "name": "BPSC TRE — Classes 11–12 Computer Science",
+   "sourceStatus": "unknown",
+   "source": "Official TRE 4.0 subject syllabus not read: bpsc.bihar.gov.in advertisement and syllabus tables load dynamically and showed no PDF; the copy of the advertisement read on Testbook was in a legacy Hindi font and mostly unreadable. The STET Computer Science units are used as the best available guide.",
+   "units": [
+    {
+     "n": 1,
+     "name": "Computer Science (subject part)",
+     "coverage": "partial",
+     "gaps": [
+      "Official list unknown; re-check when the PDF can be read"
+     ],
+     "chapters": [
+      {
+       "id": "FUN.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "FUN.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "FUN.3",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "FUN.4",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "FUN.5",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "FUN.6",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "DL.1",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DL.3",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DL.5",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-dl-converters",
+       "kind": "full",
+       "score": 98,
+       "band": "Exceptional"
+      },
+      {
+       "id": "COA.1",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "COA.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "COA.3",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "COA.4",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "COA.5",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "cs-coa-alu-mcu",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "C.1",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "C.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.3",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.4",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "C.5",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "C.6",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.2",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.3",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OOP.4",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.3",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.4",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "PY.5",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DS.1",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.3",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.4",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DS.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "DS.6",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "ALG.1",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "ALG.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "ALG.3",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "ALG.4",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "OS.1",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "OS.2",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.3",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "OS.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-os-protection",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DB.1",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DB.2",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.3",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.4",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "DB.5",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "DB.6",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "DB.7",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "CN.1",
+       "kind": "quick",
+       "score": 51,
+       "band": "Weak"
+      },
+      {
+       "id": "CN.2",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "CN.3",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "CN.4",
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
+      },
+      {
+       "id": "CN.5",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "WEB.1",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "WEB.2",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "WEB.3",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-web-server-tools",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
+      },
+      {
+       "id": "cs-ecommerce",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "SE.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SE.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "SE.3",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SE.4",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "SE.5",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "SEC.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SEC.2",
+       "kind": "quick",
+       "score": 53,
+       "band": "Weak"
+      },
+      {
+       "id": "SEC.3",
+       "kind": "quick",
+       "score": 60,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "SEC.4",
+       "kind": "quick",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "EMG.1",
+       "kind": "quick",
+       "score": 61,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-ai-search",
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
+      },
+      {
+       "id": "EMG.2",
+       "kind": "quick",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cs-iot",
+       "kind": "full",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "EMG.3",
+       "kind": "quick",
+       "score": 52,
+       "band": "Weak"
+      },
+      {
+       "id": "cs-multimedia",
+       "kind": "full",
+       "score": 99,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 70
+    },
+    {
+     "n": 2,
+     "name": "General Studies part",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "GS.1",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "GS.2",
+       "kind": "quick",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-history",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-geography",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-rivers",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "bih-economy",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-culture",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-polity",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-schemes",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-making",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "pol-fr",
+       "kind": "imported",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "pol-dpsp",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-citizenship",
+       "kind": "imported",
+       "score": 80,
+       "band": "Good"
+      },
+      {
+       "id": "pol-parliament",
+       "kind": "imported",
+       "score": 88,
+       "band": "Good"
+      },
+      {
+       "id": "pol-executive",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-judiciary",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-state",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-federalism",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-panchayat",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-bodies",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-governance",
+       "kind": "imported",
+       "score": 77,
+       "band": "Good"
+      },
+      {
+       "id": "mod-plassey-buxar",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-expansion",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-land-revenue",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-reform",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-1857",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-tribal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-inc",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-gandhi",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-quit-india",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-independence",
+       "kind": "imported",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-post-1947",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-world",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-earth",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "geo-climate",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-oceans",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-india-physio",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-drainage",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-monsoon",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-soils-veg",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-agri",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-resources",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-population",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-transport",
+       "kind": "imported",
+       "score": 81,
+       "band": "Good"
+      },
+      {
+       "id": "geo-disasters",
+       "kind": "imported",
+       "score": 82,
+       "band": "Good"
+      },
+      {
+       "id": "sci-physics",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "sci-chemistry",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-biology",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-health",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-tech",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "env-ecology",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 72
+    },
+    {
+     "n": 3,
+     "name": "Language part (qualifying)",
+     "coverage": "partial",
+     "gaps": [
+      "Only one quick-notes chapter"
+     ],
+     "chapters": [
+      {
+       "id": "LANG.1",
+       "kind": "quick",
+       "score": 66,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 66
+    }
+   ]
+  },
+  {
+   "id": "CCE-PRE",
+   "exam": "CCE",
+   "name": "BPSC CCE Preliminary — General Studies",
+   "sourceStatus": "documented",
+   "source": "Seven syllabus areas from the BPSC notification, recorded by the earlier BPSC-Saral project (sources/bpsc-saral/PROJECT_STATE.md, session 45).",
+   "units": [
+    {
+     "n": 1,
+     "name": "General Science",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "sci-physics",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "sci-chemistry",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-biology",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-health",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-tech",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "env-ecology",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 72
+    },
+    {
+     "n": 2,
+     "name": "Current events of national and international importance",
+     "coverage": "partial",
+     "gaps": [
+      "No verified current-affairs entries shipped; 2 weekly roundups are unverified"
+     ],
+     "chapters": [],
+     "avgScore": null
+    },
+    {
+     "n": 3,
+     "name": "History of India and salient features of the history of Bihar",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "anc-harappan",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-vedic",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-mahajanapadas",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-buddhism-jainism",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-mauryas",
+       "kind": "imported",
+       "score": 92,
+       "band": "Exceptional"
+      },
+      {
+       "id": "anc-post-mauryan",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-guptas",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-harsha-palas",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "anc-nalanda",
+       "kind": "imported",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-early",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-sultanate",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-vijayanagara",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-shershah-akbar",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-later-mughals",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "med-bhakti-sufi",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-plassey-buxar",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-expansion",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-land-revenue",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-reform",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-1857",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-tribal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-inc",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-gandhi",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-quit-india",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-independence",
+       "kind": "imported",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-post-1947",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-world",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-history",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-architecture",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "cul-painting",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-performing",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-literature",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "soc-society",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "soc-change",
+       "kind": "imported",
+       "score": 76,
+       "band": "Good"
+      }
+     ],
+     "avgScore": 69
+    },
+    {
+     "n": 4,
+     "name": "General geography and geography of Bihar",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "geo-earth",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "geo-climate",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-oceans",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-india-physio",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-drainage",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-monsoon",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-soils-veg",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-agri",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-resources",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-population",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-transport",
+       "kind": "imported",
+       "score": 81,
+       "band": "Good"
+      },
+      {
+       "id": "geo-disasters",
+       "kind": "imported",
+       "score": 82,
+       "band": "Good"
+      },
+      {
+       "id": "bih-geography",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-rivers",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      }
+     ],
+     "avgScore": 74
+    },
+    {
+     "n": 5,
+     "name": "Indian polity and economy, and Bihar economy",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "pol-making",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "pol-fr",
+       "kind": "imported",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "pol-dpsp",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-citizenship",
+       "kind": "imported",
+       "score": 80,
+       "band": "Good"
+      },
+      {
+       "id": "pol-parliament",
+       "kind": "imported",
+       "score": 88,
+       "band": "Good"
+      },
+      {
+       "id": "pol-executive",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-judiciary",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-state",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-federalism",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-panchayat",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-bodies",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-governance",
+       "kind": "imported",
+       "score": 77,
+       "band": "Good"
+      },
+      {
+       "id": "eco-basics",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-money",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-inflation",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-fiscal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-planning",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-agri",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-reforms",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-poverty",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-external",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-hd-sdg",
+       "kind": "imported",
+       "score": 79,
+       "band": "Good"
+      },
+      {
+       "id": "bih-economy",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-polity",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-schemes",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 72
+    },
+    {
+     "n": 6,
+     "name": "Indian national movement and the part played by Bihar",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "mod-plassey-buxar",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-expansion",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-land-revenue",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-reform",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-1857",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-tribal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-inc",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-gandhi",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-quit-india",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-independence",
+       "kind": "imported",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-post-1947",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-world",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-history",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 67
+    },
+    {
+     "n": 7,
+     "name": "General mental ability",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "gma-reasoning",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "gma-arith",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "gma-di",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 69
+    }
+   ]
+  },
+  {
+   "id": "CCE-MAINS",
+   "exam": "CCE",
+   "name": "BPSC CCE Mains (72nd scheme)",
+   "sourceStatus": "documented",
+   "source": "72nd advertisement as read by the BPSC-Saral project; GS paper sub-areas follow the official syllabus PDF p. 56 used there.",
+   "units": [
+    {
+     "n": 1,
+     "name": "General Hindi (qualifying, 100)",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "mains-hindi",
+       "kind": "imported",
+       "score": 83,
+       "band": "Good"
+      }
+     ],
+     "avgScore": 83
+    },
+    {
+     "n": 2,
+     "name": "GS Paper I (300)",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "mod-plassey-buxar",
+       "kind": "imported",
+       "score": 64,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-expansion",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-land-revenue",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-reform",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-1857",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-tribal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-inc",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-gandhi",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-quit-india",
+       "kind": "imported",
+       "score": 63,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-independence",
+       "kind": "imported",
+       "score": 62,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-post-1947",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mod-world",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-architecture",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "cul-painting",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-performing",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "cul-literature",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "soc-society",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "soc-change",
+       "kind": "imported",
+       "score": 76,
+       "band": "Good"
+      },
+      {
+       "id": "bih-history",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-culture",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "gma-di",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mains-answer",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 69
+    },
+    {
+     "n": 3,
+     "name": "GS Paper II (300)",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "pol-making",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "pol-fr",
+       "kind": "imported",
+       "score": 95,
+       "band": "Exceptional"
+      },
+      {
+       "id": "pol-dpsp",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-citizenship",
+       "kind": "imported",
+       "score": 80,
+       "band": "Good"
+      },
+      {
+       "id": "pol-parliament",
+       "kind": "imported",
+       "score": 88,
+       "band": "Good"
+      },
+      {
+       "id": "pol-executive",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-judiciary",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-state",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-federalism",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-panchayat",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-bodies",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "pol-governance",
+       "kind": "imported",
+       "score": 77,
+       "band": "Good"
+      },
+      {
+       "id": "eco-basics",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-money",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-inflation",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-fiscal",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-planning",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-agri",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-reforms",
+       "kind": "imported",
+       "score": 65,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-poverty",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-external",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "eco-hd-sdg",
+       "kind": "imported",
+       "score": 79,
+       "band": "Good"
+      },
+      {
+       "id": "geo-earth",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "geo-climate",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-oceans",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-india-physio",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-drainage",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-monsoon",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-soils-veg",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-agri",
+       "kind": "imported",
+       "score": 67,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-resources",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-population",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "geo-transport",
+       "kind": "imported",
+       "score": 81,
+       "band": "Good"
+      },
+      {
+       "id": "geo-disasters",
+       "kind": "imported",
+       "score": 82,
+       "band": "Good"
+      },
+      {
+       "id": "sci-physics",
+       "kind": "imported",
+       "score": 75,
+       "band": "Good"
+      },
+      {
+       "id": "sci-chemistry",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-biology",
+       "kind": "imported",
+       "score": 70,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-health",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "sci-tech",
+       "kind": "imported",
+       "score": 71,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "env-ecology",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-history",
+       "kind": "imported",
+       "score": 66,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-geography",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-rivers",
+       "kind": "full",
+       "score": 96,
+       "band": "Exceptional"
+      },
+      {
+       "id": "bih-economy",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-culture",
+       "kind": "imported",
+       "score": 68,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-polity",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "bih-schemes",
+       "kind": "imported",
+       "score": 74,
+       "band": "Usable, needs work"
+      },
+      {
+       "id": "mains-answer",
+       "kind": "imported",
+       "score": 69,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 72
+    },
+    {
+     "n": 4,
+     "name": "Essay (300)",
+     "coverage": "covered",
+     "gaps": [],
+     "chapters": [
+      {
+       "id": "mains-essay",
+       "kind": "imported",
+       "score": 72,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 72
+    },
+    {
+     "n": 5,
+     "name": "Optional subject (qualifying, 100 MCQ)",
+     "coverage": "missing",
+     "gaps": [
+      "No optional-subject content; outside this project unless Aryan names one"
+     ],
+     "chapters": [],
+     "avgScore": null
+    }
+   ]
+  },
+  {
+   "id": "CCE-INT",
+   "exam": "CCE",
+   "name": "BPSC CCE Interview (120)",
+   "sourceStatus": "documented",
+   "source": "72nd advertisement as read by the BPSC-Saral project.",
+   "units": [
+    {
+     "n": 1,
+     "name": "Personality test",
+     "coverage": "missing",
+     "gaps": [
+      "No interview-preparation chapter yet (Phase 7)"
+     ],
+     "chapters": [
+      {
+       "id": "exam-pattern",
+       "kind": "imported",
+       "score": 73,
+       "band": "Usable, needs work"
+      }
+     ],
+     "avgScore": 73
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "id": "FUN.1",
+   "title": "Introduction to computers",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 992,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "FUN.2",
+   "title": "Hardware and peripherals",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 826,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "FUN.3",
+   "title": "Memory and storage",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 778,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.5,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "FUN.4",
+   "title": "Software",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 872,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 5.8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "FUN.5",
+   "title": "Office tools and IT applications",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 909,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "FUN.6",
+   "title": "Problem solving and computational thinking (NCERT Class 11)",
+   "academy": "cs",
+   "subject": "Computer Fundamentals and IT",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 574,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DL.1",
+   "title": "Number systems",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 5517,
+   "examples": 26,
+   "workedWithSteps": 26,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DL.2",
+   "title": "Codes",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 638,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.1,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DL.3",
+   "title": "Boolean algebra and logic gates",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 5906,
+   "examples": 25,
+   "workedWithSteps": 25,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 3,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.1,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DL.4",
+   "title": "Combinational circuits",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 8909,
+   "examples": 38,
+   "workedWithSteps": 38,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 97,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DL.5",
+   "title": "Sequential circuits",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 887,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "COA.1",
+   "title": "Basic structure and CPU",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 902,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "COA.2",
+   "title": "Instructions and addressing",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 814,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.8,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "COA.3",
+   "title": "Memory organization",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 7947,
+   "examples": 38,
+   "workedWithSteps": 38,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "COA.4",
+   "title": "Input/output organization",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 664,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "COA.5",
+   "title": "Pipelining and parallelism",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 7945,
+   "examples": 28,
+   "workedWithSteps": 28,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "C.1",
+   "title": "Basics of C",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1030,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "C.2",
+   "title": "Control structures",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 620,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "C.3",
+   "title": "Functions and storage classes",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 790,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "C.4",
+   "title": "Arrays and strings",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 624,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "C.5",
+   "title": "Pointers",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 870,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.3,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "C.6",
+   "title": "Structures, unions and files",
+   "academy": "cs",
+   "subject": "Programming in C",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 837,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "OOP.1",
+   "title": "OOP concepts",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 830,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "OOP.2",
+   "title": "C++ essentials",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1498,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 30,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.3,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "OOP.3",
+   "title": "Java basics",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 960,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "OOP.4",
+   "title": "Java advanced",
+   "academy": "cs",
+   "subject": "Object-Oriented Programming with C++ and Java",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1326,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PY.1",
+   "title": "Python basics",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 812,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PY.2",
+   "title": "Strings, lists, tuples, dictionaries",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 784,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PY.3",
+   "title": "Functions, modules and exceptions",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 824,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PY.4",
+   "title": "Data handling with pandas and plotting",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 783,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PY.5",
+   "title": "Python with SQL and data structures",
+   "academy": "cs",
+   "subject": "Python and Data Handling",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 450,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "DS.1",
+   "title": "Basics and arrays",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 7724,
+   "examples": 32,
+   "workedWithSteps": 32,
+   "practice": 36,
+   "flashcards": 17,
+   "diagrams": 5,
+   "hinglish": 10,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DS.2",
+   "title": "Linked lists",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 11,
+   "words": 7608,
+   "examples": 27,
+   "workedWithSteps": 27,
+   "practice": 36,
+   "flashcards": 17,
+   "diagrams": 7,
+   "hinglish": 11,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DS.3",
+   "title": "Stacks and queues",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 11,
+   "words": 9615,
+   "examples": 41,
+   "workedWithSteps": 41,
+   "practice": 36,
+   "flashcards": 17,
+   "diagrams": 7,
+   "hinglish": 11,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DS.4",
+   "title": "Trees",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 12597,
+   "examples": 50,
+   "workedWithSteps": 50,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 14,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DS.5",
+   "title": "Graphs",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 747,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.3,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DS.6",
+   "title": "Hashing",
+   "academy": "cs",
+   "subject": "Data Structures",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 472,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "ALG.1",
+   "title": "Analysis of algorithms",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 10034,
+   "examples": 42,
+   "workedWithSteps": 42,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 12,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "ALG.2",
+   "title": "Searching and sorting",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 11685,
+   "examples": 43,
+   "workedWithSteps": 43,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "ALG.3",
+   "title": "Design techniques",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 964,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "ALG.4",
+   "title": "Graph algorithms",
+   "academy": "cs",
+   "subject": "Algorithms",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 711,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "OS.1",
+   "title": "Introduction",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 713,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "OS.2",
+   "title": "Process management",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 8041,
+   "examples": 18,
+   "workedWithSteps": 21,
+   "practice": 26,
+   "flashcards": 22,
+   "diagrams": 23,
+   "hinglish": 12,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "OS.3",
+   "title": "Synchronization and deadlock",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 9572,
+   "examples": 34,
+   "workedWithSteps": 34,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 97,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "OS.4",
+   "title": "Memory management",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 8259,
+   "examples": 41,
+   "workedWithSteps": 41,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 97,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "OS.5",
+   "title": "Storage and files",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 911,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.6,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DB.1",
+   "title": "Introduction to DBMS",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 721,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "DB.2",
+   "title": "Data models and ER model",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 793,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.6,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DB.3",
+   "title": "Relational model",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 978,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.5,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DB.4",
+   "title": "SQL",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1235,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 30,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "DB.5",
+   "title": "Normalization",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 18,
+   "words": 8647,
+   "examples": 26,
+   "workedWithSteps": 37,
+   "practice": 25,
+   "flashcards": 20,
+   "diagrams": 4,
+   "hinglish": 6,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 96,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 16,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "DB.6",
+   "title": "Transactions, concurrency and recovery",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 892,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DB.7",
+   "title": "Storage, indexing and advanced topics",
+   "academy": "cs",
+   "subject": "Database Management Systems and SQL",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 736,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.2,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "CN.1",
+   "title": "Data communication basics",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 915,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 25,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.1,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "CN.2",
+   "title": "Network basics and models",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 802,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "CN.3",
+   "title": "Data link layer",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 7506,
+   "examples": 46,
+   "workedWithSteps": 46,
+   "practice": 39,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 96,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.2,
+    "beginner": 7,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "CN.4",
+   "title": "Network layer",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 15,
+   "words": 7562,
+   "examples": 23,
+   "workedWithSteps": 23,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 7,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 97,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 16.8,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "CN.5",
+   "title": "Transport and application layers",
+   "academy": "cs",
+   "subject": "Computer Networks and Data Communication",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 824,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "WEB.1",
+   "title": "Internet basics",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 699,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "WEB.2",
+   "title": "HTML and CSS",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 560,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.2,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "WEB.3",
+   "title": "JavaScript and dynamic web",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 902,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "SE.1",
+   "title": "Software process",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 511,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "SE.2",
+   "title": "Requirements and system analysis",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 694,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.7,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "SE.3",
+   "title": "Design",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 445,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "SE.4",
+   "title": "Testing and maintenance",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 899,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.5,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "SE.5",
+   "title": "Project management and quality",
+   "academy": "cs",
+   "subject": "Software Engineering and System Analysis",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 760,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "SEC.1",
+   "title": "Security basics and threats",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 607,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "SEC.2",
+   "title": "Cryptography",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 750,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.3,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "SEC.3",
+   "title": "Network security",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 419,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 60,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "SEC.4",
+   "title": "Cyber law and ethics",
+   "academy": "cs",
+   "subject": "Cyber Security, Cryptography and Society",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 993,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.3,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "TOC.1",
+   "title": "Automata and languages",
+   "academy": "cs",
+   "subject": "Theory of Computation",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 770,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 54,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.6,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "TOC.2",
+   "title": "Grammars and machines",
+   "academy": "cs",
+   "subject": "Theory of Computation",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 531,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "CD.1",
+   "title": "Compiler basics",
+   "academy": "cs",
+   "subject": "Compiler Design",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "topics": 4,
+   "words": 1005,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DM.1",
+   "title": "Sets, relations and functions",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "topics": 2,
+   "words": 507,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.5,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DM.2",
+   "title": "Logic and counting",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "topics": 2,
+   "words": 457,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.6,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "DM.3",
+   "title": "Graph theory basics",
+   "academy": "cs",
+   "subject": "Discrete Mathematics",
+   "kind": "quick",
+   "exams": [
+    "STET"
+   ],
+   "topics": 1,
+   "words": 271,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 5,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 5.3,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "EMG.1",
+   "title": "AI and machine learning",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 626,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 61,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "EMG.2",
+   "title": "Cloud, data and IoT",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 904,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "EMG.3",
+   "title": "Computer graphics and multimedia",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 653,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.3,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "PED.1",
+   "title": "Child development and learning",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 794,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.8,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PED.2",
+   "title": "Teaching methods and planning",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 1086,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.1,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "PED.3",
+   "title": "Classroom, assessment and inclusion",
+   "academy": "ped",
+   "subject": "Teaching Aptitude and Pedagogy",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 4,
+   "words": 1134,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 20,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "GS.1",
+   "title": "Bihar special",
+   "academy": "gs",
+   "subject": "Quick GS notes for STET/TRE",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 864,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.6,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "GS.2",
+   "title": "India general studies",
+   "academy": "gs",
+   "subject": "Quick GS notes for STET/TRE",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1706,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 30,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.5,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "QA.1",
+   "title": "Arithmetic basics",
+   "academy": "math",
+   "subject": "Maths Aptitude (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 444,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 51,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "QA.2",
+   "title": "Everyday arithmetic",
+   "academy": "math",
+   "subject": "Maths Aptitude (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 609,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 52,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.8,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "RE.1",
+   "title": "Verbal reasoning",
+   "academy": "math",
+   "subject": "Reasoning (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 3,
+   "words": 718,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 8,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "RE.2",
+   "title": "Non-verbal and analytical",
+   "academy": "math",
+   "subject": "Reasoning (light)",
+   "kind": "quick",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 544,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 53,
+   "band": "Weak",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.1,
+    "beginner": 2,
+    "numerical": 0,
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": true
+  },
+  {
+   "id": "LANG.1",
+   "title": "Hindi and English basics",
+   "academy": "lang",
+   "subject": "TRE Language Paper (qualifying)",
+   "kind": "quick",
+   "exams": [
+    "TRE"
+   ],
+   "topics": 2,
+   "words": 764,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 10,
+   "flashcards": 0,
+   "diagrams": 0,
+   "hinglish": 0,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 66,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 12.7,
+    "beginner": 2,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 0
+   },
+   "numerical": false
+  },
+  {
+   "id": "exam-pattern",
+   "title": "Exam pattern, syllabus and how to study",
+   "academy": "mains",
+   "subject": "BPSC Exam & Strategy",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "topics": 6,
+   "words": 1891,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 19,
+   "flashcards": 17,
+   "diagrams": 9,
+   "hinglish": 5,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 73,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-harappan",
+   "title": "Prehistory and the Harappan Civilisation",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 2819,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 18,
+   "flashcards": 22,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2.5,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-vedic",
+   "title": "The Vedic Age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1705,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 23,
+   "diagrams": 3,
+   "hinglish": 3,
+   "pyqIds": 1,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.7,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-mahajanapadas",
+   "title": "Mahajanapadas and the rise of Magadha",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1227,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 18,
+   "diagrams": 2,
+   "hinglish": 2,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-buddhism-jainism",
+   "title": "Buddhism and Jainism",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1785,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 16,
+   "flashcards": 22,
+   "diagrams": 4,
+   "hinglish": 3,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.1,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-mauryas",
+   "title": "The Maurya Empire",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 16,
+   "words": 6311,
+   "examples": 4,
+   "workedWithSteps": 4,
+   "practice": 37,
+   "flashcards": 37,
+   "diagrams": 8,
+   "hinglish": 10,
+   "pyqIds": 4,
+   "plus": true,
+   "score": 92,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 13.1,
+    "beginner": 10,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-post-mauryan",
+   "title": "Post-Mauryan India and the Sangam age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1391,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 20,
+   "diagrams": 2,
+   "hinglish": 1,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-guptas",
+   "title": "The Gupta Age",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1341,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 19,
+   "diagrams": 3,
+   "hinglish": 2,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2.9,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-harsha-palas",
+   "title": "Harsha, the Palas and regional kingdoms",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1305,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 19,
+   "diagrams": 4,
+   "hinglish": 2,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "anc-nalanda",
+   "title": "Nalanda, Vikramshila, Odantapuri – ancient education",
+   "academy": "gs",
+   "subject": "Ancient Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1176,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 17,
+   "diagrams": 3,
+   "hinglish": 2,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 1.7,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-early",
+   "title": "Early medieval India and the Turkish invasions",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1458,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 18,
+   "diagrams": 3,
+   "hinglish": 2,
+   "pyqIds": 1,
+   "plus": false,
+   "score": 66,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 6.9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-sultanate",
+   "title": "The Delhi Sultanate",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1433,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 19,
+   "diagrams": 5,
+   "hinglish": 1,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 1.7,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-vijayanagara",
+   "title": "Vijayanagara and the Bahmani kingdoms",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 11,
+   "words": 2706,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 16,
+   "flashcards": 22,
+   "diagrams": 4,
+   "hinglish": 11,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.5,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-shershah-akbar",
+   "title": "Sher Shah Suri and the Mughals to Akbar",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 2848,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 16,
+   "flashcards": 22,
+   "diagrams": 4,
+   "hinglish": 9,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-later-mughals",
+   "title": "Jahangir to Aurangzeb and the decline",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2340,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 16,
+   "flashcards": 22,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 73,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.7,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "med-bhakti-sufi",
+   "title": "Bhakti and Sufi movements",
+   "academy": "gs",
+   "subject": "Medieval Indian History",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 8,
+   "words": 2361,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 16,
+   "flashcards": 22,
+   "diagrams": 3,
+   "hinglish": 8,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.3,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-plassey-buxar",
+   "title": "Europeans, Plassey and Buxar",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1791,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 16,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 64,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 1.4,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-expansion",
+   "title": "British expansion",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1656,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-land-revenue",
+   "title": "Land revenue and the economic drain",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 2315,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 12.9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-reform",
+   "title": "Social and religious reform movements",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1874,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 19,
+   "diagrams": 3,
+   "hinglish": 6,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 68,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-1857",
+   "title": "The Revolt of 1857 (Kunwar Singh)",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2101,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 17,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2.9,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-tribal",
+   "title": "Tribal and peasant movements (Santhal, Birsa)",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1980,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 7,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2.9,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-inc",
+   "title": "Rise of nationalism and the INC",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2010,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 17,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 9,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 1.4,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-gandhi",
+   "title": "Gandhian era and Champaran",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 8,
+   "words": 2205,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 17,
+   "diagrams": 4,
+   "hinglish": 8,
+   "pyqIds": 11,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 0,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-quit-india",
+   "title": "Quit India 1942 and Bihar",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1704,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 4,
+   "hinglish": 6,
+   "pyqIds": 8,
+   "plus": false,
+   "score": 63,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 0,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-independence",
+   "title": "Partition and Independence",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1588,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 3,
+   "hinglish": 6,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 62,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 0,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-post-1947",
+   "title": "India after Independence: integration, reorganisation, opposition and the Emergency",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 4336,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 10,
+   "hinglish": 10,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 14.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mod-world",
+   "title": "World history basics: revolutions, world wars, Cold War and the UN",
+   "academy": "gs",
+   "subject": "Modern India & National Movement",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 3664,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 10,
+   "hinglish": 9,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 13.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.4,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-history",
+   "title": "History of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 7,
+   "words": 1877,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 17,
+   "diagrams": 4,
+   "hinglish": 7,
+   "pyqIds": 14,
+   "plus": false,
+   "score": 66,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2.9,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-geography",
+   "title": "Geography of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 6,
+   "words": 1611,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 17,
+   "diagrams": 5,
+   "hinglish": 6,
+   "pyqIds": 20,
+   "plus": false,
+   "score": 68,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-economy",
+   "title": "Economy of Bihar (Economic Survey)",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 7,
+   "words": 2422,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 18,
+   "diagrams": 13,
+   "hinglish": 7,
+   "pyqIds": 12,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.1,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-culture",
+   "title": "Art and culture of Bihar (Mauryan, Pala art, Patna Kalam)",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 6,
+   "words": 1780,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 17,
+   "diagrams": 2,
+   "hinglish": 6,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 68,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-polity",
+   "title": "Polity and administration of Bihar",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 5,
+   "words": 1518,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 14,
+   "diagrams": 6,
+   "hinglish": 5,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "bih-schemes",
+   "title": "Bihar government schemes",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 5,
+   "words": 1701,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 15,
+   "diagrams": 4,
+   "hinglish": 5,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.3,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-making",
+   "title": "Making of the Constitution and the Preamble",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 2166,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 17,
+   "diagrams": 3,
+   "hinglish": 6,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 75,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 12,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-fr",
+   "title": "Fundamental Rights",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 17,
+   "words": 8132,
+   "examples": 7,
+   "workedWithSteps": 7,
+   "practice": 39,
+   "flashcards": 38,
+   "diagrams": 7,
+   "hinglish": 13,
+   "pyqIds": 8,
+   "plus": true,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.9,
+    "beginner": 10,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-dpsp",
+   "title": "Directive Principles and Fundamental Duties",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1715,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 2,
+   "hinglish": 5,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 73,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-citizenship",
+   "title": "Citizenship and amending the Constitution",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 4853,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 2,
+   "hinglish": 9,
+   "pyqIds": 8,
+   "plus": false,
+   "score": 80,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 18,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-parliament",
+   "title": "Parliament",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 4214,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 17,
+   "flashcards": 20,
+   "diagrams": 8,
+   "hinglish": 7,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 88,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-executive",
+   "title": "President, PM and Council of Ministers",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2008,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 2,
+   "hinglish": 7,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.1,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-judiciary",
+   "title": "Judiciary",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1914,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 18,
+   "diagrams": 3,
+   "hinglish": 6,
+   "pyqIds": 1,
+   "plus": false,
+   "score": 73,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-state",
+   "title": "State government",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1646,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 2,
+   "hinglish": 5,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 73,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-federalism",
+   "title": "Centre–State relations",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1841,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 17,
+   "diagrams": 2,
+   "hinglish": 6,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-panchayat",
+   "title": "Panchayati Raj and municipalities",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1668,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 2,
+   "hinglish": 6,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.3,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 3.3,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-bodies",
+   "title": "Constitutional and statutory bodies",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1854,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 17,
+   "diagrams": 3,
+   "hinglish": 6,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.3,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "pol-governance",
+   "title": "Good governance, RTI and grievance redressal",
+   "academy": "gs",
+   "subject": "Indian Polity",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 8,
+   "words": 3768,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 3,
+   "hinglish": 8,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 77,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-earth",
+   "title": "Earth, landforms and rocks",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 8,
+   "words": 2899,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 18,
+   "diagrams": 14,
+   "hinglish": 8,
+   "pyqIds": 7,
+   "plus": false,
+   "score": 75,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 12.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.5,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-climate",
+   "title": "Atmosphere and climate",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2601,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 17,
+   "diagrams": 11,
+   "hinglish": 7,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 12.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-oceans",
+   "title": "Oceans",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1937,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 8,
+   "hinglish": 6,
+   "pyqIds": 8,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-india-physio",
+   "title": "Physiography of India",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2062,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 9,
+   "hinglish": 7,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.7,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-drainage",
+   "title": "Drainage of India",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 2222,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 18,
+   "diagrams": 9,
+   "hinglish": 7,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-monsoon",
+   "title": "Indian monsoon and climate",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1984,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-soils-veg",
+   "title": "Soils, vegetation and wildlife",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1755,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 17,
+   "diagrams": 8,
+   "hinglish": 5,
+   "pyqIds": 7,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-agri",
+   "title": "Agriculture",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1792,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-resources",
+   "title": "Minerals, energy and industries",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1797,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 7,
+   "hinglish": 6,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-population",
+   "title": "Population and settlement",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1681,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 8,
+   "hinglish": 5,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 11.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-transport",
+   "title": "Transport and communication",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 4044,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 18,
+   "diagrams": 10,
+   "hinglish": 9,
+   "pyqIds": 12,
+   "plus": false,
+   "score": 81,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8.9,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "geo-disasters",
+   "title": "Natural hazards and disaster management",
+   "academy": "gs",
+   "subject": "Geography (India & World)",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 4616,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 20,
+   "diagrams": 13,
+   "hinglish": 5,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 82,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 17.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.8,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-basics",
+   "title": "National income and sectors",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1462,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 14,
+   "diagrams": 5,
+   "hinglish": 7,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-money",
+   "title": "Money, banking and RBI",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1346,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 16,
+   "diagrams": 7,
+   "hinglish": 5,
+   "pyqIds": 8,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-inflation",
+   "title": "Inflation",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1080,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 14,
+   "diagrams": 4,
+   "hinglish": 5,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-fiscal",
+   "title": "Budget, taxes and fiscal policy",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1350,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 15,
+   "diagrams": 4,
+   "hinglish": 5,
+   "pyqIds": 7,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-planning",
+   "title": "Planning and NITI Aayog",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1582,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 14,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6.7,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-agri",
+   "title": "Agriculture and food security",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1551,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 14,
+   "diagrams": 5,
+   "hinglish": 5,
+   "pyqIds": 1,
+   "plus": false,
+   "score": 66,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 10.3,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 2,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-reforms",
+   "title": "1991 reforms and industry",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1438,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 14,
+   "diagrams": 5,
+   "hinglish": 6,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3.3,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-poverty",
+   "title": "Poverty, unemployment and schemes",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 6,
+   "words": 1400,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 15,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 5,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-external",
+   "title": "External sector",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 5,
+   "words": 1392,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 11,
+   "flashcards": 15,
+   "diagrams": 4,
+   "hinglish": 5,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 67,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.3,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 5.9,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "eco-hd-sdg",
+   "title": "Human development and the SDGs",
+   "academy": "gs",
+   "subject": "Indian Economy",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 9,
+   "words": 3887,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 20,
+   "diagrams": 7,
+   "hinglish": 5,
+   "pyqIds": 7,
+   "plus": false,
+   "score": 79,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 14.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.8,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "sci-physics",
+   "title": "Physics in daily life",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 9,
+   "words": 2474,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 9,
+   "hinglish": 9,
+   "pyqIds": 18,
+   "plus": false,
+   "score": 75,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "sci-chemistry",
+   "title": "Chemistry in daily life",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 8,
+   "words": 2216,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 10,
+   "hinglish": 8,
+   "pyqIds": 20,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.2,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.5,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "sci-biology",
+   "title": "Biology and human body",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 8,
+   "words": 1779,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 9,
+   "hinglish": 8,
+   "pyqIds": 15,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.5,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "sci-health",
+   "title": "Health and diseases",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 6,
+   "words": 1513,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 11,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "sci-tech",
+   "title": "Space, defence, IT and biotechnology",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 6,
+   "words": 1455,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 6,
+   "pyqIds": 7,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8.3,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "env-ecology",
+   "title": "Ecology, biodiversity and climate change",
+   "academy": "gs",
+   "subject": "General Science & Technology",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 7,
+   "words": 1907,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 16,
+   "diagrams": 9,
+   "hinglish": 7,
+   "pyqIds": 13,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.7,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "cul-architecture",
+   "title": "Architecture",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1895,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 7,
+   "hinglish": 5,
+   "pyqIds": 6,
+   "plus": false,
+   "score": 75,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "cul-painting",
+   "title": "Painting",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1767,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 7,
+   "hinglish": 4,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 7.1,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "cul-performing",
+   "title": "Music, dance and theatre",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1573,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 4,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 71,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8.6,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "cul-literature",
+   "title": "Literature and philosophy",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 7,
+   "words": 1641,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 13,
+   "flashcards": 16,
+   "diagrams": 6,
+   "hinglish": 5,
+   "pyqIds": 14,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 7.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8.6,
+    "practice": 6.5,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "soc-society",
+   "title": "Indian society: caste, tribe, family, diversity",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 4374,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 20,
+   "diagrams": 6,
+   "hinglish": 5,
+   "pyqIds": 11,
+   "plus": false,
+   "score": 74,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 14.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 3,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "soc-change",
+   "title": "Social change and development",
+   "academy": "gs",
+   "subject": "Art & Culture",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 4718,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 17,
+   "diagrams": 10,
+   "hinglish": 5,
+   "pyqIds": 15,
+   "plus": false,
+   "score": 76,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "gma-reasoning",
+   "title": "Series, coding, relations, directions",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 7,
+   "words": 1901,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 15,
+   "diagrams": 11,
+   "hinglish": 5,
+   "pyqIds": 25,
+   "plus": false,
+   "score": 68,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 9.1,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 4.3,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "gma-arith",
+   "title": "Percentage, ratio, average, time & work",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 6,
+   "words": 1572,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 16,
+   "diagrams": 10,
+   "hinglish": 5,
+   "pyqIds": 2,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.7,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "gma-di",
+   "title": "Data interpretation and statistics",
+   "academy": "math",
+   "subject": "General Mental Ability",
+   "kind": "imported",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 5,
+   "words": 1291,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 15,
+   "flashcards": 16,
+   "diagrams": 9,
+   "hinglish": 4,
+   "pyqIds": 3,
+   "plus": false,
+   "score": 70,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.6,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 6,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mains-answer",
+   "title": "Answer writing method",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "topics": 7,
+   "words": 1758,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 14,
+   "flashcards": 14,
+   "diagrams": 8,
+   "hinglish": 6,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 69,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.4,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 5.7,
+    "practice": 6.7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mains-essay",
+   "title": "Essay paper",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "topics": 6,
+   "words": 1587,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 12,
+   "flashcards": 14,
+   "diagrams": 6,
+   "hinglish": 5,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 72,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 8.8,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 8.3,
+    "practice": 6.2,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "mains-hindi",
+   "title": "General Hindi (qualifying)",
+   "academy": "mains",
+   "subject": "Mains: Essay & Hindi",
+   "kind": "imported",
+   "exams": [
+    "CCE"
+   ],
+   "topics": 7,
+   "words": 3253,
+   "examples": 0,
+   "workedWithSteps": 0,
+   "practice": 24,
+   "flashcards": 14,
+   "diagrams": 6,
+   "hinglish": 7,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 83,
+   "band": "Good",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.5,
+    "beginner": 3,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 7,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  },
+  {
+   "id": "cs-ai-search",
+   "title": "Artificial Intelligence: Search, Game Playing, Knowledge, Reasoning, Planning and Expert Systems",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 13,
+   "words": 7643,
+   "examples": 26,
+   "workedWithSteps": 26,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 2,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.6,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-ecommerce",
+   "title": "Fundamentals of E-Commerce: Framework, Infrastructure, Security, Payments, EDI, Digital Libraries and Data Warehouses",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 9286,
+   "examples": 27,
+   "workedWithSteps": 27,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 2,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 100,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-web-server-tools",
+   "title": "Server-Side Web Development: Forms, Node.js, npm, Git, PHP with MySQL, Sessions and XML DOM",
+   "academy": "cs",
+   "subject": "Internet and Web Technologies",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 8097,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 99,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-multimedia",
+   "title": "Multimedia: Text, Audio, Images, Animation, Video, Project Design and Authoring Tools",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 8106,
+   "examples": 25,
+   "workedWithSteps": 25,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 2,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 99,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 19.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-toc-cfg-tm",
+   "title": "Grammars, Normal Forms, Pushdown Automata, Turing Machines and Undecidability",
+   "academy": "cs",
+   "subject": "Theory of Computation",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 14,
+   "words": 7781,
+   "examples": 25,
+   "workedWithSteps": 25,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 99,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 18.5,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-iot",
+   "title": "Internet of Things: Architecture, Protocols, Industrial IoT and Security",
+   "academy": "cs",
+   "subject": "Emerging Technologies and Societal Impact",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 11,
+   "words": 5088,
+   "examples": 12,
+   "workedWithSteps": 12,
+   "practice": 35,
+   "flashcards": 18,
+   "diagrams": 4,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.4,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-os-protection",
+   "title": "Protection, Security and Recovery in Operating Systems",
+   "academy": "cs",
+   "subject": "Operating Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 12,
+   "words": 5516,
+   "examples": 12,
+   "workedWithSteps": 12,
+   "practice": 30,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 15.3,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-coa-alu-mcu",
+   "title": "ALU Design and Microcontrollers (8051)",
+   "academy": "cs",
+   "subject": "Computer Organization and Architecture",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 10,
+   "words": 4453,
+   "examples": 12,
+   "workedWithSteps": 12,
+   "practice": 30,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 4,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 95,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 14.8,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "cs-dl-converters",
+   "title": "Data Converters (D/A, A/D) and Logic Families",
+   "academy": "cs",
+   "subject": "Digital Logic and Number Systems",
+   "kind": "full",
+   "exams": [
+    "STET",
+    "TRE"
+   ],
+   "topics": 11,
+   "words": 5848,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 30,
+   "flashcards": 18,
+   "diagrams": 9,
+   "hinglish": 6,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 98,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 17.7,
+    "beginner": 10,
+    "numerical": 15,
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": true
+  },
+  {
+   "id": "bih-rivers",
+   "title": "Bihar Geography: Rivers and Drainage System",
+   "academy": "bihar",
+   "subject": "Bihar Special",
+   "kind": "full",
+   "exams": [
+    "CCE",
+    "TRE",
+    "STET"
+   ],
+   "topics": 9,
+   "words": 4402,
+   "examples": 5,
+   "workedWithSteps": 5,
+   "practice": 22,
+   "flashcards": 16,
+   "diagrams": 3,
+   "hinglish": 3,
+   "pyqIds": 4,
+   "plus": false,
+   "score": 96,
+   "band": "Exceptional",
+   "parts": {
+    "syllabus": 20,
+    "theory": 16.3,
+    "beginner": 10,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 10,
+    "accuracy": 5,
+    "diagrams": 5,
+    "revision": 5
+   },
+   "numerical": false
+  }
+ ],
+ "issues": [
+  {
+   "sev": "info",
+   "ch": "FUN.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "FUN.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "FUN.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "FUN.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "FUN.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "FUN.6",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DL.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DL.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DL.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DL.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DL.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "COA.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "COA.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "COA.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "COA.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "COA.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "C.6",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OOP.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OOP.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OOP.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OOP.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PY.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PY.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PY.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PY.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PY.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DS.6",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "ALG.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "ALG.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "ALG.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "ALG.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OS.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OS.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OS.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OS.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "OS.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.6",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DB.7",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CN.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CN.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CN.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CN.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CN.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "WEB.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "WEB.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "WEB.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SE.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SE.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SE.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SE.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SE.5",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SEC.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SEC.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SEC.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "SEC.4",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "TOC.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "TOC.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "CD.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DM.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DM.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "DM.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "EMG.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "EMG.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "EMG.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PED.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PED.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "PED.3",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "GS.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "GS.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "QA.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "QA.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "RE.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "RE.2",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "LANG.1",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "exam-pattern",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "med-vijayanagara",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "mains-answer",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "mains-essay",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "mains-hindi",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-ai-search",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-ecommerce",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-web-server-tools",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-multimedia",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-toc-cfg-tm",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-iot",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-os-protection",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-coa-alu-mcu",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cs-dl-converters",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  }
+ ]
+}

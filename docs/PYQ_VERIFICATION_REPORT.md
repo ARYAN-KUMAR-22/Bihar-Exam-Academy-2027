@@ -17,7 +17,15 @@
 ## Checks done in this project
 - The PYQ ids linked from the benchmark chapters were confirmed to exist in the PYQ data:
   - Bihar Rivers: 69th Q88, 69th Q90, 71st Q12, 71st Q117.
-  - Fundamental Rights: 69th Q104, 69th Q105, 71st Q63, 70th re-exam Q118 (no key, so shown without an answer).
+  - Fundamental Rights: 69th Q104, 69th Q105, 71st Q63, 70th re-exam Q118 (no key, so shown without an answer); added 66th Q104, 60th–62nd Q125 and Q126, 65th Q7.
+- Key review flags (`data/pyqs/pyq-review-flags.js`, an overlay; `bpsc-prelims.js` is not edited). A flagged question is shown with its text, options and the stored key, labelled "key under review", and is **not scored**:
+
+| Question | Key in library | Why flagged | To clear |
+|---|---|---|---|
+| 60th–62nd CCE Q126 (series D) — rights for citizens but not aliens | Final key: A "I and III" | Art. 14 (I) and Art. 21 (IV) apply to all persons; Arts. 19 (II) and 29 (III) are citizens-only, so D "II and III" | Check the official series-D booklet and the Final key PDF |
+| 65th CCE Q7 (series C) — writ called "post-mortem" | Provisional key: D "Quo warranto" | Textbooks call certiorari (C) the curative/post-mortem writ; quo warranto concerns a public office | Check the series-C booklet, the Provisional key and the Final key (Final not in the library) |
+
+Likely cause: question text from a coaching institute's typeset copy, keys matched by question number; a series or option-order mismatch. No wider sweep has been done yet [P8-05].
 - Scoring filter: only questions with a numeric answer and status `ok` are scored (`BEA.pyqQuestions`).
 - Five-option papers: older BPSC papers use option E as a real answer ("None of the above / More than one of the above"). The 72nd-pattern "Not attempted" option is a separate button in the test player, so the two cannot be confused.
 

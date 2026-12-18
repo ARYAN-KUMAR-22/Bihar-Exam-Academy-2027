@@ -3,6 +3,58 @@
    automatically against the lab engine in tests/tests.html. Practice questions are AI-generated (labelled). */
 (function () {
 var FD = function (s) { return '<span style="font-family:var(--mono)">' + s + '</span>'; };
+// Dependency diagram for ENROLMENT (section 3) — arrows from determinant to dependent
+var fdDiagramSvg = (function () {
+  var at = ['Roll', 'SName', 'Course', 'Teacher', 'TPhone', 'Grade'], x = function (i) { return 20 + i * 102; }, W = 92, Y = 120;
+  var box = at.map(function (a, i) {
+    var key = a === 'Roll' || a === 'Course';
+    return '<rect x="' + x(i) + '" y="' + Y + '" width="' + W + '" height="40" rx="6" fill="' + (key ? 'var(--brand-soft)' : 'var(--surface2)') + '" stroke="var(--line)"/>' +
+      '<text x="' + (x(i) + W / 2) + '" y="' + (Y + 25) + '" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)"' + (key ? ' text-decoration="underline"' : '') + '>' + a + '</text>';
+  }).join('');
+  var arc = function (from, to, h, color, label) {
+    var x1 = x(from) + W / 2, x2 = x(to) + W / 2, mid = (x1 + x2) / 2;
+    return '<path d="M' + x1 + ',' + Y + ' C' + x1 + ',' + (Y - h) + ' ' + x2 + ',' + (Y - h) + ' ' + (x2 - 4) + ',' + (Y - 6) + '" stroke="' + color + '" stroke-width="2.2" fill="none"/>' +
+      '<path d="M' + (x2 - 10) + ',' + (Y - 14) + ' L' + (x2 - 3) + ',' + (Y - 2) + ' L' + (x2 + 5) + ',' + (Y - 13) + '" stroke="' + color + '" stroke-width="2.2" fill="none"/>' +
+      '<text x="' + mid + '" y="' + (Y - h * 0.78 - 4) + '" text-anchor="middle" font-size="12" fill="' + color + '">' + label + '</text>';
+  };
+  var full = '<path d="M' + (x(0) + W / 2) + ',' + (Y + 40) + ' L' + (x(0) + W / 2) + ',' + (Y + 70) + ' L' + (x(2) + W / 2) + ',' + (Y + 70) + ' L' + (x(2) + W / 2) + ',' + (Y + 40) + '" stroke="var(--brand)" stroke-width="2.2" fill="none"/>' +
+    '<path d="M' + (x(1) + W / 2 + 51) + ',' + (Y + 70) + ' L' + (x(5) + W / 2) + ',' + (Y + 70) + ' L' + (x(5) + W / 2) + ',' + (Y + 46) + '" stroke="var(--brand)" stroke-width="2.2" fill="none"/>' +
+    '<path d="M' + (x(5) + W / 2 - 7) + ',' + (Y + 55) + ' L' + (x(5) + W / 2) + ',' + (Y + 44) + ' L' + (x(5) + W / 2 + 7) + ',' + (Y + 55) + '" stroke="var(--brand)" stroke-width="2.2" fill="none"/>' +
+    '<text x="' + ((x(2) + x(5)) / 2 + W / 2) + '" y="' + (Y + 88) + '" text-anchor="middle" font-size="12" fill="var(--brand)">{Roll, Course} → Grade: full dependency on the whole key</text>';
+  return '<svg viewBox="0 0 640 260" role="img" aria-label="Dependency diagram of ENROLMENT: Roll determines SName and Course determines Teacher (partial dependencies), Teacher determines TPhone (transitive), and Roll with Course determines Grade (full)" style="font-family:var(--sans)">' +
+    arc(0, 1, 60, 'var(--warn)', 'partial') + arc(2, 3, 60, 'var(--warn)', 'partial') + arc(3, 4, 95, 'var(--bad)', 'transitive') + box + full +
+    '<text x="320" y="248" text-anchor="middle" font-size="11" fill="var(--muted)">Underlined = key attributes. Partial arrows break 2NF; the transitive arrow breaks 3NF.</text></svg>';
+})();
+// Normal forms as nested sets (section 15)
+var nfSetsSvg = (function () {
+  var nf = [['1NF', 'atomic values'], ['2NF', 'no partial dependency'], ['3NF', 'no transitive dependency'], ['BCNF', 'every determinant a superkey'], ['4NF', 'no independent multivalued facts'], ['5NF', 'no join-dependency redundancy']];
+  return '<svg viewBox="0 0 640 370" role="img" aria-label="Normal forms as nested boxes: 5NF inside 4NF inside BCNF inside 3NF inside 2NF inside 1NF" style="font-family:var(--sans)">' +
+    nf.map(function (n, i) {
+      var pad = i * 26;
+      return '<rect x="' + (10 + pad) + '" y="' + (10 + pad) + '" width="' + (620 - 2 * pad) + '" height="' + (310 - 2 * pad) + '" rx="12" fill="' + (i % 2 ? 'var(--surface2)' : 'var(--surface)') + '" stroke="var(--line)"/>' +
+        '<text x="' + (22 + pad) + '" y="' + (29 + pad) + '" font-size="13" font-weight="700" fill="var(--brand)">' + n[0] + '</text><text x="' + (62 + pad + (n[0].length > 3 ? 8 : 0)) + '" y="' + (29 + pad) + '" font-size="12" fill="var(--ink2)">' + n[1] + '</text>';
+    }).join('') +
+    '<text x="320" y="344" text-anchor="middle" font-size="12" fill="var(--ink)">A relation in an inner box also satisfies every outer box.</text>' +
+    '<text x="320" y="362" text-anchor="middle" font-size="11" fill="var(--muted)">So “in BCNF” ⇒ “in 3NF”, but not the other way round.</text></svg>';
+})();
+// Decomposition of ENROLMENT (section 2)
+var decompSvg = (function () {
+  var tbl = function (x, y, w, name, cols, key, note) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="82" rx="8" fill="var(--surface2)" stroke="var(--line)"/>' +
+      '<text x="' + (x + w / 2) + '" y="' + (y + 20) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">' + name + '</text>' +
+      '<text x="' + (x + w / 2) + '" y="' + (y + 39) + '" text-anchor="middle" font-size="12" fill="var(--ink2)">' + cols.join(', ') + '</text>' +
+      '<text x="' + (x + w / 2) + '" y="' + (y + 56) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--brand)">key: ' + key.join(', ') + '</text>' +
+      '<text x="' + (x + w / 2) + '" y="' + (y + 73) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + note + '</text>';
+  };
+  return '<svg viewBox="0 0 640 270" role="img" aria-label="ENROLMENT split into STUDENT, COURSE and ENROL, each describing one thing" style="font-family:var(--sans)">' +
+    tbl(110, 10, 420, 'ENROLMENT (one table, three “things”)', ['Roll', 'SName', 'Course', 'Teacher', 'TPhone', 'Grade'], ['Roll', 'Course'], 'redundancy → insertion, deletion and update anomalies') +
+    [80, 240, 400, 560].map(function (cx) { return '<path d="M320,92 L' + cx + ',160" stroke="var(--ink2)" stroke-width="1.5" fill="none"/>'; }).join('') +
+    tbl(5, 160, 150, 'STUDENT', ['Roll', 'SName'], ['Roll'], 'one row per student') +
+    tbl(165, 160, 150, 'ENROL', ['Roll', 'Course', 'Grade'], ['Roll', 'Course'], 'one row per enrolment') +
+    tbl(325, 160, 150, 'COURSE', ['Course', 'Teacher'], ['Course'], 'one row per course') +
+    tbl(485, 160, 150, 'TEACHER', ['Teacher', 'TPhone'], ['Teacher'], 'one row per teacher') +
+    '<text x="320" y="262" text-anchor="middle" font-size="11" fill="var(--muted)">Each table now describes one thing, so each fact is stored once.</text></svg>';
+})();
 BEA.reg.lesson({
   id: 'cs-dbms-normalization', kind: 'full', exams: ['STET', 'TRE'], estMinutes: 420,
   title: 'Database Normalization: Functional Dependencies, Keys and Normal Forms',
@@ -54,7 +106,8 @@ BEA.reg.lesson({
       ['Deletion anomaly', 'Deleting one fact accidentally destroys another fact', 'If Ravi (104) leaves, deleting his row also deletes the only record that Dr. Jha teaches Physics and his phone number'],
       ['Update (modification) anomaly', 'One fact is stored in many rows; changing some rows but not all leaves the data inconsistent', 'Mr. Verma changes his phone: three rows must change. Updating only two makes the database disagree with itself']] },
     { t: 'callout', kind: 'why', text: 'All three anomalies have one root cause: **a table that describes more than one "thing"** (here: students, courses/teachers and enrolments). Each anomaly is a symptom of a dependency like Course → Teacher that is not "about" the whole key.' },
-    { t: 'p', text: 'The normalized design uses three tables: STUDENT(**Roll**, SName), COURSE(**Course**, Teacher, TPhone) and ENROL(**Roll, Course**, Grade). Now each fact lives in exactly one row, and all three anomalies disappear. The rest of this chapter teaches the exact rules that lead to this design.' },
+    { t: 'p', text: 'The normalized design uses four tables: STUDENT(**Roll**, SName), ENROL(**Roll, Course**, Grade), COURSE(**Course**, Teacher) and TEACHER(**Teacher**, TPhone). Now each fact lives in exactly one row, and all three anomalies disappear: a new course can be added without a student, Ravi can leave without losing Dr. Jha’s phone, and Mr. Verma’s phone is changed in one row. (Keeping TPhone inside COURSE would still repeat a teacher’s phone for every course that teacher takes — sections 3 and 11 explain why.) The rest of this chapter teaches the exact rules that lead to this design.' },
+    { t: 'svg', title: 'One mixed table → four tables that each describe one thing', svg: decompSvg, caption: 'This split is lossless (section 14): joining the four tables on their common attributes gives back exactly the original rows.' },
     { t: 'hinglish', text: 'Insertion anomaly = naya data daal nahi sakte bina faltu data ke. Deletion anomaly = ek row delete karo to zaroori info bhi chali jaye. Update anomaly = ek fact kai jagah hai, ek jagah update bhool gaye to data inconsistent.' },
     { t: 'callout', kind: 'trap', text: 'Exam options often mix the names. "Deleting the last student of a course also removes the course details" is a **deletion** anomaly (not update). "Cannot add a course until a student joins" is an **insertion** anomaly. "Same data changed in one place but not another" is an **update** anomaly.' },
     { t: 'check', id: 'n2c', q: { type: 'mcq', q: 'In a table HOSTEL(Roll, Room, Warden), the warden of each room is stored in every student’s row. The warden of Room 5 changes and only some rows are corrected. This is:', options: ['Insertion anomaly', 'Deletion anomaly', 'Update anomaly', 'Referential integrity violation'], answer: 2, explain: 'One fact (Room 5 → warden) is stored in many rows and was changed in only some: update anomaly.' } }
@@ -65,6 +118,7 @@ BEA.reg.lesson({
     { t: 'formula', html: 'X → Y &nbsp;holds &nbsp;⇔&nbsp; for all tuples t<sub>1</sub>, t<sub>2</sub> : &nbsp;t<sub>1</sub>[X] = t<sub>2</sub>[X] &nbsp;⇒&nbsp; t<sub>1</sub>[Y] = t<sub>2</sub>[Y]', name: 'Definition of a functional dependency',
       vars: [['X, Y', 'sets of attributes of R'], ['t<sub>1</sub>[X]', 'the values of tuple t1 on the attributes in X']] },
     { t: 'p', text: 'In the ENROLMENT table: Roll → SName (one roll number has one name), Course → Teacher, Teacher → TPhone, and {Roll, Course} → Grade. But SName → Roll does **not** have to hold (two students may share a name).' },
+    { t: 'svg', title: 'Dependency diagram of ENROLMENT', svg: fdDiagramSvg, caption: 'Draw this diagram for any exam relation: put the attributes in a row, mark the key, and draw one arrow per FD. Arrows that start from part of the key, or from a non-key attribute, show where the anomalies come from.' },
     { t: 'callout', kind: 'trap', title: 'FDs come from meaning, not from one sample of data', text: 'A table instance can only **disprove** an FD (find two rows that agree on X but differ on Y). It can never prove one, because tomorrow’s data may break it. When an exam gives a small table and asks "which FD holds", the intended meaning is "which FD is NOT violated by these rows".' },
     { t: 'example', n: '3.1', level: 1, title: 'Testing FDs against a table instance',
       problem: 'Given rows (A, B, C): (1, x, p), (1, x, q), (2, y, p), (3, x, p). Which of A → B, A → C, B → C, C → B are not violated?',
@@ -203,7 +257,10 @@ BEA.reg.lesson({
     { t: 'p', text: 'A relation is in **1NF** when every attribute value is **atomic** (indivisible) — no repeating groups, no lists or sets inside a cell, and no nested tables. 1NF is part of the definition of a relation in the relational model.' },
     { t: 'table', title: 'Not in 1NF', head: ['Roll', 'Name', 'Phones'], rows: [['101', 'Riya', '98350 11111, 70040 22222'], ['102', 'Aman', '99310 33333']] },
     { t: 'p', text: 'Fix: give each phone its own row in a separate relation PHONE(Roll, Phone) with key (Roll, Phone), keeping STUDENT(Roll, Name). (Putting each phone in its own row of the same table also gives 1NF but repeats the name — the redundancy that higher normal forms remove.)' },
-    { t: 'callout', kind: 'trap', text: '"Atomic" depends on use: a full address stored as one string is atomic if the application never needs the city separately. Exams treat multivalued and composite attributes listed in one cell as violating 1NF.' }
+    { t: 'callout', kind: 'trap', text: '"Atomic" depends on use: a full address stored as one string is atomic if the application never needs the city separately. Exams treat multivalued and composite attributes listed in one cell as violating 1NF.' },
+    { t: 'callout', kind: 'analogy', text: 'Think of an attendance register. Each box holds **one** mark for one student on one day. If someone wrote “P, A, P” in one box for three days, you could not count absences by column any more. 1NF is the rule “one value per box”.' },
+    { t: 'example', n: '9.1', level: 1, title: 'Convert to 1NF', problem: 'ORDER(OrderNo, Customer, Items) has the row (501, Sita, "Pen ×2, Notebook ×3"). Put the data in 1NF without losing anything.', recognise: 'A cell holds a list (two items with quantities) → repeating group → not in 1NF.', method: 'Move the repeating group into its own relation, carrying the key of the parent; split composite values into separate attributes.', steps: ['Keep ORDER(**OrderNo**, Customer) with the row (501, Sita).', 'Create ORDER_LINE(**OrderNo, Item**, Qty): one row per item.', 'Rows: (501, Pen, 2) and (501, Notebook, 3). Each cell now holds one value.', 'Key of ORDER_LINE: {OrderNo, Item}, because one order has many items and one item appears in many orders.'], answer: 'ORDER(OrderNo, Customer) and ORDER_LINE(OrderNo, Item, Qty), both in 1NF.', verify: 'Join on OrderNo: you get back “Sita ordered 2 pens and 3 notebooks” — nothing lost, nothing added.' },
+    { t: 'hinglish', text: '1NF = har cell mein ek hi value. List ya comma se alag values ek cell mein ho to alag table banao (parent ki key saath le jao). “Atomic” ka matlab: application ke liye aur todne ki zarurat nahi.' }
   ] },
   /* ---------------------------------------------------------------- 10 */
   { id: 'n10', title: '10. Second Normal Form (2NF)', level: 2, blocks: [
@@ -295,13 +352,16 @@ BEA.reg.lesson({
     { t: 'p', text: 'All three attributes form the only key, so the relation is in BCNF; yet adding a third subject needs two new rows (one per hobby). T ↠ Subject and T ↠ Hobby. **4NF**: for every non-trivial MVD X ↠ Y, X must be a superkey. Fix: (T, Subject) and (T, Hobby).' },
     { t: 'p', text: '**5NF (project-join normal form)**: every non-trivial **join dependency** is implied by the candidate keys — the relation cannot be losslessly split into three or more smaller tables unless that split is based on its keys. It deals with rare cyclic constraints (e.g. supplier–part–project rules) and is asked only as a definition.' },
     { t: 'table', head: ['Normal form', 'Removes', 'Condition'], rows: [['1NF', 'Repeating groups', 'Atomic values'], ['2NF', 'Partial dependencies', 'No non-prime attribute depends on part of a key'], ['3NF', 'Transitive dependencies', 'X → A: X superkey or A prime'], ['BCNF', 'Remaining FD anomalies', 'X → Y: X superkey'], ['4NF', 'Independent multivalued facts', 'X ↠ Y: X superkey'], ['5NF', 'Join-dependency redundancy', 'Every join dependency implied by keys']] },
-    { t: 'callout', kind: 'fact', text: 'Each normal form includes the previous ones: 5NF ⊂ 4NF ⊂ BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF (as sets of relations).' }
+    { t: 'callout', kind: 'fact', text: 'Each normal form includes the previous ones: 5NF ⊂ 4NF ⊂ BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF (as sets of relations).' },
+    { t: 'svg', title: 'Normal forms are nested', svg: nfSetsSvg, caption: 'Each box is the set of relations in that normal form. Moving inwards removes one more kind of redundancy.' }
   ] },
   /* ---------------------------------------------------------------- 16 */
   { id: 'n16', title: '16. Denormalization and design trade-offs', level: 2, blocks: [
     { t: 'p', text: '**Denormalization** deliberately adds controlled redundancy (e.g. storing a pre-computed total, or merging two tables) to speed up frequent read queries by avoiding joins. It is common in reporting systems and data warehouses (star schemas), where data is loaded in batches and rarely updated.' },
     { t: 'table', head: ['Aspect', 'Normalized design', 'Denormalized design'], rows: [['Redundancy', 'Minimal', 'Deliberate, controlled'], ['Anomalies', 'Avoided', 'Must be handled by application/triggers'], ['Writes (insert/update)', 'Fast, simple', 'Slower — several copies to keep in step'], ['Reads with joins', 'More joins', 'Fewer joins, faster'], ['Typical use', 'OLTP: banking, railway reservation', 'OLAP: dashboards, data warehouses']] },
-    { t: 'callout', kind: 'exam', text: 'Teaching tip for Class 12: begin with the anomaly table from Section 2, let students discover the problems, then introduce keys and FDs. Students remember "why" before "how".' }
+    { t: 'callout', kind: 'exam', text: 'Teaching tip for Class 12: begin with the anomaly table from Section 2, let students discover the problems, then introduce keys and FDs. Students remember "why" before "how".' },
+    { t: 'steps', title: 'Decide: normalize or denormalize?', items: ['Normalize first, always (at least 3NF or BCNF). Denormalization starts from a clean design, never from a messy one.', 'Measure: which read query is slow, and how often does it run?', 'Count writes: if the copied data changes often, keeping copies in step costs more than the join saves.', 'Add the smallest redundancy that fixes the slow query (one extra column or one summary table).', 'Protect the copy: update it with a trigger, a scheduled job or one routine, and document it.'] },
+    { t: 'example', n: '16.1', level: 2, title: 'A school results dashboard', problem: 'A school stores MARKS(**Roll, Subject**, Marks) for 2,000 students and 6 subjects. The principal’s dashboard shows every student’s total on each page load, about 500 times a day; marks change only twice a year. Should the total be stored?', recognise: 'A frequent read with aggregation, and data that rarely changes → a candidate for controlled redundancy.', method: 'Compare read cost against write cost, then choose the smallest extra copy.', steps: ['Without a stored total, each load adds 6 marks for each of 2,000 students: 12,000 rows read, 500 times a day.', 'Writes are rare (two result periods a year), so keeping a copy up to date is cheap.', 'Add RESULT(**Roll**, Total), recomputed by one routine whenever MARKS changes.', 'The dashboard now reads 2,000 rows from RESULT instead of 12,000 from MARKS.'], answer: 'Yes: store the total in a separate summary table RESULT(Roll, Total), kept in step by one routine. MARKS stays normalized.', verify: 'If marks were edited every day by many teachers, the copy would go stale often; then computing the total in the query (or a view) is the safer choice.' }
   ] },
   /* ---------------------------------------------------------------- 17 */
   { id: 'n17', title: '17. Exam strategy, frequently tested points and traps', level: 2, blocks: [

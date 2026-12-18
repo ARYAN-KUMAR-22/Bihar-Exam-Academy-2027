@@ -123,7 +123,9 @@
   E.kmapOrder = { 2: [0, 1], 3: [0, 1, 3, 2], 4: [0, 1, 3, 2] }; // Gray code order
 
   /* =============== CPU scheduling =============== */
-  // procs: [{id, at, bt, pr}] ; algo: FCFS | SJF | SRTF | PRI | PPRI | RR ; q: time quantum. Lower priority number = higher priority.
+  // procs: [{id, at, bt, pr}] ; algo: FCFS | SJF | SRTF | PRI | PPRI | RR | HRRN | LJF | LRTF ; q: time quantum. Lower priority number = higher priority.
+  // HRRN: non-pre-emptive, highest response ratio (waiting + burst) / burst first. LJF: non-pre-emptive longest burst first.
+  // LRTF: pre-emptive longest remaining time first, re-decided every time unit (integer bursts). Ties: earlier arrival, then input order.
   E.schedule = function (procs, algo, q) {
     if (!procs.length) throw new Error('Add at least one process.');
     procs.forEach(function (p) { if (!(p.bt > 0)) throw new Error('Burst time of ' + p.id + ' must be positive.'); if (!(p.at >= 0)) throw new Error('Arrival time of ' + p.id + ' must be 0 or more.'); });
@@ -144,13 +146,25 @@
         admit(t); // processes that arrived during this slice join BEFORE the pre-empted one
         if (cur.rem > 0) queue.push(cur); else { cur.ct = t; done++; }
       }
+    } else if (algo === 'LRTF') {
+      P.forEach(function (p) { if (p.bt !== Math.floor(p.bt) || p.at !== Math.floor(p.at)) throw new Error('LRTF needs whole-number times.'); });
+      while (done < n) {
+        var rq = P.filter(function (p) { return p.at <= t && p.rem > 0; });
+        if (!rq.length) { var na = Math.min.apply(null, P.filter(function (p) { return p.rem > 0; }).map(function (p) { return p.at; })); push(null, t, na); t = na; continue; }
+        var lp = rq.sort(function (a, b) { return b.rem - a.rem || tie(a, b); })[0];
+        if (lp.start === null) lp.start = t;
+        push(lp.id, t, t + 1); t += 1; lp.rem -= 1;
+        if (lp.rem === 0) { lp.ct = t; done++; }
+      }
     } else {
       var preempt = algo === 'SRTF' || algo === 'PPRI';
       while (done < n) {
         var ready = P.filter(function (p) { return p.at <= t && p.rem > 0; });
         if (!ready.length) { var nxt = Math.min.apply(null, P.filter(function (p) { return p.rem > 0; }).map(function (p) { return p.at; })); push(null, t, nxt); t = nxt; continue; }
         var key = { FCFS: function (a, b) { return tie(a, b); }, SJF: function (a, b) { return a.bt - b.bt || tie(a, b); }, SRTF: function (a, b) { return a.rem - b.rem || tie(a, b); },
-          PRI: function (a, b) { return a.pr - b.pr || tie(a, b); }, PPRI: function (a, b) { return a.pr - b.pr || tie(a, b); } }[algo];
+          PRI: function (a, b) { return a.pr - b.pr || tie(a, b); }, PPRI: function (a, b) { return a.pr - b.pr || tie(a, b); },
+          LJF: function (a, b) { return b.bt - a.bt || tie(a, b); },
+          HRRN: function (a, b) { var ra = (t - a.at + a.bt) / a.bt, rb = (t - b.at + b.bt) / b.bt; return rb - ra || tie(a, b); } }[algo];
         if (!key) throw new Error('Unknown algorithm');
         var c = ready.sort(key)[0];
         if (c.start === null) c.start = t;
@@ -164,6 +178,38 @@
     var avg = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0) / n; };
     var busy = gantt.filter(function (g) { return g.id !== null; }).reduce(function (a, g) { return a + g.e - g.s; }, 0);
     return { gantt: gantt, rows: rows, avgTAT: avg('tat'), avgWT: avg('wt'), avgRT: avg('rt'), makespan: t, utilisation: busy / (t - Math.min.apply(null, P.map(function (p) { return p.at; }))), throughput: n / t };
+  };
+
+  /* Multilevel feedback queue (Galvin's rules). quanta: e.g. [8, 16, 0] — 0 (or missing) on the last level means FCFS.
+     Every process enters level 0. Using a full quantum sends it one level down. A process in a lower level is pre-empted
+     as soon as a higher level has work; it then waits at the BACK of its own level with a fresh quantum.
+     Arrivals at time t join their queue before a process moved at time t. Whole-number times only. */
+  E.mlfq = function (procs, quanta) {
+    var P = procs.map(function (p, i) { return { id: p.id, at: +p.at, bt: +p.bt, rem: +p.bt, idx: i, start: null, ct: null, lvl: 0, used: 0 }; });
+    P.forEach(function (p) { if (p.bt !== Math.floor(p.bt) || p.at !== Math.floor(p.at) || p.bt <= 0) throw new Error('MLFQ needs whole-number arrival and burst times.'); });
+    var L = quanta.length, Q = quanta.map(function () { return []; }), gantt = [], t = 0, done = 0, n = P.length, cur = null, arrived = 0;
+    var order = P.slice().sort(function (a, b) { return a.at - b.at || a.idx - b.idx; });
+    function admit() { while (arrived < n && order[arrived].at <= t) Q[0].push(order[arrived++]); }
+    function push(id, s, e) { var g = gantt[gantt.length - 1]; if (g && g.id === id && g.e === s) g.e = e; else gantt.push({ id: id, s: s, e: e }); }
+    admit();
+    while (done < n) {
+      var lv = -1; for (var i = 0; i < L; i++) if (Q[i].length) { lv = i; break; }
+      if (cur && lv >= 0 && lv < cur.lvl) { cur.used = 0; Q[cur.lvl].push(cur); cur = null; }
+      if (!cur) {
+        lv = -1; for (i = 0; i < L; i++) if (Q[i].length) { lv = i; break; }
+        if (lv < 0) { var nx = order[arrived].at; push(null, t, nx); t = nx; admit(); continue; }
+        cur = Q[lv].shift();
+      }
+      if (cur.start === null) cur.start = t;
+      push(cur.id, t, t + 1); t += 1; cur.rem -= 1; cur.used += 1;
+      admit();
+      var qq = quanta[cur.lvl];
+      if (cur.rem === 0) { cur.ct = t; done++; cur = null; }
+      else if (qq && cur.used >= qq) { cur.used = 0; cur.lvl = Math.min(cur.lvl + 1, L - 1); Q[cur.lvl].push(cur); cur = null; }
+    }
+    var rows = P.map(function (p) { return { id: p.id, at: p.at, bt: p.bt, ct: p.ct, tat: p.ct - p.at, wt: p.ct - p.at - p.bt, rt: p.start - p.at, lvl: p.lvl }; });
+    var avg = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0) / n; };
+    return { gantt: gantt, rows: rows, avgTAT: avg('tat'), avgWT: avg('wt'), avgRT: avg('rt'), makespan: t };
   };
 
   /* =============== Page replacement =============== */
@@ -551,6 +597,2268 @@
   E.pipeline = function (k, n, tp, tn) { // k stages, n tasks, tp stage time (pipelined), tn non-pipelined time per task
     tn = tn || k * tp; var piped = (k + n - 1) * tp, non = n * tn;
     return { pipelined: piped, nonPipelined: non, speedup: non / piped, maxSpeedup: tn / tp, efficiency: (non / piped) / k, throughput: n / piped };
+  };
+
+  /* =============== Data converters and logic families (DL chapter "cs-dl-converters") =============== */
+  function rnd(x) { return Math.round(x * 1e9) / 1e9; }
+  function bin(n, bits) { var b = n.toString(2); while (b.length < bits) b = '0' + b; return b; }
+  // D/A: mode 'ref' → step = Vref / 2^n (R-2R or weighted ladder driven by Vref);
+  //      mode 'fs'  → the full-scale output (all 1s) is given, so step = Vfs / (2^n − 1).
+  E.dac = function (bits, v, code, mode) {
+    bits = +bits; v = +v; if (!(bits >= 1 && bits <= 24)) throw new Error('Bits must be 1–24.');
+    var levels = Math.pow(2, bits), c = typeof code === 'string' ? parseInt(code, 2) : +code;
+    if (typeof code === 'string' && !/^[01]+$/.test(code)) throw new Error('Digital input must be binary (0 and 1 only).');
+    if (!(c >= 0 && c < levels)) throw new Error('Input does not fit in ' + bits + ' bits.');
+    var step = mode === 'fs' ? v / (levels - 1) : v / levels, fs = step * (levels - 1), out = step * c, steps = [];
+    steps.push(mode === 'fs' ? 'Step size = V_FS / (2^n − 1) = ' + v + ' / ' + (levels - 1) + ' = ' + rnd(step) + ' V' : 'Step size (1 LSB) = V_ref / 2^n = ' + v + ' / ' + levels + ' = ' + rnd(step) + ' V');
+    steps.push('Digital input ' + bin(c, bits) + ' = ' + c + ' in decimal');
+    steps.push('V_out = step × D = ' + rnd(step) + ' × ' + c + ' = ' + rnd(out) + ' V');
+    return { step: rnd(step), out: rnd(out), fullScale: rnd(fs), pctResolution: rnd(100 / (levels - 1)), levels: levels, code: c, steps: steps };
+  };
+  // A/D: input range 0 … Vref, step = Vref / 2^n. 'trunc' (most ADCs, and SAR) or 'round'.
+  E.adc = function (bits, vref, vin, mode) {
+    bits = +bits; vref = +vref; vin = +vin; var levels = Math.pow(2, bits), step = vref / levels;
+    if (!(vin >= 0)) throw new Error('Input voltage must be 0 or more.');
+    var raw = vin / step, c = mode === 'round' ? Math.round(raw) : Math.floor(rnd(raw)), clipped = false;
+    if (c > levels - 1) { c = levels - 1; clipped = true; }
+    return { step: rnd(step), ratio: rnd(raw), code: c, binary: bin(c, bits), quantError: rnd(vin - c * step), clipped: clipped, maxQuantError: rnd(mode === 'round' ? step / 2 : step) };
+  };
+  // Successive approximation: try each bit from the MSB; keep it if the DAC output ≤ Vin.
+  E.sar = function (bits, step, vin) {
+    bits = +bits; step = +step; vin = +vin; var code = 0, trace = [];
+    for (var i = bits - 1; i >= 0; i--) {
+      var trial = code | (1 << i), vd = rnd(trial * step), keep = vd <= vin;
+      trace.push({ bit: i, trial: bin(trial, bits), vdac: vd, keep: keep });
+      if (keep) code = trial;
+    }
+    return { code: code, binary: bin(code, bits), vout: rnd(code * step), trace: trace, clocks: bits };
+  };
+  E.adcTimes = function (bits, fclkHz) {
+    bits = +bits; var t = 1 / +fclkHz, worst = Math.pow(2, bits) - 1;
+    return { flashComparators: worst, sarClocks: bits, sarTime: rnd(bits * t), counterWorstClocks: worst, counterWorstTime: rnd(worst * t), tclk: rnd(t) };
+  };
+  E.noiseMargin = function (voh, vol, vih, vil) {
+    var h = rnd(voh - vih), l = rnd(vil - vol); return { nmh: h, nml: l, nm: Math.min(h, l) };
+  };
+  E.fanOut = function (iol, iil, ioh, iih) {
+    var lo = Math.floor(rnd(iol / iil)), hi = Math.floor(rnd(ioh / iih)); return { low: lo, high: hi, fanout: Math.min(lo, hi) };
+  };
+  E.cmosPower = function (c, v, f) { return rnd(c * v * v * f); };
+
+  /* =============== ALU design and the 8051 microcontroller (chapter "cs-coa-alu-mcu") =============== */
+  function bits(str, n, what) {
+    str = String(str).trim(); if (!/^[01]+$/.test(str)) throw new Error((what || 'Input') + ' must be binary (0 and 1 only).');
+    if (str.length > n) throw new Error((what || 'Input') + ' has more than ' + n + ' bits.');
+    return parseInt(str, 2);
+  }
+  // Carry look-ahead: Gi = Ai·Bi, Pi = Ai⊕Bi, C(i+1) = Gi + Pi·Ci, Si = Pi⊕Ci (bit 0 = LSB)
+  E.cla = function (a, b, cin, n) {
+    n = n || Math.max(String(a).length, String(b).length);
+    var A = bits(a, n, 'A'), B = bits(b, n, 'B'), c = +cin ? 1 : 0, G = [], P = [], C = [c], S = [];
+    for (var i = 0; i < n; i++) { var ai = (A >> i) & 1, bi = (B >> i) & 1; G[i] = ai & bi; P[i] = ai ^ bi; C[i + 1] = G[i] | (P[i] & C[i]); S[i] = P[i] ^ C[i]; }
+    var sum = 0; for (var j = 0; j < n; j++) sum |= S[j] << j;
+    return { G: G, P: P, C: C, sum: bin(sum, n), cout: C[n], value: sum + C[n] * Math.pow(2, n) };
+  };
+  // n-bit adder-subtractor: M = 0 → A + B, M = 1 → A + B' + 1 = A − B. V = C(n) ⊕ C(n−1).
+  E.addSub = function (a, b, m, n) {
+    n = n || Math.max(String(a).length, String(b).length);
+    var A = bits(a, n, 'A'), B = bits(b, n, 'B'), M = +m ? 1 : 0, mask = Math.pow(2, n) - 1, Bx = M ? (~B & mask) : B;
+    var r = E.cla(bin(A, n), bin(Bx, n), M, n);
+    return { bIn: bin(Bx, n), result: r.sum, cout: r.cout, overflow: r.C[n] ^ r.C[n - 1], carries: r.C };
+  };
+  // Mano's 4-bit ALU function table: S2 = 0 arithmetic (B input chosen by S1S0: 0, B, B', all 1s; plus Cin), S2 = 1 logic (AND, OR, XOR, NOT A).
+  var ALU_NAMES = { '0000': 'F = A (transfer)', '0001': 'F = A + 1 (increment)', '0010': 'F = A + B (add)', '0011': 'F = A + B + 1', '0100': 'F = A + B′', '0101': 'F = A + B′ + 1 = A − B (subtract)', '0110': 'F = A − 1 (decrement)', '0111': 'F = A (transfer)' };
+  E.alu = function (sel, a, b, n) {
+    sel = String(sel).trim(); if (!/^[01]{4}$/.test(sel)) throw new Error('Select code must be 4 bits: S2 S1 S0 Cin.');
+    n = n || 4; var A = bits(a, n, 'A'), B = bits(b, n, 'B'), mask = Math.pow(2, n) - 1, s2 = sel[0] === '1', s10 = sel.slice(1, 3), cin = +sel[3];
+    if (s2) {
+      var f = s10 === '00' ? A & B : s10 === '01' ? A | B : s10 === '10' ? A ^ B : ~A & mask;
+      return { F: bin(f, n), cout: null, op: ['F = A AND B', 'F = A OR B', 'F = A XOR B', 'F = NOT A'][parseInt(s10, 2)] };
+    }
+    var y = s10 === '00' ? 0 : s10 === '01' ? B : s10 === '10' ? (~B & mask) : mask, t = A + y + cin;
+    return { F: bin(t & mask, n), cout: t > mask ? 1 : 0, y: bin(y, n), op: ALU_NAMES[sel] };
+  };
+  // Status flags after an 8-bit ADD (as in most 8-bit CPUs): C carry, Z zero, S sign, V overflow, P even parity, AC carry out of bit 3.
+  E.flags8 = function (aHex, bHex) {
+    var a = parseInt(aHex, 16), b = parseInt(bHex, 16); if (isNaN(a) || isNaN(b) || a > 255 || b > 255 || a < 0 || b < 0) throw new Error('Give two 8-bit hex numbers (00–FF).');
+    var t = a + b, r = t & 255, ones = r.toString(2).split('').filter(function (x) { return x === '1'; }).length;
+    return { result: ('0' + r.toString(16).toUpperCase()).slice(-2), C: t > 255 ? 1 : 0, Z: r === 0 ? 1 : 0, S: r >> 7, V: (~(a ^ b) & (a ^ r) & 128) ? 1 : 0, P: ones % 2 === 0 ? 1 : 0, AC: ((a & 15) + (b & 15)) > 15 ? 1 : 0 };
+  };
+  // 8051 timer (mode 1, 16-bit): machine cycle = 12 / f_osc; count = delay / cycle; initial value = 65536 − count.
+  E.timer51 = function (foscMHz, delayUs) {
+    var cyc = 12 / foscMHz, count = Math.round(delayUs / cyc * 1e6) / 1e6;
+    if (count > 65536) throw new Error('Delay longer than one 16-bit timer run (' + rnd(65536 * cyc) + ' µs); use a loop.');
+    var whole = Math.round(count), init = 65536 - whole;
+    return { cycleUs: rnd(cyc), count: count, init: init, hex: ('000' + init.toString(16).toUpperCase()).slice(-4), maxDelayUs: rnd(65536 * cyc) };
+  };
+  // 8051 serial mode 1 with timer 1 in mode 2: baud = 2^SMOD × f_osc / (32 × 12 × (256 − TH1)).
+  E.baud51 = function (foscMHz, baud, smod) {
+    var k = (smod ? 2 : 1) * foscMHz * 1e6 / 384, n = k / baud, th1 = 256 - Math.round(n);
+    return { divisor: rnd(n), exact: Math.abs(n - Math.round(n)) < 1e-6, th1: th1, hex: ('0' + th1.toString(16).toUpperCase()).slice(-2), actualBaud: rnd(k / Math.round(n)) };
+  };
+
+  /* =============== Protection, security and recovery (chapter "cs-os-protection") =============== */
+  // UNIX permissions: accepts octal ("754", "4755") or a 9/10-character string ("rwxr-xr--", "-rwsr-xr-x").
+  E.perm = function (x) {
+    x = String(x).trim(); var special = 0, bitsArr = [];
+    if (/^[0-7]{3,4}$/.test(x)) {
+      var d = x.length === 4 ? x : '0' + x; special = +d[0]; bitsArr = [+d[1], +d[2], +d[3]];
+    } else {
+      var t = x.length === 10 ? x.slice(1) : x; if (!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(t)) throw new Error('Give octal (e.g. 754) or a string like rwxr-xr--.');
+      for (var i = 0; i < 3; i++) { var c = t.slice(i * 3, i * 3 + 3), v = (c[0] === 'r' ? 4 : 0) + (c[1] === 'w' ? 2 : 0) + (/[xst]/.test(c[2]) ? 1 : 0); bitsArr.push(v); if (/[sStT]/.test(c[2])) special += [4, 2, 1][i]; }
+    }
+    var who = ['owner', 'group', 'others'], sym = '', out = { special: special };
+    bitsArr.forEach(function (v, i) {
+      var r = v & 4 ? 'r' : '-', w = v & 2 ? 'w' : '-', xx = v & 1 ? 'x' : '-', sp = special & [4, 2, 1][i];
+      if (sp) xx = i < 2 ? (v & 1 ? 's' : 'S') : (v & 1 ? 't' : 'T');
+      sym += r + w + xx; out[who[i]] = (v & 4 ? 'read ' : '') + (v & 2 ? 'write ' : '') + (v & 1 ? 'execute' : '');
+      out[who[i]] = out[who[i]].trim() || 'none';
+    });
+    out.octal = (special ? String(special) : '') + bitsArr.join(''); out.symbolic = sym;
+    out.setuid = !!(special & 4); out.setgid = !!(special & 2); out.sticky = !!(special & 1);
+    return out;
+  };
+  // umask: new files start from 666, new directories from 777; the mask bits are removed (AND NOT, not subtraction).
+  E.umask = function (mask) {
+    mask = String(mask).trim(); if (!/^0?[0-7]{3}$/.test(mask)) throw new Error('umask must be 3 octal digits, e.g. 022.');
+    var m = parseInt(mask, 8), f = 438 & ~m, d = 511 & ~m, o = function (n) { return ('00' + n.toString(8)).slice(-3); };
+    return { file: o(f), dir: o(d), fileSym: E.perm(o(f)).symbolic, dirSym: E.perm(o(d)).symbolic };
+  };
+  // Password space: N characters, length L → N^L passwords; bits = L·log2 N; time to try all at a given rate.
+  E.pwSpace = function (charset, length, perSecond) {
+    var N = +charset, L = +length, R = +perSecond; if (!(N >= 2 && L >= 1 && R > 0)) throw new Error('Need at least 2 characters, length 1 and a positive guessing rate.');
+    var combos = Math.pow(N, L), sec = combos / R;
+    return { combos: combos, bits: rnd(L * Math.log(N) / Math.LN2), seconds: rnd(sec), avgSeconds: rnd(sec / 2), days: rnd(sec / 86400), years: rnd(sec / 31536000) };
+  };
+  // Access matrix → access control lists (by object) and capability lists (by domain); optional request check.
+  // Text: one line per domain, e.g. "D1: F1 read; F2 read,write; printer print"
+  E.accessMatrix = function (text, req) {
+    var acl = {}, caps = {}, order = [], objs = [];
+    String(text).split(/\n+/).forEach(function (line, i) {
+      line = line.trim(); if (!line) return; var m = line.match(/^([^:]+):(.*)$/); if (!m) throw new Error('Line ' + (i + 1) + ': write "Domain: object rights; object rights".');
+      var dom = m[1].trim(); order.push(dom); caps[dom] = [];
+      m[2].split(';').forEach(function (part) {
+        part = part.trim(); if (!part) return; var p = part.split(/\s+/), obj = p[0], rights = (p.slice(1).join('') || '').split(',').map(function (r) { return r.trim(); }).filter(Boolean);
+        if (!rights.length) throw new Error('Line ' + (i + 1) + ': give rights for ' + obj + '.');
+        caps[dom].push({ object: obj, rights: rights }); if (!acl[obj]) { acl[obj] = []; objs.push(obj); } acl[obj].push({ domain: dom, rights: rights });
+      });
+    });
+    var res = { domains: order, objects: objs, acl: acl, caps: caps };
+    if (req) {
+      var r = String(req).trim().split(/\s+/), d = r[0], o = r[1], right = r[2], cell = (caps[d] || []).filter(function (c) { return c.object === o; })[0];
+      var ok = !!cell && (cell.rights.indexOf(right) >= 0 || cell.rights.indexOf(right + '*') >= 0);
+      res.request = { domain: d, object: o, right: right, allowed: ok, cell: cell ? cell.rights.join(', ') : '(empty)' };
+    }
+    return res;
+  };
+  // Backups: full on day 0, then incremental or differential each day. Which sets are needed to restore after day k?
+  E.backupRestore = function (type, failAfterDay) {
+    var k = +failAfterDay; if (!(k >= 0 && k <= 30)) throw new Error('Day must be 0–30.');
+    var names = ['full (day 0)'];
+    if (k > 0) { if (type === 'incremental') for (var i = 1; i <= k; i++) names.push('incremental day ' + i); else names.push('differential day ' + k); }
+    return { sets: names, count: names.length };
+  };
+
+  /* =============== Internet of Things (chapter "cs-iot") =============== */
+  // Data volume: n devices × bytes per message every `intervalSec` seconds.
+  E.iotData = function (n, bytes, intervalSec, days) {
+    n = +n; bytes = +bytes; intervalSec = +intervalSec; days = days == null ? 1 : +days;
+    if (!(n > 0 && bytes > 0 && intervalSec > 0 && days > 0)) throw new Error('All values must be more than 0.');
+    var perDevicePerDay = 86400 / intervalSec, msgs = n * perDevicePerDay * days, total = msgs * bytes;
+    return { msgsPerDevicePerDay: rnd(perDevicePerDay), messages: rnd(msgs), bytes: rnd(total), kB: rnd(total / 1000), MB: rnd(total / 1e6), GB: rnd(total / 1e9), bitsPerSecond: rnd(n * bytes * 8 / intervalSec) };
+  };
+  // Battery life of a duty-cycled sensor node: awake `activeMs` (drawing activeMa) once every `periodSec`, asleep otherwise (sleepUa).
+  E.battery = function (mAh, activeMa, sleepUa, activeMs, periodSec) {
+    mAh = +mAh; activeMa = +activeMa; var sleepMa = +sleepUa / 1000, on = +activeMs / 1000, T = +periodSec;
+    if (!(mAh > 0 && activeMa > 0 && sleepMa >= 0 && on > 0 && T > on)) throw new Error('Need capacity > 0, active current > 0, and an active time shorter than the period.');
+    var duty = on / T, avg = duty * activeMa + (1 - duty) * sleepMa, hours = mAh / avg;
+    return { duty: rnd(duty), dutyPct: rnd(duty * 100), avgMa: rnd(avg), hours: rnd(hours), days: rnd(hours / 24), years: rnd(hours / 8760), alwaysOnHours: rnd(mAh / activeMa) };
+  };
+  // MQTT control packets for one PUBLISH from sender to receiver at each QoS level.
+  E.mqttPackets = function (qos, n) {
+    qos = +qos; n = n == null ? 1 : +n; var flows = { 0: ['PUBLISH'], 1: ['PUBLISH', 'PUBACK'], 2: ['PUBLISH', 'PUBREC', 'PUBREL', 'PUBCOMP'] };
+    if (!flows[qos]) throw new Error('QoS must be 0, 1 or 2.');
+    return { flow: flows[qos], perMessage: flows[qos].length, total: flows[qos].length * n, guarantee: ['at most once', 'at least once', 'exactly once'][qos] };
+  };
+
+  /* =============== AI: search, games, knowledge and probability (chapter "cs-ai-search") =============== */
+  // Graph text: one edge per line "A B 3" (cost optional, default 1). Heuristic text: "A 7, B 6" or one per line.
+  // Conventions (stated in the chapter and the lab): children are taken in alphabetical order; the goal test is made when a
+  // node is taken out of the frontier (expanded); BFS marks a node when it is added; DFS behaves like recursive DFS;
+  // UCS, greedy and A* break ties by name; A* re-opens a node if a cheaper path to it is found.
+  function parseGraph(text, undirected) {
+    var adj = {}, nodes = {};
+    String(text).split(/[\n;]+/).forEach(function (line) {
+      var p = line.trim().split(/[\s,]+/).filter(Boolean); if (!p.length) return;
+      if (p.length < 2) throw new Error('Write each edge as: from to cost');
+      var c = p.length > 2 ? +p[2] : 1; if (!(c >= 0)) throw new Error('Edge ' + p[0] + '–' + p[1] + ': cost must be a number ≥ 0.');
+      nodes[p[0]] = nodes[p[1]] = 1; (adj[p[0]] = adj[p[0]] || []).push({ to: p[1], c: c });
+      if (undirected) (adj[p[1]] = adj[p[1]] || []).push({ to: p[0], c: c });
+    });
+    Object.keys(adj).forEach(function (k) { adj[k].sort(function (a, b) { return a.to < b.to ? -1 : a.to > b.to ? 1 : a.c - b.c; }); });
+    return { adj: adj, nodes: Object.keys(nodes).sort() };
+  }
+  function parseH(text) {
+    var h = {}; String(text || '').split(/[\n,;]+/).forEach(function (x) { var p = x.trim().split(/[\s:=]+/).filter(Boolean); if (p.length >= 2) h[p[0]] = +p[1]; });
+    return h;
+  }
+  E.search = function (graphText, start, goal, algo, hText, undirected) {
+    var G = parseGraph(graphText, !!undirected), H = parseH(hText), A = String(algo || 'BFS').toUpperCase();
+    if (G.nodes.indexOf(start) < 0) throw new Error('Start node ' + start + ' is not in the graph.');
+    function h(n) { return H[n] == null ? 0 : H[n]; }
+    var order = [], trace = [], parent = {}, g = {}, found = false, kids = function (n) { return G.adj[n] || []; };
+    function pathTo(n) { var p = [n]; while (parent[n] != null) { n = parent[n]; p.unshift(n); } return p; }
+    if (A === 'BFS') {
+      var q = [start], seen = {}; seen[start] = 1; g[start] = 0;
+      while (q.length) {
+        var n = q.shift(); order.push(n); trace.push({ expand: n, frontier: q.slice() });
+        if (n === goal) { found = true; break; }
+        kids(n).forEach(function (e) { if (!seen[e.to]) { seen[e.to] = 1; parent[e.to] = n; g[e.to] = g[n] + e.c; q.push(e.to); } });
+        trace[trace.length - 1].frontier = q.slice();
+      }
+    } else if (A === 'DFS') {
+      var st = [{ n: start, p: null, g: 0 }], vis = {};
+      while (st.length) {
+        var it = st.pop(); if (vis[it.n]) continue; vis[it.n] = 1; parent[it.n] = it.p; g[it.n] = it.g; order.push(it.n);
+        if (it.n === goal) { found = true; trace.push({ expand: it.n, frontier: st.map(function (x) { return x.n; }).reverse() }); break; }
+        kids(it.n).slice().reverse().forEach(function (e) { if (!vis[e.to]) st.push({ n: e.to, p: it.n, g: it.g + e.c }); });
+        trace.push({ expand: it.n, frontier: st.map(function (x) { return x.n; }).reverse() });
+      }
+    } else if (A === 'UCS' || A === 'GREEDY' || A === 'ASTAR' || A === 'A*') {
+      var key = A === 'UCS' ? function (n) { return g[n]; } : A === 'GREEDY' ? function (n) { return h(n); } : function (n) { return g[n] + h(n); };
+      var open = [start], closed = {}; g[start] = 0; parent[start] = null;
+      var cmp = function (a, b) { return key(a) - key(b) || (a < b ? -1 : a > b ? 1 : 0); };
+      while (open.length) {
+        open.sort(cmp); var n2 = open.shift(); closed[n2] = 1; order.push(n2);
+        if (n2 === goal) { found = true; trace.push({ expand: n2, frontier: open.map(function (x) { return x + '(' + rnd(key(x)) + ')'; }) }); break; }
+        kids(n2).forEach(function (e) {
+          var ng = g[n2] + e.c, inOpen = open.indexOf(e.to) >= 0;
+          if (A === 'GREEDY') { if (!closed[e.to] && !inOpen) { g[e.to] = ng; parent[e.to] = n2; open.push(e.to); } return; }
+          if ((!closed[e.to] && !inOpen) || ng < g[e.to]) { g[e.to] = ng; parent[e.to] = n2; if (closed[e.to]) delete closed[e.to]; if (open.indexOf(e.to) < 0) open.push(e.to); }
+        });
+        open.sort(cmp); trace.push({ expand: n2, frontier: open.map(function (x) { return x + '(' + rnd(key(x)) + ')'; }) });
+      }
+    } else throw new Error('Algorithm must be BFS, DFS, UCS, GREEDY or ASTAR.');
+    return { order: order, found: found, path: found ? pathTo(goal) : [], cost: found ? rnd(g[goal]) : null, expanded: order.length, trace: trace };
+  };
+  // Nodes generated by a full tree of branching factor b to depth d: 1 + b + b² + … + b^d.
+  E.treeNodes = function (b, d) {
+    b = +b; d = +d; if (!(b >= 1 && d >= 0 && d <= 40)) throw new Error('Need b ≥ 1 and 0 ≤ d ≤ 40.');
+    var t = 0, levels = []; for (var i = 0; i <= d; i++) { levels.push(Math.pow(b, i)); t += Math.pow(b, i); }
+    return { total: t, levels: levels, lastLevel: Math.pow(b, d) };
+  };
+  // Minimax with optional alpha-beta pruning on a game tree written as nested arrays, e.g. [[3,12,8],[2,4,6],[14,5,2]]; root is MAX.
+  E.minimax = function (tree, alphaBeta) {
+    var T = typeof tree === 'string' ? JSON.parse(tree) : tree, visited = [], total = 0, prunedAt = [];
+    (function count(x) { if (Array.isArray(x)) x.forEach(count); else total++; })(T);
+    function mm(node, max, a, b, path) {
+      if (!Array.isArray(node)) { visited.push(node); return +node; }
+      var best = max ? -Infinity : Infinity;
+      for (var i = 0; i < node.length; i++) {
+        var v = mm(node[i], !max, a, b, path.concat(i));
+        if (max) { best = Math.max(best, v); a = Math.max(a, best); } else { best = Math.min(best, v); b = Math.min(b, best); }
+        if (alphaBeta && a >= b && i < node.length - 1) { prunedAt.push(path.concat(i).join('.')); break; }
+      }
+      return best;
+    }
+    // exact value of each root move (each searched on its own), then one alpha-beta pass from the root for the counts
+    var vals = T.map(function (c, i) { return mm(c, false, -Infinity, Infinity, [i]); });
+    visited = []; prunedAt = [];
+    var value = mm(T, true, -Infinity, Infinity, []);
+    var best = 0; for (var k = 1; k < vals.length; k++) if (vals[k] > vals[best]) best = k;
+    return { value: value, leavesVisited: visited.length, leavesPruned: total - visited.length, totalLeaves: total, visitedLeaves: visited, cutoffs: prunedAt, bestMove: best + 1, childValues: vals };
+  };
+  // 8-puzzle heuristics. States as 9 characters row by row, 0 or _ for the blank: "123405678".
+  E.puzzleH = function (state, goal) {
+    var s = String(state).replace(/[^0-9_]/g, '').replace(/_/g, '0'), t = String(goal || '123456780').replace(/[^0-9_]/g, '').replace(/_/g, '0');
+    if (s.length !== 9 || t.length !== 9) throw new Error('Write each state as 9 digits, 0 for the blank.');
+    var mis = 0, man = 0;
+    for (var i = 0; i < 9; i++) { var c = s[i]; if (c === '0') continue; var j = t.indexOf(c); if (j < 0) throw new Error('Tile ' + c + ' is not in the goal.'); if (j !== i) mis++; man += Math.abs(Math.floor(i / 3) - Math.floor(j / 3)) + Math.abs(i % 3 - j % 3); }
+    return { misplaced: mis, manhattan: man };
+  };
+  // n-queens: number of attacking pairs, given the row of the queen in each column (1-based), e.g. "4 3 2 5 4 3 2 3".
+  E.queensH = function (rows) {
+    var r = (Array.isArray(rows) ? rows : String(rows).trim().split(/[\s,]+/)).map(Number), pairs = 0, list = [];
+    for (var i = 0; i < r.length; i++) for (var j = i + 1; j < r.length; j++) if (r[i] === r[j] || Math.abs(r[i] - r[j]) === j - i) { pairs++; list.push((i + 1) + '-' + (j + 1)); }
+    return { attacking: pairs, pairs: list, n: r.length, maxPairs: r.length * (r.length - 1) / 2 };
+  };
+  // Bayes' rule for a test: P(D) prior, P(+|D) sensitivity, P(+|not D) false-positive rate.
+  E.bayes = function (prior, pPosGivenD, pPosGivenNotD) {
+    var p = +prior, s = +pPosGivenD, f = +pPosGivenNotD;
+    if (![p, s, f].every(function (x) { return x >= 0 && x <= 1; })) throw new Error('Probabilities must be between 0 and 1.');
+    var pos = s * p + f * (1 - p);
+    return { pPositive: rnd(pos), posterior: rnd(pos ? s * p / pos : 0), pNegative: rnd(1 - pos), negPosterior: rnd(1 - pos ? (1 - s) * p / (1 - pos) : 0) };
+  };
+  // Bayesian network with Boolean variables. net: { X: { parents: [..], p: number or { 'TF': prob of X=true given parents T,F } } }
+  // (keys of p list parent values in the order of `parents`). query(net, 'B', { J: true, M: true }) by enumeration.
+  function bnParse(net) { var N = typeof net === 'string' ? JSON.parse(net) : net; var order = [], done = {};
+    function visit(x) { if (done[x]) return; if (!N[x]) throw new Error('Unknown variable ' + x); done[x] = 1; (N[x].parents || []).forEach(visit); order.push(x); }
+    Object.keys(N).forEach(visit); return { N: N, order: order }; }
+  function bnP(N, x, val, a) { var d = N[x], pr = d.parents || [], pt;
+    if (!pr.length) pt = +d.p; else { var k = pr.map(function (q) { return a[q] ? 'T' : 'F'; }).join(''); pt = d.p[k]; if (pt == null) throw new Error('Missing P(' + x + ' | ' + k + ')'); pt = +pt; }
+    return val ? pt : 1 - pt; }
+  E.bnJoint = function (net, assign) {
+    var B = bnParse(net), a = {}, prod = 1, factors = [];
+    Object.keys(assign).forEach(function (k) { a[k] = !!assign[k]; });
+    B.order.forEach(function (x) { if (!(x in a)) throw new Error('Joint needs a value for every variable; missing ' + x); var f = bnP(B.N, x, a[x], a); factors.push(rnd(f)); prod *= f; });
+    return { p: rnd(prod), factors: factors, order: B.order };
+  };
+  E.bnQuery = function (net, q, evidence) {
+    var B = bnParse(net), ev = {}; Object.keys(evidence || {}).forEach(function (k) { ev[k] = !!evidence[k]; });
+    function enumAll(vars, a) { if (!vars.length) return 1; var y = vars[0], rest = vars.slice(1);
+      if (y in a) return bnP(B.N, y, a[y], a) * enumAll(rest, a);
+      var s = 0; [true, false].forEach(function (v) { var b = Object.assign({}, a); b[y] = v; s += bnP(B.N, y, v, b) * enumAll(rest, b); }); return s; }
+    var t = enumAll(B.order, Object.assign({}, ev, (function () { var o = {}; o[q] = true; return o; })())), f = enumAll(B.order, Object.assign({}, ev, (function () { var o = {}; o[q] = false; return o; })()));
+    return { pTrue: rnd(t / (t + f)), pFalse: rnd(f / (t + f)), unnormTrue: rnd(t), unnormFalse: rnd(f) };
+  };
+  // Forward chaining over propositional Horn rules: "A & B -> C" per line; facts "A, B".
+  E.forwardChain = function (rulesText, factsText, goal) {
+    var rules = String(rulesText).split(/[\n;]+/).map(function (l) { l = l.trim(); if (!l) return null; var p = l.split(/->|=>/); if (p.length !== 2) throw new Error('Write rules as: A & B -> C'); return { ifs: p[0].split(/&|\^|,|\band\b/).map(function (x) { return x.trim(); }).filter(Boolean), then: p[1].trim() }; }).filter(Boolean);
+    var known = {}, order = [], fired = []; String(factsText).split(/[\s,]+/).filter(Boolean).forEach(function (f) { known[f] = 1; });
+    var changed = true;
+    while (changed && !(goal && known[goal])) { changed = false;
+      for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (known[r.then]) continue;
+        if (r.ifs.every(function (x) { return known[x]; })) { known[r.then] = 1; order.push(r.then); fired.push(i + 1); changed = true; break; } } }
+    return { inferred: order, rulesFired: fired, proved: goal ? !!known[goal] : null, known: Object.keys(known).sort() };
+  };
+
+  // Entropy of a class distribution (counts) in bits, and information gain of a split: parent counts, then child count lists.
+  E.entropy = function (counts) {
+    var c = (Array.isArray(counts) ? counts : String(counts).split(/[\s,]+/)).map(Number).filter(function (x) { return x >= 0; }), n = c.reduce(function (a, b) { return a + b; }, 0);
+    if (!n) throw new Error('Counts must add up to more than 0.');
+    var h = 0; c.forEach(function (k) { if (k) h -= (k / n) * Math.log2(k / n); });
+    return { entropy: rnd(h), total: n };
+  };
+  E.infoGain = function (parent, children) {
+    var H = E.entropy(parent), n = H.total, rem = 0, parts = [];
+    children.forEach(function (ch) { var e = E.entropy(ch); rem += e.total / n * e.entropy; parts.push({ counts: ch, n: e.total, entropy: e.entropy }); });
+    return { parentEntropy: H.entropy, remainder: rnd(rem), gain: rnd(H.entropy - rem), parts: parts };
+  };
+  // MYCIN-style certainty factors (−1 … 1): combine two pieces of evidence for the same conclusion.
+  E.cfCombine = function (a, b) {
+    a = +a; b = +b; if (!(a >= -1 && a <= 1 && b >= -1 && b <= 1)) throw new Error('Certainty factors lie between −1 and 1.');
+    var r, rule;
+    if (a >= 0 && b >= 0) { r = a + b * (1 - a); rule = 'both positive: CF1 + CF2(1 − CF1)'; }
+    else if (a < 0 && b < 0) { r = a + b * (1 + a); rule = 'both negative: CF1 + CF2(1 + CF1)'; }
+    else { r = (a + b) / (1 - Math.min(Math.abs(a), Math.abs(b))); rule = 'opposite signs: (CF1 + CF2) / (1 − min(|CF1|, |CF2|))'; }
+    return { cf: rnd(r), rule: rule };
+  };
+
+  /* =============== E-Commerce (chapter "cs-ecommerce") =============== */
+  // Funnel metrics from raw counts: visitors (sessions), carts (sessions that added to cart), orders, revenue (₹).
+  E.ecomFunnel = function (visitors, carts, orders, revenue) {
+    visitors = +visitors; carts = +carts; orders = +orders; revenue = +revenue;
+    if (!(visitors > 0)) throw new Error('Visitors must be more than 0.');
+    if (!(orders >= 0 && carts >= orders && visitors >= carts)) throw new Error('Need visitors ≥ carts ≥ orders ≥ 0.');
+    if (!(revenue >= 0)) throw new Error('Revenue must be 0 or more.');
+    return { conversionPct: rnd(orders / visitors * 100), cartRatePct: rnd(carts / visitors * 100),
+      abandonPct: carts ? rnd((carts - orders) / carts * 100) : 0, aov: orders ? rnd(revenue / orders) : 0, revenuePerVisitor: rnd(revenue / visitors) };
+  };
+  function paise(x) { return Math.round(x * 100 + 1e-9) / 100; }
+  // Merchant settlement for one payment: fee = amount × rate % + fixed fee; GST is charged on the fee; net = amount − fee − GST.
+  E.mdrSettle = function (amount, ratePct, fixed, gstPct) {
+    amount = +amount; ratePct = +ratePct; fixed = +(fixed || 0); gstPct = +(gstPct || 0);
+    if (!(amount > 0)) throw new Error('Amount must be more than 0.');
+    if (!(ratePct >= 0 && fixed >= 0 && gstPct >= 0)) throw new Error('Rates and fees cannot be negative.');
+    var fee = paise(amount * ratePct / 100 + fixed), gst = paise(fee * gstPct / 100), ded = paise(fee + gst);
+    return { fee: fee, gst: gst, deduction: ded, net: paise(amount - ded), effectivePct: rnd(ded / amount * 100) };
+  };
+  // GST on a taxable value: within one state → CGST + SGST (half each); between states → IGST (whole rate).
+  E.gstInvoice = function (base, ratePct, interState) {
+    base = +base; ratePct = +ratePct;
+    if (!(base >= 0 && ratePct >= 0)) throw new Error('Value and rate must be 0 or more.');
+    var tax = paise(base * ratePct / 100), half = paise(tax / 2);
+    return interState ? { igst: tax, cgst: 0, sgst: 0, tax: tax, total: paise(base + tax) }
+      : { igst: 0, cgst: half, sgst: paise(tax - half), tax: tax, total: paise(base + tax) };
+  };
+  // Toy RSA with small primes (teaching only): keys, encryption c = m^e mod n, decryption, and a signature s = h^d mod n.
+  function isPrimeN(x) { if (x < 2 || x % 1) return false; for (var i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; }
+  function gcdN(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function modPowB(b, e, m) { b = BigInt(b) % BigInt(m); e = BigInt(e); m = BigInt(m); var r = 1n; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return Number(r); }
+  E.rsaToy = function (p, q, e, m) {
+    p = +p; q = +q; e = +e; m = +m;
+    if (!isPrimeN(p) || !isPrimeN(q)) throw new Error('p and q must both be prime.');
+    if (p === q) throw new Error('p and q must be different primes.');
+    var n = p * q, phi = (p - 1) * (q - 1);
+    if (!(e > 1 && e < phi && e % 1 === 0) || gcdN(e, phi) !== 1) throw new Error('e must be between 1 and φ(n) = ' + phi + ' and share no factor with it.');
+    if (!(m >= 0 && m < n && m % 1 === 0)) throw new Error('The message number must be a whole number from 0 to n − 1 = ' + (n - 1) + '.');
+    var d = 1; while ((d * e) % phi !== 1) d++;   // small numbers: a simple search is enough and easy to follow
+    var c = modPowB(m, e, n), s = modPowB(m, d, n);
+    return { n: n, phi: phi, d: d, cipher: c, decrypted: modPowB(c, d, n), signature: s, verified: modPowB(s, e, n) === m };
+  };
+  // Market-basket association rule X ⇒ Y: support, confidence and lift. Transactions: one per line, items separated by commas or spaces.
+  function itemList(x) { return (Array.isArray(x) ? x : String(x).split(/[,\s]+/)).map(function (s) { return String(s).trim().toLowerCase(); }).filter(Boolean); }
+  E.assocRule = function (transactions, X, Y) {
+    var T = (Array.isArray(transactions) ? transactions : String(transactions).split(/[\n;]+/)).map(itemList).filter(function (t) { return t.length; });
+    X = itemList(X); Y = itemList(Y);
+    if (!T.length) throw new Error('Enter at least one transaction.');
+    if (!X.length || !Y.length) throw new Error('Both sides of the rule need at least one item.');
+    function has(t, s) { return s.every(function (i) { return t.indexOf(i) >= 0; }); }
+    var n = T.length, cx = 0, cy = 0, cxy = 0;
+    T.forEach(function (t) { var a = has(t, X), b = has(t, Y); if (a) cx++; if (b) cy++; if (a && b) cxy++; });
+    var conf = cx ? cxy / cx : 0, supY = cy / n;
+    return { n: n, countX: cx, countY: cy, countXY: cxy, supportPct: rnd(cxy / n * 100), confidencePct: rnd(conf * 100), lift: supY ? rnd(conf / supY) : null };
+  };
+  // Data cube: number of cuboids = Π (L_i + 1), L_i = hierarchy levels of dimension i (no hierarchies: 2^n).
+  E.cuboids = function (levels) {
+    var L = (Array.isArray(levels) ? levels : String(levels).split(/[,\s]+/)).filter(function (x) { return x !== ''; }).map(Number);
+    if (!L.length || L.some(function (x) { return !(x >= 1 && x % 1 === 0); })) throw new Error('Give each dimension’s number of levels as a whole number ≥ 1.');
+    return { dimensions: L.length, cuboids: L.reduce(function (a, x) { return a * (x + 1); }, 1), withoutHierarchies: Math.pow(2, L.length) };
+  };
+
+  /* =============== Multimedia (chapter "cs-multimedia") =============== */
+  // Uncompressed (PCM) audio: bits per second = sample rate × bit depth × channels; size = that × seconds ÷ 8 bytes (1 MB = 10^6 B).
+  E.audioSize = function (rate, bits, channels, seconds) {
+    rate = +rate; bits = +bits; channels = +channels; seconds = +seconds;
+    if (!(rate > 0 && bits > 0 && channels >= 1 && seconds >= 0)) throw new Error('Rate, bit depth and channels must be more than 0.');
+    var bps = rate * bits * channels;
+    return { bitsPerSecond: bps, kbps: rnd(bps / 1000), bytes: rnd(bps * seconds / 8), mb: rnd(bps * seconds / 8 / 1e6) };
+  };
+  // Quantisation: 2^n levels; SNR of a full-scale sine ≈ 6.02n + 1.76 dB; dynamic range ≈ 20·log10(2^n) ≈ 6.02n dB.
+  E.audioQuant = function (bits) {
+    bits = +bits; if (!(bits >= 1 && bits <= 32 && bits % 1 === 0)) throw new Error('Bit depth must be a whole number from 1 to 32.');
+    return { levels: Math.pow(2, bits), snrDb: rnd(6.02 * bits + 1.76), dynamicRangeDb: rnd(20 * Math.log10(Math.pow(2, bits))) };
+  };
+  // Sampling check: Nyquist rate = 2 × highest frequency; if fs is too low, a tone f appears at the alias frequency |f − k·fs| (nearest k).
+  E.sampling = function (f, fs) {
+    f = +f; fs = +fs; if (!(f >= 0 && fs > 0)) throw new Error('Frequencies must be positive.');
+    var alias = Math.abs(f - fs * Math.round(f / fs));
+    return { nyquistRate: 2 * f, ok: fs > 2 * f, heardAt: fs > 2 * f ? f : rnd(alias) };
+  };
+  // Bitmap image: bytes = width × height × bits per pixel ÷ 8; colours = 2^bpp.
+  E.imageSize = function (w, h, bpp) {
+    w = +w; h = +h; bpp = +bpp; if (!(w > 0 && h > 0 && bpp > 0)) throw new Error('Width, height and bits per pixel must be more than 0.');
+    return { pixels: w * h, bytes: rnd(w * h * bpp / 8), mb: rnd(w * h * bpp / 8 / 1e6), colours: Math.pow(2, bpp) };
+  };
+  // Uncompressed video: frame = w × h × bpp ÷ 8 bytes (bpp 24 = 4:4:4, 16 = 4:2:2, 12 = 4:2:0 at 8 bits per sample).
+  E.videoSize = function (w, h, bpp, fps, seconds) {
+    w = +w; h = +h; bpp = +bpp; fps = +fps; seconds = +seconds;
+    if (!(w > 0 && h > 0 && bpp > 0 && fps > 0 && seconds >= 0)) throw new Error('All values must be more than 0.');
+    var fb = w * h * bpp / 8, bps = fb * fps;
+    return { frameBytes: rnd(fb), frames: rnd(fps * seconds), bytesPerSecond: rnd(bps), mbps: rnd(bps * 8 / 1e6), totalBytes: rnd(bps * seconds), gb: rnd(bps * seconds / 1e9) };
+  };
+  // Compressed stream: size from bitrate; compression ratio and space saved.
+  E.streamSize = function (kbps, seconds) {
+    kbps = +kbps; seconds = +seconds; if (!(kbps > 0 && seconds >= 0)) throw new Error('Bitrate must be more than 0.');
+    return { bytes: rnd(kbps * 1000 * seconds / 8), mb: rnd(kbps * 1000 * seconds / 8 / 1e6) };
+  };
+  E.compression = function (original, compressed) {
+    original = +original; compressed = +compressed; if (!(original > 0 && compressed > 0)) throw new Error('Sizes must be more than 0.');
+    return { ratio: rnd(original / compressed), savedPct: rnd((1 - compressed / original) * 100) };
+  };
+  // Run-length encoding: each run becomes count + symbol ("AAAB" → "3A1B"); sizes in symbols (counts written as digits).
+  E.rle = function (s) {
+    s = String(s); if (!s.length) throw new Error('Enter some symbols.');
+    var out = '', runs = [], i = 0;
+    while (i < s.length) { var j = i; while (j < s.length && s[j] === s[i]) j++; runs.push([j - i, s[i]]); out += (j - i) + s[i]; i = j; }
+    return { encoded: out, runs: runs.length, originalLength: s.length, encodedLength: out.length, ratio: rnd(s.length / out.length) };
+  };
+  // Linear tweening between two key values over n frames (key frames included): value_k = start + k·(end − start)/(n − 1).
+  E.tween = function (start, end, n) {
+    start = +start; end = +end; n = +n; if (!(n >= 2 && n % 1 === 0)) throw new Error('Need at least 2 frames.');
+    var step = (end - start) / (n - 1), v = [];
+    for (var k = 0; k < n; k++) v.push(rnd(start + k * step));
+    return { step: rnd(step), values: v, inBetweens: n - 2 };
+  };
+
+  /* =============== Grammars, automata and computability (chapter "cs-toc-cfg-tm") =============== */
+  // Grammar text: one rule per line, "S -> AB | a". Variables: a capital letter, optionally followed by digits or primes (S, A1, B′).
+  // Every other non-space character is a terminal. ε (or "e" alone, or "#") is the empty string.
+  function cfgParse(text) {
+    var lines = String(text).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean), P = {}, order = [], start = null;
+    if (!lines.length) throw new Error('Enter at least one rule, such as S -> aSb | ε.');
+    lines.forEach(function (l) {
+      var m = l.match(/^([A-Z][0-9′']*)\s*(->|→)\s*(.*)$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like S -> aSb | ε.');
+      var A = m[1]; if (start === null) start = A; if (!P[A]) { P[A] = []; order.push(A); }
+      m[3].split('|').forEach(function (alt) {
+        alt = alt.replace(/\s+/g, ''); var toks = [];
+        if (alt === '' || alt === 'ε' || alt === 'e' || alt === '#') { P[A].push([]); return; }
+        var re = /[A-Z][0-9′']*|./g, t; while ((t = re.exec(alt))) toks.push(t[0]);
+        P[A].push(toks);
+      });
+    });
+    return { P: P, vars: order, start: start };
+  }
+  function isVar(t) { return /^[A-Z]/.test(t); }
+  E.cfgParse = cfgParse;
+  // Nullable variables, generating variables (derive some terminal string), reachable symbols, useless variables, unit pairs.
+  E.cfgAnalyse = function (text) {
+    var G = cfgParse(text), P = G.P, V = Object.keys(P), nullable = {}, gen = {}, ch = true;
+    V.forEach(function (A) { (P[A].some(function (r) { return !r.length; })) && (nullable[A] = true); });
+    while (ch) { ch = false; V.forEach(function (A) { if (!nullable[A] && P[A].some(function (r) { return r.length && r.every(function (x) { return nullable[x]; }); })) { nullable[A] = true; ch = true; } }); }
+    ch = true;
+    while (ch) { ch = false; V.forEach(function (A) { if (!gen[A] && P[A].some(function (r) { return r.every(function (x) { return !isVar(x) || gen[x]; }); })) { gen[A] = true; ch = true; } }); }
+    var reach = {}, stack = [G.start]; reach[G.start] = true;
+    while (stack.length) { var A = stack.pop(); (P[A] || []).forEach(function (r) { if (!r.every(function (x) { return !isVar(x) || gen[x]; })) return; r.forEach(function (x) { if (isVar(x) && !reach[x]) { reach[x] = true; stack.push(x); } }); }); }
+    var unit = [];
+    V.forEach(function (A) { var seen = {}, st = [A]; seen[A] = true; while (st.length) { var B = st.pop(); (P[B] || []).forEach(function (r) { if (r.length === 1 && isVar(r[0]) && !seen[r[0]]) { seen[r[0]] = true; st.push(r[0]); if (r[0] !== A) unit.push(A + '⇒' + r[0]); } }); } });
+    function sorted(o) { return Object.keys(o).filter(function (k) { return o[k]; }).sort(); }
+    return { start: G.start, variables: V.slice().sort(), nullable: sorted(nullable), generating: sorted(gen), reachable: sorted(reach).filter(isVar),
+      useless: V.filter(function (A) { return !gen[A] || !reach[A]; }).sort(), unitPairs: unit.sort(), startNullable: !!nullable[G.start] };
+  };
+  // Normal-form check: CNF = every rule A → BC or A → a (S → ε allowed if S is not on any right side); GNF = A → aα with α only variables.
+  E.cfgNormalForm = function (text) {
+    var G = cfgParse(text), P = G.P, cnf = [], gnf = [], startOnRight = false;
+    Object.keys(P).forEach(function (A) { P[A].forEach(function (r) { if (r.indexOf(G.start) >= 0) startOnRight = true; }); });
+    Object.keys(P).forEach(function (A) {
+      P[A].forEach(function (r) {
+        var s = A + ' → ' + (r.length ? r.join('') : 'ε');
+        var okC = (r.length === 2 && isVar(r[0]) && isVar(r[1])) || (r.length === 1 && !isVar(r[0])) || (!r.length && A === G.start && !startOnRight);
+        var okG = (r.length >= 1 && !isVar(r[0]) && r.slice(1).every(isVar)) || (!r.length && A === G.start && !startOnRight);
+        if (!okC) cnf.push(s); if (!okG) gnf.push(s);
+      });
+    });
+    return { isCNF: !cnf.length, isGNF: !gnf.length, notCNF: cnf, notGNF: gnf };
+  };
+  // Lengths: in CNF a string of length n ≥ 1 needs exactly 2n − 1 rule uses; in GNF exactly n.
+  E.cnfSteps = function (n) { n = +n; if (!(n >= 1 && n % 1 === 0)) throw new Error('Length must be a whole number of 1 or more.'); return { cnfSteps: 2 * n - 1, gnfSteps: n, cnfBinaryRules: n - 1, cnfTerminalRules: n }; };
+  // CYK membership for a grammar in CNF. table[len-1][i] = variables deriving w[i .. i+len-1].
+  E.cyk = function (text, w) {
+    var G = cfgParse(text), nf = E.cfgNormalForm(text); w = String(w).replace(/\s+/g, '');
+    if (!nf.isCNF) throw new Error('CYK needs the grammar in Chomsky normal form. Not in CNF: ' + nf.notCNF.join(', '));
+    if (!w.length) return { accepted: G.P[G.start].some(function (r) { return !r.length; }), table: [], n: 0 };
+    var n = w.length, T = [];
+    for (var len = 1; len <= n; len++) {
+      T.push([]);
+      for (var i = 0; i + len <= n; i++) {
+        var set = {};
+        Object.keys(G.P).forEach(function (A) {
+          G.P[A].forEach(function (r) {
+            if (len === 1 && r.length === 1 && r[0] === w[i]) set[A] = true;
+            if (len > 1 && r.length === 2) for (var k = 1; k < len; k++) if (T[k - 1][i].indexOf(r[0]) >= 0 && T[len - k - 1][i + k].indexOf(r[1]) >= 0) set[A] = true;
+          });
+        });
+        T[len - 1].push(Object.keys(set).sort());
+      }
+    }
+    return { accepted: T[n - 1][0].indexOf(G.start) >= 0, table: T, n: n, top: T[n - 1][0] };
+  };
+  // Turing machine. Rules "q0,a -> q1,X,R" (moves L, R or S). Blank "_". Halts in the accept or reject state, or when no rule applies (reject).
+  E.tm = function (rulesText, input, opt) {
+    opt = opt || {}; var start = opt.start || 'q0', acc = opt.accept || 'qa', rej = opt.reject || 'qr', max = opt.maxSteps || 2000, R = {};
+    String(rulesText).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      var m = l.match(/^(\w+)\s*,\s*(\S)\s*(->|→)\s*(\w+)\s*,\s*(\S)\s*,\s*([LRS])$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like q0,a -> q1,X,R.');
+      var k = m[1] + ',' + m[2]; if (R[k]) throw new Error('Two rules for (' + m[1] + ', ' + m[2] + '): a standard Turing machine is deterministic.'); R[k] = [m[4], m[5], m[6]];
+    });
+    var tape = String(input).replace(/\s+/g, '').split(''), h = 0, q = start, steps = 0, trace = [];
+    if (!tape.length) tape = ['_'];
+    function cfg() { var t = tape.slice(); while (t.length > 1 && t[t.length - 1] === '_' && t.length - 1 > h) t.pop(); return t.slice(0, h).join('') + '[' + q + ']' + t.slice(h).join(''); }
+    trace.push(cfg());
+    while (q !== acc && q !== rej && steps < max) {
+      var r = R[q + ',' + tape[h]]; if (!r) break;
+      tape[h] = r[1]; q = r[0]; if (r[2] === 'R') { h++; if (h === tape.length) tape.push('_'); } else if (r[2] === 'L') { if (h === 0) tape.unshift('_'); else h--; }
+      steps++; if (trace.length < 60) trace.push(cfg());
+    }
+    var out = tape.join('').replace(/^_+|_+$/g, '');
+    return { accepted: q === acc, halted: steps < max, state: q, steps: steps, tape: out, trace: trace };
+  };
+  // Pushdown automaton (non-deterministic), acceptance by final state or by empty stack. Rules "q0,a,Z -> q0,AZ" (ε written e or ε).
+  // The stack string is written top first. Breadth-first search over configurations, limited to keep it fast.
+  E.pda = function (rulesText, input, opt) {
+    opt = opt || {}; var start = opt.start || 'q0', Z = opt.bottom || 'Z', finals = (opt.finals || 'qf').split(/[\s,]+/), mode = opt.mode || 'final', rules = [];
+    String(rulesText).split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      var m = l.match(/^(\w+)\s*,\s*(\S)\s*,\s*(\S)\s*(->|→)\s*(\w+)\s*,\s*(\S+)$/);
+      if (!m) throw new Error('Cannot read the rule "' + l + '". Write it like q0,a,Z -> q0,AZ.');
+      function eps(x) { return x === 'e' || x === 'ε' ? '' : x; }
+      rules.push({ q: m[1], a: eps(m[2]), X: m[3], p: m[5], push: eps(m[6]) });
+    });
+    var w = String(input).replace(/\s+/g, ''), seen = {}, queue = [{ q: start, i: 0, st: Z, path: [] }], found = null, visited = 0;
+    while (queue.length && visited < 20000) {
+      var c = queue.shift(), key = c.q + '|' + c.i + '|' + c.st; if (seen[key]) continue; seen[key] = true; visited++;
+      if (c.i === w.length && ((mode === 'final' && finals.indexOf(c.q) >= 0) || (mode === 'empty' && c.st === ''))) { found = c; break; }
+      if (c.st.length > w.length * 2 + 10) continue;
+      rules.forEach(function (r) {
+        if (r.q !== c.q || !c.st.length || r.X !== c.st[0]) return;
+        if (r.a && w[c.i] !== r.a) return;
+        var ni = c.i + (r.a ? 1 : 0), ns = r.push + c.st.slice(1);
+        queue.push({ q: r.p, i: ni, st: ns, path: c.path.concat(['(' + r.p + ', ' + (w.slice(ni) || 'ε') + ', ' + (ns || 'ε') + ')']) });
+      });
+    }
+    return { accepted: !!found, moves: found ? found.path.length : null, path: found ? ['(' + start + ', ' + (w || 'ε') + ', ' + Z + ')'].concat(found.path) : [], explored: visited };
+  };
+  // Post Correspondence Problem: check a proposed index sequence against tiles [[top, bottom], ...] (indices from 1).
+  E.pcp = function (tiles, seq) {
+    if (typeof tiles === 'string') tiles = tiles.split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { var p = l.split('/'); if (p.length !== 2) throw new Error('Write each tile as top/bottom, such as ab/a.'); return [p[0].trim(), p[1].trim()]; });
+    if (typeof seq === 'string') seq = seq.split(/[\s,]+/).filter(Boolean).map(Number);
+    var top = '', bottom = '';
+    seq.forEach(function (k) { if (!(k >= 1 && k <= tiles.length && k % 1 === 0)) throw new Error('Tile number ' + k + ' does not exist.'); top += tiles[k - 1][0]; bottom += tiles[k - 1][1]; });
+    return { top: top, bottom: bottom, match: !!seq.length && top === bottom };
+  };
+  // Closure of language classes under an operation (standard textbook results). (E.closure is the attribute closure used by DBMS.)
+  E.langClosure = function (cls, op) {
+    var T = { regular: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: true },
+      dcfl: { union: false, concatenation: false, star: false, intersection: false, complement: true, difference: false, reversal: false, homomorphism: false },
+      cfl: { union: true, concatenation: true, star: true, intersection: false, complement: false, difference: false, reversal: true, homomorphism: true },
+      csl: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: false },
+      recursive: { union: true, concatenation: true, star: true, intersection: true, complement: true, difference: true, reversal: true, homomorphism: false },
+      re: { union: true, concatenation: true, star: true, intersection: true, complement: false, difference: false, reversal: true, homomorphism: true } };
+    if (!T[cls] || !(op in T[cls])) throw new Error('Unknown class or operation.');
+    return { closed: T[cls][op] };
+  };
+
+  /* =============== Web server tools: forms, npm versions, Git, PHP–MySQL paging, cookies, XML DOM (chapter "cs-web-server-tools") =============== */
+  // Parse "name=value" lines (or "name=value&name2=value2") into [[name, value], ...]. Values are kept exactly as typed (spaces included).
+  function webFields(text) {
+    var lines = String(text).indexOf('\n') >= 0 ? String(text).split('\n') : String(text).split('&').reduce(function (a, seg) {
+      // a piece with no "=" (as in "city=Gaya & Nalanda") belongs to the value before it
+      if (a.length && seg.indexOf('=') < 0) a[a.length - 1] += '&' + seg; else a.push(seg); return a; }, []);
+    return lines.map(function (l) { return l.replace(/\r$/, ''); }).filter(function (l) { return l.trim(); }).map(function (l) {
+      var i = l.indexOf('='); if (i < 1) throw new Error('Write each field as name=value, such as city=Patna.'); return [l.slice(0, i).trim(), l.slice(i + 1)];
+    });
+  }
+  // application/x-www-form-urlencoded (the HTML form rule): letters, digits and * - . _ stay; a space becomes +; every other byte of the UTF-8 text becomes %XX.
+  function formEnc(s) {
+    var out = '', b = unescape(encodeURIComponent(String(s)));
+    for (var i = 0; i < b.length; i++) { var c = b.charAt(i), k = b.charCodeAt(i);
+      if (/[A-Za-z0-9*\-._]/.test(c)) out += c; else if (c === ' ') out += '+'; else out += '%' + (k < 16 ? '0' : '') + k.toString(16).toUpperCase(); }
+    return out;
+  }
+  E.formEncode = function (text) {
+    var f = webFields(text), enc = f.map(function (p) { return formEnc(p[0]) + '=' + formEnc(p[1]); }).join('&');
+    return { fields: f.length, encoded: enc, bytes: enc.length };
+  };
+  // What the browser sends for <form method="GET|POST" action="...">: request line, headers that change, body and Content-Length.
+  E.httpForm = function (method, action, text) {
+    method = String(method).toUpperCase(); if (method !== 'GET' && method !== 'POST') throw new Error('A form method is GET or POST.');
+    var q = E.formEncode(text).encoded, path = String(action || '/').trim() || '/';
+    if (method === 'GET') { var url = path + (q ? '?' + q : ''); return { method: method, requestLine: 'GET ' + url + ' HTTP/1.1', url: url, urlLength: url.length, body: '', contentLength: 0, inUrl: true }; }
+    return { method: method, requestLine: 'POST ' + path + ' HTTP/1.1', url: path, urlLength: path.length, body: q, contentLength: q.length, contentType: 'application/x-www-form-urlencoded', inUrl: false };
+  };
+  // npm semantic-version ranges: exact 1.2.3, ^1.2.3, ~1.2.3, >=1.2.3, 1.2.x / 1.x / *. Returns the allowed interval and whether a version fits.
+  function sv(v) { var m = String(v).trim().replace(/^v/, '').match(/^(\d+)\.(\d+)\.(\d+)$/); if (!m) throw new Error('Write a version as major.minor.patch, such as 4.18.2.'); return [+m[1], +m[2], +m[3]]; }
+  function svCmp(a, b) { for (var i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; }
+  E.semver = function (range, version) {
+    var r = String(range).trim(), lo, hi = null, m;
+    if (r === '*' || r === 'x' || r === '') { lo = [0, 0, 0]; }
+    else if ((m = r.match(/^(\d+)\.(x|\*)(\.(x|\*))?$/))) { lo = [+m[1], 0, 0]; hi = [+m[1] + 1, 0, 0]; }
+    else if ((m = r.match(/^(\d+)\.(\d+)\.(x|\*)$/))) { lo = [+m[1], +m[2], 0]; hi = [+m[1], +m[2] + 1, 0]; }
+    else if (r[0] === '^') { lo = sv(r.slice(1)); hi = lo[0] > 0 ? [lo[0] + 1, 0, 0] : lo[1] > 0 ? [0, lo[1] + 1, 0] : [0, 0, lo[2] + 1]; }
+    else if (r[0] === '~') { lo = sv(r.slice(1)); hi = [lo[0], lo[1] + 1, 0]; }
+    else if (r.slice(0, 2) === '>=') { lo = sv(r.slice(2)); }
+    else { lo = sv(r); hi = [lo[0], lo[1], lo[2] + 1]; }
+    var v = sv(version), ok = svCmp(v, lo) >= 0 && (!hi || svCmp(v, hi) < 0);
+    return { satisfies: ok, from: lo.join('.'), below: hi ? hi.join('.') : null };
+  };
+  // A tiny Git simulator: commit "msg", branch b, checkout b / switch b, checkout -b b / switch -c b, merge b, log.
+  // Commits are numbered C1, C2, ...; a merge is fast-forward, a merge commit, or "already up to date". (File contents and conflicts are not modelled.)
+  E.git = function (text) {
+    var C = {}, n = 0, br = { main: null }, head = 'main', events = [];
+    function anc(x, y) { // is x an ancestor of (or equal to) y?
+      var st = [y], seen = {}; while (st.length) { var k = st.pop(); if (!k || seen[k]) continue; if (k === x) return true; seen[k] = true; st.push.apply(st, C[k].parents); } return false; }
+    function mk(msg, parents) { n++; var id = 'C' + n; C[id] = { id: id, msg: msg, parents: parents.filter(Boolean) }; br[head] = id; return id; }
+    String(text).split(/\n|;/).map(function (l) { return l.trim().replace(/^git\s+/, ''); }).filter(Boolean).forEach(function (l) {
+      var m;
+      if ((m = l.match(/^commit(?:\s+-m)?\s*(?:"([^"]*)"|'([^']*)'|(.*))$/))) { var msg = (m[1] || m[2] || m[3] || '').trim() || 'commit'; var id = mk(msg, [br[head]]); events.push(id + ' on ' + head + ': ' + msg); }
+      else if ((m = l.match(/^(?:checkout\s+-b|switch\s+-c)\s+(\S+)$/))) { if (m[1] in br) throw new Error('Branch ' + m[1] + ' already exists.'); br[m[1]] = br[head]; head = m[1]; events.push('new branch ' + m[1] + ' at ' + (br[head] || '(no commit)') + ', HEAD → ' + head); }
+      else if ((m = l.match(/^branch\s+(\S+)$/))) { if (m[1] in br) throw new Error('Branch ' + m[1] + ' already exists.'); br[m[1]] = br[head]; events.push('new branch ' + m[1] + ' at ' + (br[head] || '(no commit)')); }
+      else if ((m = l.match(/^(?:checkout|switch)\s+(\S+)$/))) { if (!(m[1] in br)) throw new Error('No branch called ' + m[1] + '.'); head = m[1]; events.push('HEAD → ' + head + ' (' + (br[head] || 'no commit') + ')'); }
+      else if ((m = l.match(/^merge\s+(\S+)$/))) {
+        var o = m[1]; if (!(o in br)) throw new Error('No branch called ' + o + '.'); var a = br[head], b = br[o];
+        if (!b || anc(b, a)) events.push('merge ' + o + ' into ' + head + ': already up to date');
+        else if (!a || anc(a, b)) { br[head] = b; events.push('merge ' + o + ' into ' + head + ': fast-forward to ' + b); }
+        else { var mid = mk('Merge ' + o + ' into ' + head, [a, b]); events.push('merge ' + o + ' into ' + head + ': merge commit ' + mid + ' (parents ' + a + ', ' + b + ')'); }
+      }
+      else if (/^(log|status|init|add\b.*)$/.test(l)) { /* no effect on the graph */ }
+      else throw new Error('Cannot read "' + l + '". Use commit "msg", branch x, checkout x, checkout -b x, merge x.');
+    });
+    var log = [], k = br[head], seen = {};
+    // first-parent log of the current branch, newest first
+    while (k && !seen[k]) { seen[k] = true; log.push(k); k = C[k].parents[0]; }
+    var mergeCommits = Object.keys(C).filter(function (id) { return C[id].parents.length > 1; });
+    var all = {}; (function walk(x) { if (!x || all[x]) return; all[x] = true; C[x].parents.forEach(walk); })(br[head]);
+    return { head: head, headCommit: br[head], branches: br, commits: n, mergeCommits: mergeCommits, log: log, reachable: Object.keys(all).length, events: events };
+  };
+  // Paging a MySQL result: page p (from 1) of k rows each, out of total rows.
+  E.paginate = function (total, perPage, page) {
+    total = +total; perPage = +perPage; page = +page;
+    if (!(total >= 0 && perPage >= 1 && page >= 1) || total % 1 || perPage % 1 || page % 1) throw new Error('Rows, rows per page and page number must be whole numbers (rows per page and page at least 1).');
+    var pages = Math.max(1, Math.ceil(total / perPage)), offset = (page - 1) * perPage, first = offset + 1, last = Math.min(total, offset + perPage);
+    return { pages: pages, offset: offset, limit: perPage, sql: 'LIMIT ' + perPage + ' OFFSET ' + offset, shortSql: 'LIMIT ' + offset + ', ' + perPage, first: first <= total ? first : null, last: first <= total ? last : null, rowsOnPage: Math.max(0, last - offset), exists: page <= pages };
+  };
+  // When a cookie set at hh:mm(:ss) with Max-Age seconds stops being sent (same day clock, wraps past midnight).
+  E.cookieExpiry = function (setAt, maxAge) {
+    var m = String(setAt).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/); if (!m) throw new Error('Write the time as hh:mm or hh:mm:ss (24-hour).');
+    maxAge = +maxAge; if (!(maxAge % 1 === 0)) throw new Error('Max-Age is a whole number of seconds.');
+    if (maxAge <= 0) return { deleteNow: true, expiresAt: null, days: 0 };
+    var s = (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) + maxAge, d = Math.floor(s / 86400), r = s % 86400;
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return { deleteNow: false, expiresAt: p(Math.floor(r / 3600)) + ':' + p(Math.floor(r % 3600 / 60)) + ':' + p(r % 60), days: d };
+  };
+  // A small XML parser that builds a DOM-like tree, checks well-formedness and answers getElementsByTagName(tag) and attribute look-ups.
+  function xmlParse(text) {
+    var s = String(text).replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[\s\S]*?>/i, ''), i = 0, root = null, stack = [], count = 0;
+    function ent(t) { return t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      var txt = lt < 0 ? s.slice(i) : s.slice(i, lt);
+      if (txt.trim()) { if (!stack.length) throw new Error('Text outside the root element: "' + txt.trim().slice(0, 20) + '".'); stack[stack.length - 1].children.push({ text: ent(txt) }); }
+      if (lt < 0) break;
+      var gt = s.indexOf('>', lt); if (gt < 0) throw new Error('A tag is not closed with >.');
+      var tag = s.slice(lt + 1, gt).trim(), m;
+      if (tag[0] === '/') { var nm = tag.slice(1).trim(), top = stack.pop(); if (!top) throw new Error('Closing tag </' + nm + '> has no opening tag.'); if (top.name !== nm) throw new Error('Tags are not properly nested: <' + top.name + '> is closed by </' + nm + '>.'); }
+      else if ((m = tag.match(/^([A-Za-z_][\w.\-:]*)([\s\S]*?)(\/?)$/))) {
+        var el = { name: m[1], attrs: {}, children: [] }, ar = /([A-Za-z_][\w.\-:]*)\s*=\s*("([^"]*)"|'([^']*)')/g, a, rest = m[2].replace(ar, '').trim();
+        if (rest) throw new Error('Attribute values must be in quotes (in <' + m[1] + '>).');
+        while ((a = ar.exec(m[2]))) { if (a[1] in el.attrs) throw new Error('Attribute ' + a[1] + ' appears twice in <' + m[1] + '>.'); el.attrs[a[1]] = ent(a[3] != null ? a[3] : a[4]); }
+        count++;
+        if (stack.length) stack[stack.length - 1].children.push(el); else { if (root) throw new Error('More than one root element (<' + root.name + '> and <' + el.name + '>).'); root = el; }
+        if (!m[3]) stack.push(el);
+      } else throw new Error('Cannot read the tag <' + tag.slice(0, 20) + '>.');
+      i = gt + 1;
+    }
+    if (stack.length) throw new Error('<' + stack[stack.length - 1].name + '> is never closed.');
+    if (!root) throw new Error('There is no root element.');
+    return { root: root, count: count };
+  }
+  function xmlText(n) { return n.text != null ? n.text : n.children.map(xmlText).join(''); }
+  E.xmlDom = function (text, tag, attr) {
+    var r; try { r = xmlParse(text); } catch (e) { return { wellFormed: false, error: e.message }; }
+    var found = [], depth = 0;
+    (function walk(n, d) { if (n.text != null) return; depth = Math.max(depth, d); if (!tag || n.name === tag || tag === '*') found.push(n); n.children.forEach(function (c) { walk(c, d + 1); }); })(r.root, 1);
+    return { wellFormed: true, root: r.root.name, elements: r.count, depth: depth, matches: tag ? found.length : null,
+      texts: tag ? found.map(function (n) { return xmlText(n).trim(); }) : null,
+      attrs: tag && attr ? found.map(function (n) { return attr in n.attrs ? n.attrs[attr] : null; }) : null,
+      rootChildren: r.root.children.filter(function (c) { return c.text == null; }).length };
+  };
+
+  /* =============== Network layer: FLSM lists, VLSM, route aggregation, IPv6 notation, longest-prefix match, distance-vector update (chapter "cs-cn-network-layer") =============== */
+  function cidr(s) { var m = String(s).trim().match(/^([\d.]+)\s*\/\s*(\d{1,2})$/); if (!m) throw new Error('Write a block as address/prefix, such as 192.168.1.0/24.'); return { ip: m[1], prefix: +m[2] }; }
+  function hostBits(n) { var h = 0; while (Math.pow(2, h) - 2 < n) h++; return Math.max(h, 2); }
+  // Fixed-length subnetting: split net/prefix into equal subnets of newPrefix and list them.
+  E.flsm = function (ip, prefix, newPrefix) {
+    prefix = +prefix; newPrefix = +newPrefix;
+    if (!(newPrefix >= prefix && newPrefix <= 30)) throw new Error('The new prefix must be between the old prefix and /30.');
+    var base = E.subnet(ip, prefix), start = toInt(E.parseIP(base.network)), size = Math.pow(2, 32 - newPrefix), count = Math.pow(2, newPrefix - prefix), list = [];
+    for (var i = 0; i < count && i < 256; i++) { var n = start + i * size; list.push({ n: i + 1, network: toIP(n), first: toIP(n + 1), last: toIP(n + size - 2), broadcast: toIP(n + size - 1) }); }
+    return { borrowed: newPrefix - prefix, subnets: count, size: size, hosts: size - 2, mask: E.subnet('0.0.0.0', newPrefix).mask, list: list, listed: list.length };
+  };
+  // Variable-length subnetting: biggest need first, each block the smallest power of two that holds need + 2 addresses.
+  E.vlsm = function (ip, prefix, needs) {
+    var base = E.subnet(ip, prefix), cur = toInt(E.parseIP(base.network)), end = toInt(E.parseIP(base.broadcast)), out = [], used = 0;
+    var items = (Array.isArray(needs) ? needs : String(needs).split(/[,\n]+/)).map(function (x, i) {
+      x = String(x).trim(); var m = x.match(/^(?:([^:=]+?)\s*[:=]\s*)?(\d+)$/); if (!m) throw new Error('Write each need as a number of hosts, such as LAN-A: 100.');
+      return { name: (m[1] || 'Net ' + (i + 1)).trim(), need: +m[2], order: i }; }).filter(function (x) { return x.need > 0; });
+    items.sort(function (a, b) { return b.need - a.need || a.order - b.order; });
+    items.forEach(function (it) {
+      var h = hostBits(it.need), size = Math.pow(2, h), pre = 32 - h;
+      if (cur + size - 1 > end) { out.push({ name: it.name, need: it.need, prefix: pre, size: size, fits: false }); return; }
+      out.push({ name: it.name, need: it.need, prefix: pre, size: size, hosts: size - 2, network: toIP(cur), first: toIP(cur + 1), last: toIP(cur + size - 2), broadcast: toIP(cur + size - 1), mask: E.subnet('0.0.0.0', pre).mask, wasted: size - 2 - it.need, fits: true });
+      cur += size; used += size;
+    });
+    return { allocations: out, used: used, total: base.size, free: base.size - used, nextFree: cur <= end ? toIP(cur) : null, allFit: out.every(function (a) { return a.fits; }) };
+  };
+  // Route aggregation (supernetting): the smallest single block that holds every listed block.
+  E.aggregate = function (blocks) {
+    var list = (Array.isArray(blocks) ? blocks : String(blocks).split(/[,\s]+/)).filter(Boolean).map(cidr);
+    if (list.length < 1) throw new Error('List at least one block.');
+    var ranges = list.map(function (b) { var s = E.subnet(b.ip, b.prefix); if (s.network !== b.ip) throw new Error(b.ip + '/' + b.prefix + ' is not a network address (it should be ' + s.network + '/' + b.prefix + ').'); return [toInt(E.parseIP(s.network)), toInt(E.parseIP(s.broadcast))]; });
+    var lo = Math.min.apply(null, ranges.map(function (r) { return r[0]; })), hi = Math.max.apply(null, ranges.map(function (r) { return r[1]; })), p = 32;
+    while (p > 0) { var mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0; if (((lo & mask) >>> 0) === ((hi & mask) >>> 0)) break; p--; }
+    var sup = E.subnet(toIP(lo), p), covered = ranges.reduce(function (a, r) { return a + (r[1] - r[0] + 1); }, 0);
+    return { supernet: sup.network + '/' + p, prefix: p, mask: sup.mask, size: sup.size, covered: covered, exact: covered === sup.size, extra: sup.size - covered, commonBits: p };
+  };
+  // IPv6: expand to 8 full groups, compress (leading zeros dropped, the longest run of 2+ zero groups as ::), and name the address type.
+  E.ipv6 = function (s) {
+    s = String(s).trim().toLowerCase();
+    if (!/^[0-9a-f:]+$/.test(s)) throw new Error('An IPv6 address uses only hex digits 0–9, a–f and colons.');
+    if ((s.match(/::/g) || []).length > 1) throw new Error(':: may appear only once in an address.');
+    var parts;
+    if (s.indexOf('::') >= 0) { var lr = s.split('::'), L = lr[0] ? lr[0].split(':') : [], R = lr[1] ? lr[1].split(':') : [];
+      if (L.length + R.length > 7) throw new Error('Too many groups around ::.');
+      parts = L.concat(Array(8 - L.length - R.length).fill('0'), R); }
+    else parts = s.split(':');
+    if (parts.length !== 8) throw new Error('An IPv6 address has 8 groups (or fewer with ::).');
+    parts.forEach(function (g) { if (!/^[0-9a-f]{1,4}$/.test(g)) throw new Error('Each group has 1 to 4 hex digits ("' + g + '").'); });
+    var full = parts.map(function (g) { return ('0000' + g).slice(-4); }), short = full.map(function (g) { return g.replace(/^0+(?=.)/, ''); });
+    var best = -1, bestLen = 0; for (var i = 0; i < 8;) { if (short[i] === '0') { var j = i; while (j < 8 && short[j] === '0') j++; if (j - i > bestLen) { best = i; bestLen = j - i; } i = j; } else i++; }
+    var comp = bestLen >= 2 ? short.slice(0, best).join(':') + '::' + short.slice(best + bestLen).join(':') : short.join(':');
+    var first = parseInt(full[0], 16), type = full.join('') === '0'.repeat(32) ? 'unspecified (::)' : full.join('') === '0'.repeat(31) + '1' ? 'loopback (::1)' :
+      (first & 0xff00) === 0xff00 ? 'multicast (ff00::/8)' : (first & 0xffc0) === 0xfe80 ? 'link-local (fe80::/10)' : (first & 0xfe00) === 0xfc00 ? 'unique local (fc00::/7)' : (first & 0xe000) === 0x2000 ? 'global unicast (2000::/3)' : 'other / reserved';
+    return { expanded: full.join(':'), compressed: comp, groups: 8, zeroGroupsDropped: bestLen >= 2 ? bestLen : 0, type: type };
+  };
+  // Longest-prefix match: which routing-table entry a router uses for a destination.
+  E.lpm = function (table, dest) {
+    var d = toInt(E.parseIP(dest)), rows = (Array.isArray(table) ? table : String(table).split('\n')).map(function (l) { return String(l).trim(); }).filter(Boolean).map(function (l) {
+      var m = l.match(/^([\d.]+\/\d{1,2})\s*(?:->|→|via|,)?\s*(.*)$/); if (!m) throw new Error('Write each route as block -> next hop, such as 10.1.0.0/16 -> R2.'); var b = cidr(m[1]); return { block: m[1].replace(/\s/g, ''), ip: b.ip, prefix: b.prefix, hop: m[2].trim() || '?' }; });
+    var matches = rows.filter(function (r) { var mask = r.prefix === 0 ? 0 : (0xFFFFFFFF << (32 - r.prefix)) >>> 0; return ((d & mask) >>> 0) === ((toInt(E.parseIP(r.ip)) & mask) >>> 0); });
+    matches.sort(function (a, b) { return b.prefix - a.prefix; });
+    return { matches: matches.map(function (r) { return r.block; }), chosen: matches.length ? matches[0].block : null, nextHop: matches.length ? matches[0].hop : null };
+  };
+  // One distance-vector (Bellman–Ford) update at a router: D(x) = min over neighbours v of c(v) + Dv(x).
+  E.dvUpdate = function (self, links, vectors) {
+    var dests = {}, table = {}; dests[self] = 1;
+    Object.keys(vectors).forEach(function (v) { Object.keys(vectors[v]).forEach(function (x) { dests[x] = 1; }); dests[v] = 1; });
+    Object.keys(dests).sort().forEach(function (x) {
+      if (x === self) { table[x] = { cost: 0, via: '-' }; return; }
+      var best = Infinity, via = null, tries = [];
+      Object.keys(links).sort().forEach(function (v) { var dv = v === x ? 0 : (vectors[v] && vectors[v][x] != null ? vectors[v][x] : Infinity), c = links[v] + dv; tries.push(v + ': ' + links[v] + ' + ' + (dv === Infinity ? '∞' : dv) + ' = ' + (c === Infinity ? '∞' : c)); if (c < best) { best = c; via = v; } });
+      table[x] = { cost: best === Infinity ? null : best, via: via, tries: tries };
+    });
+    return table;
+  };
+
+  /* =============== Number systems II: binary arithmetic, signed numbers, IEEE 754 (chapter "cs-dl-number-systems") =============== */
+  function bits01(x, what) { x = String(x).replace(/\s/g, ''); if (!/^[01]+$/.test(x)) throw new Error((what || 'A binary number') + ' may use only 0 and 1.'); return x; }
+  function padL(x, n) { while (x.length < n) x = '0' + x; return x; }
+  // a − b on unsigned binary using the 2's complement (or 1's complement with end-around carry) of b, on the width of the longer number.
+  E.subComplement = function (a, b, method) {
+    a = bits01(a, 'The first number'); b = bits01(b, 'The second number'); method = String(method || '2');
+    var n = Math.max(a.length, b.length); a = padL(a, n); b = padL(b, n);
+    var ones = b.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''), steps = [];
+    steps.push('Make both ' + n + ' bits: A = ' + a + ', B = ' + b + '.');
+    steps.push('1’s complement of B (flip every bit): ' + ones + '.');
+    var addend = ones;
+    if (method === '2') { addend = E.addBinary(ones, '1').sum.slice(-n); steps.push('2’s complement of B (1’s complement + 1): ' + addend + '.'); }
+    var raw = E.addBinary(a, addend), carry = raw.sum.length > n ? 1 : 0, low = raw.sum.slice(-n), result, negative = false;
+    steps.push('A + ' + (method === '2' ? '2’s' : '1’s') + ' complement of B = ' + (carry ? '1 ' : '') + low + (carry ? ' (carry out 1)' : ' (no carry out)') + '.');
+    if (method === '2') {
+      if (carry) { result = low; steps.push('Carry out 1 → the answer is positive: drop the carry. A − B = ' + low + '.'); }
+      else { negative = true; var mag = E.addBinary(low.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''), '1').sum.slice(-n); result = mag; steps.push('No carry → the answer is negative: take the 2’s complement of ' + low + ' = ' + mag + '. A − B = −' + mag + '.'); }
+    } else {
+      if (carry) { result = E.addBinary(low, '1').sum.slice(-n); steps.push('Carry out 1 → add it back (end-around carry): ' + low + ' + 1 = ' + result + '. A − B = ' + result + '.'); }
+      else { negative = true; result = low.split('').map(function (c) { return c === '0' ? '1' : '0'; }).join(''); steps.push('No carry → the answer is negative: take the 1’s complement of ' + low + ' = ' + result + '. A − B = −' + result + '.'); }
+    }
+    var val = parseInt(result, 2) * (negative ? -1 : 1);
+    return { n: n, ones: ones, addend: addend, sumBits: low, carry: carry, negative: negative, magnitude: result, value: val, check: parseInt(a, 2) - parseInt(b, 2), steps: steps };
+  };
+  // n-bit two's complement addition of two decimal integers, with carry out and overflow.
+  E.signedAdd = function (x, y, bits) {
+    x = +x; y = +y; bits = +bits || 8;
+    var A = E.complements(x, bits).twos, B = E.complements(y, bits).twos, s = E.addBinary(A, B), carry = s.sum.length > bits ? 1 : 0, low = s.sum.slice(-bits);
+    var val = low[0] === '1' ? parseInt(low, 2) - Math.pow(2, bits) : parseInt(low, 2), overflow = (A[0] === B[0]) && (low[0] !== A[0]);
+    return { a: A, b: B, sum: low, carryOut: carry, overflow: overflow, value: val, trueSum: x + y, carries: s.carries };
+  };
+  // Shift-and-add binary multiplication.
+  E.binMul = function (a, b) {
+    a = bits01(a, 'The multiplicand').replace(/^0+(?=.)/, ''); b = bits01(b, 'The multiplier').replace(/^0+(?=.)/, '');
+    var partials = [], total = '0';
+    for (var i = b.length - 1, k = 0; i >= 0; i--, k++) { var p = b[i] === '1' ? a + Array(k + 1).join('0') : Array(a.length + k + 1).join('0'); partials.push(p); total = E.addBinary(total, p).sum.replace(/^0+(?=.)/, ''); }
+    return { partials: partials, product: total, decimal: parseInt(a, 2) * parseInt(b, 2), check: parseInt(total, 2) };
+  };
+  // Binary long division (restoring, as on paper).
+  E.binDiv = function (a, b) {
+    a = bits01(a, 'The dividend').replace(/^0+(?=.)/, ''); b = bits01(b, 'The divisor').replace(/^0+(?=.)/, '');
+    if (!/1/.test(b)) throw new Error('Division by zero is not defined.');
+    var dv = parseInt(b, 2), rem = 0, q = '', steps = [];
+    for (var i = 0; i < a.length; i++) { rem = rem * 2 + +a[i]; if (rem >= dv) { steps.push('Bring down ' + a[i] + ' → ' + rem.toString(2) + ' ≥ ' + b + ': write 1, subtract → ' + (rem - dv).toString(2)); q += '1'; rem -= dv; } else { steps.push('Bring down ' + a[i] + ' → ' + rem.toString(2) + ' < ' + b + ': write 0'); q += '0'; } }
+    q = q.replace(/^0+(?=.)/, '');
+    return { quotient: q, remainder: rem.toString(2), qDec: parseInt(q, 2), rDec: rem, steps: steps };
+  };
+  // IEEE 754 single (32) or double (64) precision: decimal → fields, using the machine's own encoding for the exact bits.
+  E.ieee754 = function (num, prec) {
+    prec = +prec === 64 ? 64 : 32; var str = String(num).trim(), x = Number(str);
+    if (str === '' || isNaN(x) && !/^nan$/i.test(str)) throw new Error('Enter a decimal number such as -13.625.');
+    var buf = new ArrayBuffer(8), dv = new DataView(buf), bitsStr = '', i;
+    if (prec === 32) { dv.setFloat32(0, x); for (i = 0; i < 4; i++) bitsStr += padL(dv.getUint8(i).toString(2), 8); }
+    else { dv.setFloat64(0, x); for (i = 0; i < 8; i++) bitsStr += padL(dv.getUint8(i).toString(2), 8); }
+    var eb = prec === 32 ? 8 : 11, bias = prec === 32 ? 127 : 1023, sign = bitsStr[0], exp = bitsStr.slice(1, 1 + eb), man = bitsStr.slice(1 + eb), e = parseInt(exp, 2), kind;
+    if (e === 0) kind = /1/.test(man) ? 'subnormal' : 'zero'; else if (e === Math.pow(2, eb) - 1) kind = /1/.test(man) ? 'NaN' : 'infinity'; else kind = 'normal';
+    var hex = ''; for (i = 0; i < bitsStr.length; i += 4) hex += parseInt(bitsStr.slice(i, i + 4), 2).toString(16).toUpperCase();
+    var stored = prec === 32 ? dv.getFloat32(0) : dv.getFloat64(0), steps = [];
+    if (kind === 'normal') {
+      var ax = Math.abs(x), unb = e - bias;
+      steps.push('Sign: the number is ' + (sign === '1' ? 'negative → S = 1' : 'positive → S = 0') + '.');
+      steps.push('Normalise: ' + ax + ' = 1.' + (man.replace(/0+$/, '') || '0') + (stored === x ? '' : '…') + ' × 2^' + unb + ' (move the binary point until one 1 is left before it).');
+      steps.push('Biased exponent = ' + unb + ' + ' + bias + ' = ' + e + ' = ' + exp + '.');
+      steps.push('Mantissa (fraction after the leading 1, ' + man.length + ' bits): ' + man + '.');
+    }
+    return { sign: sign, exponent: exp, mantissa: man, bits: bitsStr, hex: hex, biasedExponent: e, unbiased: kind === 'normal' ? e - bias : (kind === 'subnormal' ? 1 - bias : null), bias: bias, kind: kind, stored: stored, exact: stored === x, steps: steps };
+  };
+  // Decode IEEE 754 from hex (8 or 16 digits) or bits (32 or 64).
+  E.ieee754Decode = function (code) {
+    var c = String(code).replace(/\s|^0x/gi, ''), bitsStr;
+    if (/^[01]{32}$|^[01]{64}$/.test(c)) bitsStr = c;
+    else if (/^[0-9a-f]{8}$|^[0-9a-f]{16}$/i.test(c)) bitsStr = c.split('').map(function (h) { return padL(parseInt(h, 16).toString(2), 4); }).join('');
+    else throw new Error('Give 8 or 16 hex digits, or 32 or 64 bits.');
+    var prec = bitsStr.length, eb = prec === 32 ? 8 : 11, bias = prec === 32 ? 127 : 1023, sign = bitsStr[0], exp = bitsStr.slice(1, 1 + eb), man = bitsStr.slice(1 + eb), e = parseInt(exp, 2), frac = 0;
+    for (var i = 0; i < man.length; i++) if (man[i] === '1') frac += Math.pow(2, -(i + 1));
+    var value, kind;
+    if (e === 0) { kind = frac ? 'subnormal' : 'zero'; value = frac * Math.pow(2, 1 - bias); }
+    else if (e === Math.pow(2, eb) - 1) { kind = frac ? 'NaN' : 'infinity'; value = frac ? NaN : Infinity; }
+    else { kind = 'normal'; value = (1 + frac) * Math.pow(2, e - bias); }
+    if (sign === '1') value = -value;
+    return { precision: prec, sign: sign, exponent: exp, mantissa: man, biasedExponent: e, unbiased: kind === 'normal' ? e - bias : null, significand: kind === 'normal' ? 1 + frac : frac, value: value, kind: kind };
+  };
+
+  /* =============== Boolean expressions: truth tables, canonical forms, POS, equivalence (chapter "cs-dl-boolean-algebra") =============== */
+  // Grammar: OR (+ | ∨) < XOR (⊕ ^) < AND (· * . & ∧ or juxtaposition) < NOT (postfix ' or ′, prefix ~ ! ¬). Variables are single capital letters; 0 and 1 are constants.
+  E.boolParse = function (src) {
+    var s = String(src || '').replace(/\s+/g, ''), i = 0;
+    if (!s) throw new Error('Type a Boolean expression such as AB\' + C.');
+    function peek() { return s[i]; }
+    function fail(msg) { throw new Error(msg + ' (at position ' + (i + 1) + ' of "' + s + '")'); }
+    function orE() { var n = xorE(); while (peek() === '+' || peek() === '|' || peek() === '∨') { i++; n = { op: '+', a: n, b: xorE() }; } return n; }
+    function xorE() { var n = andE(); while (peek() === '⊕' || peek() === '^') { i++; n = { op: '^', a: n, b: andE() }; } return n; }
+    function startsAtom(c) { return c && (/[A-Z01(~!¬]/.test(c)); }
+    function andE() { var n = notE(); for (;;) { var c = peek(); if (c === '·' || c === '*' || c === '.' || c === '&' || c === '∧') { i++; n = { op: '&', a: n, b: notE() }; } else if (startsAtom(c)) n = { op: '&', a: n, b: notE() }; else return n; } }
+    function notE() { var c = peek(); if (c === '~' || c === '!' || c === '¬') { i++; return { op: '!', a: notE() }; } var n = atom(); while (peek() === "'" || peek() === '′' || peek() === '’') { i++; n = { op: '!', a: n }; } return n; }
+    function atom() { var c = peek(); if (c === '(') { i++; var n = orE(); if (peek() !== ')') fail('Missing )'); i++; return n; } if (c === '0' || c === '1') { i++; return { op: 'c', v: +c }; } if (/[A-Z]/.test(c || '')) { i++; return { op: 'v', v: c }; } if (c && /[a-z]/.test(c)) fail('Use capital letters for variables'); fail(c ? 'Unexpected "' + c + '"' : 'The expression ends too early'); }
+    var tree = orE(); if (i < s.length) fail('Unexpected "' + s[i] + '"');
+    var vars = []; (function walk(n) { if (n.op === 'v' && vars.indexOf(n.v) < 0) vars.push(n.v); if (n.a) walk(n.a); if (n.b) walk(n.b); })(tree);
+    vars.sort(); if (vars.length > 8) throw new Error('Use at most 8 variables.');
+    return { tree: tree, vars: vars };
+  };
+  function boolEval(n, env) { switch (n.op) { case 'c': return n.v; case 'v': return env[n.v]; case '!': return 1 - boolEval(n.a, env); case '&': return boolEval(n.a, env) & boolEval(n.b, env); case '+': return boolEval(n.a, env) | boolEval(n.b, env); default: return boolEval(n.a, env) ^ boolEval(n.b, env); } }
+  function mtTerm(m, vars, kind) { // kind 'min' → AB'C ; 'max' → (A' + B + C')
+    var n = vars.length, out = [];
+    for (var k = 0; k < n; k++) { var bit = (m >> (n - 1 - k)) & 1; out.push(kind === 'min' ? vars[k] + (bit ? '' : "'") : vars[k] + (bit ? "'" : '')); }
+    return kind === 'min' ? out.join('') : '(' + out.join(' + ') + ')';
+  }
+  // Truth table and canonical forms of an expression. vars (optional) fixes the variable list and order, e.g. 'ABC'.
+  E.boolExpr = function (expr, varsOpt) {
+    var P = E.boolParse(expr), vars = varsOpt ? String(varsOpt).split('') : P.vars;
+    P.vars.forEach(function (v) { if (vars.indexOf(v) < 0) throw new Error('Variable ' + v + ' is not in the list ' + vars.join('') + '.'); });
+    if (!vars.length) vars = ['A'];
+    var n = vars.length, rows = [], minterms = [], maxterms = [];
+    for (var m = 0; m < (1 << n); m++) { var env = {}; for (var k = 0; k < n; k++) env[vars[k]] = (m >> (n - 1 - k)) & 1; var f = boolEval(P.tree, env); rows.push({ m: m, bits: padBits(m, n), f: f }); (f ? minterms : maxterms).push(m); }
+    return { vars: vars.join(''), n: n, rows: rows, minterms: minterms, maxterms: maxterms,
+      sigma: 'Σm(' + minterms.join(', ') + ')', pi: 'ΠM(' + maxterms.join(', ') + ')',
+      canonicalSop: minterms.length ? minterms.map(function (m) { return mtTerm(m, vars, 'min'); }).join(' + ') : '0',
+      canonicalPos: maxterms.length ? maxterms.map(function (m) { return mtTerm(m, vars, 'max'); }).join('') : '1',
+      minimalSop: E.sortedSop(n, minterms, []).replace(/[A-H]/g, function (c) { return vars['ABCDEFGH'.indexOf(c)]; }),
+      minimalPos: E.minimizePos(n, minterms, []).pos.replace(/[A-H]/g, function (c) { return vars['ABCDEFGH'.indexOf(c)]; }) };
+  };
+  // Minimal SOP with its terms in textbook order (A before B, plain before complemented).
+  function termKey(t, flip) { return t.split('').map(function (c) { return c === '-' ? 2 : (c === (flip ? '0' : '1') ? 0 : 1); }); }
+  function cmpKey(a, b) { for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+  E.sortedSop = function (nv, minterms, dcs) { var r = E.minimize(nv, minterms, dcs || []); if (!r.cover.length) return r.sop; return r.cover.slice().sort(function (x, y) { return cmpKey(termKey(x.t), termKey(y.t)); }).map(function (p) { return p.term; }).join(' + '); };
+  // Prime implicants (Quine–McCluskey) in textbook order, with the essential ones marked.
+  E.qmPrimes = function (nv, minterms, dcs) {
+    var r = E.minimize(nv, minterms, dcs || []), srt = function (a) { return a.slice().sort(function (x, y) { return cmpKey(termKey(x.t), termKey(y.t)); }); };
+    return { primes: srt(r.pis).map(function (p) { return p.term; }), covers: srt(r.pis).map(function (p) { return p.term + ' = m(' + p.ms.join(',') + ')'; }), essential: srt(r.essential).map(function (p) { return p.term; }), sop: E.sortedSop(nv, minterms, dcs) };
+  };
+  function padBits(m, n) { var s = m.toString(2); while (s.length < n) s = '0' + s; return s; }
+  // Minimal POS: group the 0s (minimal SOP of F'), then apply De Morgan to each product term.
+  E.minimizePos = function (nv, minterms, dcs) {
+    dcs = dcs || []; var lim = 1 << nv, zeros = [];
+    for (var m = 0; m < lim; m++) if (minterms.indexOf(m) < 0 && dcs.indexOf(m) < 0) zeros.push(m);
+    if (!zeros.length) return { pos: '1', fbarSop: '0', groups: [], zeros: [] };
+    var r = E.minimize(nv, zeros, dcs);
+    if (r.sop === '1') return { pos: '0', fbarSop: '1', groups: r.cover, zeros: zeros };
+    var sums = r.cover.slice().sort(function (x, y) { return cmpKey(termKey(x.t, true), termKey(y.t, true)); }).map(function (p) { var lits = []; for (var i = 0; i < nv; i++) { if (p.t[i] === '0') lits.push('ABCDEFGH'[i]); else if (p.t[i] === '1') lits.push('ABCDEFGH'[i] + "'"); } return lits.length > 1 ? '(' + lits.join(' + ') + ')' : lits[0]; });
+    return { pos: sums.join(''), fbarSop: r.sop, groups: r.cover, zeros: zeros, sums: sums };
+  };
+  // Are two expressions equal for every input? Gives the first row where they differ.
+  E.boolEquiv = function (e1, e2) {
+    var a = E.boolParse(e1), b = E.boolParse(e2), vars = a.vars.concat(b.vars.filter(function (v) { return a.vars.indexOf(v) < 0; })).sort();
+    var A = E.boolExpr(e1, vars.join('')), B = E.boolExpr(e2, vars.join('')), diff = [];
+    A.rows.forEach(function (r, i) { if (r.f !== B.rows[i].f) diff.push(r.bits); });
+    return { equal: diff.length === 0, vars: vars.join(''), differAt: diff, left: A.minterms, right: B.minterms };
+  };
+  // Complement by De Morgan on the expression tree (pushes NOT inward), and the dual (swap + and ·, 0 and 1).
+  E.boolComplement = function (expr) {
+    var P = E.boolParse(expr);
+    function neg(n) { switch (n.op) { case 'c': return { op: 'c', v: 1 - n.v }; case 'v': return { op: '!', a: n }; case '!': return n.a; case '&': return { op: '+', a: neg(n.a), b: neg(n.b) }; case '+': return { op: '&', a: neg(n.a), b: neg(n.b) }; default: return { op: '^', a: neg(n.a), b: n.b }; } }
+    var out = boolStr(neg(P.tree));
+    return { complement: out, check: E.boolEquiv('(' + expr + ")'", out).equal };
+  };
+  E.boolDual = function (expr) {
+    var P = E.boolParse(expr);
+    function du(n) { switch (n.op) { case 'c': return { op: 'c', v: 1 - n.v }; case 'v': return n; case '!': return { op: '!', a: du(n.a) }; case '&': return { op: '+', a: du(n.a), b: du(n.b) }; case '+': return { op: '&', a: du(n.a), b: du(n.b) }; default: return { op: '^', a: du(n.a), b: du(n.b) }; } }
+    return { dual: boolStr(du(P.tree)) };
+  };
+  function boolStr(n, parent) {
+    switch (n.op) {
+      case 'c': return String(n.v);
+      case 'v': return n.v;
+      case '!': var x = boolStr(n.a, '!'); return (n.a.op === 'v' || n.a.op === 'c' || n.a.op === '!') ? x + "'" : '(' + x + ")'";
+      case '&': return boolStr(n.a, '&') + (n.a.op === 'c' || n.b.op === 'c' ? '·' : '') + boolStr(n.b, '&');
+      case '+': var t = boolStr(n.a, '+') + ' + ' + boolStr(n.b, '+'); return (parent === '&' || parent === '!' || parent === '^') ? '(' + t + ')' : t;
+      default: var u = boolStr(n.a, '^') + ' ⊕ ' + boolStr(n.b, '^'); return (parent === '&' || parent === '!') ? '(' + u + ')' : u;
+    }
+  }
+  // Minterm list → maxterm list and the other canonical form (n variables).
+  E.canonicalConvert = function (nv, minterms) {
+    var lim = 1 << nv, M = []; for (var m = 0; m < lim; m++) if (minterms.indexOf(m) < 0) M.push(m);
+    var vars = 'ABCDEFGH'.slice(0, nv).split('');
+    return { maxterms: M, sop: minterms.map(function (m) { return mtTerm(m, vars, 'min'); }).join(' + ') || '0', pos: M.map(function (m) { return mtTerm(m, vars, 'max'); }).join('') || '1', functions: Math.pow(2, lim) };
+  };
+
+  /* =============== Combinational circuits (DL.4) =============== */
+  function cbits(s, what) { s = String(s).trim(); if (!/^[01]+$/.test(s)) throw new Error((what || 'Input') + ' must be binary (0 and 1 only).'); return s; }
+  function cpad(n, w) { var b = n.toString(2); while (b.length < w) b = '0' + b; return b; }
+  // Half/full adder and subtractor outputs for single bits.
+  E.halfAdder = function (a, b) { a = +a ? 1 : 0; b = +b ? 1 : 0; return { sum: a ^ b, carry: a & b }; };
+  E.fullAdder = function (a, b, c) { a = +a ? 1 : 0; b = +b ? 1 : 0; c = +c ? 1 : 0; return { sum: a ^ b ^ c, cout: (a & b) | (c & (a ^ b)) }; };
+  E.halfSub = function (a, b) { a = +a ? 1 : 0; b = +b ? 1 : 0; return { diff: a ^ b, borrow: (1 - a) & b }; };
+  E.fullSub = function (a, b, bin) { a = +a ? 1 : 0; b = +b ? 1 : 0; bin = +bin ? 1 : 0; return { diff: a ^ b ^ bin, bout: ((1 - a) & b) | ((1 - a) & bin) | (b & bin) }; };
+  // Ripple-carry addition traced stage by stage (stage 0 = least significant bit).
+  E.rippleAdd = function (a, b, cin) {
+    a = cbits(a, 'A'); b = cbits(b, 'B'); var n = Math.max(a.length, b.length); while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+    var c = +cin ? 1 : 0, carries = [c], sum = '', stages = [];
+    for (var i = 0; i < n; i++) { var ai = +a[n - 1 - i], bi = +b[n - 1 - i], f = E.fullAdder(ai, bi, c); stages.push({ stage: i, a: ai, b: bi, cin: c, sum: f.sum, cout: f.cout }); sum = f.sum + sum; c = f.cout; carries.push(c); }
+    return { sum: sum, cout: c, carries: carries, stages: stages, value: parseInt(a, 2) + parseInt(b, 2) + (+cin ? 1 : 0), check: parseInt((c ? '1' : '') + sum, 2) };
+  };
+  // Worst-case delay of an n-bit ripple-carry adder: each full adder has carry delay tc and sum delay ts.
+  E.rippleDelay = function (n, tc, ts) {
+    n = +n; tc = +tc; ts = ts === undefined || ts === '' ? tc : +ts; if (!(n >= 1) || !(tc > 0) || !(ts > 0)) throw new Error('Give n ≥ 1 and positive delays.');
+    var cout = n * tc, lastSum = (n - 1) * tc + ts; return { coutDelay: rnd(cout), lastSumDelay: rnd(lastSum), worst: rnd(Math.max(cout, lastSum)), maxRateMHz: rnd(1000 / Math.max(cout, lastSum)) };
+  };
+  // Carry look-ahead carries as Boolean expressions C1..Cn.
+  E.claExpr = function (n) {
+    n = +n; if (!(n >= 1 && n <= 8)) throw new Error('n must be 1–8.');
+    var out = [];
+    for (var i = 1; i <= n; i++) { var terms = []; for (var j = i - 1; j >= -1; j--) { var t = j >= 0 ? 'G' + j : 'C0', ps = ''; for (var k = i - 1; k > j; k--) ps += 'P' + k; terms.push(ps + t); } out.push('C' + i + ' = ' + terms.join(' + ')); }
+    return { carries: out, last: out[n - 1], andGates: n * (n + 1) / 2, terms: n + 1 };
+  };
+  // BCD addition digit by digit: add 6 (0110) when a digit sum exceeds 9 or produces a carry.
+  E.bcdAdd = function (x, y) {
+    x = String(x).trim(); y = String(y).trim(); if (!/^\d+$/.test(x) || !/^\d+$/.test(y)) throw new Error('Give two decimal whole numbers.');
+    var n = Math.max(x.length, y.length); while (x.length < n) x = '0' + x; while (y.length < n) y = '0' + y;
+    var c = 0, digits = [], steps = [];
+    for (var i = n - 1; i >= 0; i--) {
+      var s = +x[i] + +y[i] + c, raw = cpad(s, 5), fix = s > 9; var d = fix ? s - 10 : s;
+      steps.unshift({ a: cpad(+x[i], 4), b: cpad(+y[i], 4), cin: c, binarySum: raw, correction: fix, corrected: fix ? cpad(s + 6, 5) : raw, digit: cpad(d, 4), cout: fix ? 1 : 0 });
+      digits.unshift(cpad(d, 4)); c = fix ? 1 : 0;
+    }
+    if (c) digits.unshift('0001');
+    return { bcd: digits.join(' '), decimal: String(+x + +y), steps: steps, corrections: steps.filter(function (s) { return s.correction; }).length };
+  };
+  // Implement f(minterms) of nv variables with a 2^(nv-1):1 MUX: the first nv-1 variables are the select lines, the last variable feeds the data inputs.
+  E.muxImplement = function (nv, minterms, dc) {
+    nv = +nv; if (!(nv >= 2 && nv <= 5)) throw new Error('Use 2 to 5 variables.');
+    var m = (minterms || []).map(Number), d = (dc || []).map(Number), V = 'ABCDE'.slice(0, nv), last = V[nv - 1], ins = [];
+    m.concat(d).forEach(function (x) { if (!(x >= 0 && x < (1 << nv))) throw new Error('Minterm ' + x + ' is out of range.'); });
+    for (var k = 0; k < (1 << (nv - 1)); k++) {
+      var m0 = 2 * k, m1 = 2 * k + 1, f0 = m.indexOf(m0) >= 0 ? 1 : d.indexOf(m0) >= 0 ? 'x' : 0, f1 = m.indexOf(m1) >= 0 ? 1 : d.indexOf(m1) >= 0 ? 'x' : 0, v;
+      if (f0 === 'x' && f1 === 'x') v = '0'; else if (f0 === 'x') v = f1 ? '1' : '0'; else if (f1 === 'x') v = f0 ? '1' : '0';
+      else v = f0 && f1 ? '1' : !f0 && !f1 ? '0' : f1 ? last : last + "'";
+      ins.push(v);
+    }
+    return { select: V.slice(0, nv - 1).split(''), dataVar: last, size: (1 << (nv - 1)) + ':1', inputs: ins, list: ins.map(function (v, i) { return 'I' + i + ' = ' + v; }).join(', ') };
+  };
+  // Tree of small MUXes (or decoders) to make a big one: N inputs from k:1 blocks, level by level.
+  E.treeCount = function (N, k) {
+    N = +N; k = +k; if (!(N >= 2 && k >= 2)) throw new Error('Give sizes of at least 2.');
+    var per = [], c = N; while (c > 1) { c = Math.ceil(c / k); per.push(c); }
+    return { count: per.reduce(function (s, x) { return s + x; }, 0), levels: per.length, perLevel: per };
+  };
+  // n-to-2^n decoder with enable; activeLow gives 74138-style outputs (selected output 0).
+  E.decoder = function (input, enable, activeLow) {
+    input = cbits(input, 'Input'); var n = input.length, k = parseInt(input, 2), en = enable === undefined ? 1 : (+enable ? 1 : 0), out = '';
+    for (var i = (1 << n) - 1; i >= 0; i--) { var on = en && i === k ? 1 : 0; out += activeLow ? 1 - on : on; }
+    return { active: en ? 'D' + k : 'none', index: en ? k : -1, outputs: out, lines: 1 << n };
+  };
+  // Priority encoder: input written D(n-1)…D0; the highest-numbered 1 wins (lowPriority = true makes D0 win).
+  E.priorityEncode = function (input, lowFirst) {
+    input = cbits(input, 'Input'); var n = input.length, w = Math.max(1, Math.ceil(Math.log2(n))), idx = -1;
+    if (lowFirst) { for (var i = 0; i < n; i++) if (input[n - 1 - i] === '1') { idx = i; break; } }
+    else { for (var j = n - 1; j >= 0; j--) if (input[n - 1 - j] === '1') { idx = j; break; } }
+    return { code: idx < 0 ? cpad(0, w) : cpad(idx, w), valid: idx < 0 ? 0 : 1, winner: idx < 0 ? 'none' : 'D' + idx, bits: w };
+  };
+  // Magnitude comparator: scan from the MSB; the first unequal bit decides.
+  E.magCompare = function (a, b) {
+    a = cbits(a, 'A'); b = cbits(b, 'B'); var n = Math.max(a.length, b.length); while (a.length < n) a = '0' + a; while (b.length < n) b = '0' + b;
+    var x = [], at = -1;
+    for (var i = 0; i < n; i++) { x.push(a[i] === b[i] ? 1 : 0); if (at < 0 && a[i] !== b[i]) at = i; }
+    var gt = at >= 0 && a[at] === '1' ? 1 : 0, lt = at >= 0 && b[at] === '1' ? 1 : 0;
+    return { gt: gt, lt: lt, eq: at < 0 ? 1 : 0, decidedAtBit: at < 0 ? null : n - 1 - at, x: x.join(''), result: at < 0 ? 'A = B' : gt ? 'A > B' : 'A < B' };
+  };
+  // Code conversion among binary, Gray, decimal, BCD 8421, Excess-3 and 2421.
+  var W2421 = ['0000', '0001', '0010', '0011', '0100', '1011', '1100', '1101', '1110', '1111'];
+  function toDec(v, from) {
+    v = String(v).replace(/\s+/g, '');
+    if (from === 'dec') { if (!/^\d+$/.test(v)) throw new Error('Give a decimal whole number.'); return v; }
+    if (from === 'bin') return String(parseInt(cbits(v, 'Binary'), 2));
+    if (from === 'gray') { cbits(v, 'Gray code'); var b = v[0], s = b; for (var i = 1; i < v.length; i++) { b = String(+b ^ +v[i]); s += b; } return String(parseInt(s, 2)); }
+    cbits(v, 'Code'); if (v.length % 4) throw new Error('A BCD-type code needs groups of 4 bits.');
+    var out = ''; for (var j = 0; j < v.length; j += 4) { var g = v.slice(j, j + 4), dgt;
+      if (from === 'bcd') dgt = parseInt(g, 2); else if (from === 'xs3') dgt = parseInt(g, 2) - 3; else dgt = W2421.indexOf(g);
+      if (!(dgt >= 0 && dgt <= 9)) throw new Error('Group ' + g + ' is not a valid ' + ({ bcd: 'BCD', xs3: 'Excess-3', w2421: '2421' })[from] + ' digit.'); out += dgt; }
+    return String(+out);
+  }
+  E.codeConvert = function (value, from, to) {
+    var d = toDec(value, from), n = +d, b = n.toString(2), r, iw = String(value).replace(/\s+/g, '').length;
+    if ((from === 'gray' || from === 'bin') && b.length < iw) b = cpad(n, iw);
+    if (to === 'dec') r = d; else if (to === 'bin') r = b;
+    else if (to === 'gray') { var w = b.length; var bb = cpad(n, w), g = bb[0]; for (var i = 1; i < bb.length; i++) g += String(+bb[i - 1] ^ +bb[i]); r = g; }
+    else r = d.split('').map(function (c) { return to === 'bcd' ? cpad(+c, 4) : to === 'xs3' ? cpad(+c + 3, 4) : W2421[+c]; }).join(' ');
+    return { result: r, decimal: d };
+  };
+  // Seven-segment patterns (a top, b top-right, c bottom-right, d bottom, e bottom-left, f top-left, g middle); 6 with a, 9 with d.
+  var SEG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+  E.sevenSeg = function (digit) {
+    digit = +digit; if (!(digit >= 0 && digit <= 9) || digit % 1) throw new Error('Give one decimal digit 0–9.');
+    var on = SEG[digit], bits = 'abcdefg'.split('').map(function (s) { return on.indexOf(s) >= 0 ? 1 : 0; }).join('');
+    return { segments: on, count: on.length, bits: bits, commonAnode: bits.split('').map(function (x) { return 1 - x; }).join('') };
+  };
+  E.segmentMinterms = function (seg) { var m = []; for (var i = 0; i < 10; i++) if (SEG[i].indexOf(seg) >= 0) m.push(i); return { minterms: m, dontCares: [10, 11, 12, 13, 14, 15] }; };
+  // Parity generator / checker.
+  E.parity = function (data, even) {
+    data = cbits(data, 'Data'); var ones = data.split('').filter(function (c) { return c === '1'; }).length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    var p = ev ? ones % 2 : 1 - ones % 2; return { ones: ones, parityBit: p, sent: data + p };
+  };
+  E.parityCheck = function (word, even) {
+    word = cbits(word, 'Received word'); var ones = word.split('').filter(function (c) { return c === '1'; }).length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    var err = ev ? ones % 2 : 1 - ones % 2; return { ones: ones, error: err, verdict: err ? 'error detected' : 'no error detected' };
+  };
+
+  /* =============== Synchronization and deadlock (OS.3) =============== */
+  // Race condition: two threads each run "load r; r = r op k; store r" on a shared x. Every interleaving of the 3 + 3 steps is tried.
+  E.raceValues = function (x0, opA, opB) {
+    function parse(o) { var m = String(o).replace(/\s+/g, '').match(/^([+\-*])(\d+)$/); if (!m) throw new Error('Write each operation as +k, -k or *k, such as +1.'); return { op: m[1], k: +m[2] }; }
+    function ap(r, o) { return o.op === '+' ? r + o.k : o.op === '-' ? r - o.k : r * o.k; }
+    var A = parse(opA), B = parse(opB), seen = {}, count = 0, serial = [ap(ap(+x0, A), B), ap(ap(+x0, B), A)];
+    (function go(i, j, x, ra, rb, trace) {
+      if (i === 3 && j === 3) { count++; if (!(x in seen)) seen[x] = trace.join(' '); return; }
+      if (i < 3) { if (i === 0) go(1, j, x, x, rb, trace.concat('A:load')); else if (i === 1) go(2, j, x, ap(ra, A), rb, trace.concat('A:op')); else go(3, j, ra, ra, rb, trace.concat('A:store')); }
+      if (j < 3) { if (j === 0) go(i, 1, x, ra, x, trace.concat('B:load')); else if (j === 1) go(i, 2, x, ra, ap(rb, B), trace.concat('B:op')); else go(i, 3, rb, ra, rb, trace.concat('B:store')); }
+    })(0, 0, +x0, null, null, []);
+    var vals = Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+    return { values: vals, interleavings: count, serialResults: serial.filter(function (v, i, s) { return s.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), lostUpdate: vals.some(function (v) { return serial.indexOf(v) < 0; }), example: seen };
+  };
+  // Counting semaphore trace. ops: a string such as "P P V P" (P = wait, V = signal). The value may go negative: −k means k processes are blocked.
+  E.semaphoreTrace = function (init, ops) {
+    var s = +init, list = String(ops).trim().toUpperCase().split(/[\s,]+/).filter(Boolean), steps = [], blocked = 0, maxBlocked = 0;
+    list.forEach(function (o) {
+      if (o === 'P' || o === 'WAIT' || o === 'DOWN') { s--; if (s < 0) blocked++; }
+      else if (o === 'V' || o === 'SIGNAL' || o === 'UP') { s++; if (blocked > 0) blocked--; }
+      else throw new Error('Use P (wait) and V (signal) only.');
+      maxBlocked = Math.max(maxBlocked, blocked); steps.push({ op: o, value: s, blocked: blocked });
+    });
+    return { final: s, blocked: blocked, maxBlocked: maxBlocked, steps: steps, p: list.filter(function (o) { return /^(P|WAIT|DOWN)$/.test(o); }).length, v: list.filter(function (o) { return /^(V|SIGNAL|UP)$/.test(o); }).length };
+  };
+  // Cycle in a wait-for graph or a single-instance resource-allocation graph. edges: "P1->R1, R1->P2, ..." (process names start with P).
+  E.graphCycle = function (edges) {
+    var adj = {}, nodes = [];
+    String(edges).split(/[,;\n]+/).map(function (e) { return e.trim(); }).filter(Boolean).forEach(function (e) {
+      var m = e.match(/^([A-Za-z]\w*)\s*(?:->|→)\s*([A-Za-z]\w*)$/); if (!m) throw new Error('Write each edge as X->Y, such as P1->R1.');
+      [m[1], m[2]].forEach(function (n) { if (nodes.indexOf(n) < 0) { nodes.push(n); adj[n] = []; } }); adj[m[1]].push(m[2]);
+    });
+    var color = {}, stack = [], cycle = null;
+    function dfs(u) { color[u] = 1; stack.push(u);
+      for (var i = 0; i < adj[u].length && !cycle; i++) { var w = adj[u][i]; if (color[w] === 1) { cycle = stack.slice(stack.indexOf(w)).concat(w); } else if (!color[w]) dfs(w); }
+      stack.pop(); color[u] = 2; }
+    nodes.forEach(function (n) { if (!color[n] && !cycle) dfs(n); });
+    var procs = cycle ? cycle.slice(0, -1).filter(function (n) { return /^P/i.test(n); }) : [];
+    return { cycle: !!cycle, path: cycle ? cycle.join(' → ') : '', processes: procs, nodes: nodes.length };
+  };
+  // Deadlock detection (multiple instances): like the safety check but with the current Request matrix; a process holding nothing is finished at once.
+  E.deadlockDetect = function (alloc, request, avail) {
+    var n = alloc.length, work = avail.slice(), finish = alloc.map(function (r) { return r.every(function (x) { return x === 0; }); }), seq = [], progress = true;
+    while (progress) { progress = false;
+      for (var i = 0; i < n; i++) { if (finish[i]) continue;
+        if (request[i].every(function (v, j) { return v <= work[j]; })) { work = work.map(function (w, j) { return w + alloc[i][j]; }); finish[i] = true; seq.push(i); progress = true; } } }
+    var dl = []; finish.forEach(function (f, i) { if (!f) dl.push(i); });
+    return { deadlock: dl.length > 0, deadlocked: dl, order: seq, finalWork: work };
+  };
+  // Minimum units of one resource that guarantee no deadlock when process i may need up to k[i] units: Σ(k[i] − 1) + 1.
+  E.deadlockFreeMin = function (needs) {
+    var k = String(needs).split(/[\s,]+/).filter(Boolean).map(Number); if (!k.length || k.some(function (x) { return !(x >= 1) || x % 1; })) throw new Error('Give each process’s maximum need as a whole number ≥ 1.');
+    var worst = k.reduce(function (s, x) { return s + x - 1; }, 0); return { worstHold: worst, minimum: worst + 1 };
+  };
+  // With R units and every process needing up to k units, the largest number of processes that can never deadlock: floor((R − 1) / (k − 1)).
+  E.deadlockFreeMaxProcs = function (R, k) { R = +R; k = +k; if (!(k >= 2) || !(R >= 1)) throw new Error('Need k ≥ 2 and R ≥ 1.'); return { maxProcesses: Math.floor((R - 1) / (k - 1)) }; };
+
+  /* =============== Memory management (OS.4) =============== */
+  function mrnd(x) { return Math.round(x * 1e6) / 1e6; }
+  function lg2(n) { var l = Math.log2(n); if (Math.abs(l - Math.round(l)) > 1e-9) throw new Error(n + ' is not a power of 2.'); return Math.round(l); }
+  // Contiguous allocation. holes and requests: arrays (or strings) of sizes. algo: first, best, worst, next.
+  E.memFit = function (holes, requests, algo) {
+    function arr(x) { return Array.isArray(x) ? x.map(Number) : String(x).split(/[\s,]+/).filter(Boolean).map(Number); }
+    var H = arr(holes), R = arr(requests), out = [], last = 0; algo = String(algo || 'first').toLowerCase();
+    if (['first', 'best', 'worst', 'next'].indexOf(algo) < 0) throw new Error('Use first, best, worst or next.');
+    R.forEach(function (r) {
+      var pick = -1, i;
+      if (algo === 'first') { for (i = 0; i < H.length; i++) if (H[i] >= r) { pick = i; break; } }
+      else if (algo === 'next') { for (var k = 0; k < H.length; k++) { i = (last + k) % H.length; if (H[i] >= r) { pick = i; break; } } }
+      else H.forEach(function (h, j) { if (h >= r && (pick < 0 || (algo === 'best' ? h < H[pick] : h > H[pick]))) pick = j; });
+      if (pick < 0) out.push({ request: r, hole: null, holeSize: null, left: null });
+      else { out.push({ request: r, hole: pick, holeSize: H[pick], left: H[pick] - r }); H[pick] -= r; last = pick; }
+    });
+    var un = out.filter(function (o) { return o.hole === null; }).map(function (o) { return o.request; });
+    return { assignments: out, holesAfter: H, unallocated: un, placed: out.map(function (o) { return o.hole === null ? 'wait' : o.holeSize; }), totalFree: H.reduce(function (s, x) { return s + x; }, 0) };
+  };
+  // Logical → physical with a page table (array: page → frame; null/-1 = not in memory).
+  E.pageAddress = function (logical, pageSize, table) {
+    logical = +logical; pageSize = +pageSize; var off = lg2(pageSize), page = Math.floor(logical / pageSize), d = logical % pageSize;
+    var t = Array.isArray(table) ? table : String(table).split(/[\s,]+/).filter(Boolean).map(function (x) { return /^-|^x$/i.test(x) ? null : +x; });
+    var f = t[page]; if (page >= t.length) return { page: page, offset: d, offsetBits: off, valid: false, result: 'trap: page ' + page + ' is outside the page table' };
+    if (f === null || f === undefined || f < 0) return { page: page, offset: d, offsetBits: off, valid: false, result: 'page fault: page ' + page + ' is not in memory' };
+    return { page: page, offset: d, offsetBits: off, frame: f, valid: true, physical: f * pageSize + d, result: String(f * pageSize + d) };
+  };
+  // Sizes of a paging system. o: {logicalBits | logicalBytes, physicalBits | physicalBytes, pageBytes, pteBytes}
+  E.pagingSizes = function (o) {
+    var lb = o.logicalBits != null ? +o.logicalBits : lg2(+o.logicalBytes), pb = o.physicalBits != null ? +o.physicalBits : (o.physicalBytes ? lg2(+o.physicalBytes) : null);
+    var d = lg2(+o.pageBytes), pages = Math.pow(2, lb - d), r = { offsetBits: d, pageBits: lb - d, pages: pages };
+    if (pb != null) { r.frameBits = pb - d; r.frames = Math.pow(2, pb - d); }
+    if (o.pteBytes) { r.pageTableBytes = pages * o.pteBytes; r.ptePerPage = (+o.pageBytes) / o.pteBytes; r.tablePages = Math.ceil(r.pageTableBytes / o.pageBytes);
+      var per = lg2(r.ptePerPage), levels = Math.ceil((lb - d) / per); r.levels = levels; }
+    return r;
+  };
+  // TLB effective access time. levels = memory accesses for the page table on a miss (1 for a single-level table).
+  E.tlbEat = function (h, tlb, mem, levels) {
+    h = +h; tlb = +tlb; mem = +mem; levels = levels == null ? 1 : +levels;
+    var hit = tlb + mem, miss = tlb + (levels + 1) * mem;
+    return { hit: mrnd(hit), miss: mrnd(miss), eat: mrnd(h * hit + (1 - h) * miss), noTlb: mrnd((levels + 1) * mem) };
+  };
+  // Demand-paging effective access time: (1 − p)·m + p·service. Optional dirty fraction: service = clean·(1 − dirty) + dirtyService·dirty.
+  E.faultEat = function (p, mem, service, dirty, dirtyService) {
+    p = +p; mem = +mem; var s = +service; if (dirty != null && dirty !== '') s = (1 - dirty) * service + dirty * dirtyService;
+    return { service: mrnd(s), eat: mrnd((1 - p) * mem + p * s), slowdown: mrnd(((1 - p) * mem + p * s) / mem) };
+  };
+  // Largest page-fault rate that keeps the effective access time within maxEat: p ≤ (maxEat − m) / (service − m).
+  E.maxFaultRate = function (mem, service, maxEat) { var p = (maxEat - mem) / (service - mem); return { p: Number(p.toPrecision(4)), onceIn: Math.ceil(1 / p) }; };
+  // Segmentation: table = [[base, limit], ...]. Offset must be below the limit.
+  E.segAddress = function (table, s, d) {
+    var row = table[s]; if (!row) return { valid: false, result: 'trap: no segment ' + s };
+    if (d >= row[1]) return { valid: false, base: row[0], limit: row[1], result: 'trap: offset ' + d + ' ≥ limit ' + row[1] };
+    return { valid: true, base: row[0], limit: row[1], physical: row[0] + d, result: String(row[0] + d) };
+  };
+  // Internal fragmentation of paging: a process of `size` bytes in pages of `page` bytes.
+  E.pageFrag = function (size, page) { var n = Math.ceil(size / page); return { pages: n, lastPageUsed: size - (n - 1) * page, waste: n * page - size }; };
+  // Working set at time t (1-based position in refs) with window delta: the distinct pages in refs[t − delta .. t − 1].
+  E.workingSet = function (refs, delta, t) {
+    var r = Array.isArray(refs) ? refs : String(refs).split(/[\s,]+/).filter(Boolean).map(Number), w = r.slice(Math.max(0, t - delta), t), set = [];
+    w.forEach(function (p) { if (set.indexOf(p) < 0) set.push(p); }); set.sort(function (a, b) { return a - b; });
+    return { window: w, set: set, size: set.length };
+  };
+
+  // Proportional frame allocation: a_i = floor(s_i / S × m). Equal allocation: floor(m / n).
+  E.propAlloc = function (sizes, m) {
+    var s = Array.isArray(sizes) ? sizes.map(Number) : String(sizes).split(/[\s,]+/).filter(Boolean).map(Number), S = s.reduce(function (a, b) { return a + b; }, 0);
+    var a = s.map(function (x) { return Math.floor(x / S * m); });
+    return { total: S, frames: a, used: a.reduce(function (x, y) { return x + y; }, 0), equal: Math.floor(m / s.length) };
+  };
+
+  /* =============== Data link layer (CN.3) =============== */
+  function dlr(x) { return Math.round(x * 1e9) / 1e9; }
+  function dlWords(w, what) { var a = Array.isArray(w) ? w.map(String) : String(w).trim().split(/[\s,]+/); a = a.filter(Boolean); if (!a.length) throw new Error('Enter at least one ' + (what || 'word') + '.'); a.forEach(function (x) { cbits(x, what); }); return a; }
+  // Bit stuffing (HDLC): after five consecutive 1s in the data, insert a 0.
+  E.bitStuff = function (bits) {
+    bits = cbits(bits, 'Data'); var out = '', run = 0, pos = [];
+    for (var i = 0; i < bits.length; i++) { out += bits[i]; if (bits[i] === '1') { run++; if (run === 5) { out += '0'; pos.push(out.length); run = 0; } } else run = 0; }
+    return { stuffed: out, inserted: pos.length, positions: pos, framed: '01111110' + out + '01111110' };
+  };
+  E.bitUnstuff = function (bits) {
+    bits = cbits(bits, 'Received bits'); var out = '', run = 0, removed = 0;
+    for (var i = 0; i < bits.length; i++) {
+      if (run === 5) { if (bits[i] === '0') { removed++; run = 0; continue; } throw new Error('Six 1s in a row: that is a flag or an error, not data.'); }
+      out += bits[i]; run = bits[i] === '1' ? run + 1 : 0;
+    }
+    return { data: out, removed: removed };
+  };
+  // Byte stuffing: an ESC is put before every FLAG or ESC inside the data; the frame is FLAG data FLAG.
+  E.byteStuff = function (tokens, flag, esc) {
+    flag = flag || 'FLAG'; esc = esc || 'ESC';
+    var t = (Array.isArray(tokens) ? tokens : String(tokens).trim().split(/\s+/)).filter(Boolean), out = [], added = 0;
+    t.forEach(function (x) { if (x === flag || x === esc) { out.push(esc); added++; } out.push(x); });
+    return { stuffed: out.join(' '), framed: [flag].concat(out, [flag]).join(' '), added: added };
+  };
+  // Hamming distance and what a code can detect and correct.
+  E.hammingDistance = function (words) {
+    var w = dlWords(words, 'Codeword'); if (w.length < 2) throw new Error('Enter at least two codewords.');
+    var n = w[0].length; w.forEach(function (x) { if (x.length !== n) throw new Error('All codewords must have the same length.'); });
+    var pairs = [], dmin = Infinity;
+    for (var i = 0; i < w.length; i++) for (var j = i + 1; j < w.length; j++) { var d = 0; for (var k = 0; k < n; k++) if (w[i][k] !== w[j][k]) d++; pairs.push({ a: w[i], b: w[j], d: d }); if (d < dmin) dmin = d; }
+    return { pairs: pairs, dmin: dmin, detect: dmin - 1, correct: Math.floor((dmin - 1) / 2), distance: pairs[0].d };
+  };
+  // Two-dimensional parity: rows of equal length; a parity bit per row and a parity row (even parity by default).
+  E.parity2D = function (rows, even) {
+    var r = dlWords(rows, 'Row'), n = r[0].length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    r.forEach(function (x) { if (x.length !== n) throw new Error('All rows must have the same length.'); });
+    function pb(s) { var o = s.split('').filter(function (c) { return c === '1'; }).length % 2; return ev ? o : 1 - o; }
+    var block = r.map(function (x) { return x + pb(x); }), col = '';
+    for (var c = 0; c <= n; c++) col += pb(block.map(function (x) { return x[c]; }).join(''));
+    block.push(col);
+    return { rowParity: r.map(pb), parityRow: col, block: block, sent: block.join(' ') };
+  };
+  E.parity2DCheck = function (block, even) {
+    var b = dlWords(block, 'Row'), n = b[0].length, ev = even === undefined ? true : !!(+even || even === true || even === 'even');
+    b.forEach(function (x) { if (x.length !== n) throw new Error('All rows must have the same length.'); });
+    function bad(s) { var o = s.split('').filter(function (c) { return c === '1'; }).length % 2; return ev ? o === 1 : o === 0; }
+    var badRows = [], badCols = [];
+    b.forEach(function (x, i) { if (bad(x)) badRows.push(i + 1); });
+    for (var c = 0; c < n; c++) if (bad(b.map(function (x) { return x[c]; }).join(''))) badCols.push(c + 1);
+    var one = badRows.length === 1 && badCols.length === 1;
+    return { badRows: badRows, badCols: badCols, errorAt: one ? [badRows[0], badCols[0]] : null, ok: !badRows.length && !badCols.length,
+      verdict: !badRows.length && !badCols.length ? 'no error detected' : one ? 'single error at row ' + badRows[0] + ', column ' + badCols[0] + ' (can be corrected)' : 'error detected (cannot be located)' };
+  };
+  // One's-complement checksum over k-bit words (the Internet checksum when k = 16).
+  E.checksum = function (words) {
+    var w = dlWords(words, 'Word'), k = w[0].length, mod = Math.pow(2, k), sum = 0, steps = [];
+    w.forEach(function (x) { if (x.length !== k) throw new Error('All words must have the same number of bits.'); });
+    w.forEach(function (x, i) { var raw = sum + parseInt(x, 2), wrap = raw >= mod; sum = wrap ? raw - mod + 1 : raw; steps.push((i ? 'add ' : 'start ') + x + (wrap ? ' → carry wrapped round' : '') + ' → ' + sum.toString(2).padStart(k, '0')); });
+    var s = sum.toString(2).padStart(k, '0'), c = s.split('').map(function (b) { return b === '1' ? '0' : '1'; }).join('');
+    return { bits: k, sum: s, checksum: c, steps: steps };
+  };
+  E.checksumCheck = function (words) { var r = E.checksum(words); return { sum: r.sum, ok: !/0/.test(r.sum), verdict: !/0/.test(r.sum) ? 'accepted (sum is all 1s)' : 'error detected' }; };
+  // Polynomial ↔ bit string: x^3 + x + 1 ↔ 1011.
+  E.polyBits = function (p) {
+    p = String(p).replace(/\s+/g, '');
+    if (/^[01]+$/.test(p)) { var d = p.length - 1, terms = []; for (var i = 0; i < p.length; i++) if (p[i] === '1') { var e = d - i; terms.push(e === 0 ? '1' : e === 1 ? 'x' : 'x^' + e); } return { bits: p.replace(/^0+(?=.)/, ''), degree: p.replace(/^0+(?=.)/, '').length - 1, poly: terms.join(' + ') || '0' }; }
+    var ex = [], parts = p.split('+');
+    parts.forEach(function (t) { var m = t.match(/^x(?:\^?(\d+))?$/); if (t === '1') ex.push(0); else if (m) ex.push(m[1] ? +m[1] : 1); else throw new Error('Write the polynomial like x^3 + x + 1.'); });
+    var deg = Math.max.apply(null, ex), b = ''; for (var k = deg; k >= 0; k--) b += ex.indexOf(k) >= 0 ? '1' : '0';
+    return { bits: b, degree: deg, poly: p.replace(/\+/g, ' + ') };
+  };
+  // Link efficiency: stop-and-wait (W = 1) or a sliding window of W frames.
+  E.linkEfficiency = function (o) {
+    var tt = o.tt != null ? +o.tt : o.L / o.R, tp = o.tp != null ? +o.tp : o.d / o.s, W = +o.W || 1;
+    if (!(tt > 0) || !(tp >= 0)) throw new Error('Give the frame size and bandwidth (or Tt) and the distance and speed (or Tp).');
+    var a = tp / tt, eff = Math.min(1, W / (1 + 2 * a));
+    return { tt: dlr(tt), tp: dlr(tp), a: dlr(a), efficiency: dlr(eff), percent: dlr(eff * 100), throughput: o.R ? dlr(eff * o.R) : null, cycle: dlr(tt + 2 * tp), windowFor100: Math.ceil(dlr(1 + 2 * a)) };
+  };
+  E.windowSizes = function (m) {
+    m = +m; if (!(m >= 1) || m % 1) throw new Error('The number of sequence-number bits must be a whole number ≥ 1.');
+    var n = Math.pow(2, m); return { sequenceNumbers: n, range: '0 to ' + (n - 1), gbnSender: n - 1, gbnReceiver: 1, srSender: n / 2, srReceiver: n / 2 };
+  };
+  E.seqBits = function (W, proto) { W = +W; var p = String(proto || 'GBN').toUpperCase(); var need = p === 'SR' ? 2 * W : W + 1; return { bits: Math.ceil(Math.log2(need) - 1e-12), needed: need }; };
+  E.arqResend = function (W, lost, proto) {
+    W = +W; lost = +lost; var p = String(proto || 'GBN').toUpperCase(), out = [];
+    if (p === 'SR') out = [lost]; else for (var i = lost; i < lost + W; i++) out.push(i);
+    return { resend: out, count: out.length };
+  };
+  // ALOHA throughput: pure S = G e^(−2G), slotted S = G e^(−G).
+  E.aloha = function (G, type) {
+    G = +G; var slotted = /slot/i.test(type || ''), S = slotted ? G * Math.exp(-G) : G * Math.exp(-2 * G);
+    return { S: +S.toFixed(4), percent: +(S * 100).toFixed(2), maxS: +(slotted ? 1 / Math.E : 1 / (2 * Math.E)).toFixed(4), maxAtG: slotted ? 1 : 0.5 };
+  };
+  E.alohaFrames = function (R, L, rate, type) {
+    var ft = L / R, G = dlr(rate * ft), a = E.aloha(G, type);
+    return { frameTime: dlr(ft), G: G, S: a.S, perSecond: Math.round(a.S / ft) };
+  };
+  E.slottedSuccess = function (N, p) { N = +N; p = +p; var P = N * p * Math.pow(1 - p, N - 1), best = Math.pow(1 - 1 / N, N - 1); return { P: +P.toFixed(4), bestP: dlr(1 / N), best: +best.toFixed(4) }; };
+  // CSMA/CD: a frame must last at least one round trip: L ≥ 2 × Tp × R.
+  E.csmacdFrame = function (o) {
+    var tp = o.tp != null ? +o.tp : o.d / o.s, R = +o.R, minBits = dlr(2 * tp * R), r = { tp: dlr(tp), minBits: minBits, minBytes: dlr(minBits / 8) };
+    if (o.L && o.s) r.maxDistance = dlr(o.L * o.s / (2 * R));
+    return r;
+  };
+  E.backoff = function (n, slot) {
+    n = +n; if (!(n >= 1) || n % 1) throw new Error('n is the collision count, 1 or more.'); if (n > 16) throw new Error('Ethernet gives up after 16 attempts.');
+    var k = Math.pow(2, Math.min(n, 10)), s = slot == null ? 51.2 : +slot;
+    return { choices: k, range: [0, k - 1], maxWait: dlr((k - 1) * s), sameChoice: dlr(1 / k) };
+  };
+
+  /* =============== Memory organization and cache (COA.3) =============== */
+  function mor(x) { return Math.round(x * 1e9) / 1e9; }
+  function mlog(n, what) { var l = Math.log2(n); if (!(n >= 1) || Math.abs(l - Math.round(l)) > 1e-9) throw new Error((what || 'The value') + ' must be a power of 2 (got ' + n + ').'); return Math.round(l); }
+  function memSize(x) { // '512K', '4M', 1024, '2^16'
+    if (typeof x === 'number') return x; var s = String(x).trim().replace(/\s+/g, ''), m;
+    if ((m = /^2\^(\d+)$/.exec(s))) return Math.pow(2, +m[1]);
+    if ((m = /^(\d+(?:\.\d+)?)([KMGT]?)i?B?$/i.exec(s))) return +m[1] * Math.pow(1024, ' KMGT'.indexOf(m[2].toUpperCase() || ' '));
+    throw new Error('"' + x + '" is not a size (use a number or forms like 64K, 4M).');
+  }
+  // A chip of W words × w bits: address lines log2 W, data lines w.
+  E.chipLines = function (words, width) {
+    var W = memSize(words), w = +width, a = mlog(W, 'The number of words');
+    return { addressLines: a, dataLines: w, capacityBits: W * w, capacityBytes: mor(W * w / 8), pins: a + w };
+  };
+  // Build a W × w memory from chips of cw × cwid: rows (banks) of chips, decoder for the rows.
+  E.memChips = function (words, width, chipWords, chipWidth) {
+    var W = memSize(words), w = +width, cW = memSize(chipWords), cw = +chipWidth;
+    if (W % cW || w % cw) throw new Error('The memory must be a whole number of chips in both length and width.');
+    var rows = W / cW, perRow = w / cw, aTotal = mlog(W, 'The number of words'), aChip = mlog(cW, 'The chip’s number of words'), dec = aTotal - aChip;
+    return { chips: rows * perRow, rows: rows, perRow: perRow, addressLines: aTotal, chipAddressLines: aChip, decoderInputs: dec, decoder: dec ? dec + ' × ' + Math.pow(2, dec) : 'none', dataLines: w };
+  };
+  // Interleaving with m modules. 'low': module = A mod m, word = ⌊A ÷ m⌋. 'high': module = ⌊A ÷ moduleWords⌋, word = A mod moduleWords.
+  E.interleave = function (addr, modules, mode, totalWords) {
+    var A = +addr, m = +modules, bits = mlog(m, 'The number of modules');
+    if (/high/i.test(mode || '')) { var T = memSize(totalWords); if (!T) throw new Error('High-order interleaving needs the memory size.'); var size = T / m; if (A >= T) throw new Error('Address beyond memory.'); return { module: Math.floor(A / size), word: A % size, moduleBits: bits, moduleWords: size, mode: 'high-order' }; }
+    return { module: A % m, word: Math.floor(A / m), moduleBits: bits, mode: 'low-order' };
+  };
+  // Time to read a block of b consecutive words: one module → b × t; m-way low-order interleaving → ⌈b ÷ m⌉ × t (accesses in each round overlap).
+  E.interleaveTime = function (blockWords, modules, t) {
+    var b = +blockWords, m = +modules, T = +t, without = b * T, withI = Math.ceil(b / m) * T;
+    return { without: mor(without), with: mor(withI), speedup: mor(without / withI) };
+  };
+  // Average access time. 'hier' (look-through: memory accessed only after a miss): Tc + (1 − h)·Tm. 'sim' (look-aside, in parallel): h·Tc + (1 − h)·Tm.
+  E.cacheTime = function (h, tc, tm, mode) {
+    h = +h; tc = +tc; tm = +tm; if (!(h >= 0 && h <= 1)) throw new Error('The hit ratio must be between 0 and 1.');
+    var sim = /sim|par/i.test(mode || ''), t = sim ? h * tc + (1 - h) * tm : h * tc + (1 - h) * (tc + tm);
+    return { tavg: mor(t), mode: sim ? 'simultaneous' : 'hierarchical', missTime: mor(sim ? tm : tc + tm), speedup: mor(tm / t), missRatio: mor(1 - h) };
+  };
+  // Hit ratio needed for a target average time.
+  E.hitRatioFor = function (target, tc, tm, mode) {
+    var T = +target, c = +tc, m = +tm, sim = /sim|par/i.test(mode || ''), h = sim ? (m - T) / (m - c) : (c + m - T) / m;
+    if (!(h >= 0 && h <= 1)) throw new Error('That average time cannot be reached with these access times.');
+    return { h: mor(h), percent: mor(h * 100) };
+  };
+  // Hit ratio from counts.
+  E.hitRatio = function (hits, total) { hits = +hits; total = +total; return { h: mor(hits / total), miss: mor(1 - hits / total), misses: total - hits }; };
+  // Two-level cache: AMAT = t1 + m1 × (t2 + m2 × tm), m1 and m2 local miss rates.
+  E.amat2 = function (t1, m1, t2, m2, tm) {
+    t1 = +t1; m1 = +m1; t2 = +t2; m2 = +m2; tm = +tm; var l2 = t2 + m2 * tm;
+    return { amat: mor(t1 + m1 * l2), l2Time: mor(l2), globalMiss: mor(m1 * m2), withoutL2: mor(t1 + m1 * tm) };
+  };
+  // Average access time with a block-transfer miss penalty: hit time + miss rate × penalty, penalty = words × time per word (or given).
+  E.missPenalty = function (hitTime, missRate, blockWords, wordTime, firstWord) {
+    var pen = firstWord != null ? +firstWord + (blockWords - 1) * +wordTime : blockWords * +wordTime;
+    return { penalty: mor(pen), amat: mor(+hitTime + +missRate * pen) };
+  };
+  // Where an address goes: o as for E.cacheSplit plus the address (number, or hex string like 0x1A2B).
+  E.cacheMap = function (address, o) {
+    var A = typeof address === 'string' ? (/^0x/i.test(address) ? parseInt(address, 16) : parseInt(address, 10)) : +address;
+    if (!(A >= 0)) throw new Error('Give the address as a number or as hex (0x…).');
+    var c = E.cacheSplit(o); if (A >= Math.pow(2, c.addrBits)) throw new Error('The address does not fit in ' + c.addrBits + ' bits.');
+    var blockBytes = Math.pow(2, c.offset), block = Math.floor(A / blockBytes), set = block % c.sets, tag = Math.floor(block / c.sets);
+    var b = A.toString(2); while (b.length < c.addrBits) b = '0' + b;
+    return { block: block, offset: A % blockBytes, index: set, tag: tag, tagBits: c.tag, indexBits: c.index, offsetBits: c.offset, binary: b, fields: b.slice(0, c.tag) + ' | ' + (c.index ? b.slice(c.tag, c.tag + c.index) + ' | ' : '') + b.slice(c.tag + c.index), lines: c.lines, sets: c.sets };
+  };
+  // Tag-directory size: lines × (tag + valid + dirty + LRU bits).
+  E.tagDirectory = function (o, extraBits) {
+    var c = E.cacheSplit(o), e = +extraBits || 0;
+    return { tagBits: c.tag, perLine: c.tag + e, totalBits: (c.tag + e) * c.lines, lines: c.lines, comparators: c.sets === c.lines ? 1 : c.lines / c.sets, comparatorBits: c.tag };
+  };
+  // Simulate a cache on a string of block numbers. lines, ways (1 = direct; = lines → fully associative), policy LRU or FIFO.
+  E.cacheSim = function (refs, lines, ways, policy) {
+    var R = Array.isArray(refs) ? refs.map(Number) : String(refs).trim().split(/[\s,]+/).map(Number), L = +lines, k = +ways || L, P = /fifo/i.test(policy || '') ? 'FIFO' : 'LRU';
+    if (L % k) throw new Error('The number of lines must divide by the associativity.');
+    if (R.some(function (x) { return !(x >= 0) || x % 1; })) throw new Error('References are block numbers (whole numbers ≥ 0).');
+    var S = L / k, sets = []; for (var i = 0; i < S; i++) sets.push([]);
+    var hits = 0, trace = [], seen = {}, compulsory = 0;
+    R.forEach(function (b, t) {
+      var s = b % S, set = sets[s], pos = -1; for (var j = 0; j < set.length; j++) if (set[j].b === b) pos = j;
+      var out = { ref: b, set: s, hit: pos >= 0, evicted: null };
+      if (pos >= 0) { hits++; if (P === 'LRU') set[pos].t = t; }
+      else {
+        if (!seen[b]) compulsory++;
+        if (set.length < k) set.push({ b: b, t: t, in: t });
+        else { var v = 0; for (var q = 1; q < set.length; q++) if ((P === 'LRU' ? set[q].t : set[q].in) < (P === 'LRU' ? set[v].t : set[v].in)) v = q; out.evicted = set[v].b; set[v] = { b: b, t: t, in: t }; }
+      }
+      seen[b] = 1; trace.push(out);
+    });
+    return { hits: hits, misses: R.length - hits, hitRatio: mor(hits / R.length), compulsory: compulsory, trace: trace, sets: S, ways: k, policy: P, final: sets.map(function (st) { return st.map(function (x) { return x.b; }); }), pattern: trace.map(function (x) { return x.hit ? 'H' : 'M'; }).join('') };
+  };
+  // Write-through traffic: every write goes to memory. Average time over reads and writes when a write always costs Tm
+  // (no write buffer) and reads use the hierarchical formula: fr × (Tc + (1 − h)Tm) + fw × Tm.
+  E.writeThroughTime = function (fracRead, h, tc, tm) {
+    var fr = +fracRead, fw = 1 - fr, rd = +tc + (1 - h) * +tm;
+    return { read: mor(rd), write: mor(+tm), tavg: mor(fr * rd + fw * +tm) };
+  };
+  // Write-back: a miss that evicts a dirty block costs 2 × Tm (write the old block, read the new); clean costs Tm.
+  E.writeBackTime = function (h, tc, tm, dirty) {
+    var d = +dirty, pen = (1 + d) * +tm;
+    return { missPenalty: mor(pen), tavg: mor(+tc + (1 - h) * pen) };
+  };
+  // Average cost per bit of a hierarchy: Σ size × cost ÷ Σ size.
+  E.memCost = function (levels) { // [[sizeBits, costPerBit], ...]
+    var L = levels.map(function (x) { return [memSize(x[0]), +x[1]]; }), tot = 0, cost = 0;
+    L.forEach(function (x) { tot += x[0]; cost += x[0] * x[1]; });
+    return { total: mor(cost), perBit: mor(cost / tot), size: tot };
+  };
+
+  /* =============== Pipelining and parallel processing (COA.5) =============== */
+  function prr(x) { return Math.round(x * 1e9) / 1e9; }
+  // Pipeline performance. o = {k, n, tp} for equal stages, or {delays: [..], latch, n}; tn = time of one instruction without a pipeline
+  // (default: sum of the stage delays, or k × tp).
+  E.pipePerf = function (o) {
+    var delays = o.delays ? (typeof o.delays === 'string' ? o.delays.trim().split(/[\s,]+/).map(Number) : o.delays) : null;
+    var k = delays ? delays.length : +o.k, n = +o.n, latch = +o.latch || 0;
+    if (!(k >= 1) || !(n >= 1)) throw new Error('Give the number of stages and at least one instruction.');
+    var slow = delays ? Math.max.apply(null, delays) : +o.tp, cycle = slow + latch;
+    var tn = o.tn != null ? +o.tn : (delays ? delays.reduce(function (a, b) { return a + b; }, 0) : k * +o.tp);
+    var cycles = k + n - 1, piped = cycles * cycle, non = n * tn;
+    return { k: k, n: n, cycle: prr(cycle), cycles: cycles, pipelined: prr(piped), nonPipelined: prr(non), speedup: prr(non / piped), efficiency: prr(non / piped / k),
+      throughput: prr(n / piped), latency: prr(k * cycle), maxSpeedup: prr(tn / cycle), timePerInstr: prr(tn) };
+  };
+  // Cycles with stalls: k + n − 1 + total stall cycles.
+  E.pipeStall = function (k, n, stalls, cycle) { var c = k + n - 1 + (+stalls || 0); return { cycles: c, time: cycle ? prr(c * cycle) : null, ideal: k + n - 1 }; };
+  // CPI with stalls: base CPI + Σ (fraction × penalty). items: [[fraction, penalty], …]. Speed-up of a k-stage pipeline = k ÷ CPI (balanced stages).
+  E.pipeCpi = function (base, items, k) {
+    var add = 0; (items || []).forEach(function (it) { add += it[0] * it[1]; });
+    var cpi = prr(base + add); return { cpi: cpi, stallCpi: prr(add), speedup: k ? prr(k / cpi) : null, idealSpeedup: k || null };
+  };
+  // Branch penalty: fraction of branches b, fraction of them that cost the penalty (taken or mispredicted) m, penalty p cycles.
+  E.branchCpi = function (b, m, p, base) { base = base == null ? 1 : base; var cpi = prr(base + b * m * p); return { cpi: cpi, extra: prr(b * m * p), slowdown: prr(cpi / base) }; };
+  // Space-time diagram: which instruction is in which stage in each cycle.
+  E.spaceTime = function (k, n) {
+    var cycles = k + n - 1, grid = [];
+    for (var s = 0; s < k; s++) { var row = []; for (var c = 1; c <= cycles; c++) { var i = c - s; row.push(i >= 1 && i <= n ? i : 0); } grid.push(row); }
+    return { cycles: cycles, grid: grid, firstOut: k, completes: Array.from({ length: n }, function (_, i) { return k + i; }) };
+  };
+  // Data hazards between instructions written like "ADD R1, R2, R3" (destination first), "LOAD R1, 0(R2)", "STORE R1, 0(R2)".
+  E.hazards = function (text, window) {
+    var lines = String(text).split(/\s*[;\n]\s*/).filter(Boolean), ins = lines.map(function (l, i) {
+      var m = l.trim().match(/^(\w+)\s*(.*)$/), op = m[1].toUpperCase(), regs = (m[2].match(/R\d+/gi) || []).map(function (r) { return r.toUpperCase(); });
+      var dst = null, src = regs.slice();
+      if (/^(ST|STORE|SW|SB|SH|SD|BEQ|BNE|B|J|JMP|CMP|OUT|PUSH)/.test(op)) dst = null;
+      else if (regs.length) { dst = regs[0]; src = regs.slice(1); }
+      return { i: i + 1, text: l.trim(), op: op, dst: dst, src: src };
+    });
+    window = window || ins.length; var out = [];
+    for (var a = 0; a < ins.length; a++) for (var b = a + 1; b < ins.length && b - a <= window; b++) {
+      var A = ins[a], B = ins[b];
+      if (A.dst && B.src.indexOf(A.dst) >= 0) out.push({ from: A.i, to: B.i, type: 'RAW', reg: A.dst });
+      if (B.dst && A.src.indexOf(B.dst) >= 0) out.push({ from: A.i, to: B.i, type: 'WAR', reg: B.dst });
+      if (A.dst && B.dst && A.dst === B.dst) out.push({ from: A.i, to: B.i, type: 'WAW', reg: A.dst });
+    }
+    return { instructions: ins, hazards: out, raw: out.filter(function (h) { return h.type === 'RAW'; }).length, war: out.filter(function (h) { return h.type === 'WAR'; }).length, waw: out.filter(function (h) { return h.type === 'WAW'; }).length,
+      list: out.map(function (h) { return h.type + ' ' + h.reg + ' (I' + h.from + '→I' + h.to + ')'; }) };
+  };
+  // Amdahl's law: fraction f of the work sped up by s (s = Infinity gives the limit).
+  E.amdahl = function (f, s) { var sp = 1 / ((1 - f) + f / s); return { speedup: prr(sp), limit: f < 1 ? prr(1 / (1 - f)) : Infinity, efficiency: isFinite(s) ? prr(sp / s) : null }; };
+  // Parallel fraction needed for a target speed-up on s processors.
+  E.amdahlFraction = function (target, s) { var f = (1 - 1 / target) / (1 - 1 / s); return { f: prr(f), percent: prr(f * 100) }; };
+  // 8086 physical address = segment × 10H + offset (20 bits, wraps at 1 MB).
+  E.phys8086 = function (seg, off) {
+    var S = parseInt(String(seg).replace(/h$/i, ''), 16), O = parseInt(String(off).replace(/h$/i, ''), 16);
+    if (isNaN(S) || isNaN(O) || S > 0xFFFF || O > 0xFFFF) throw new Error('Give a 16-bit segment and offset in hex.');
+    var p = (S * 16 + O) % 0x100000, hx = p.toString(16).toUpperCase(); while (hx.length < 5) hx = '0' + hx;
+    var lo = (S * 16).toString(16).toUpperCase(); while (lo.length < 5) lo = '0' + lo; var hi = (S * 16 + 0xFFFF) % 0x100000, hh = hi.toString(16).toUpperCase(); while (hh.length < 5) hh = '0' + hh;
+    return { physical: hx, decimal: p, segmentBase: lo, segmentEnd: hh };
+  };
+  // CPU time and MIPS: instructions, CPI, clock in MHz.
+  E.cpuPerf = function (ic, cpi, mhz) { var t = ic * cpi / (mhz * 1e6); return { time: prr(t), ms: prr(t * 1000), mips: prr(mhz / cpi), cycles: prr(ic * cpi) }; };
+
+  /* =============== Analysis of algorithms (ALG.1) =============== */
+  function algFn(expr, vars) { // safe arithmetic in n (and loop variables): numbers, + − × ÷ ^ ( ), log (base 2), ln, sqrt, floor, ceil, n!
+    vars = vars || ['n'];
+    var src = String(expr).toLowerCase().replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([a-z0-9]+)/g, 'sqrt($1)').replace(/lg/g, 'log').replace(/log₂/g, 'log').replace(/([a-z0-9)]+)\s*!/g, 'fact($1)');
+    var re = /\s*(\d+(?:\.\d+)?|log2|log|ln|sqrt|floor|ceil|fact|[a-z]|\*\*|[-+*\/^(),])/g, toks = [], m, pos = 0;
+    while ((m = re.exec(src)) !== null) { if (m.index !== pos && src.slice(pos, m.index).trim()) throw new Error('Cannot read “' + expr + '”.'); toks.push(m[1]); pos = re.lastIndex; }
+    if (src.slice(pos).trim()) throw new Error('Cannot read “' + expr + '”.');
+    var fn = { log: 'L2', log2: 'L2', ln: 'Math.log', sqrt: 'Math.sqrt', floor: 'Math.floor', ceil: 'Math.ceil', fact: 'FA' }, out = [], prev = null;
+    toks.forEach(function (tk) {
+      var isVal = /^[\d.]+$/.test(tk) || (/^[a-z]$/.test(tk) && vars.indexOf(tk) >= 0), isFn = fn[tk] !== undefined;
+      if (/^[a-z]$/.test(tk) && vars.indexOf(tk) < 0) throw new Error('Unknown letter “' + tk + '” in “' + expr + '”.');
+      if (prev && (prev.val || prev.tk === ')') && (isVal || isFn || tk === '(')) out.push('*');
+      out.push(isFn ? fn[tk] : tk === '^' ? '**' : tk);
+      prev = { tk: tk, val: isVal };
+    });
+    var js = out.join(' ').replace(/(L2|Math\.log|Math\.sqrt|Math\.floor|Math\.ceil|FA) (?!\()([\w.]+)/g, '$1($2)');
+    var f = new Function('L2', 'FA', vars.join(','), 'return ' + js + ';');
+    var L2 = function (x) { return Math.log2(x); }, FA = function (x) { if (x > 170) return Infinity; var r = 1; for (var i = 2; i <= x; i++) r *= i; return r; };
+    return function () { return f.apply(null, [L2, FA].concat([].slice.call(arguments))); };
+  }
+  E.algExpr = function (expr, n) { return algFn(expr)(n); };
+  E.loopCount = function (n, outer, middle, inner) { // C-style headers, e.g. 'i=1; i<=n; i*=2'
+    var heads = [outer, middle, inner].filter(function (x) { return x != null && String(x).trim() !== ''; });
+    var vars = ['n'];
+    var parsed = heads.map(function (h) {
+      var m = String(h).replace(/\s+/g, '').match(/^([a-z])=(.+?);(.+?)(<=|<|>=|>)(.+?);\1(\+\+|--|\+=|-=|\*=|\/=)(.*)$/);
+      if (!m) throw new Error('Write each loop like i=1; i<=n; i++ (got “' + h + '”).');
+      var V = vars.concat(m[1]), L = { v: m[1], init: algFn(m[2], V), lhs: algFn(m[3], V), cmp: m[4], lim: algFn(m[5], V), op: m[6], step: m[7] === '' ? null : algFn(m[7], V) };
+      vars = vars.concat(m[1]); L.vars = vars.slice(); return L;
+    });
+    if (!parsed.length) throw new Error('Give at least one loop.');
+    var total = 0, per = parsed.map(function () { return 0; }), env = { n: n }, budget = 5e7;
+    function val(f, L) { return f.apply(null, L.vars.map(function (k) { return env[k]; })); }
+    (function run(d) {
+      var L = parsed[d]; env[L.v] = val(L.init, L);
+      for (;;) {
+        var x = env[L.v], lhs = val(L.lhs, L), lim = val(L.lim, L);
+        if (!(L.cmp === '<=' ? lhs <= lim : L.cmp === '<' ? lhs < lim : L.cmp === '>=' ? lhs >= lim : lhs > lim)) break;
+        per[d]++; if (d === parsed.length - 1) { total++; if (total > budget) throw new Error('More than 50 million iterations: use a smaller n.'); } else run(d + 1);
+        env[L.v] = x;
+        var s = L.step ? val(L.step, L) : 1, nx = L.op === '++' ? x + 1 : L.op === '--' ? x - 1 : L.op === '+=' ? x + s : L.op === '-=' ? x - s : L.op === '*=' ? x * s : Math.trunc(x / s);
+        if (nx === x) throw new Error('The loop variable ' + L.v + ' never changes (infinite loop).');
+        env[L.v] = nx;
+      }
+    })(0);
+    return { count: total, perLoop: per, loops: parsed.length };
+  };
+  function growthKey(s) {
+    var src = String(s).toLowerCase().replace(/\s+/g, ' ').replace(/[·*×]/g, ' ').replace(/√\s*n|sqrt\s*\(?\s*n\s*\)?/g, 'n^0.5').replace(/\(\s*log\s*n\s*\)\s*\^\s*/g, 'log^').replace(/lg/g, 'log').replace(/log₂/g, 'log')
+      .replace(/loglog/g, 'log log').replace(/logn/g, 'log n').replace(/nlog/g, 'n log').replace(/\^\s*\(?\s*([\d.]+)\s*\/\s*([\d.]+)\s*\)?/g, function (m, a, b) { return '^' + (+a / +b); }).replace(/\^\s*\(\s*([\d.]+)\s*\)/g, '^$1').replace(/\s*\^\s*/g, '^').trim();
+    var key = { nn: 0, fact: 0, eb: 0, p: 0, q: 0, r: 0 }, re = /log log n|log\^([\d.]+) n|log n|n!|n\^n|([\d.]+)\^n|n\^([\d.]+)|n|([\d.]+)/g, m, pos = 0;
+    while ((m = re.exec(src)) !== null) {
+      if (src.slice(pos, m.index).trim()) throw new Error('Cannot read “' + s + '”. Use terms like n^2, n log n, log n, 2^n, n!, sqrt n.');
+      var w = m[0];
+      if (w === 'log log n') key.r += 1; else if (m[1]) key.q += +m[1]; else if (w === 'log n') key.q += 1; else if (w === 'n!') key.fact += 1; else if (w === 'n^n') key.nn += 1;
+      else if (m[2]) { if (+m[2] > 1) key.eb += Math.log(+m[2]); else if (+m[2] < 1) key.eb -= Math.log(1 / +m[2]); }
+      else if (m[3]) key.p += +m[3]; else if (w === 'n') key.p += 1;
+      pos = re.lastIndex;
+    }
+    if (src.slice(pos).trim()) throw new Error('Cannot read “' + s + '”.');
+    return key;
+  }
+  function growthCmp(a, b) { var ks = ['nn', 'fact', 'eb', 'p', 'q', 'r']; for (var i = 0; i < ks.length; i++) { var d = a[ks[i]] - b[ks[i]]; if (Math.abs(d) > 1e-12) return d < 0 ? -1 : 1; } return 0; }
+  E.growthRank = function (list) {
+    var items = (Array.isArray(list) ? list : String(list).split(/[,;]/)).map(function (s) { return String(s).trim(); }).filter(Boolean).map(function (s) { return { f: s, key: growthKey(s) }; });
+    items.sort(function (a, b) { return growthCmp(a.key, b.key); });
+    var text = items.map(function (x, i) { return (i ? (growthCmp(items[i - 1].key, x.key) === 0 ? ' = ' : ' < ') : '') + x.f; }).join('');
+    return { order: items.map(function (x) { return x.f; }), text: text };
+  };
+  E.growthCompare = function (f, g) { var c = growthCmp(growthKey(f), growthKey(g)); return { cmp: c, relation: c < 0 ? 'f = o(g): f = O(g) but not Ω(g)' : c > 0 ? 'f = ω(g): f = Ω(g) but not O(g)' : 'f = Θ(g)' }; };
+  E.findN0 = function (coeffs, c, k, kind) { // f(n) = Σ coeffs[i]·nⁱ (coeffs from the constant upward) against c·n^k
+    var g = []; var deg = Math.max(coeffs.length - 1, k); for (var i = 0; i <= deg; i++) g[i] = 0;
+    coeffs.forEach(function (x, i) { g[i] += (kind === 'omega' ? x : -x); }); g[k] += (kind === 'omega' ? -c : c);
+    var top = deg; while (top > 0 && Math.abs(g[top]) < 1e-12) top--;
+    var lead = g[top];
+    if (lead < 0 || (top === 0 && lead < 0)) return { holds: false, n0: null, note: 'No n₀ works: c·n^' + k + ' never stays ' + (kind === 'omega' ? 'below' : 'above') + ' f(n).' };
+    var B = 1; for (var j = 0; j < top; j++) B = Math.max(B, 1 + Math.abs(g[j] / lead));
+    var val = function (n) { var s = 0; for (var t = top; t >= 0; t--) s = s * n + g[t]; return s; }, last = 0;
+    for (var n = 1; n <= Math.ceil(B) + 1; n++) if (val(n) < -1e-9) last = n;
+    return { holds: true, n0: last + 1, bound: Math.ceil(B) };
+  };
+  function powText(x) { if (Math.abs(x) < 1e-12) return '1'; if (Math.abs(x - 1) < 1e-12) return 'n'; var r = Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : String(+x.toPrecision(4)); return 'n^' + r; }
+  function logText(p) { if (p < 0) return '/ ' + logText(-p); return p === 0 ? '' : p === 1 ? 'log n' : 'log^' + (+p.toPrecision(4)) + ' n'; }
+  function join2(a, b) { if (a === '1' && b && b.charAt(0) !== '/') return b; return b ? a + ' ' + b : a; }
+  E.master = function (a, b, k, p) { // T(n) = a·T(n/b) + Θ(n^k · log^p n)
+    p = p || 0; if (!(a >= 1) || !(b > 1)) throw new Error('The master theorem needs a ≥ 1 and b > 1.');
+    var e = Math.log(a) / Math.log(b); if (Math.abs(e - Math.round(e)) < 1e-9) e = Math.round(e);
+    var cs, res, basic = true;
+    if (k < e - 1e-9) { cs = 1; res = powText(e); }
+    else if (Math.abs(k - e) <= 1e-9) { cs = 2; if (p !== 0) basic = false; res = p > -1 ? join2(powText(k), logText(p + 1)) : p === -1 ? join2(powText(k), 'log log n') : powText(k); }
+    else { cs = 3; res = join2(powText(k), logText(p)); }
+    return { e: +e.toPrecision(10), nE: powText(e), f: join2(powText(k), logText(p)), caseNo: cs, result: 'Θ(' + res + ')', basic: basic };
+  };
+  E.recEval = function (spec) { // {form:'div', a, b, f, base, n} or {form:'sub', a, d, f, base, n, start}
+    var f = algFn(spec.f), a = +spec.a, base = spec.base == null ? 1 : +spec.base, n = +spec.n;
+    if (spec.form === 'sub') {
+      var d = +(spec.d || 1), start = spec.start == null ? 1 : +spec.start, T = {}; if (n > 1e6) throw new Error('n is too large.');
+      for (var m = start; m <= n; m++) T[m] = m - d < start ? (m === start ? base : a * base + f(m)) : a * T[m - d] + f(m);
+      return { value: T[n] };
+    }
+    var b = +spec.b, memo = {};
+    function rec(m) { if (m <= 1) return base; if (memo[m] != null) return memo[m]; return memo[m] = a * rec(Math.floor(m / b)) + f(m); }
+    var levels = [], size = n, nodes = 1, depth = 0;
+    while (size > 1) { levels.push({ depth: depth, nodes: nodes, size: size, each: f(size), total: nodes * f(size) }); size = Math.floor(size / b); nodes *= a; depth++; }
+    levels.push({ depth: depth, nodes: nodes, size: size, each: base, total: nodes * base, leaves: true });
+    return { value: rec(n), levels: levels, height: depth };
+  };
+  E.runTime = function (expr, n, ops) { var v = algFn(expr)(n), s = v / ops; return { ops: v, seconds: +s.toPrecision(10) }; };
+  E.maxN = function (expr, seconds, ops) {
+    var f = algFn(expr), budget = seconds * ops, lo = 1, hi = 1;
+    if (!(f(1) <= budget)) return { n: 0 };
+    while (f(hi * 2) <= budget && hi < 1e15) hi *= 2;
+    lo = hi; hi = hi * 2;
+    while (hi - lo > 1) { var mid = Math.floor((lo + hi) / 2); if (f(mid) <= budget) lo = mid; else hi = mid; }
+    return { n: lo, ops: f(lo), next: f(lo + 1) };
+  };
+  E.crossover = function (f, g, limit) { // smallest n₀ with f(n) > g(n) for every n from n₀ to the limit
+    var F = algFn(f), G = algFn(g), L = limit || 100000, n0 = null;
+    for (var n = L; n >= 1; n--) { if (F(n) > G(n)) n0 = n; else break; }
+    return { n0: n0, lastNotGreater: n0 ? n0 - 1 : L };
+  };
+  E.linearAvg = function (n, q) { q = q == null ? 1 : q; var succ = (n + 1) / 2; return { successful: succ, unsuccessful: n, average: +(q * succ + (1 - q) * n).toPrecision(10), best: 1, worst: n }; };
+  E.dynArray = function (n, factor) {
+    factor = factor || 2; var cap = 1, size = 0, copies = 0, grows = [];
+    for (var i = 0; i < n; i++) { if (size === cap) { copies += size; grows.push(size); cap = cap * factor; } size++; }
+    return { copies: copies, total: n + copies, amortized: +((n + copies) / n).toPrecision(10), resizes: grows.length, capacity: cap, at: grows };
+  };
+
+  /* =============== Searching and sorting (ALG.2) =============== */
+  E.linSearch = function (arr, key, sentinel) {
+    var a = arr.slice(), n = a.length, c = 0, i;
+    if (sentinel) { a.push(key); i = 0; while (true) { c++; if (a[i] === key) break; i++; } return { index: i < n ? i : -1, comparisons: c, boundChecks: 0 }; }
+    for (i = 0; i < n; i++) { c++; if (a[i] === key) return { index: i, comparisons: c, boundChecks: i + 1 }; }
+    return { index: -1, comparisons: c, boundChecks: n + 1 };
+  };
+  E.binSearch = function (arr, key, mode, noCheck) { // mode: undefined (any), 'first', 'last'
+    var lo = 0, hi = arr.length - 1, c = 0, steps = [], ans = -1;
+    if (!noCheck) for (var k = 1; k < arr.length; k++) if (arr[k] < arr[k - 1]) throw new Error('Binary search needs the array sorted in increasing order.');
+    while (lo <= hi) {
+      var mid = Math.floor((lo + hi) / 2); c++;
+      var st = { low: lo, high: hi, mid: mid, value: arr[mid] };
+      if (arr[mid] === key) { ans = mid; st.action = 'found';
+        if (mode === 'first') { hi = mid - 1; st.action = 'found, keep looking left'; } else if (mode === 'last') { lo = mid + 1; st.action = 'found, keep looking right'; } else { steps.push(st); break; } }
+      else if (arr[mid] < key) { lo = mid + 1; st.action = 'go right'; } else { hi = mid - 1; st.action = 'go left'; }
+      steps.push(st);
+    }
+    return { index: ans, found: ans >= 0, comparisons: c, steps: steps };
+  };
+  E.binStats = function (n) {
+    if (!(n >= 1 && n <= 200000)) throw new Error('Choose n from 1 to 200000.');
+    var a = [], s = 0, f = 0, mf = 0, i; for (i = 0; i < n; i++) a.push(2 * i + 2);
+    for (i = 0; i < n; i++) s += E.binSearch(a, a[i], undefined, true).comparisons;
+    for (i = 0; i <= n; i++) { var c = E.binSearch(a, 2 * i + 1, undefined, true).comparisons; f += c; if (c > mf) mf = c; }
+    var r = function (x) { return +x.toPrecision(10); };
+    return { max: Math.floor(Math.log2(n)) + 1, avgSuccess: r(s / n), avgFail: r(f / (n + 1)), maxFail: mf, totalSuccess: s };
+  };
+  E.interpSearch = function (arr, key) {
+    var lo = 0, hi = arr.length - 1, steps = [], probes = 0;
+    while (lo <= hi && key >= arr[lo] && key <= arr[hi]) {
+      var pos = arr[hi] === arr[lo] ? lo : lo + Math.floor((key - arr[lo]) * (hi - lo) / (arr[hi] - arr[lo]));
+      probes++; steps.push({ low: lo, high: hi, pos: pos, value: arr[pos] });
+      if (arr[pos] === key) return { index: pos, probes: probes, steps: steps };
+      if (arr[pos] < key) lo = pos + 1; else hi = pos - 1;
+    }
+    return { index: -1, probes: probes, steps: steps };
+  };
+  E.jumpSearch = function (arr, key, step) {
+    var n = arr.length, m = step || Math.floor(Math.sqrt(n)), prev = 0, end = m, jumps = 0, lin = 0;
+    while (true) { jumps++; if (arr[Math.min(end, n) - 1] >= key) break; prev = end; end += m; if (prev >= n) return { index: -1, jumps: jumps, linear: 0, comparisons: jumps, step: m }; }
+    for (var i = prev; i < Math.min(end, n); i++) { lin++; if (arr[i] === key) return { index: i, jumps: jumps, linear: lin, comparisons: jumps + lin, step: m, block: [prev, Math.min(end, n) - 1] }; if (arr[i] > key) break; }
+    return { index: -1, jumps: jumps, linear: lin, comparisons: jumps + lin, step: m, block: [prev, Math.min(end, n) - 1] };
+  };
+  E.inversions = function (arr) {
+    var c = 0, pairs = [];
+    for (var i = 0; i < arr.length; i++) for (var j = i + 1; j < arr.length; j++) if (arr[i] > arr[j]) { c++; if (pairs.length < 50) pairs.push([arr[i], arr[j]]); }
+    return { count: c, pairs: pairs, max: arr.length * (arr.length - 1) / 2 };
+  };
+  E.shellSort = function (arr, gaps) {
+    var a = arr.slice(), n = a.length, g = gaps || [], cmp = 0, mv = 0, passes = [];
+    if (!g.length) for (var h = Math.floor(n / 2); h >= 1; h = Math.floor(h / 2)) g.push(h);
+    g.forEach(function (gap) {
+      for (var i = gap; i < n; i++) { var t = a[i], j = i; while (j >= gap) { cmp++; if (a[j - gap] > t) { a[j] = a[j - gap]; j -= gap; mv++; } else break; } a[j] = t; }
+      passes.push({ gap: gap, array: a.slice() });
+    });
+    return { gaps: g, passes: passes, sorted: a, comparisons: cmp, moves: mv };
+  };
+  E.mergeTwo = function (x, y) {
+    var i = 0, j = 0, out = [], c = 0;
+    while (i < x.length && j < y.length) { c++; if (x[i] <= y[j]) out.push(x[i++]); else out.push(y[j++]); }
+    return { result: out.concat(x.slice(i), y.slice(j)), comparisons: c };
+  };
+  E.mergeTrace = function (arr) {
+    var merges = [], total = 0, depth = 0;
+    var go = function (a, d) { if (d > depth) depth = d; if (a.length <= 1) return a.slice(); var mid = Math.ceil(a.length / 2), L = go(a.slice(0, mid), d + 1), R = go(a.slice(mid), d + 1), m = E.mergeTwo(L, R); total += m.comparisons; merges.push({ left: L, right: R, result: m.result, comparisons: m.comparisons }); return m.result; };
+    var s = go(arr, 0);
+    return { sorted: s, merges: merges, comparisons: total, levels: depth };
+  };
+  function partLomuto(a, lo, hi, st) {
+    var p = a[hi], i = lo - 1, t;
+    for (var j = lo; j < hi; j++) { st.cmp++; if (a[j] <= p) { i++; if (i !== j) { t = a[i]; a[i] = a[j]; a[j] = t; st.sw++; } } }
+    if (i + 1 !== hi) { t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t; st.sw++; }
+    return i + 1;
+  }
+  function partFirst(a, lo, hi, st) {
+    var p = a[lo], i = lo + 1, j = hi, t;
+    while (true) {
+      while (i <= hi && (st.cmp++, a[i] <= p)) i++;
+      while ((st.cmp++, a[j] > p)) j--;
+      if (i < j) { t = a[i]; a[i] = a[j]; a[j] = t; st.sw++; } else break;
+    }
+    if (j !== lo) { t = a[lo]; a[lo] = a[j]; a[j] = t; st.sw++; }
+    return j;
+  }
+  E.partition = function (arr, scheme, lo, hi) {
+    var a = arr.slice(), st = { cmp: 0, sw: 0 }; lo = lo === undefined ? 0 : lo; hi = hi === undefined ? a.length - 1 : hi;
+    var pv = scheme === 'first' ? a[lo] : a[hi], k = (scheme === 'first' ? partFirst : partLomuto)(a, lo, hi, st);
+    return { array: a, pivot: pv, pivotIndex: k, comparisons: st.cmp, swaps: st.sw, left: a.slice(lo, k), right: a.slice(k + 1, hi + 1) };
+  };
+  E.quickTrace = function (arr, scheme) {
+    var a = arr.slice(), st = { cmp: 0, sw: 0 }, calls = [], depth = 0, f = scheme === 'first' ? partFirst : partLomuto;
+    var go = function (lo, hi, d) { if (lo >= hi) return; if (d > depth) depth = d; var pv = scheme === 'first' ? a[lo] : a[hi], k = f(a, lo, hi, st); calls.push({ low: lo, high: hi, pivot: pv, pivotIndex: k, array: a.slice() }); go(lo, k - 1, d + 1); go(k + 1, hi, d + 1); };
+    go(0, a.length - 1, 1);
+    return { sorted: a, calls: calls, partitions: calls.length, comparisons: st.cmp, swaps: st.sw, depth: depth };
+  };
+  function siftDown(a, i, n, min, st) {
+    while (true) { var l = 2 * i + 1, r = l + 1, b = i;
+      if (l < n) { st.cmp++; if (min ? a[l] < a[b] : a[l] > a[b]) b = l; }
+      if (r < n) { st.cmp++; if (min ? a[r] < a[b] : a[r] > a[b]) b = r; }
+      if (b === i) return; var t = a[i]; a[i] = a[b]; a[b] = t; st.sw++; i = b; }
+  }
+  E.heapBuild = function (arr, kind, method) {
+    var min = kind === 'min', st = { cmp: 0, sw: 0 }, steps = [], a;
+    if (method === 'insert') { a = [];
+      arr.forEach(function (x) { a.push(x); var i = a.length - 1; while (i > 0) { var p = Math.floor((i - 1) / 2); st.cmp++; if (min ? a[i] < a[p] : a[i] > a[p]) { var t = a[i]; a[i] = a[p]; a[p] = t; st.sw++; i = p; } else break; } steps.push({ insert: x, array: a.slice() }); });
+    } else { a = arr.slice(); for (var i = Math.floor(a.length / 2) - 1; i >= 0; i--) { siftDown(a, i, a.length, min, st); steps.push({ node: i, array: a.slice() }); } }
+    return { heap: a, swaps: st.sw, comparisons: st.cmp, steps: steps };
+  };
+  E.heapSort = function (arr) {
+    var b = E.heapBuild(arr, 'max'), a = b.heap.slice(), st = { cmp: 0, sw: 0 }, passes = [];
+    for (var end = a.length - 1; end > 0; end--) { var t = a[0]; a[0] = a[end]; a[end] = t; st.sw++; siftDown(a, 0, end, false, st); passes.push(a.slice()); }
+    return { built: b.heap, passes: passes, sorted: a, swaps: b.swaps + st.sw, buildSwaps: b.swaps };
+  };
+  E.countingSort = function (arr, k) {
+    var m = k === undefined ? Math.max.apply(null, arr) : k, cnt = [], i;
+    for (i = 0; i <= m; i++) cnt.push(0);
+    arr.forEach(function (x) { if (x < 0 || x > m || x !== Math.floor(x)) throw new Error('Counting sort needs whole numbers from 0 to ' + m + '.'); cnt[x]++; });
+    var cum = cnt.slice(); for (i = 1; i <= m; i++) cum[i] += cum[i - 1];
+    var pos = cum.slice(), out = new Array(arr.length);
+    for (i = arr.length - 1; i >= 0; i--) { pos[arr[i]]--; out[pos[arr[i]]] = arr[i]; }
+    return { count: cnt, cumulative: cum, output: out };
+  };
+  E.radixSort = function (arr, base) {
+    var b = base || 10, a = arr.slice(), mx = Math.max.apply(null, a), passes = [], d = 1;
+    if (a.some(function (x) { return x < 0 || x !== Math.floor(x); })) throw new Error('Radix sort here needs whole numbers 0 or more.');
+    do { var bk = []; for (var i = 0; i < b; i++) bk.push([]); a.forEach(function (x) { bk[Math.floor(x / d) % b].push(x); }); a = [].concat.apply([], bk); passes.push(a.slice()); d *= b; } while (Math.floor(mx / d) > 0);
+    return { passes: passes, sorted: a, digits: passes.length };
+  };
+  E.bucketSort = function (arr, nb) {
+    var k = nb || arr.length, bk = []; for (var i = 0; i < k; i++) bk.push([]);
+    arr.forEach(function (x) { if (x < 0 || x >= 1) throw new Error('Bucket sort here needs values from 0 up to (not including) 1.'); bk[Math.floor(x * k)].push(x); });
+    bk.forEach(function (b) { b.sort(function (p, q) { return p - q; }); });
+    return { buckets: bk, sorted: [].concat.apply([], bk) };
+  };
+  E.sortBound = function (n) {
+    var f = 1, lg = 0; for (var i = 2; i <= n; i++) { f *= i; lg += Math.log2(i); }
+    return { perms: f, log2: +lg.toPrecision(10), minHeight: Math.ceil(lg - 1e-9) };
+  };
+
+  /* =============== Trees (DS.4) =============== */
+  // Traversals of a {k, l, r} tree; height counts edges (an empty tree has height −1, one node 0).
+  function treeOut(root) {
+    var pre = [], ino = [], post = [], lvl = [], leaves = 0, nodes = 0;
+    (function walk(n) { if (!n) return; nodes++; if (!n.l && !n.r) leaves++; pre.push(n.k); walk(n.l); ino.push(n.k); walk(n.r); post.push(n.k); })(root);
+    var q = root ? [root] : []; while (q.length) { var c = q.shift(); lvl.push(c.k); if (c.l) q.push(c.l); if (c.r) q.push(c.r); }
+    var ht = function (n) { return n ? 1 + Math.max(ht(n.l), ht(n.r)) : -1; };
+    return { root: root, pre: pre, in: ino, post: post, level: lvl, height: ht(root), nodes: nodes, leaves: leaves };
+  }
+  function catalanN(n) { var c = 1; for (var i = 0; i < n; i++) c = c * 2 * (2 * i + 1) / (i + 2); return Math.round(c); }
+  // Facts about binary trees with n nodes.
+  E.binTree = function (n) {
+    n = +n; if (!(n >= 1 && n <= 20 && Math.floor(n) === n)) throw new Error('Give n from 1 to 20.');
+    var f = 1; for (var i = 2; i <= n; i++) f *= i;
+    return { edges: n - 1, nullLinks: n + 1, minHeight: Math.ceil(Math.log2(n + 1) - 1e-12) - 1, maxHeight: n - 1, shapes: catalanN(n), labelled: catalanN(n) * f };
+  };
+  // Facts about binary trees of height h (edges), root at level 0.
+  E.binTreeH = function (h) {
+    h = +h; if (!(h >= 0 && h <= 40 && Math.floor(h) === h)) throw new Error('Give h from 0 to 40.');
+    return { atLevel: Math.pow(2, h), maxNodes: Math.pow(2, h + 1) - 1, minNodes: h + 1, maxLeaves: Math.pow(2, h) };
+  };
+  // Full k-ary tree with i internal nodes: leaves = (k − 1)i + 1.
+  E.kAryTree = function (k, internal) {
+    k = +k; internal = +internal; if (!(k >= 2 && internal >= 0)) throw new Error('Need k ≥ 2 and internal nodes ≥ 0.');
+    return { leaves: (k - 1) * internal + 1, total: k * internal + 1 };
+  };
+  // Rebuild a binary tree from its inorder and its preorder or postorder (distinct keys).
+  E.treeBuild = function (inorder, other, kind) {
+    var ino = inorder.map(String), oth = other.map(String); kind = kind || 'pre';
+    if (ino.length !== oth.length) throw new Error('Both traversals must have the same number of keys.');
+    if (ino.slice().sort().join('\u0001') !== oth.slice().sort().join('\u0001')) throw new Error('The two traversals do not hold the same keys.');
+    if (new Set(ino).size !== ino.length) throw new Error('Keys must be distinct.');
+    var pi = kind === 'pre' ? 0 : oth.length - 1;
+    var build = function (lo, hi) {
+      if (lo > hi) return null;
+      var k = oth[pi]; pi += kind === 'pre' ? 1 : -1;
+      var m = ino.indexOf(k); if (m < lo || m > hi) throw new Error('These traversals do not describe one binary tree.');
+      var n = { k: k, l: null, r: null };
+      if (kind === 'pre') { n.l = build(lo, m - 1); n.r = build(m + 1, hi); } else { n.r = build(m + 1, hi); n.l = build(lo, m - 1); }
+      return n;
+    };
+    return treeOut(build(0, ino.length - 1));
+  };
+  // Expression tree from an infix expression: prefix, postfix, fully bracketed infix, height and value.
+  E.exprTree = function (infix) {
+    var pf = E.infixToPostfix(infix).postfix.split(' ').filter(Boolean), st = [];
+    pf.forEach(function (t) {
+      if (/^[A-Za-z0-9]+$/.test(t)) st.push({ k: t, l: null, r: null });
+      else { if (st.length < 2) throw new Error('Operator ' + t + ' is missing an operand.'); var b = st.pop(), a = st.pop(); st.push({ k: t, l: a, r: b }); }
+    });
+    if (st.length !== 1) throw new Error('Could not read the expression.');
+    var o = treeOut(st[0]);
+    var br = function (n) { return n.l ? '(' + br(n.l) + ' ' + n.k + ' ' + br(n.r) + ')' : n.k; };
+    var numeric = pf.every(function (t) { return !/^[A-Za-z]/.test(t); });
+    return { prefix: o.pre.join(' '), postfix: o.post.join(' '), infix: br(st[0]), height: o.height, nodes: o.nodes, leaves: o.leaves, value: numeric ? rnd(E.evalPostfix(o.post.join(' ')).value) : null };
+  };
+  function bstInsertPlain(root, k) {
+    var n = { k: k, l: null, r: null }; if (!root) return n;
+    var c = root; while (true) { if (k < c.k) { if (!c.l) { c.l = n; break; } c = c.l; } else if (k > c.k) { if (!c.r) { c.r = n; break; } c = c.r; } else break; }
+    return root;
+  }
+  // Search a BST built by inserting keys in order: path of keys compared.
+  E.bstSearch = function (keys, key) {
+    var root = null; keys.forEach(function (k) { root = bstInsertPlain(root, k); });
+    var path = [], c = root; while (c) { path.push(c.k); if (key === c.k) return { found: true, path: path, comparisons: path.length }; c = key < c.k ? c.l : c.r; }
+    return { found: false, path: path, comparisons: path.length };
+  };
+  // Build a BST from keys, then delete keys one by one (two children: inorder successor or predecessor).
+  E.bstDelete = function (keys, dels, mode) {
+    mode = mode || 'succ'; var root = null, log = []; keys.forEach(function (k) { root = bstInsertPlain(root, k); });
+    var del = function (n, k) {
+      if (!n) { log.push(k + ' is not in the tree'); return null; }
+      if (k < n.k) { n.l = del(n.l, k); return n; } if (k > n.k) { n.r = del(n.r, k); return n; }
+      if (!n.l && !n.r) { log.push('Delete ' + k + ': a leaf, removed'); return null; }
+      if (!n.l || !n.r) { var ch = n.l || n.r; log.push('Delete ' + k + ': one child, replaced by ' + ch.k); return ch; }
+      var s;
+      if (mode === 'succ') { s = n.r; while (s.l) s = s.l; log.push('Delete ' + k + ': two children, replaced by inorder successor ' + s.k); n.k = s.k; n.r = delQuiet(n.r, s.k); }
+      else { s = n.l; while (s.r) s = s.r; log.push('Delete ' + k + ': two children, replaced by inorder predecessor ' + s.k); n.k = s.k; n.l = delQuiet(n.l, s.k); }
+      return n;
+    };
+    var delQuiet = function (n, k) { var keep = log.length, r = del(n, k); log.length = keep; return r; };
+    dels.forEach(function (k) { root = del(root, k); });
+    var o = treeOut(root); o.log = log; return o;
+  };
+  // AVL trees: fewest nodes for height h (edges) and the greatest height for n nodes.
+  E.avlBounds = function (h) {
+    h = +h; if (!(h >= 0 && h <= 60 && Math.floor(h) === h)) throw new Error('Give h from 0 to 60.');
+    var N = [1, 2]; for (var i = 2; i <= h; i++) N.push(N[i - 1] + N[i - 2] + 1);
+    return { minNodes: N[h], maxNodes: Math.pow(2, h + 1) - 1, sequence: N.slice(0, h + 1) };
+  };
+  E.avlHeight = function (n) {
+    n = +n; if (!(n >= 1)) throw new Error('Give n ≥ 1.');
+    var N = [1, 2], h = 0; while (true) { var next = h + 1 < 2 ? N[h + 1] : N[h] + N[h - 1] + 1; if (h + 1 >= 2) N.push(next); if (next > n) break; h++; }
+    return { maxHeight: h, minHeight: Math.ceil(Math.log2(n + 1) - 1e-12) - 1 };
+  };
+  // B-tree of order m (at most m − 1 keys and m children per node). Insert keys one by one; a node that reaches m keys
+  // splits and sends up the key at index ⌊(m − 1)/2⌋ (0-based), so the left part keeps the smaller half.
+  E.btree = function (keys, m) {
+    m = +m; if (!(m >= 3 && m <= 10)) throw new Error('Give an order m from 3 to 10.');
+    var root = { keys: [], kids: [] }, splits = 0, log = [];
+    var split = function (n) { var mid = Math.floor((m - 1) / 2), up = n.keys[mid];
+      var L = { keys: n.keys.slice(0, mid), kids: n.kids.slice(0, mid + 1) }, R = { keys: n.keys.slice(mid + 1), kids: n.kids.slice(mid + 1) };
+      splits++; return { up: up, L: L, R: R }; };
+    var ins = function (n, k) {
+      if (n.keys.indexOf(k) >= 0) { log.push(k + ' is a duplicate: ignored'); return null; }
+      var i = 0; while (i < n.keys.length && k > n.keys[i]) i++;
+      if (!n.kids.length) n.keys.splice(i, 0, k);
+      else { var r = ins(n.kids[i], k); if (r) { n.keys.splice(i, 0, r.up); n.kids.splice(i, 1, r.L, r.R); } }
+      if (n.keys.length >= m) { var s = split(n); log.push('Insert ' + k + ': a node held ' + m + ' keys, so ' + s.up + ' moves up'); return s; }
+      return null;
+    };
+    keys.forEach(function (k) { var r = ins(root, k); if (r) root = { keys: [r.up], kids: [r.L, r.R] }; });
+    var levels = [], q = [root], nodes = 0; while (q.length) { levels.push(q.map(function (n) { return n.keys.slice(); })); nodes += q.length; var nx = []; q.forEach(function (n) { nx = nx.concat(n.kids); }); q = nx; }
+    return { levels: levels, height: levels.length, splits: splits, nodes: nodes, log: log };
+  };
+  // Levels a B-tree of order m holding n keys can have: fewest when every node is full, most when every node is minimal.
+  E.btreeBounds = function (n, m) {
+    n = +n; m = +m; if (!(n >= 1 && m >= 3)) throw new Error('Need n ≥ 1 and m ≥ 3.');
+    var t = Math.ceil(m / 2), minL = 1; while (Math.pow(m, minL) - 1 < n) minL++;
+    var maxL = 1; while (2 * Math.pow(t, maxL) - 1 <= n) maxL++;
+    return { minLevels: minL, maxLevels: maxL, t: t, capacity: Math.pow(m, minL) - 1 };
+  };
+  // Priority queue as a binary heap: a number inserts it, 'd' deletes the root.
+  E.heapOps = function (ops, kind) {
+    var a = [], better = kind === 'min' ? function (x, y) { return x < y; } : function (x, y) { return x > y; }, steps = [];
+    ops.forEach(function (op) {
+      if (op === 'd' || op === 'D') {
+        if (!a.length) throw new Error('Delete from an empty heap.');
+        var top = a[0], last = a.pop();
+        if (a.length) { a[0] = last; var i = 0; while (true) { var l = 2 * i + 1, r = l + 1, b = i; if (l < a.length && better(a[l], a[b])) b = l; if (r < a.length && better(a[r], a[b])) b = r; if (b === i) break; var tmp = a[i]; a[i] = a[b]; a[b] = tmp; i = b; } }
+        steps.push({ op: 'delete', removed: top, heap: a.slice() });
+      } else {
+        var x = +op; if (isNaN(x)) throw new Error('"' + op + '" is not a number or d.');
+        a.push(x); var j = a.length - 1; while (j > 0 && better(a[j], a[(j - 1) >> 1])) { var p = (j - 1) >> 1, t2 = a[j]; a[j] = a[p]; a[p] = t2; j = p; }
+        steps.push({ op: 'insert ' + x, heap: a.slice() });
+      }
+    });
+    return { heap: a, steps: steps };
+  };
+  // Huffman code. The two lowest weights are joined each time; ties go to the node made earlier; the first removed is the 0 branch.
+  E.huffman = function (pairs) {
+    if (!pairs || pairs.length < 2) throw new Error('Give at least two symbols.');
+    var id = 0, pq = pairs.map(function (p) { return { s: String(p[0]), w: +p[1], id: id++ }; }), merges = [];
+    pq.forEach(function (x) { if (!(x.w > 0)) throw new Error('Weights must be positive.'); });
+    var pick = function () { var b = 0; for (var i = 1; i < pq.length; i++) if (pq[i].w < pq[b].w || (pq[i].w === pq[b].w && pq[i].id < pq[b].id)) b = i; return pq.splice(b, 1)[0]; };
+    while (pq.length > 1) { var a = pick(), b = pick(), n = { w: a.w + b.w, l: a, r: b, id: id++ }; merges.push(rnd(a.w) + ' + ' + rnd(b.w) + ' = ' + rnd(n.w)); pq.push(n); }
+    var codes = {}, lengths = {}, total = 0, W = 0;
+    (function walk(n, c) { if (n.s !== undefined) { codes[n.s] = c || '0'; lengths[n.s] = (c || '0').length; total += n.w * (c || '0').length; W += n.w; return; } walk(n.l, c + '0'); walk(n.r, c + '1'); })(pq[0], '');
+    return { codes: codes, lengths: lengths, totalBits: rnd(total), avgBits: rnd(total / W), merges: merges, fixedBits: Math.ceil(Math.log2(pairs.length)) };
+  };
+
+  /* =============== Arrays (DS.1) =============== */
+  /* Address of an element of an n-dimensional array. dims = [[lb, ub], …], idx = [i1, i2, …], order 'row' or 'col'. */
+  E.arrAddr = function (base, w, dims, idx, order) {
+    if (!dims || !dims.length || !idx || idx.length !== dims.length) throw new Error('Give one index for each dimension.');
+    if (!(w > 0)) throw new Error('Element size must be positive.');
+    var sizes = dims.map(function (d) { if (d[1] < d[0]) throw new Error('Upper bound below lower bound.'); return d[1] - d[0] + 1; });
+    idx.forEach(function (x, k) { if (x < dims[k][0] || x > dims[k][1]) throw new Error('Index ' + x + ' is outside ' + dims[k][0] + '…' + dims[k][1] + '.'); });
+    var n = dims.length, offset = 0, terms = [];
+    for (var k = 0; k < n; k++) {
+      var mult = 1;
+      for (var m = 0; m < n; m++) if ((order === 'col') ? m < k : m > k) mult *= sizes[m];
+      var d = idx[k] - dims[k][0]; offset += d * mult; terms.push(d + ' × ' + mult);
+    }
+    var total = sizes.reduce(function (a, b) { return a * b; }, 1);
+    return { address: base + w * offset, offset: offset, sizes: sizes, total: total, bytes: total * w, last: base + w * (total - 1), terms: terms.join(' + ') };
+  };
+  /* Insert and delete in an array with shifting. ops: ['i', pos, val] or ['d', pos]; positions from 1. */
+  E.arrOps = function (arr, ops) {
+    var a = arr.slice(), steps = [], total = 0;
+    ops.forEach(function (o) {
+      var p = o[1];
+      if (o[0] === 'i') { if (p < 1 || p > a.length + 1) throw new Error('Insert position ' + p + ' is outside 1…' + (a.length + 1) + '.'); var sh = a.length - p + 1; a.splice(p - 1, 0, o[2]); total += sh; steps.push({ op: 'insert ' + o[2] + ' at ' + p, shifts: sh, array: a.slice() }); }
+      else { if (p < 1 || p > a.length) throw new Error('Delete position ' + p + ' is outside 1…' + a.length + '.'); var sh2 = a.length - p, v = a[p - 1]; a.splice(p - 1, 1); total += sh2; steps.push({ op: 'delete position ' + p + ' (' + v + ')', shifts: sh2, array: a.slice() }); }
+    });
+    return { array: a, steps: steps, shifts: total };
+  };
+  /* Position of a[i][j] (1-based) of an n×n special matrix stored in a 1-D array. Returns 1-based k and the element count. */
+  E.matIndex = function (n, i, j, kind, order) {
+    if (i < 1 || j < 1 || i > n || j > n) throw new Error('Index outside the matrix.');
+    var k = null, count;
+    if (kind === 'lower') { count = n * (n + 1) / 2; if (i >= j) k = order === 'col' ? (j - 1) * n - (j - 1) * (j - 2) / 2 + (i - j) + 1 : i * (i - 1) / 2 + j; }
+    else if (kind === 'upper') { count = n * (n + 1) / 2; if (i <= j) k = order === 'col' ? j * (j - 1) / 2 + i : (i - 1) * n - (i - 1) * (i - 2) / 2 + (j - i) + 1; }
+    else if (kind === 'tri') { count = 3 * n - 2; if (Math.abs(i - j) <= 1) k = 2 * i + j - 2; }
+    else if (kind === 'diag') { count = n; if (i === j) k = i; }
+    else throw new Error('Kind must be lower, upper, tri or diag.');
+    return { k: k, zero: k === null, count: count, full: n * n, saved: n * n - count };
+  };
+  /* Sparse matrix in triplet form (row, column, value; 0-based), with its transpose and storage counts. */
+  E.sparse = function (M) {
+    var r = M.length, c = M[0].length, t = [];
+    M.forEach(function (row, i) { if (row.length !== c) throw new Error('Rows must have the same length.'); row.forEach(function (v, j) { if (v !== 0) t.push([i, j, v]); }); });
+    var tr = t.map(function (x) { return [x[1], x[0], x[2]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return { rows: r, cols: c, nonZero: t.length, triplets: t, transpose: tr, denseCells: r * c, tripletCells: 3 * (t.length + 1), sparsity: Math.round((r * c - t.length) / (r * c) * 10000) / 10000, worthIt: 3 * (t.length + 1) < r * c };
+  };
+
+  /* =============== Linked lists (DS.2) =============== */
+  // ops on a linked list. opts.kind 'single' | 'double' | 'circular' (circular keeps only a tail pointer); opts.tail: keep a tail pointer.
+  // moves = number of p = p->next steps before the change; comparisons = data comparisons (search, delete by value, sorted insert).
+  E.llOps = function (list, ops, opts) {
+    opts = opts || {}; var kind = opts.kind || 'single', tail = kind === 'circular' ? true : !!opts.tail, a = list.slice(), steps = [], M = 0, C = 0;
+    ops.forEach(function (o) {
+      var n = a.length, mv = 0, cmp = 0, txt, k, i;
+      switch (o[0]) {
+        case 'ib': a.unshift(o[1]); txt = 'insert ' + o[1] + ' at the beginning'; break;
+        case 'ie': mv = tail || n === 0 ? 0 : n - 1; a.push(o[1]); txt = 'insert ' + o[1] + ' at the end'; break;
+        case 'ip': k = o[1]; if (k < 1 || k > n + 1) throw new Error('Position ' + k + ' is outside 1…' + (n + 1) + '.');
+          mv = k === 1 ? 0 : (k === n + 1 && tail ? 0 : k - 2); a.splice(k - 1, 0, o[2]); txt = 'insert ' + o[2] + ' at position ' + k; break;
+        case 'is': for (i = 0; i < n && a[i] < o[1]; i++); cmp = Math.min(i + 1, n); mv = Math.max(i - 1, 0); a.splice(i, 0, o[1]); txt = 'insert ' + o[1] + ' in sorted order (position ' + (i + 1) + ')'; break;
+        case 'db': if (!n) throw new Error('Underflow: the list is empty.'); txt = 'delete the first node (' + a[0] + ')'; a.shift(); break;
+        case 'de': if (!n) throw new Error('Underflow: the list is empty.'); mv = kind === 'double' && tail ? 0 : Math.max(n - 2, 0); txt = 'delete the last node (' + a[n - 1] + ')'; a.pop(); break;
+        case 'dp': k = o[1]; if (k < 1 || k > n) throw new Error('Position ' + k + ' is outside 1…' + n + '.'); mv = k === 1 ? 0 : k - 2; txt = 'delete position ' + k + ' (' + a[k - 1] + ')'; a.splice(k - 1, 1); break;
+        case 'dv': i = a.indexOf(o[1]); cmp = i < 0 ? n : i + 1; mv = i <= 0 ? Math.max(i, 0) : i - 1; if (i < 0) txt = 'delete ' + o[1] + ': not found'; else { a.splice(i, 1); txt = 'delete ' + o[1] + ' (position ' + (i + 1) + ')'; } if (i < 0) mv = Math.max(n - 1, 0); break;
+        case 's': i = a.indexOf(o[1]); cmp = i < 0 ? n : i + 1; mv = i < 0 ? Math.max(n - 1, 0) : i; txt = 'search ' + o[1] + (i < 0 ? ': not found' : ': found at position ' + (i + 1)); break;
+        default: throw new Error('Unknown operation "' + o[0] + '".');
+      }
+      M += mv; C += cmp; steps.push({ op: txt, moves: mv, comparisons: cmp, list: a.slice() });
+    });
+    return { list: a, steps: steps, moves: M, comparisons: C, length: a.length };
+  };
+  E.llReverse = function (list) {
+    var a = list.slice(), steps = [], done = [];
+    for (var i = 0; i < a.length; i++) { done.unshift(a[i]); steps.push({ curr: a[i], prev: i ? a[i - 1] : null, next: i + 1 < a.length ? a[i + 1] : null, reversed: done.slice(), rest: a.slice(i + 1) }); }
+    return { reversed: done, iterations: a.length, linkChanges: a.length, steps: steps, head: a.length ? a[a.length - 1] : null };
+  };
+  E.llFind = function (list, k) { // slow/fast middle (second middle when even) and k-th node from the end
+    var n = list.length; if (!n) throw new Error('The list is empty.');
+    var slow = 0, fast = 0, it = 0; while (fast < n && fast + 1 < n) { slow++; fast += 2; it++; }
+    var r = { middle: list[slow], middlePos: slow + 1, iterations: it };
+    if (k != null) { if (k < 1 || k > n) throw new Error('k must be 1…' + n + '.'); r.kthFromEnd = list[n - k]; r.kthPos = n - k + 1; }
+    return r;
+  };
+  E.floyd = function (n, loopTo) { // nodes 1..n; node n points to node loopTo (0 = NULL, no loop)
+    function nx(x) { return x === n ? (loopTo ? loopTo : 0) : x + 1; }
+    var s = 1, f = 1, it = 0;
+    while (true) { if (!f || !nx(f)) return { loop: false, steps: it, fastEnd: true }; s = nx(s); f = nx(nx(f)); it++; if (!f) return { loop: false, steps: it, fastEnd: true }; if (s === f) break; }
+    var meet = s, p = 1, q = s, st = 0; while (p !== q) { p = nx(p); q = nx(q); st++; }
+    return { loop: true, meetAt: meet, steps: it, loopStart: p, loopLength: n - loopTo + 1, phase2: st };
+  };
+  E.josephus = function (n, k) {
+    if (n < 1 || k < 1) throw new Error('n and k must be at least 1.');
+    var a = []; for (var i = 1; i <= n; i++) a.push(i); var out = [], pos = 0;
+    while (a.length > 1) { pos = (pos + k - 1) % a.length; out.push(a.splice(pos, 1)[0]); if (pos === a.length) pos = 0; }
+    var r = { order: out, survivor: a[0] };
+    if (k === 2) { var L = 1; while (L * 2 <= n) L *= 2; r.formula = '2(' + n + ' − ' + L + ') + 1 = ' + (2 * (n - L) + 1); }
+    return r;
+  };
+  function polyNorm(t) { var m = {}; t.forEach(function (x) { m[x[1]] = (m[x[1]] || 0) + x[0]; }); return Object.keys(m).map(Number).sort(function (a, b) { return b - a; }).filter(function (e) { return m[e] !== 0; }).map(function (e) { return [m[e], e]; }); }
+  function polyText(t) {
+    if (!t.length) return '0';
+    return t.map(function (x, i) { var c = x[0], e = x[1], ac = Math.abs(c), body = e === 0 ? String(ac) : (ac === 1 ? '' : ac) + 'x' + (e === 1 ? '' : '^' + e); return (i ? (c < 0 ? ' − ' : ' + ') : (c < 0 ? '−' : '')) + body; }).join('');
+  }
+  E.polyAdd = function (p, q) { // terms [[coef, exp], …] in decreasing exponent order, as in a linked list
+    var i = 0, j = 0, r = [], cmp = 0;
+    while (i < p.length && j < q.length) { cmp++; if (p[i][1] > q[j][1]) r.push(p[i++].slice()); else if (p[i][1] < q[j][1]) r.push(q[j++].slice()); else { var c = p[i][0] + q[j][0]; if (c) r.push([c, p[i][1]]); i++; j++; } }
+    while (i < p.length) r.push(p[i++].slice()); while (j < q.length) r.push(q[j++].slice());
+    return { terms: r, text: polyText(r), comparisons: cmp, nodes: r.length };
+  };
+  E.polyMul = function (p, q) {
+    var raw = []; p.forEach(function (a) { q.forEach(function (b) { raw.push([a[0] * b[0], a[1] + b[1]]); }); });
+    var r = polyNorm(raw); return { terms: r, text: polyText(r), products: raw.length, nodes: r.length };
+  };
+  E.llMemory = function (n, data, ptr, kind, cap) { // bytes for n nodes; kind 'single' | 'double'; optional array capacity to compare
+    var node = data + ptr * (kind === 'double' ? 2 : 1), r = { nodeBytes: node, total: n * node, pointerBytes: n * (node - data), overhead: Math.round((node - data) / node * 10000) / 100 };
+    if (cap != null) { r.arrayBytes = cap * data; r.linkedSmallerUpTo = Math.ceil(cap * data / node) - 1; }
+    return r;
+  };
+
+  /* =============== Stacks and queues (DS.3) =============== */
+  // ops: ['push', v] | ['pop'] | ['peek']. cap = array size (omit for a linked stack). Overflow and underflow are recorded, not thrown.
+  E.stackOps = function (ops, cap) {
+    var st = [], steps = [], popped = [], peeked = [], ov = 0, un = 0, maxSize = 0, lim = cap > 0 ? cap : Infinity;
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'push') { if (st.length >= lim) { ov++; res = 'overflow (top = ' + (st.length - 1) + ' = MAX − 1)'; } else { st.push(o[1]); res = 'pushed ' + o[1]; } }
+      else if (o[0] === 'pop') { if (!st.length) { un++; res = 'underflow (top = −1)'; } else { var x = st.pop(); popped.push(x); res = 'popped ' + x; } }
+      else if (o[0] === 'peek') { if (!st.length) { un++; res = 'underflow (empty)'; } else { peeked.push(st[st.length - 1]); res = 'top is ' + st[st.length - 1]; } }
+      else throw new Error('Unknown stack operation "' + o[0] + '".');
+      maxSize = Math.max(maxSize, st.length);
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, stack: st.slice(), top: st.length - 1 });
+    });
+    return { stack: st, top: st.length - 1, popped: popped, peeked: peeked, overflows: ov, underflows: un, maxSize: maxSize, steps: steps };
+  };
+  // Two stacks in one array of size cap: stack 1 grows from index 0, stack 2 from index cap − 1.
+  E.twoStacks = function (cap, ops) {
+    var s1 = [], s2 = [], steps = [], ov = 0, popped = [];
+    ops.forEach(function (o) {
+      var res, which = o[0].charAt(o[0].length - 1);
+      if (o[0] === 'push1' || o[0] === 'push2') {
+        if (s1.length + s2.length >= cap) { ov++; res = 'overflow: top1 + 1 = top2'; } else { (which === '1' ? s1 : s2).push(o[1]); res = 'pushed ' + o[1] + ' on stack ' + which; }
+      } else if (o[0] === 'pop1' || o[0] === 'pop2') {
+        var s = which === '1' ? s1 : s2; if (!s.length) res = 'underflow on stack ' + which; else { var x = s.pop(); popped.push(x); res = 'popped ' + x + ' from stack ' + which; }
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, top1: s1.length - 1, top2: cap - s2.length, s1: s1.slice(), s2: s2.slice() });
+    });
+    return { s1: s1, s2: s2, top1: s1.length - 1, top2: cap - s2.length, free: cap - s1.length - s2.length, overflows: ov, popped: popped, steps: steps };
+  };
+  function exprTokens(expr) { return expr.replace(/\s+/g, '').match(/[A-Za-z0-9]+|[-+*/^()]/g) || []; }
+  // Infix → prefix by the reversal method: reverse (swapping brackets), convert (popping only strictly higher precedence,
+  // or equal precedence for ^), then reverse the output.
+  E.infixToPrefix = function (expr) {
+    var prec = { '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 }, toks = exprTokens(expr).reverse().map(function (t) { return t === '(' ? ')' : t === ')' ? '(' : t; });
+    var out = [], st = [], steps = [];
+    toks.forEach(function (t) {
+      if (/^[A-Za-z0-9]+$/.test(t)) out.push(t);
+      else if (t === '(') st.push(t);
+      else if (t === ')') { while (st.length && st[st.length - 1] !== '(') out.push(st.pop()); if (!st.length) throw new Error('Unbalanced brackets.'); st.pop(); }
+      else { while (st.length && st[st.length - 1] !== '(' && (prec[st[st.length - 1]] > prec[t] || (prec[st[st.length - 1]] === prec[t] && t === '^'))) out.push(st.pop()); st.push(t); }
+      steps.push({ tok: t, stack: st.join(' '), out: out.join(' ') });
+    });
+    while (st.length) { var o = st.pop(); if (o === '(') throw new Error('Unbalanced brackets.'); out.push(o); }
+    return { prefix: out.slice().reverse().join(' '), reversedInfix: toks.join(' '), beforeReverse: out.join(' '), steps: steps };
+  };
+  E.evalPrefix = function (expr) {
+    var st = [], steps = [], tk = expr.trim().split(/\s+/);
+    for (var i = tk.length - 1; i >= 0; i--) {
+      var t = tk[i];
+      if (/^-?\d+(\.\d+)?$/.test(t)) { st.push(+t); steps.push('push ' + t + '   stack: [' + st.join(', ') + ']'); continue; }
+      if (st.length < 2) throw new Error('Not enough operands for "' + t + '".');
+      var a = st.pop(), b = st.pop(), r = { '+': a + b, '-': a - b, '*': a * b, '/': a / b, '^': Math.pow(a, b) }[t];
+      if (r === undefined) throw new Error('Unknown operator ' + t);
+      st.push(r); steps.push('pop ' + a + ', pop ' + b + ' → ' + a + ' ' + t + ' ' + b + ' = ' + r + '   stack: [' + st.join(', ') + ']');
+    }
+    if (st.length !== 1) throw new Error('Expression leaves ' + st.length + ' values on the stack.');
+    return { value: st[0], steps: steps };
+  };
+  // Postfix or prefix → infix (minimal brackets and fully bracketed), prefix and postfix, through the expression tree.
+  E.exprConvert = function (expr, from) {
+    var prec = { '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 }, tk = expr.trim().split(/\s+/), st = [], isOp = function (t) { return prec[t] !== undefined; };
+    var mk = function (op, l, r) {
+      var lw = l.op && (prec[l.op] < prec[op] || (prec[l.op] === prec[op] && op === '^')), rw = r.op && (prec[r.op] < prec[op] || (prec[r.op] === prec[op] && op !== '^'));
+      return { op: op, min: (lw ? '(' + l.min + ')' : l.min) + ' ' + op + ' ' + (rw ? '(' + r.min + ')' : r.min), full: '(' + l.full + ' ' + op + ' ' + r.full + ')', pre: op + ' ' + l.pre + ' ' + r.pre, post: l.post + ' ' + r.post + ' ' + op };
+    };
+    var leaf = function (t) { return { min: t, full: t, pre: t, post: t }; };
+    if (from === 'postfix') tk.forEach(function (t) { if (!isOp(t)) st.push(leaf(t)); else { if (st.length < 2) throw new Error('Not enough operands for "' + t + '".'); var r = st.pop(), l = st.pop(); st.push(mk(t, l, r)); } });
+    else if (from === 'prefix') for (var i = tk.length - 1; i >= 0; i--) { var t = tk[i]; if (!isOp(t)) st.push(leaf(t)); else { if (st.length < 2) throw new Error('Not enough operands for "' + t + '".'); var l2 = st.pop(), r2 = st.pop(); st.push(mk(t, l2, r2)); } }
+    else throw new Error('Choose postfix or prefix.');
+    if (st.length !== 1) throw new Error('The expression is not complete: ' + st.length + ' parts are left.');
+    return { infix: st[0].min, full: st[0].full, prefix: st[0].pre, postfix: st[0].post };
+  };
+  E.balanced = function (str) {
+    var open = '([{', close = ')]}', st = [], steps = [], depth = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charAt(i), oi = open.indexOf(c), ci = close.indexOf(c);
+      if (oi >= 0) { st.push(c); depth = Math.max(depth, st.length); steps.push({ pos: i + 1, ch: c, action: 'push', stack: st.join('') }); }
+      else if (ci >= 0) {
+        if (!st.length) { steps.push({ pos: i + 1, ch: c, action: 'stack empty', stack: '' }); return { balanced: false, reason: 'extra closing ' + c, at: i + 1, maxDepth: depth, steps: steps }; }
+        var t = st.pop();
+        if (open.indexOf(t) !== ci) { steps.push({ pos: i + 1, ch: c, action: 'pop ' + t + ': mismatch', stack: st.join('') }); return { balanced: false, reason: t + ' closed by ' + c, at: i + 1, maxDepth: depth, steps: steps }; }
+        steps.push({ pos: i + 1, ch: c, action: 'pop ' + t + ': match', stack: st.join('') });
+      }
+    }
+    if (st.length) return { balanced: false, reason: st.length + ' unclosed (' + st.join('') + ')', at: str.length, maxDepth: depth, steps: steps };
+    return { balanced: true, reason: 'every bracket matched', at: null, maxDepth: depth, steps: steps };
+  };
+  // Array queues. kind 'linear' (front = rear = −1), 'circular' (front = rear = −1, all cap cells used),
+  // 'gap' (front = rear = 0, one cell kept empty, so it holds cap − 1).
+  E.queueOps = function (ops, cap, kind) {
+    kind = kind || 'linear'; var Q = [], i, f = kind === 'gap' ? 0 : -1, r = f, steps = [], del = [], ov = 0, un = 0;
+    for (i = 0; i < cap; i++) Q.push(null);
+    var items = function () {
+      var a = [], k;
+      if (kind === 'gap') { for (k = f; k !== r;) { k = (k + 1) % cap; a.push(Q[k]); } }
+      else if (f !== -1) { if (kind === 'linear') for (k = f; k <= r; k++) a.push(Q[k]); else for (k = f; ; k = (k + 1) % cap) { a.push(Q[k]); if (k === r) break; } }
+      return a;
+    };
+    var slots = function () {
+      var s = Q.map(function () { return null; }), k;
+      if (kind === 'gap') { for (k = f; k !== r;) { k = (k + 1) % cap; s[k] = Q[k]; } }
+      else if (f !== -1) { if (kind === 'linear') for (k = f; k <= r; k++) s[k] = Q[k]; else for (k = f; ; k = (k + 1) % cap) { s[k] = Q[k]; if (k === r) break; } }
+      return s;
+    };
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'enq') {
+        var full = kind === 'linear' ? r === cap - 1 : (r + 1) % cap === f;
+        if (full) { ov++; res = 'overflow' + (kind === 'linear' && f > 0 ? ' (rear = MAX − 1 although ' + f + ' cells at the front are free)' : ''); }
+        else if (kind === 'gap') { r = (r + 1) % cap; Q[r] = o[1]; res = 'enqueued ' + o[1] + ' at index ' + r; }
+        else { if (f === -1) f = 0; r = kind === 'linear' ? r + 1 : (r + 1) % cap; Q[r] = o[1]; res = 'enqueued ' + o[1] + ' at index ' + r; }
+      } else if (o[0] === 'deq') {
+        var empty = kind === 'gap' ? f === r : f === -1;
+        if (empty) { un++; res = 'underflow'; }
+        else if (kind === 'gap') { f = (f + 1) % cap; del.push(Q[f]); res = 'dequeued ' + Q[f] + ' from index ' + f; }
+        else { var x = Q[f]; del.push(x); res = 'dequeued ' + x + ' from index ' + f; if (f === r) { f = -1; r = -1; } else f = kind === 'linear' ? f + 1 : (f + 1) % cap; }
+      } else throw new Error('Unknown queue operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, front: f, rear: r, slots: slots(), queue: items() });
+    });
+    var q = items();
+    return { queue: q, front: f, rear: r, count: q.length, slots: slots(), deleted: del, overflows: ov, underflows: un, capacity: kind === 'gap' ? cap - 1 : cap, steps: steps };
+  };
+  // Deque: 'if' insert front, 'ir' insert rear, 'df' delete front, 'dr' delete rear.
+  // restrict 'input' = insert at the rear only; 'output' = delete at the front only.
+  E.dequeOps = function (list, ops, restrict) {
+    var d = list.slice(), del = [], steps = [];
+    ops.forEach(function (o) {
+      if (restrict === 'input' && o[0] === 'if') throw new Error('An input-restricted deque inserts at the rear only.');
+      if (restrict === 'output' && o[0] === 'dr') throw new Error('An output-restricted deque deletes at the front only.');
+      var res;
+      if (o[0] === 'if') { d.unshift(o[1]); res = 'inserted ' + o[1] + ' at the front'; }
+      else if (o[0] === 'ir') { d.push(o[1]); res = 'inserted ' + o[1] + ' at the rear'; }
+      else if (o[0] === 'df' || o[0] === 'dr') { if (!d.length) throw new Error('Underflow: the deque is empty.'); var x = o[0] === 'df' ? d.shift() : d.pop(); del.push(x); res = 'deleted ' + x + ' from the ' + (o[0] === 'df' ? 'front' : 'rear'); }
+      else throw new Error('Unknown deque operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, deque: d.slice() });
+    });
+    return { deque: d, deleted: del, steps: steps };
+  };
+  // Can `output` be produced from `input` (taken in order) using a stack, a queue, an input-restricted or an output-restricted deque?
+  function seqCheck(inp, out, kind) {
+    var memo = {}, path = [];
+    function go(i, j, d) {
+      if (j === out.length) return true;
+      var key = i + '|' + j + '|' + d.join(','); if (memo[key]) return false; memo[key] = 1;
+      var want = out[j], n = d.length;
+      if (kind === 'stack') { if (n && d[n - 1] === want) { path.push('pop ' + want); if (go(i, j + 1, d.slice(0, -1))) return true; path.pop(); } }
+      else { if (n && d[0] === want) { path.push((kind === 'queue' ? 'dequeue ' : 'delete front ') + want); if (go(i, j + 1, d.slice(1))) return true; path.pop(); }
+        if (kind === 'input' && n > 1 && d[n - 1] === want) { path.push('delete rear ' + want); if (go(i, j + 1, d.slice(0, -1))) return true; path.pop(); } }
+      if (i < inp.length) {
+        var x = inp[i];
+        path.push((kind === 'stack' ? 'push ' : kind === 'queue' ? 'enqueue ' : kind === 'output' ? 'insert rear ' : 'insert ') + x); if (go(i + 1, j, d.concat([x]))) return true; path.pop();
+        if (kind === 'output') { path.push('insert front ' + x); if (go(i + 1, j, [x].concat(d))) return true; path.pop(); }
+      }
+      return false;
+    }
+    var ok = go(0, 0, []);
+    return { possible: ok, ops: ok ? path.slice() : [] };
+  }
+  E.seqPossible = function (input, output, kind) {
+    kind = kind || 'stack';
+    if (['stack', 'queue', 'input', 'output'].indexOf(kind) < 0) throw new Error('Kind must be stack, queue, input or output.');
+    if (input.length !== output.length || input.slice().sort().join() !== output.slice().sort().join()) throw new Error('The output must use exactly the input values.');
+    var r = seqCheck(input, output, kind), n = input.length;
+    if (n <= 7) {
+      var cnt = 0, perm = function (a, rest) { if (!rest.length) { if (seqCheck(input, a, kind).possible) cnt++; return; } for (var k = 0; k < rest.length; k++) perm(a.concat([rest[k]]), rest.slice(0, k).concat(rest.slice(k + 1))); };
+      perm([], input.slice()); r.count = cnt;
+    }
+    var f = 1; for (var k = 2; k <= n; k++) f *= k; r.permutations = f;
+    if (kind === 'stack') r.catalan = catalanN(n);
+    return r;
+  };
+  // Priority queue as a list: ['ins', value, priority] | ['del']. Smaller priority number is served first unless order = 'max'; ties are FIFO.
+  E.pqOps = function (ops, order) {
+    var q = [], del = [], steps = [], seq = 0;
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'ins') { q.push({ v: o[1], p: o[2], s: seq++ }); res = 'inserted ' + o[1] + ' (priority ' + o[2] + ')'; }
+      else if (o[0] === 'del') {
+        if (!q.length) throw new Error('Underflow: the priority queue is empty.');
+        var b = 0; for (var i = 1; i < q.length; i++) { var better = order === 'max' ? q[i].p > q[b].p : q[i].p < q[b].p; if (better) b = i; }
+        var x = q.splice(b, 1)[0]; del.push(x.v); res = 'deleted ' + x.v + ' (priority ' + x.p + ')';
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] + ',' + o[2] : ''), result: res, queue: q.map(function (e) { return e.v + '(' + e.p + ')'; }) });
+    });
+    return { deleted: del, remaining: q.map(function (e) { return e.v; }), steps: steps };
+  };
+  // Queue built from two stacks (lazy transfer): enqueue pushes on S1; dequeue pops S2, refilling it from S1 only when S2 is empty.
+  E.twoStackQueue = function (ops) {
+    var s1 = [], s2 = [], push = 0, pop = 0, transfers = 0, del = [], steps = [];
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'enq') { s1.push(o[1]); push++; res = 'push ' + o[1] + ' on S1'; }
+      else if (o[0] === 'deq') {
+        if (!s2.length) { if (!s1.length) throw new Error('Underflow: the queue is empty.'); var moved = s1.length; while (s1.length) { s2.push(s1.pop()); pop++; push++; } transfers++; res = 'move ' + moved + ' from S1 to S2, '; } else res = '';
+        var x = s2.pop(); pop++; del.push(x); res += 'pop ' + x + ' from S2';
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, s1: s1.slice(), s2: s2.slice() });
+    });
+    return { deleted: del, pushes: push, pops: pop, stackOps: push + pop, transfers: transfers, s1: s1, s2: s2, steps: steps };
+  };
+  // Tower of Hanoi from A to C using B. k (optional) asks which disk moves at move k.
+  E.hanoi = function (n, k) {
+    if (!(n >= 1 && n <= 30 && n === Math.floor(n))) throw new Error('Use 1 to 30 disks.');
+    var total = Math.pow(2, n) - 1, list = [];
+    if (n <= 6) (function mv(m, a, b, c) { if (!m) return; mv(m - 1, a, c, b); list.push('disk ' + m + ': ' + a + ' → ' + c); mv(m - 1, b, a, c); })(n, 'A', 'B', 'C');
+    var r = { moves: total, list: list, maxDepth: n, smallestDiskMoves: Math.pow(2, n - 1), largestDiskMoves: 1 };
+    if (k) { if (k < 1 || k > total) throw new Error('Move number must be 1 to ' + total + '.'); var d = 1, t = k; while (t % 2 === 0) { t /= 2; d++; } r.diskAt = d; }
+    return r;
+  };
+  // Calls and recursion depth for factorial (base n ≤ 1) and naive Fibonacci (fib(0) = 0, fib(1) = 1).
+  E.recTrace = function (fn, n) {
+    if (!(n >= 0 && n === Math.floor(n))) throw new Error('n must be a whole number.');
+    if (fn === 'fact') { var v = 1; for (var i = 2; i <= n; i++) v *= i; return { value: v, calls: Math.max(n, 1), maxDepth: Math.max(n, 1), multiplications: Math.max(n - 1, 0) }; }
+    if (fn === 'fib') {
+      if (n > 40) throw new Error('Use n ≤ 40.');
+      var F = [0, 1], C = [1, 1]; for (var j = 2; j <= n + 1; j++) { F.push(F[j - 1] + F[j - 2]); C.push(1 + C[j - 1] + C[j - 2]); }
+      return { value: F[n], calls: C[n], additions: Math.max(F[n + 1] - 1, 0), maxDepth: Math.max(n, 1), formula: '2·F(' + (n + 1) + ') − 1 = ' + (2 * F[n + 1] - 1) };
+    }
+    throw new Error('Choose fact or fib.');
   };
 
   /* =============== Test scoring =============== */

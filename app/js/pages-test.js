@@ -106,13 +106,13 @@
       });
     }
     if (kind === 'paper') {
-      return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/bpsc-pyq-chapters.js']).then(function () {
+      return BEA.loadPyq(['data/pyqs/bpsc-pyq-chapters.js']).then(function () {
         var all = BEA.pyqQuestions().filter(function (x) { return x.exam === q.exam; });
         var total = (BEA.data['pyq-prelims'] || []).filter(function (x) { return x.exam === q.exam; }).length;
         if (!all.length) throw new Error('No keyed questions for ' + q.exam);
         all.sort(function (a, b) { return +a.id.split('-q')[1] - +b.id.split('-q')[1]; });
         var sc = SCHEMES[q.scheme || 'cce72'];
-        startTest({ title: q.exam + ' (real paper)', kind: 'paper', exam: 'CCE', dur: Math.round(120 * 60 * all.length / 150), scheme: sc, qs: all.map(function (x) { return snapshot(x, 'General Studies'); }), note: (total - all.length) + ' of ' + total + ' questions are left out because no official answer key is available or BPSC deleted them. Scoring: ' + sc.label + '.' });
+        startTest({ title: q.exam + ' (real paper)', kind: 'paper', exam: 'CCE', dur: Math.round(120 * 60 * all.length / 150), scheme: sc, qs: all.map(function (x) { return snapshot(x, 'General Studies'); }), note: (total - all.length) + ' of ' + total + ' questions are left out because no official answer key is available, BPSC deleted them, or the stored key is under review (see the PYQ bank). Scoring: ' + sc.label + '.' });
       });
     }
     // custom
@@ -255,7 +255,7 @@
   /* ================= PYQ bank ================= */
   BEA.route('/pyq', function (q) {
     var m = main(), tab = q.tab || 'prelims';
-    return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/bpsc-mains.js', 'data/pyqs/bpsc-pyq-chapters.js']).then(function () {
+    return BEA.loadPyq(['data/pyqs/bpsc-mains.js', 'data/pyqs/bpsc-pyq-chapters.js']).then(function () {
       var P = BEA.data['pyq-prelims'], M = BEA.data['pyq-mains'], map = (BEA.data['pyq-chapters'] || {}).map || {};
       var keyed = {}; BEA.pyqQuestions().forEach(function (x) { keyed[x.id.slice(4)] = x; });
       var page = +(q.page || 1), per = 20, f = (q.f || '').toLowerCase();
@@ -290,7 +290,7 @@
       if (form) form.onsubmit = function (e) { e.preventDefault(); BEA.go(link({ exam: document.getElementById('qfE').value, subj: document.getElementById('qfS').value, key: document.getElementById('qfK').checked ? '1' : '', f: document.getElementById('qfF').value, page: 1 })); };
       function card(x) {
         var c = BEA.cat.chapters[map[x.id]];
-        var qq = keyed[x.id] || { id: 'pyq:' + x.id, type: 'mcq', q: x.q, options: x.options, answer: null, label: 'PYQ — ' + x.exam + ' Q' + x.qno + ' (' + (x.status === 'deleted-by-bpsc' ? 'deleted by BPSC' : 'no official key') + ')' };
+        var qq = keyed[x.id] || BEA.pyqUnscored(x);
         return '<div class="small muted" style="margin-top:12px">' + esc(x.subject) + (c ? ' · <a href="#/learn/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a> <span title="Chapter assigned by AI, not checked by a human">(AI-mapped)</span>' : '') + '</div>' + BEA.questionCard(qq, { src: 'pyq' });
       }
     });
