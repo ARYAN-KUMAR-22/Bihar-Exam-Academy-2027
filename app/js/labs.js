@@ -755,6 +755,40 @@
       }, S);
     } });
 
+  /* ---------- 9c. SQL ---------- */
+  lab({ id: 'sql', name: 'SQL lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Run SQL scripts (CREATE, INSERT, UPDATE, DELETE, SELECT with joins, GROUP BY, subqueries, set operations, views, transactions) on the Student–Course–Enrol or Emp database, or on your own tables, and see every statement’s result and every constraint error.',
+    render: function (el) {
+      var DBS = {
+        college: 'Student(roll, name, dept, city, marks)\n1, Asha, CS, Patna, 82\n2, Ravi, EE, Gaya, 67\n3, Meena, CS, Patna, 91\n4, Kunal, ME, Muzaffarpur, NULL\n5, Neha, CS, Bhagalpur, 74\n6, Imran, EE, Patna, 58\n7, Pooja, ME, Gaya, 88\n\nCourse(cid, title, dept, credits)\nC1, DBMS, CS, 4\nC2, OS, CS, 4\nC3, Python, CS, 3\nE1, Circuits, EE, 4\nM1, Thermo, ME, 3\nX1, Ethics, HS, 2\n\nEnrol(roll, cid, grade)\n1, C1, A\n1, C2, B\n2, E1, B\n3, C1, A\n3, C2, A\n3, C3, B\n5, C1, C\n6, E1, NULL\n7, M1, A',
+        emp: 'Emp(eid, ename, salary, mgr)\n1, Rakesh, 90000, NULL\n2, Sunita, 60000, 1\n3, Vikas, 55000, 1\n4, Anil, 40000, 2\n5, Priya, 42000, 2\n6, Mohan, 30000, 3\n7, Geeta, 55000, 3',
+        none: ''
+      };
+      var S = [{ name: 'Joins, GROUP BY and HAVING', v: { db: 'college', q: "SELECT c.title, COUNT(e.roll) AS students\nFROM Course c LEFT JOIN Enrol e ON c.cid = e.cid\nGROUP BY c.title\nORDER BY students DESC;\n\nSELECT dept, COUNT(*), AVG(marks)\nFROM Student GROUP BY dept HAVING AVG(marks) > 70;" } },
+        { name: 'Second highest salary and the NOT IN trap', v: { db: 'emp', q: "SELECT MAX(salary) FROM Emp\nWHERE salary < (SELECT MAX(salary) FROM Emp);\n\nSELECT ename FROM Emp WHERE eid NOT IN (SELECT mgr FROM Emp);\n\nSELECT ename FROM Emp e\nWHERE NOT EXISTS (SELECT * FROM Emp x WHERE x.mgr = e.eid);" } },
+        { name: 'Constraints and a transaction', v: { db: 'none', q: "CREATE TABLE Acc (id INT PRIMARY KEY, bal INT CHECK (bal >= 0));\nINSERT INTO Acc VALUES (1, 5000), (2, 1000);\nINSERT INTO Acc VALUES (1, 300);\nSTART TRANSACTION;\nUPDATE Acc SET bal = bal + 7000 WHERE id = 2;\nUPDATE Acc SET bal = bal - 7000 WHERE id = 1;\nROLLBACK;\nSELECT * FROM Acc;" } }];
+      el.innerHTML = shell(select('db', 'Start from', [['college', 'Student, Course, Enrol (chapter database)'], ['emp', 'Emp (employees and managers)'], ['none', 'Empty database (create your own tables)']], 'college') +
+        '<label class="f" for="lab-q">SQL script: end each statement with a semicolon</label><textarea id="lab-q" name="q" rows="10" spellcheck="false" style="font-family:monospace">' + esc(S[0].v.q) + '</textarea>', S,
+        'Each statement runs in order; a statement that breaks a constraint fails as a whole and the next one still runs. Text comparison is case-sensitive, NULL sorts first in ascending order (as in MySQL), and each statement auto-commits unless you START TRANSACTION. DDL commits an open transaction. GRANT and REVOKE are accepted but change nothing, because the lab has one user.');
+      wire(el, function () {
+        var r, out = '';
+        try { r = E.sql(v(el, 'q'), DBS[v(el, 'db')] || ''); } catch (e) { return '<h3>Error</h3><p>' + esc(e.message) + '</p>'; }
+        if (!r.results.length) return '<p>No statement found. End each statement with a semicolon.</p>';
+        out += '<p><strong>' + r.results.length + '</strong> statement' + (r.results.length === 1 ? '' : 's') + ' run' + (r.failed.length ? ', <strong>' + r.failed.length + ' failed</strong> (number ' + r.failed.join(', ') + ')' : ', all succeeded') + '.</p>';
+        r.results.forEach(function (x, i) {
+          out += '<h3>' + (i + 1) + '. <code>' + esc(x.sql.length > 90 ? x.sql.slice(0, 87) + '…' : x.sql) + '</code></h3>';
+          if (!x.ok) { out += '<p><strong>Error:</strong> ' + esc(x.error) + '</p>'; return; }
+          if (x.cols) {
+            out += x.rows.length ? table(x.cols.map(esc), x.rows.map(function (row) { return row.map(function (c) { return c === null ? '<em>NULL</em>' : esc(E.sqlShow(c)); }); })) : '<p>Empty result (columns: ' + esc(x.cols.join(', ')) + ').</p>';
+            out += '<p class="small">' + x.rows.length + ' row' + (x.rows.length === 1 ? '' : 's') + '.</p>';
+          } else out += '<p>' + esc(x.msg) + '</p>';
+          if (x.notes && x.notes.length) out += '<p class="small">' + esc(x.notes.join(' ')) + '</p>';
+        });
+        var names = Object.keys(r.tables || {});
+        if (names.length) out += '<h3>Tables now</h3><p class="small">' + names.map(function (n) { return esc(n) + ' (' + r.tables[n].count + ' rows: ' + esc(r.tables[n].cols.join(', ')) + ')'; }).join('; ') + '.</p>';
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

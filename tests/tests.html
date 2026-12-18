@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -46,6 +46,7 @@
 <script src="../content/cs/ds-stacks-queues.js"></script>
 <script src="../content/cs/dbms-intro-er.js"></script>
 <script src="../content/cs/dbms-relational-model.js"></script>
+<script src="../content/cs/dbms-sql.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -890,6 +891,34 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('DBMS relational model chapter', 'count', function () { eq('DBMS relational model chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+  /* ---------- SQL engine: DDL, DML, constraints, SELECT, NULL, joins, subqueries, transactions ---------- */
+  var SDB = 'Student(roll, name, dept, city, marks)\n1, Asha, CS, Patna, 82\n2, Ravi, EE, Gaya, 67\n3, Meena, CS, Patna, 91\n4, Kunal, ME, Muzaffarpur, NULL\n5, Neha, CS, Bhagalpur, 74\n6, Imran, EE, Patna, 58\n7, Pooja, ME, Gaya, 88\n\nCourse(cid, title, dept, credits)\nC1, DBMS, CS, 4\nC2, OS, CS, 4\nC3, Python, CS, 3\nE1, Circuits, EE, 4\nM1, Thermo, ME, 3\nX1, Ethics, HS, 2\n\nEnrol(roll, cid, grade)\n1, C1, A\n1, C2, B\n2, E1, B\n3, C1, A\n3, C2, A\n3, C3, B\n5, C1, C\n6, E1, NULL\n7, M1, A';
+  function SQ(q) { return E.sql(q, SDB).text.join(' | '); }
+  run('SQL', 'SELECT, NULL and aggregates', function () { eq('SQL', 'COUNT(*) vs COUNT(col), AVG ignores NULL, three-valued logic, LIKE, ORDER BY NULL first', [SQ('SELECT COUNT(*), COUNT(marks) FROM Student'), SQ('SELECT AVG(marks) FROM Student'), SQ('SELECT COUNT(*) FROM Student WHERE marks <> 82'), SQ('SELECT name FROM Student WHERE marks IS NULL'), SQ("SELECT name FROM Student WHERE name LIKE '_e%'"), SQ('SELECT name FROM Student ORDER BY marks LIMIT 2'), SQ('SELECT SUM(marks) FROM Student WHERE roll > 10'), E.sqlTruth('NULL = NULL'), E.sqlTruth('FALSE AND NULL = 1'), E.sqlTruth('TRUE OR NULL = 1')], ['7, 6', '76.6667', '5', 'Kunal', 'Meena | Neha', 'Kunal | Imran', 'NULL', 'UNKNOWN', 'FALSE', 'TRUE']); });
+  run('SQL', 'GROUP BY, joins and subqueries', function () { eq('SQL', 'HAVING, outer-join counts, NOT IN trap, correlated subquery, division, set operations', [SQ('SELECT dept, COUNT(*) FROM Student GROUP BY dept HAVING AVG(marks) > 70'), SQ('SELECT COUNT(*) FROM Student s LEFT JOIN Enrol e ON s.roll = e.roll'), SQ('SELECT COUNT(*) FROM Student s RIGHT JOIN Course c ON s.dept = c.dept'), SQ('SELECT c.title, COUNT(e.roll) FROM Course c LEFT JOIN Enrol e ON c.cid = e.cid GROUP BY c.title ORDER BY c.title'), SQ('SELECT name FROM Student WHERE roll NOT IN (SELECT roll FROM Enrol)'), SQ('SELECT name FROM Student WHERE roll NOT IN (SELECT marks FROM Student)').length, SQ('SELECT name FROM Student s WHERE marks > (SELECT AVG(marks) FROM Student t WHERE t.dept = s.dept)'), SQ("SELECT name FROM Student s WHERE NOT EXISTS (SELECT * FROM Course c WHERE c.dept = 'CS' AND NOT EXISTS (SELECT * FROM Enrol e WHERE e.roll = s.roll AND e.cid = c.cid))"), SQ('SELECT dept FROM Course EXCEPT SELECT dept FROM Student'), E.sql('SELECT city FROM Student UNION ALL SELECT city FROM Student', SDB).count], ['CS, 3 | ME, 2', '10', '14', 'Circuits, 2 | DBMS, 3 | Ethics, 0 | OS, 2 | Python, 1 | Thermo, 1', 'Kunal', 0, 'Ravi | Meena', 'Meena', 'HS', 14]); });
+  run('SQL', 'Constraints, referential actions and transactions', function () { var mk = 'CREATE TABLE P (id INT PRIMARY KEY);\nCREATE TABLE C (cid INT PRIMARY KEY, pid INT REFERENCES P(id) ON DELETE CASCADE, v INT CHECK (v > 0));\nINSERT INTO P VALUES (1), (2);\nINSERT INTO C VALUES (10, 1, 5), (11, 1, 6), (12, 2, 7);\n';
+    var r1 = E.sql(mk + 'INSERT INTO C VALUES (13, 3, 1);\nINSERT INTO C VALUES (14, 2, 0);\nINSERT INTO P VALUES (1);\nDELETE FROM P WHERE id = 1;\nSELECT COUNT(*) FROM C;', ''), r2 = E.sql('CREATE TABLE A (x INT);\nINSERT INTO A VALUES (10);\nSTART TRANSACTION;\nINSERT INTO A VALUES (20);\nSAVEPOINT p;\nUPDATE A SET x = x * 2;\nDELETE FROM A WHERE x = 20;\nROLLBACK TO p;\nINSERT INTO A VALUES (30);\nCOMMIT;\nSELECT x FROM A;', ''), r3 = E.sql('CREATE TABLE A (x INT);\nINSERT INTO A VALUES (1);\nSTART TRANSACTION;\nINSERT INTO A VALUES (2);\nTRUNCATE TABLE A;\nROLLBACK;\nSELECT COUNT(*) FROM A;', '');
+    eq('SQL', 'FK, CHECK and PK rejections; ON DELETE CASCADE; savepoints; DDL implicit commit', [r1.failed.join(','), r1.text.join(), r2.text.join(','), r3.text.join(), E.sql('SELECT name, dept FROM Student GROUP BY dept', SDB).failed.join(), E.sql('SELECT roll, cid FROM Enrol UNION SELECT roll FROM Student', SDB).failed.join()], ['5,6,7', '1', '10,20,30', '0', '1', '1']); });
+  (function () {
+    var L = window.__dbSqlLesson; if (!L) { run('DBMS SQL chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS SQL chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS SQL chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS SQL chapter', 'count', function () { eq('DBMS SQL chapter', 'Engine-checked items found in the chapter (at least 90)', n >= 90, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

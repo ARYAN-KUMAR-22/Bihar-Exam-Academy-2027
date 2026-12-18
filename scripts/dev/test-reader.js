@@ -481,6 +481,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR') || /Query error/.test(o)) && /degree 1, cardinality 2/.test(outs[0]) && /Super keys: 12 of the 15/.test(outs[0]) && /Rows: from 20 to 20/.test(outs[0]) && /Deleted: 2, 4, 5/.test(outs[0]) && /degree 1, cardinality 2/.test(outs[1]) && /Candidate keys: AB, BC, BD/.test(outs[1]) && /mgr set to NULL for 2, 3/.test(outs[1]) && /degree 2, cardinality 8/.test(outs[2]) && /Super keys: 14 of the 31/.test(outs[2]) && /Rows: from 600 to 600/.test(outs[2]) && /Rejected: employee 5/.test(outs[2]), 'relational algebra lab samples run the query, super-key, bounds and referential-action engines: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
   const dbIds3 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
   ok(dbIds3.includes('DB.3') && !dbIds3.includes('cs-dbms-relational-model'), 'DB.3 is upgraded in place, not added twice');
+  m = await go('#/learn/DB.4?t=0');
+  ok(/Largest 99999\.99/.test(m.textContent) && /\(Asha, 82\), \(Meena, 91\), \(Neha, 74\)/.test(m.textContent), 'DB.4 opens the SQL chapter with its worked answers');
+  m = await go('#/learn/DB.4?t=7');
+  ok(/Anil, Priya, Mohan, Geeta/.test(m.textContent) && /NOT IN/.test(m.textContent) && !/&lt;|&gt;/.test(m.textContent), 'DB.4 subquery topic shows the NOT IN trap and its worked answers');
+  m = await go('#/learn/DB.4?t=11');
+  ok(/Ravi \(EE, 67\), Meena \(CS, 91\), Pooja \(ME, 88\)/.test(m.textContent) && m.querySelector('a[href="#/labs/sql"]'), 'DB.4 query-method topic shows its worked answers and links the SQL lab');
+  m = await go('#/labs/sql');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /2 statements run, all succeeded/.test(outs[0]) && /DBMS\s*3/.test(outs[0]) && /Ethics\s*0/.test(outs[0]) && /CS\s*3\s*82\.3333/.test(outs[0]) && /3 statements run, all succeeded/.test(outs[1]) && /60000/.test(outs[1]) && /Empty result/.test(outs[1]) && /Anil/.test(outs[1]) && /8 statements run, 2 failed \(number 3, 6\)/.test(outs[2]) && /1\s*5000\s*2\s*1000/.test(outs[2]), 'SQL lab samples run joins, subqueries, constraints and a rolled-back transaction: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds4 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds4.includes('DB.4') && !dbIds4.includes('cs-dbms-sql'), 'DB.4 is upgraded in place, not added twice');
   m = await go('#/learn/DS.1?t=6');
   ok(/a74/.test(m.textContent) && m.querySelector('sub') && !/&lt;|&gt;|<sub>/.test(m.textContent), 'chapter text shows subscripts and < signs, not raw markup (DS.1 special matrices)');
   console.log(`PASS ${pass} / ${pass + fail}`);

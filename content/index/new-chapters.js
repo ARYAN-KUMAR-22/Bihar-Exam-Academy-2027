@@ -34,6 +34,7 @@ BEA.reg.data('new-chapters', [
     covers: ['DS.1'], academy: 'cs', exams: ['STET', 'TRE'], est: 360, numerical: true },
   { id: 'cs-ds-linked-lists', file: 'content/cs/ds-linked-lists.js', title: 'Linked Lists: Singly, Doubly and Circular Lists, Insertion, Deletion, Reversal, Searching and Applications',
     covers: ['DS.2'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
+  { id: 'cs-dbms-sql', file: 'content/cs/dbms-sql.js', title: 'SQL: DDL, DML, Constraints, SELECT, NULL, GROUP BY, Joins, Subqueries, Set Operations, Views, DCL, Transactions, Triggers and Procedures', covers: ['DB.4'], academy: 'cs', exams: ['STET', 'TRE'], est: 480, numerical: true },
   { id: 'cs-dbms-relational-model', file: 'content/cs/dbms-relational-model.js', title: 'The Relational Model: Relations, Keys, Integrity Constraints, Relational Algebra and Relational Calculus', covers: ['DB.3'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
   { id: 'cs-dbms-intro-er', file: 'content/cs/dbms-intro-er.js', title: 'Introduction to DBMS and the ER Model: File System vs DBMS, Users, Three-Schema Architecture, Languages, Data Models, ER and EER Diagrams, and ER-to-Table Mapping',
     covers: ['DB.1', 'DB.2'], academy: 'cs', exams: ['STET', 'TRE'], est: 420, numerical: true },
