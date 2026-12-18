@@ -492,6 +492,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /2 statements run, all succeeded/.test(outs[0]) && /DBMS\s*3/.test(outs[0]) && /Ethics\s*0/.test(outs[0]) && /CS\s*3\s*82\.3333/.test(outs[0]) && /3 statements run, all succeeded/.test(outs[1]) && /60000/.test(outs[1]) && /Empty result/.test(outs[1]) && /Anil/.test(outs[1]) && /8 statements run, 2 failed \(number 3, 6\)/.test(outs[2]) && /1\s*5000\s*2\s*1000/.test(outs[2]), 'SQL lab samples run joins, subqueries, constraints and a rolled-back transaction: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
   const dbIds4 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
   ok(dbIds4.includes('DB.4') && !dbIds4.includes('cs-dbms-sql'), 'DB.4 is upgraded in place, not added twice');
+  m = await go('#/learn/DB.6?t=0');
+  ok(/A = 1500, B = 3000/.test(m.textContent) && /Atomicity/.test(m.textContent), 'DB.6 opens the transactions chapter with its worked answers');
+  m = await go('#/learn/DB.6?t=4');
+  ok(/T2 → T1 → T3/.test(m.textContent) && /T3 → T1 → T2/.test(m.textContent) && m.querySelector('a[href="#/labs/txn"]') && m.querySelector('svg') && !/&lt;|&gt;/.test(m.textContent), 'DB.6 conflict-serializability topic shows its precedence graph, worked answers and the transactions lab link');
+  m = await go('#/learn/DB.6?t=11');
+  ok(/Ignore T1, undo T2, redo T3/.test(m.textContent) && /A = 80, B = 100, C = 40/.test(m.textContent) && m.querySelector('a[href="#/labs/txn"]'), 'DB.6 recovery topic shows its checkpoint worked answers and links the transactions lab');
+  m = await go('#/labs/txn');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && /Not conflict serializable: cycle T3 → T2 → T3/.test(outs[0]) && /Redo: T1/.test(outs[0]) && /Undo: T2/.test(outs[0]) && /All schedules: 6/.test(outs[0]) && /View serializable, equivalent to T1 → T2 → T3/.test(outs[1]) && /Blind writes by T2, T3/.test(outs[1]) && /Strict, not rigorous/.test(outs[1]) && /Discarded: T2/.test(outs[1]) && /All schedules: 35/.test(outs[1]) && /recoverable but not cascadeless/.test(outs[2]) && /Not 2PL/.test(outs[2]) && /Undo: T2, T4/.test(outs[2]) && /Ignored \(committed before the checkpoint\): T1/.test(outs[2]) && /All schedules: 1680/.test(outs[2]), 'Transactions lab samples run serializability, recoverability, timestamps, 2PL, recovery and counting', outs.map(o => o.slice(0, 160)).join(' || ')); }
+  const dbIds6 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds6.includes('DB.6') && !dbIds6.includes('cs-dbms-transactions'), 'DB.6 is upgraded in place, not added twice');
   m = await go('#/learn/DS.1?t=6');
   ok(/a74/.test(m.textContent) && m.querySelector('sub') && !/&lt;|&gt;|<sub>/.test(m.textContent), 'chapter text shows subscripts and < signs, not raw markup (DS.1 special matrices)');
   console.log(`PASS ${pass} / ${pass + fail}`);

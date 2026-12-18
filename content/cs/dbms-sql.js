@@ -122,7 +122,7 @@ var txnSvg = (function () {
     o += t(x, i % 2 ? 66 : 50, e[0], { anchor: 'middle', size: 11, mono: true, bold: hot });
     o += rect(x - 40, 106, 80, 26, i === 6 ? OK : 'var(--surface)', 4) + t(x, 124, e[1], { anchor: 'middle', size: 12, mono: true });
   });
-  o += curve('M430,136 Q335,184 240,136', 240, 136, ACC);
+  o += curve('M430,136 Q335,184 240,136', 300, 168, 240, 136, ACC);
   o += t(335, 186, 'ROLLBACK TO s1 undoes INSERT 2 only', { anchor: 'middle', size: 12, fill: ACC });
   o += t(340, 216, 'Until COMMIT the changes can be undone; after COMMIT a ROLLBACK has nothing to undo.', { anchor: 'middle', size: 12 });
   return o + '</svg>';

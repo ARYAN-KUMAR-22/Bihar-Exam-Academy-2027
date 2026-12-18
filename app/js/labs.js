@@ -789,6 +789,57 @@
       }, S);
     } });
 
+  /* ---------- 9d. Transactions ---------- */
+  lab({ id: 'txn', name: 'Transactions lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Enter a schedule such as R1(A) W2(A) C1 and get its precedence graph, conflict and view serializability, equivalent serial orders and recoverability class; trace timestamp ordering with or without Thomas’ write rule; check a lock sequence for two-phase locking; recover from an undo/redo log with a checkpoint; and count schedules.',
+    render: function (el) {
+      var S = [{ name: 'Precedence graph with a cycle', v: { sched: 'R2(A) R1(B) W2(A) R3(A) W1(B) W3(B) W2(B)', ts: '', thomas: 'no', tpl: 'LS(A) R(A) LX(B) R(B) W(B) U(A) U(B) C', log: '<T1 start> <T1, A, 100, 50> <T1 commit> <T2 start> <T2, B, 200, 300>', mode: 'immediate', counts: '2, 2' } },
+        { name: 'View serializable, blind writes, Thomas’ rule', v: { sched: 'R1(A) W2(A) W1(A) W3(A)', ts: 'T1=10, T2=20, T3=30', thomas: 'yes', tpl: 'LS(A) LX(B) R(A) W(B) U(A) C U(B)', log: '<T1 start> <T1, A, 500> <T1, B, 700> <T1 commit> <T2 start> <T2, C, 300> <T3 start> <T3, A, 450> <T3 commit>', mode: 'deferred', counts: '3, 4' } },
+        { name: 'Cascading rollback and a checkpoint', v: { sched: 'W1(A) R2(A) W2(B) R3(B) A1', ts: '', thomas: 'no', tpl: 'LS(A) R(A) U(A) LX(B) W(B) U(B)', log: '<T1 start> <T1, A, 50, 80> <T2 start> <T2, B, 100, 90> <T1 commit> <checkpoint T2> <T3 start> <T3, C, 30, 40> <T2, A, 80, 60> <T3 commit> <T4 start> <T4, B, 90, 70>', mode: 'immediate', counts: '3, 3, 3' } }];
+      var f = S[0].v;
+      el.innerHTML = shell(input('sched', 'Schedule: R1(A) = T1 reads A, W2(B) = T2 writes B, C1 = T1 commits, A1 = T1 aborts', f.sched) +
+        input('ts', 'Timestamps for timestamp ordering (blank = T1=1, T2=2, …)', f.ts) +
+        select('thomas', 'Thomas’ write rule', [['no', 'off (basic timestamp ordering)'], ['yes', 'on']], f.thomas) +
+        input('tpl', 'One transaction’s lock sequence: LS(A) shared, LX(A) exclusive, U(A) unlock, R(A), W(A), C commit', f.tpl) +
+        '<label class="f" for="lab-log">Log at the crash: &lt;T1 start&gt; &lt;T1, A, old, new&gt; &lt;T1 commit&gt; &lt;checkpoint T2&gt;</label><textarea id="lab-log" name="log" rows="4" spellcheck="false" style="font-family:monospace">' + esc(f.log) + '</textarea>' +
+        select('mode', 'Update method', [['immediate', 'immediate update (undo and redo)'], ['deferred', 'deferred update (redo only; log new values)']], f.mode) +
+        input('counts', 'Number of operations in each transaction, for counting schedules', f.counts), S,
+        'Conflicts are checked between operations of different transactions on the same item where at least one is a write. Commit and abort marks are used only for the recoverability class and are ignored by the serializability tests, which consider committed transactions. In the log, the checkpoint lists the transactions active at that moment.');
+      wire(el, function () {
+        var out = '', s = v(el, 'sched');
+        try {
+          var c = E.conflictSerial(s);
+          out += '<h3>Conflict serializability</h3>';
+          out += c.edges.length ? table(['Edge', 'Because'], c.edges.map(function (e) { return ['T' + e[0] + ' → T' + e[1], esc(e[2])]; })) : '<p>No conflicting operations, so the precedence graph has no edges.</p>';
+          out += '<p>' + (c.serializable ? '<strong>Conflict serializable.</strong> Equivalent serial order' + (c.orders.length > 1 ? 's' : '') + ': <strong>' + esc(c.orders.join('; ')) + '</strong>.' : '<strong>Not conflict serializable</strong>: cycle ' + esc(c.cycle.map(function (x) { return 'T' + x; }).join(' → ')) + '.') + ' Conflicting pairs: ' + c.conflictCount + '.</p>';
+        } catch (e) { return '<h3>Schedule error</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var w = E.viewSerial(s);
+          out += '<h3>View serializability</h3><p>' + (w.serializable ? '<strong>View serializable</strong>, equivalent to <strong>' + esc(w.orders.join('; ')) + '</strong>.' : '<strong>Not view serializable.</strong>') + (w.blindWriters.length ? ' Blind writes by ' + esc(w.blindWriters.join(', ')) + '.' : ' No blind writes.') + '</p><p class="small">Reads: ' + esc(w.readsFrom.join('; ') || 'none') + '. Final writes: ' + esc(w.finalWrites.join('; ') || 'none') + '.</p>';
+        } catch (e) { out += '<h3>View serializability</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var r = E.recoverability(s);
+          out += '<h3>Recoverability</h3><p>Class: <strong>' + esc(r.classification) + '</strong>.</p>' + (r.reasons.length ? '<p class="small">' + esc(r.reasons.join(' ')) + '</p>' : '');
+        } catch (e) { out += '<h3>Recoverability</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var t = E.tsOrder(s, v(el, 'ts'), v(el, 'thomas') === 'yes');
+          out += '<h3>Timestamp ordering' + (v(el, 'thomas') === 'yes' ? ' with Thomas’ write rule' : '') + '</h3><ol>' + t.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p>Rolled back: <strong>' + esc(t.rolledBack.join(', ') || 'none') + '</strong>.' + (t.skipped.length ? ' Not run after the rollback: ' + esc(t.skipped.join(', ')) + '.' : '') + ' Final: ' + esc(t.final.join('; ')) + '.</p>';
+        } catch (e) { out += '<h3>Timestamp ordering</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var p = E.twoPL(v(el, 'tpl'));
+          out += '<h3>Two-phase locking</h3><p>' + (p.twoPhase ? '<strong>Follows 2PL</strong>; lock point <strong>' + esc(p.lockPoint) + '</strong>. ' + (p.rigorous ? 'Rigorous (and strict).' : p.strict ? 'Strict, not rigorous.' : 'Basic only: not strict.') : '<strong>Not 2PL</strong>: ' + esc(p.reason) + '.') + '</p>' + (p.note ? '<p class="small">' + esc(p.note) + '</p>' : '');
+        } catch (e) { out += '<h3>Two-phase locking</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var g = E.logRecover(v(el, 'log'), v(el, 'mode'));
+          out += '<h3>Recovery (' + esc(v(el, 'mode')) + ' update)</h3><p>Redo: <strong>' + esc(g.redo.join(', ') || 'none') + '</strong>. ' + (v(el, 'mode') === 'deferred' ? 'Discarded: <strong>' + esc(g.discarded.join(', ') || 'none') + '</strong>.' : 'Undo: <strong>' + esc(g.undo.join(', ') || 'none') + '</strong>.') + (g.ignored.length ? ' Ignored (committed before the checkpoint): <strong>' + esc(g.ignored.join(', ')) + '</strong>.' : '') + '</p><ol>' + g.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p>Values set by recovery: <strong>' + esc(g.values.join(', ') || 'none') + '</strong>.</p>';
+        } catch (e) { out += '<h3>Recovery</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var n = E.scheduleCount(v(el, 'counts'));
+          out += '<h3>Counting schedules</h3><p>All schedules: <strong>' + n.total + '</strong>; serial: <strong>' + n.serial + '</strong>; concurrent (non-serial): <strong>' + n.concurrentNonSerial + '</strong>.</p>';
+        } catch (e) { out += '<h3>Counting schedules</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

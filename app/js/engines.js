@@ -3892,6 +3892,237 @@
   };
   E.sqlShow = sqlShow;
 
+  /* =============== Transactions: schedules, serializability, recoverability, locking, timestamps, recovery =============== */
+  /* A schedule is written as operations separated by spaces, commas or semicolons:
+     R1(A) W2(A) C1 A2   or   r1(A); w2(A); c1; a2   (R = read, W = write, C = commit, A = abort; the digit is the transaction). */
+  E.txnParse = function (s) {
+    var toks = String(s || '').replace(/[;,]/g, ' ').trim().split(/\s+/).filter(Boolean), ops = [];
+    toks.forEach(function (tk) {
+      var m = /^([RrWwCcAa])\s*(\d+)\s*(?:\(\s*([A-Za-z_]\w*)\s*\))?$/.exec(tk);
+      if (!m) throw new Error('Cannot read “' + tk + '”. Write operations like R1(A), W2(B), C1 or A2.');
+      var op = m[1].toUpperCase(), t = +m[2];
+      if ((op === 'R' || op === 'W') && !m[3]) throw new Error('“' + tk + '” needs a data item, as in ' + op + t + '(A).');
+      if ((op === 'C' || op === 'A') && m[3]) throw new Error('“' + tk + '”: commit and abort take no data item.');
+      ops.push({ t: t, op: op, x: m[3] || null, i: ops.length, s: op + t + (m[3] ? '(' + m[3] + ')' : '') });
+    });
+    if (!ops.length) throw new Error('Enter a schedule such as R1(A) W2(A) W1(A).');
+    var done = {};
+    ops.forEach(function (o) {
+      if (done[o.t]) throw new Error('T' + o.t + ' has an operation (' + o.s + ') after its ' + (done[o.t] === 'C' ? 'commit' : 'abort') + '.');
+      if (o.op === 'C' || o.op === 'A') done[o.t] = o.op;
+    });
+    return ops;
+  };
+  function txnList(ops) { var t = []; ops.forEach(function (o) { if (t.indexOf(o.t) < 0) t.push(o.t); }); return t.sort(function (a, b) { return a - b; }); }
+  function txnTopo(nodes, edges, cap) {
+    var out = [], used = {};
+    function rec(acc) {
+      if (out.length >= cap) return;
+      if (acc.length === nodes.length) { out.push(acc.slice()); return; }
+      nodes.forEach(function (n) {
+        if (used[n]) return;
+        if (edges.some(function (e) { return e[1] === n && !used[e[0]]; })) return;
+        used[n] = 1; acc.push(n); rec(acc); acc.pop(); used[n] = 0;
+      });
+    }
+    rec([]); return out;
+  }
+  function txnCycle(nodes, edges) {
+    var col = {}, stack = [], found = null;
+    function dfs(u) {
+      col[u] = 1; stack.push(u);
+      for (var k = 0; k < edges.length && !found; k++) {
+        if (edges[k][0] !== u) continue;
+        var v = edges[k][1];
+        if (col[v] === 1) { found = stack.slice(stack.indexOf(v)).concat([v]); return; }
+        if (!col[v]) dfs(v);
+      }
+      stack.pop(); col[u] = 2;
+    }
+    nodes.forEach(function (n) { if (!col[n] && !found) dfs(n); });
+    return found;
+  }
+  /* Conflict serializability by the precedence graph. Aborted transactions are left out, as the textbooks do for committed projections. */
+  E.conflictSerial = function (s) {
+    var all = typeof s === 'string' ? E.txnParse(s) : s, aborted = {};
+    all.forEach(function (o) { if (o.op === 'A') aborted[o.t] = 1; });
+    var ops = all.filter(function (o) { return (o.op === 'R' || o.op === 'W') && !aborted[o.t]; }), nodes = txnList(all).filter(function (t) { return !aborted[t]; }), edges = [], pairs = [];
+    for (var a = 0; a < ops.length; a++) for (var b = a + 1; b < ops.length; b++) {
+      var p = ops[a], q = ops[b];
+      if (p.t !== q.t && p.x === q.x && (p.op === 'W' || q.op === 'W')) {
+        pairs.push([p.s, q.s]);
+        if (!edges.some(function (e) { return e[0] === p.t && e[1] === q.t; })) edges.push([p.t, q.t, p.s + ' before ' + q.s]);
+      }
+    }
+    var cyc = txnCycle(nodes, edges), orders = cyc ? [] : txnTopo(nodes, edges, 24);
+    return { txns: nodes, edges: edges, conflicts: pairs, conflictCount: pairs.length, cycle: cyc, serializable: !cyc, orders: orders.map(function (o) { return o.map(function (t) { return 'T' + t; }).join(' → '); }), order: orders.length ? orders[0].map(function (t) { return 'T' + t; }).join(' → ') : null, aborted: Object.keys(aborted).map(Number) };
+  };
+  function txnViewInfo(ops) {
+    var last = {}, rf = [], fw = {};
+    ops.forEach(function (o) {
+      if (o.op === 'R') rf.push([o.t, o.x, last[o.x] === undefined ? 0 : last[o.x]]);
+      if (o.op === 'W') { last[o.x] = o.t; fw[o.x] = o.t; }
+    });
+    return { rf: rf, fw: fw };
+  }
+  function txnSame(a, b) {
+    var ka = Object.keys(a.fw), kb = Object.keys(b.fw);
+    if (ka.length !== kb.length || ka.some(function (k) { return a.fw[k] !== b.fw[k]; })) return false;
+    var A = a.rf.map(function (r) { return r.join(':'); }).sort(), B = b.rf.map(function (r) { return r.join(':'); }).sort();
+    return A.join('|') === B.join('|');
+  }
+  /* View serializability: try every serial order (up to 7 transactions). Reads-from uses 0 for the initial value. */
+  E.viewSerial = function (s) {
+    var all = typeof s === 'string' ? E.txnParse(s) : s, aborted = {};
+    all.forEach(function (o) { if (o.op === 'A') aborted[o.t] = 1; });
+    var ops = all.filter(function (o) { return (o.op === 'R' || o.op === 'W') && !aborted[o.t]; }), nodes = txnList(all).filter(function (t) { return !aborted[t]; });
+    if (nodes.length > 7) throw new Error('View serializability is checked for at most 7 transactions.');
+    var info = txnViewInfo(ops), found = [], perms = txnTopo(nodes, [], 5040);
+    perms.forEach(function (pm) {
+      var ser = [];
+      pm.forEach(function (t) { ops.forEach(function (o) { if (o.t === t) ser.push(o); }); });
+      if (txnSame(info, txnViewInfo(ser))) found.push(pm.map(function (t) { return 'T' + t; }).join(' → '));
+    });
+    var blind = nodes.filter(function (t) {
+      return ops.some(function (o) { return o.t === t && o.op === 'W' && !ops.some(function (r) { return r.t === t && r.op === 'R' && r.x === o.x && r.i < o.i; }); });
+    });
+    var cs = E.conflictSerial(all);
+    return { serializable: found.length > 0, orders: found, order: found[0] || null, conflictSerializable: cs.serializable, blindWriters: blind.map(function (t) { return 'T' + t; }),
+      readsFrom: info.rf.map(function (r) { return 'T' + r[0] + ' reads ' + r[1] + ' from ' + (r[2] ? 'T' + r[2] : 'the initial value'); }), finalWrites: Object.keys(info.fw).sort().map(function (k) { return k + ': T' + info.fw[k]; }) };
+  };
+  /* Recoverable, cascadeless (avoids cascading aborts) and strict. A transaction with no C or A in the schedule has not committed. */
+  E.recoverability = function (s) {
+    var ops = typeof s === 'string' ? E.txnParse(s) : s, endAt = {}, kind = {};
+    ops.forEach(function (o) { if (o.op === 'C' || o.op === 'A') { endAt[o.t] = o.i; kind[o.t] = o.op; } });
+    function endedBefore(t, i) { return endAt[t] !== undefined && endAt[t] < i; }
+    var lastW = {}, rf = [], rec = true, aca = true, strict = true, why = [];
+    ops.forEach(function (o) {
+      if (o.op !== 'R' && o.op !== 'W') return;
+      var w = lastW[o.x];
+      if (w && w.t !== o.t && !(kind[w.t] === 'A' && endedBefore(w.t, o.i))) {
+        if (!endedBefore(w.t, o.i)) {
+          if (strict) why.push(o.s + ' ' + (o.op === 'R' ? 'reads' : 'overwrites') + ' ' + o.x + ' written by T' + w.t + ', which has not committed yet: not strict.');
+          strict = false;
+          if (o.op === 'R') { if (aca) why.push(o.s + ' reads uncommitted data of T' + w.t + ': not cascadeless.'); aca = false; }
+        }
+        if (o.op === 'R') {
+          rf.push({ reader: o.t, writer: w.t, item: o.x, at: o.s });
+          if (kind[o.t] === 'C' && !(kind[w.t] === 'C' && endAt[w.t] < endAt[o.t])) { rec = false; why.push('T' + o.t + ' read ' + o.x + ' from T' + w.t + ' and commits before T' + w.t + (kind[w.t] === 'A' ? ' aborts' : kind[w.t] === 'C' ? ' commits' : ' ends') + ': not recoverable.'); }
+        }
+      }
+      if (o.op === 'W') lastW[o.x] = { t: o.t, i: o.i };
+    });
+    var cls = !rec ? 'not recoverable' : !aca ? 'recoverable but not cascadeless' : !strict ? 'cascadeless but not strict' : 'strict';
+    return { recoverable: rec, cascadeless: aca, strict: strict, classification: cls, readsFrom: rf.map(function (r) { return 'T' + r.reader + ' reads ' + r.item + ' from T' + r.writer + ' (' + r.at + ')'; }), reasons: why };
+  };
+  /* Two-phase locking check of one transaction's lock sequence: LS(A) / S(A) shared, LX(A) / X(A) exclusive, U(A) unlock, C commit. */
+  E.twoPL = function (seq) {
+    var toks = String(seq || '').replace(/[;,]/g, ' ').trim().split(/\s+/).filter(Boolean), held = {}, released = false, lockPoint = null, bad = null, ops = [], commitAt = null, xRelBefore = false, anyRelBefore = false;
+    toks.forEach(function (tk, i) {
+      var m = /^(LS|LX|S|X|U|UNLOCK|R|W)\s*\(\s*([A-Za-z_]\w*)\s*\)$/i.exec(tk), c = /^(C|COMMIT)$/i.test(tk);
+      if (!m && !c) throw new Error('Cannot read “' + tk + '”. Use LS(A), LX(A), U(A), R(A), W(A) and C.');
+      if (c) { commitAt = i; ops.push('C'); return; }
+      var k = m[1].toUpperCase(), x = m[2];
+      if (k === 'S') k = 'LS'; if (k === 'X') k = 'LX'; if (k === 'UNLOCK') k = 'U';
+      if (commitAt !== null && k !== 'U') throw new Error('“' + tk + '” comes after the commit; only unlocks may follow it.');
+      if (k === 'LS' || k === 'LX') {
+        if (held[x] === 'X' || (held[x] === 'S' && k === 'LS')) throw new Error(x + ' is already locked by this transaction.');
+        if (released && !bad) bad = tk + ' acquires a lock after an unlock';
+        held[x] = k === 'LX' ? 'X' : 'S'; if (!released) lockPoint = i;
+      } else if (k === 'U') {
+        if (!held[x]) throw new Error('U(' + x + ') unlocks an item that is not locked.');
+        if (commitAt === null) { if (held[x] === 'X') xRelBefore = true; anyRelBefore = true; } delete held[x]; released = true;
+      } else {
+        if (!held[x]) throw new Error(tk + ' needs a lock on ' + x + ' first.');
+        if (k === 'W' && held[x] !== 'X') throw new Error(tk + ' needs an exclusive lock on ' + x + '.');
+      }
+      ops.push(tk);
+    });
+    var is2pl = !bad;
+    var strict = is2pl && commitAt !== null && !xRelBefore, rigorous = is2pl && commitAt !== null && !anyRelBefore;
+    return { twoPhase: is2pl, reason: bad || (lockPoint === null ? 'no locks' : 'all locks are acquired before the first unlock'), lockPoint: lockPoint === null ? null : toks[lockPoint], strict: strict, rigorous: rigorous,
+      note: commitAt === null ? 'No commit in the sequence, so strict and rigorous 2PL cannot be judged.' : (rigorous ? 'Every lock is held until commit (rigorous, hence also strict).' : strict ? 'Exclusive locks are held until commit (strict), but a shared lock is released earlier.' : is2pl ? 'An exclusive lock is released before commit, so it is basic 2PL only.' : '') };
+  };
+  /* Basic timestamp ordering (optionally with Thomas' write rule). Timestamps default to the transaction numbers (T1 oldest). */
+  E.tsOrder = function (s, tsText, thomas) {
+    var ops = (typeof s === 'string' ? E.txnParse(s) : s).filter(function (o) { return o.op === 'R' || o.op === 'W'; }), ts = {}, rts = {}, wts = {}, dead = {}, steps = [], skipped = [];
+    txnList(ops).forEach(function (t) { ts[t] = t; });
+    String(tsText || '').split(/[,;\s]+/).filter(Boolean).forEach(function (p) {
+      var m = /^T?(\d+)\s*=\s*(\d+)$/i.exec(p); if (!m) throw new Error('Write timestamps as T1=5, T2=10.'); ts[+m[1]] = +m[2];
+    });
+    ops.forEach(function (o) {
+      var x = o.x, R = rts[x] || 0, W = wts[x] || 0, T = ts[o.t], act;
+      if (dead[o.t]) { skipped.push(o.s); return; }
+      if (o.op === 'R') {
+        if (T < W) { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W; dead[o.t] = 1; }
+        else { rts[x] = Math.max(R, T); act = 'allowed; R-TS(' + x + ') = ' + rts[x]; }
+      } else {
+        if (T < R) { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < R-TS(' + x + ') = ' + R; dead[o.t] = 1; }
+        else if (T < W) {
+          if (thomas) act = 'ignored (Thomas write rule): TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W;
+          else { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W; dead[o.t] = 1; }
+        } else { wts[x] = T; act = 'allowed; W-TS(' + x + ') = ' + T; }
+      }
+      steps.push(o.s + ': ' + act);
+    });
+    var items = Object.keys(Object.assign({}, rts, wts)).sort();
+    return { steps: steps, rolledBack: Object.keys(dead).map(function (t) { return 'T' + t; }), skipped: skipped, final: items.map(function (x) { return x + ': R-TS ' + (rts[x] || 0) + ', W-TS ' + (wts[x] || 0); }) };
+  };
+  /* Deadlock prevention: requester asks for an item held by holder. Smaller timestamp = older. */
+  E.deadlockPrevent = function (scheme, reqTs, holdTs) {
+    var r = +reqTs, h = +holdTs, sc = String(scheme).toLowerCase().replace(/[\s_]/g, '-');
+    if (!(r >= 0) || !(h >= 0) || r === h) throw new Error('Give two different timestamps.');
+    var older = r < h, res;
+    if (sc === 'wait-die') res = older ? { action: 'wait', text: 'The requester is older, so it waits.' } : { action: 'die', text: 'The requester is younger, so it dies (rolls back) and restarts later with its original timestamp.' };
+    else if (sc === 'wound-wait') res = older ? { action: 'wound', text: 'The requester is older, so it wounds the holder: the younger holder is rolled back.' } : { action: 'wait', text: 'The requester is younger, so it waits.' };
+    else throw new Error('Scheme must be wait-die or wound-wait.');
+    res.older = older ? 'requester' : 'holder'; return res;
+  };
+  /* Log-based recovery. Lines: <T1 start>, <T1, A, 100, 50> (immediate: old, new) or <T1, A, 50> (deferred: new only), <T1 commit>, <T1 abort>, <checkpoint T2, T3> or <checkpoint>. */
+  E.logRecover = function (text, mode) {
+    var lines = String(text || '').replace(/>\s*</g, '>\n<').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), recs = [], deferred = mode === 'deferred';
+    lines.forEach(function (l) {
+      var m = /^<\s*(.*?)\s*>$/.exec(l); if (!m) throw new Error('Each log record goes in angle brackets, like <T1 start>: “' + l + '”.');
+      var b = m[1], k;
+      if ((k = /^T(\d+)\s+(start|commit|abort)$/i.exec(b))) recs.push({ type: k[2].toLowerCase(), t: +k[1] });
+      else if ((k = /^checkpoint\s*(.*)$/i.exec(b))) recs.push({ type: 'ckpt', active: (k[1].match(/\d+/g) || []).map(Number) });
+      else {
+        var p = b.split(',').map(function (x) { return x.trim(); });
+        var tm = /^T(\d+)$/i.exec(p[0] || '');
+        if (!tm || p.length < 3 || p.length > 4) throw new Error('A write record is <T1, A, old, new> (or <T1, A, new> for deferred update): “' + l + '”.');
+        if (deferred && p.length !== 3) throw new Error('Deferred-update records carry only the new value: <T1, A, 50>.');
+        if (!deferred && p.length !== 4) throw new Error('Immediate-update records carry the old and new values: <T1, A, 100, 50>.');
+        var num = function (v) { return /^-?\d+(\.\d+)?$/.test(v) ? +v : v; };
+        recs.push({ type: 'w', t: +tm[1], x: p[1], old: deferred ? null : num(p[2]), nw: num(p[p.length - 1]) });
+      }
+    });
+    var ck = -1; recs.forEach(function (r, i) { if (r.type === 'ckpt') ck = i; });
+    var status = {}, started = {}, order = [];
+    recs.forEach(function (r) { if (r.type === 'start') { started[r.t] = 1; if (order.indexOf(r.t) < 0) order.push(r.t); status[r.t] = status[r.t] || 'active'; } if (r.type === 'commit') status[r.t] = 'committed'; if (r.type === 'abort') status[r.t] = 'aborted'; if (r.type === 'w' && order.indexOf(r.t) < 0) { order.push(r.t); status[r.t] = status[r.t] || 'active'; } });
+    var relevant = {}, ignored = [];
+    order.forEach(function (t) {
+      var stIdx = -1, endIdx = -1;
+      recs.forEach(function (r, i) { if ((r.type === 'start' || r.type === 'w') && r.t === t && stIdx < 0) stIdx = i; if ((r.type === 'commit' || r.type === 'abort') && r.t === t) endIdx = i; });
+      if (ck >= 0 && endIdx >= 0 && endIdx < ck && status[t] === 'committed') ignored.push('T' + t); else relevant[t] = 1;
+    });
+    var redo = order.filter(function (t) { return relevant[t] && status[t] === 'committed'; }), undo = deferred ? [] : order.filter(function (t) { return relevant[t] && status[t] !== 'committed'; }), val = {}, steps = [];
+    if (!deferred) for (var i = recs.length - 1; i >= 0; i--) { var r = recs[i]; if (r.type === 'w' && undo.indexOf(r.t) >= 0) { val[r.x] = r.old; steps.push('undo ' + r.x + ' = ' + r.old + ' (T' + r.t + ')'); } }
+    recs.forEach(function (r) { if (r.type === 'w' && redo.indexOf(r.t) >= 0) { val[r.x] = r.nw; steps.push('redo ' + r.x + ' = ' + r.nw + ' (T' + r.t + ')'); } });
+    var notRedone = deferred ? order.filter(function (t) { return relevant[t] && status[t] !== 'committed'; }) : [];
+    return { redo: redo.map(function (t) { return 'T' + t; }), undo: undo.map(function (t) { return 'T' + t; }), ignored: ignored, discarded: notRedone.map(function (t) { return 'T' + t; }), steps: steps,
+      values: Object.keys(val).sort().map(function (k) { return k + ' = ' + val[k]; }), checkpoint: ck >= 0 };
+  };
+  /* Number of schedules: n transactions with k1, k2, … operations. */
+  E.scheduleCount = function (lens) {
+    var a = (Array.isArray(lens) ? lens : String(lens).split(/[\s,]+/)).filter(function (x) { return x !== ''; }).map(Number);
+    if (!a.length || a.some(function (x) { return !(x >= 1) || Math.floor(x) !== x; })) throw new Error('Give the number of operations of each transaction, e.g. 2, 3.');
+    function f(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+    var N = a.reduce(function (s, x) { return s + x; }, 0);
+    if (N > 170) throw new Error('Too many operations.');
+    var total = f(N); a.forEach(function (x) { total /= f(x); });
+    return { serial: f(a.length), total: Math.round(total), concurrentNonSerial: Math.round(total) - f(a.length), operations: N };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
