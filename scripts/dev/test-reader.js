@@ -463,6 +463,15 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 11 && !outs.some(o => o.startsWith('ERR')) && /Postfix: A B C \* \+ D E \/ -/.test(outs[0]) && /Prefix: - \+ A \* B C \/ D E/.test(outs[0]) && /Value = 9/.test(outs[0]) && /Prefix value = 4/.test(outs[0]) && /Postfix: A B \+ C D - E F \^ \^ \*/.test(outs[1]) && /Value = 52/.test(outs[1]) && /Final stack: 10, 20; top = 1\. Popped: 30, 50, 40\. Overflows 1/.test(outs[2]) && /top1 = 2, top2 = 3, free cells 0, overflows 1/.test(outs[3]) && /Balanced\. Deepest stack: 3/.test(outs[4]) && /Impossible\./.test(outs[5]) && /14 of 24/.test(outs[5]) && /40, 50, 60, 70; front = 3, rear = 1, count 4 of 5/.test(outs[6]) && /Deleted: 3, 4; left: 1, 2/.test(outs[7]) && /Served: B, D, E; still waiting: A, C/.test(outs[8]) && /Pushes 8, pops 8 \(16 stack operations\), transfers 2/.test(outs[9]) && /Moves = 2\^3 − 1 = 7/.test(outs[10]) && /2·F\(6\) − 1 = 15/.test(outs[10]) && hid[0] === 'none' && hid[10] === '', 'Stack and queue lab: all 11 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const ds3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
   ok(ds3Ids.filter(id => id === 'DS.3').length === 1 && !ds3Ids.includes('cs-ds-stacks-queues'), 'DS.3 is upgraded in place, not added twice: ' + ds3Ids.join(','));
+  m = await go('#/learn/DB.1?t=0');
+  ok(/2,400,000 bytes stored, 600,000 needed, 1,800,000 \(75%\) wasted/.test(m.textContent), 'DB.1 opens the DBMS introduction and ER chapter with its worked answers');
+  m = await go('#/learn/DB.2?t=10');
+  ok(/6 tables: Employee\(eid, first, last, dob, salary, dno\)/.test(m.textContent) && m.querySelector('a[href="#/labs/er"]'), 'DB.2 ER-to-table topic shows its worked answers and links the ER design lab');
+  m = await go('#/labs/er');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /6 tables/.test(outs[0]) && /Smallest 10, largest 10/.test(outs[0]) && /4 tables, allowed/.test(outs[0]) && /TRUNCATE TABLE result_2026\s*DDL/.test(outs[0]) && /^\s*1 table(?!s)/.test(outs[1]) && /Smallest 5, largest 15/.test(outs[1]) && /not allowed/.test(outs[1]) && /5 tables/.test(outs[2]) && /Impossible/.test(outs[2]) && /supervises_eid/.test(outs[2]), 'ER design lab: 3 samples give tables, pairs, specialisation and SQL groups: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds.filter(id => id === 'DB.1' || id === 'DB.2').length === 2 && !dbIds.includes('cs-dbms-intro-er'), 'DB.1 and DB.2 are upgraded in place, not added twice: ' + dbIds.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

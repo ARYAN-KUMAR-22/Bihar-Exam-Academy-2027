@@ -681,6 +681,39 @@
       }, S);
     } });
 
+  /* ---------- 9c. ER design lab (DB.1, DB.2) ---------- */
+  lab({ id: 'er', name: 'ER design lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Type an ER design and get every table with its primary and foreign keys and the mapping rule used; count the smallest and largest relationship pairs; check a specialisation mapping; put SQL commands in DDL, DML, DQL, DCL or TCL.',
+    render: function (el) {
+      var D1 = 'entity Employee: eid*, name(first last), {phone}, [age], dob, salary\nentity Department: dno*, dname\nweak Dependent of Employee: depname*, relation\nentity Project: pno*, pname\nrel WorksIn: Employee! N:1 Department!\nrel Manages: Employee 1:1 Department!; since\nrel WorksOn: Employee M:N Project; hours\nrel DepOf: Employee 1:N Dependent!',
+        D2 = 'entity Person: pid*, name\nentity Passport: pno*, issued\nrel Holds: Person! 1:1 Passport!',
+        D3 = 'entity Supplier: sid*, sname\nentity Part: pid*, pname\nentity Project: jid*, jname\nrel Supplies: Supplier, Part, Project; qty\nentity Emp: eid*, name\nrel Supervises: Emp 1:N Emp';
+      var S = [{ name: 'Company design (Example 11.1)', v: { er: D1, m: '4', n: '10', card: '1:N', ta: 'no', tb: 'yes', k: '3', tot: 'yes', dis: 'yes', meth: 'super+sub', sql: 'TRUNCATE TABLE result_2026\nDELETE FROM result_2026\nGRANT SELECT ON student TO clerk\nSAVEPOINT s1' } },
+        { name: 'Merged 1:1, M:N pairs, overlapping specialisation', v: { er: D2, m: '3', n: '5', card: 'M:N', ta: 'yes', tb: 'yes', k: '2', tot: 'no', dis: 'no', meth: 'single-type', sql: 'CREATE TABLE audit (id INT)\nSELECT * FROM student\nCOMMIT' } },
+        { name: 'Ternary and recursive relationships, impossible 1:1', v: { er: D3, m: '6', n: '4', card: '1:1', ta: 'yes', tb: 'no', k: '2', tot: 'no', dis: 'no', meth: 'single-flags', sql: 'ALTER TABLE emp ADD email VARCHAR(40)\nUPDATE emp SET salary = salary * 1.1\nREVOKE INSERT ON emp FROM clerk\nROLLBACK' } }];
+      var yn = [['no', 'partial'], ['yes', 'total']];
+      el.innerHTML = shell('<label class="f" for="lab-er">ER design, one line each: <code>entity Name: key*, attr, comp(part part), {multivalued}, [derived]</code>, <code>weak Name of Owner: partialkey*, attr</code>, <code>rel Name: A 1:N B; attributes</code> (add ! after an entity name for total participation; list three entities for a ternary relationship)</label><textarea id="lab-er" name="er" rows="8">' + esc(D1) + '</textarea>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('m', 'Pairs: entities in A (m)', '4', 'number') + input('n', 'Entities in B (n)', '10', 'number') + select('card', 'Cardinality A : B', [['1:1', '1:1'], ['1:N', '1:N'], ['N:1', 'N:1'], ['M:N', 'M:N']], '1:N') + select('ta', 'A participation', yn, 'no') + select('tb', 'B participation', yn, 'yes') + '</div>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('k', 'Specialisation: number of subclasses', '3', 'number') + select('tot', 'Completeness', yn, 'yes') + select('dis', 'Disjointness', [['yes', 'disjoint'], ['no', 'overlapping']], 'yes') + select('meth', 'Mapping', [['super+sub', 'superclass table + subclass tables'], ['sub-only', 'subclass tables only'], ['single-type', 'one table, one type column'], ['single-flags', 'one table, a flag per subclass']], 'super+sub') + '</div>' +
+        '<label class="f" for="lab-sql">SQL statements to classify, one per line</label><textarea id="lab-sql" name="sql" rows="4">TRUNCATE TABLE result_2026\nDELETE FROM result_2026\nGRANT SELECT ON student TO clerk\nSAVEPOINT s1</textarea>', S,
+        'Mapping rules: strong entity → table (composite stored as parts, derived left out); weak entity → table with owner key + partial key; multivalued attribute → own table; 1:N → foreign key in the N side; 1:1 → foreign key in the total side (merge if both total); M:N and n-ary → own table with all keys. Pairs: 1:1 max = min(m, n); 1:N max = n; M:N max = m × n; the minimum comes from total participation.');
+      wire(el, function () {
+        var r = E.erToTables(v(el, 'er')), out = '<h3>' + r.count + ' table' + (r.count === 1 ? '' : 's') + '</h3>';
+        out += table(['Table', 'Columns (primary key in bold)', 'Foreign keys'], r.tables.map(function (T) {
+          return [esc(T.name), T.cols.map(function (c) { return T.pk.indexOf(c) >= 0 ? '<strong><u>' + esc(c) + '</u></strong>' : esc(c); }).join(', '), T.fk.length ? T.fk.map(function (f) { return esc(f.cols.join(', ')) + ' → ' + esc(f.ref); }).join('; ') : '—'];
+        }));
+        out += '<ol class="small">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+        var p = E.erPairs(v(el, 'm'), v(el, 'n'), v(el, 'card'), v(el, 'ta') === 'yes', v(el, 'tb') === 'yes');
+        out += '<h3>Relationship pairs</h3><p>' + (p.feasible ? 'Smallest <strong>' + p.min + '</strong>, largest <strong>' + p.max + '</strong>.' : '<strong>Impossible</strong>: ' + esc(p.reason) + ' (largest possible is ' + p.max + ').') + '</p>';
+        var sp = E.specMap(v(el, 'k'), v(el, 'tot') === 'yes', v(el, 'dis') === 'yes', v(el, 'meth'));
+        out += '<h3>Specialisation mapping</h3><p><strong>' + sp.tables + ' table' + (sp.tables === 1 ? '' : 's') + '</strong>, ' + (sp.valid ? 'allowed' : '<strong>not allowed</strong>') + '. ' + esc(sp.note) + '</p>';
+        var lines = v(el, 'sql').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (lines.length) out += '<h3>SQL sub-languages</h3>' + table(['Statement', 'Group', 'Note'], lines.map(function (s) {
+          try { var k = E.sqlKind(s); return ['<code>' + esc(s) + '</code>', '<strong>' + k.kind + '</strong>', esc(k.meaning) + (k.autoCommit ? '; commits by itself in Oracle and MySQL' : '')]; } catch (e) { return ['<code>' + esc(s) + '</code>', '?', esc(e.message)]; }
+        }));
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

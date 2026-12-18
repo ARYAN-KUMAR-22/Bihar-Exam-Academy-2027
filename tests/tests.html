@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -44,6 +44,7 @@
 <script src="../content/cs/ds-arrays.js"></script>
 <script src="../content/cs/ds-linked-lists.js"></script>
 <script src="../content/cs/ds-stacks-queues.js"></script>
+<script src="../content/cs/dbms-intro-er.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -834,6 +835,31 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Stacks and queues chapter', 'count', function () { eq('Stacks and queues chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+  /* ---------- DBMS basics and the ER model: mapping, pairs, specialisation, SQL groups ---------- */
+  run('DBMS basics and ER', 'ER to tables', function () { var c = E.erToTables('entity Employee: eid*, name(first last), {phone}, [age], dob, salary\nentity Department: dno*, dname\nweak Dependent of Employee: depname*, relation\nentity Project: pno*, pname\nrel WorksIn: Employee! N:1 Department!\nrel Manages: Employee 1:1 Department!; since\nrel WorksOn: Employee M:N Project; hours\nrel DepOf: Employee 1:N Dependent!'); eq('DBMS basics and ER', 'Elmasri-style company schema; merged 1:1; ternary; recursive', [c.count, c.text.join(' | '), E.erToTables('entity A: a*\nentity B: b*\nrel R: A! 1:1 B!').text.join(), E.erToTables('entity A: a*\nentity B: b*\nrel R: A 1:1 B!').text.join(' '), E.erToTables('entity S: s*\nentity P: p*\nentity J: j*\nrel SPJ: S, P, J; qty').text[3], E.erToTables('entity Course: cid*\nrel Prereq: Course M:N Course').text[1]], [6, 'Employee(eid*, first, last, dob, salary, dno) | Department(dno*, dname, eid, since) | Dependent(eid*, depname*, relation) | Project(pno*, pname) | WorksOn(eid*, pno*, hours) | Employee_phone(eid*, phone*)', 'A_B(a*, b)', 'A(a*) B(b*, a)', 'SPJ(s*, p*, j*, qty)', 'Prereq(prereq_cid*, prereq2_cid*)']); });
+  run('DBMS basics and ER', 'Relationship pairs', function () { function f(m, n, c, a, b) { var r = E.erPairs(m, n, c, a, b); return r.feasible ? r.min + '-' + r.max : 'x' + r.max; } eq('DBMS basics and ER', '1:1, 1:N, N:1, M:N with every participation', [f(4, 10, '1:N', false, true), f(3, 5, 'M:N', true, true), f(6, 4, '1:1', true, false), f(4, 6, '1:1', true, false), f(5, 5, '1:1', true, true), f(5, 3, '1:N', true, false), f(3, 5, '1:N', true, false), f(8, 2, 'N:1', false, false), f(5, 8, 'M:N', false, false), f(4, 9, 'M:N', true, false)], ['10-10', '5-15', 'x4', '4-4', '5-5', 'x3', '3-5', '0-8', '0-40', '4-36']); });
+  run('DBMS basics and ER', 'Specialisation and SQL groups', function () { function m(k, t, d, x) { var r = E.specMap(k, t, d, x); return r.tables + (r.valid ? 'y' : 'n'); } eq('DBMS basics and ER', 'four mapping options; nine SQL commands; duplicate-file space', [m(3, true, true, 'super+sub'), m(3, false, true, 'sub-only'), m(2, true, false, 'sub-only'), m(2, false, false, 'single-type'), m(2, false, false, 'single-flags'), ['TRUNCATE TABLE t', 'DELETE FROM t', 'select 1', 'GRANT SELECT ON t TO u', 'SAVEPOINT a', 'SET TRANSACTION READ ONLY', 'MERGE INTO t', 'RENAME t TO u', 'REVOKE ALL ON t FROM u'].map(function (q) { return E.sqlKind(q).kind; }).join(), E.fileRedundancy(5000, 120, 4).wastePct, E.fileRedundancy(2000, 150, 3, 1).staleCopies], ['4y', '3n', '2y', '1n', '1y', 'DDL,DML,DQL,DCL,TCL,TCL,DML,DDL,DCL', 75, 2]); });
+  run('DBMS basics and ER', 'Operations refuse bad input', function () { var a = false, b = false, c = false, d = false; try { E.erToTables('entity A: x\n'); } catch (e) { a = true; } try { E.erToTables('weak D of Nobody: d*'); } catch (e) { b = true; } try { E.sqlKind('EXPLODE t'); } catch (e) { c = true; } try { E.erPairs(2, 3, '2:3'); } catch (e) { d = true; } eq('DBMS basics and ER', 'keyless strong entity; unknown owner; unknown keyword; bad cardinality', [a, b, c, d], [true, true, true, true]); });
+  (function () {
+    var L = window.__dbErLesson; if (!L) { run('DBMS introduction and ER chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS introduction and ER chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS introduction and ER chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS introduction and ER chapter', 'count', function () { eq('DBMS introduction and ER chapter', 'Engine-checked items found in the chapter (at least 28)', n >= 28, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

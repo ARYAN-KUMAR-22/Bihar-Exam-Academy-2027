@@ -2861,6 +2861,188 @@
     throw new Error('Choose fact or fib.');
   };
 
+  /* =============== DBMS basics and the ER model (DB.1, DB.2) =============== */
+  /* ER diagram → relational tables, by the textbook mapping rules.
+     spec = { entities: [{ name, key: [..], attrs: [..], composite: { attr: [parts] }, multi: [..], derived: [..],
+                           weak: bool, owner: 'Name', partial: [..] }],
+              rels: [{ name, a, b, card: '1:1'|'1:N'|'N:1'|'M:N', totalA, totalB, attrs: [..], roles: [ra, rb] }
+                     or { name, ents: [E1, E2, E3], attrs: [..] } for a ternary (n-ary) relationship],
+              merge11: true merges a 1:1 relationship with total participation on both sides into one table } */
+  E.erToTables = function (spec) {
+    spec = typeof spec === 'string' ? E.parseER(spec) : spec;
+    var ents = spec.entities || [], rels = spec.rels || [], byName = {}, tables = [], tab = {}, steps = [], multiTables = [];
+    if (!ents.length) throw new Error('Give at least one entity.');
+    ents.forEach(function (e) { if (byName[e.name]) throw new Error('Entity ' + e.name + ' is given twice.'); byName[e.name] = e; });
+    function simple(e) {
+      var out = [];
+      (e.attrs || []).forEach(function (a) {
+        if ((e.derived || []).indexOf(a) >= 0 || (e.multi || []).indexOf(a) >= 0) return;
+        var parts = (e.composite || {})[a]; if (parts) parts.forEach(function (p) { out.push(p); }); else out.push(a);
+      });
+      return out;
+    }
+    function addCol(T, c) { if (T.cols.indexOf(c) < 0) T.cols.push(c); }
+    function pkOf(name, seen) {
+      var e = byName[name]; if (!e) throw new Error('No entity called ' + name + '.');
+      if (!e.weak) { if (!(e.key || []).length) throw new Error(name + ' is a strong entity, so it needs a key attribute.'); return e.key.slice(); }
+      seen = seen || {}; if (seen[name]) throw new Error('Weak entities ' + name + ' own each other in a loop.'); seen[name] = 1;
+      if (!e.owner) throw new Error('Weak entity ' + name + ' needs an owner entity.');
+      if (!(e.partial || []).length) throw new Error('Weak entity ' + name + ' needs a partial key (discriminator).');
+      return pkOf(e.owner, seen).concat(e.partial);
+    }
+    // 1. entities
+    ents.forEach(function (e) {
+      var pk = pkOf(e.name), T = { name: e.name, cols: [], pk: pk.slice(), fk: [], from: [e.name] };
+      pk.forEach(function (c) { addCol(T, c); });
+      simple(e).forEach(function (c) { addCol(T, c); });
+      if (e.weak) { T.fk.push({ cols: pkOf(e.owner), ref: e.owner }); steps.push('Weak entity ' + e.name + ' → table ' + e.name + '; its key is the owner ' + e.owner + '’s key + its partial key ' + e.partial.join(', ') + '. The identifying relationship needs no table of its own.'); }
+      else steps.push('Strong entity ' + e.name + ' → table ' + e.name + ' with primary key ' + pk.join(', ') + '.' + (Object.keys(e.composite || {}).length ? ' Composite attributes are stored as their parts.' : '') + ((e.derived || []).length ? ' Derived attribute ' + e.derived.join(', ') + ' is not stored.' : ''));
+      tables.push(T); tab[e.name] = T;
+      (e.multi || []).forEach(function (m) {
+        var M = { name: e.name + '_' + m, cols: pk.concat([m]), pk: pk.concat([m]), fk: [{ cols: pk.slice(), ref: e.name }], from: [e.name] };
+        multiTables.push(M);
+        steps.push('Multivalued attribute ' + m + ' of ' + e.name + ' → its own table ' + M.name + '(' + M.cols.join(', ') + '); all its columns form the key.');
+      });
+    });
+    function fkCols(T, owner, roleP) {
+      return pkOf(owner).map(function (c) { var n = roleP ? roleP + '_' + c : c; return T.cols.indexOf(n) >= 0 ? owner.toLowerCase() + '_' + n : n; });
+    }
+    // 2. relationships
+    rels.forEach(function (r) {
+      if (r.ents) {
+        r.ents.forEach(function (n) { if (!byName[n]) throw new Error('Relationship ' + r.name + ' names an unknown entity ' + n + '.'); });
+        var R = { name: r.name, cols: [], pk: [], fk: [], from: r.ents.slice() };
+        r.ents.forEach(function (n) { var cs = fkCols(R, n); cs.forEach(function (c) { addCol(R, c); R.pk.push(c); }); R.fk.push({ cols: cs, ref: n }); });
+        (r.attrs || []).forEach(function (c) { addCol(R, c); });
+        tables.push(R); steps.push(r.ents.length + '-ary relationship ' + r.name + ' → its own table with the keys of ' + r.ents.join(', ') + ' (together the primary key)' + ((r.attrs || []).length ? ' plus ' + r.attrs.join(', ') : '') + '.');
+        return;
+      }
+      var A = byName[r.a], B = byName[r.b];
+      if (!A || !B) throw new Error('Relationship ' + r.name + ' names an unknown entity.');
+      var card = String(r.card || '').toUpperCase().replace(/\s/g, ''); if (card === 'M:1') card = 'N:1'; if (card === '1:M') card = '1:N'; if (card === 'N:M' || card === 'M:M') card = 'M:N';
+      if (['1:1', '1:N', 'N:1', 'M:N'].indexOf(card) < 0) throw new Error('Cardinality of ' + r.name + ' must be 1:1, 1:N, N:1 or M:N.');
+      var rec = r.a === r.b, roles = r.roles || (rec ? [r.name.toLowerCase(), r.name.toLowerCase() + '2'] : [null, null]);
+      if ((A.weak && A.owner === r.b) || (B.weak && B.owner === r.a)) { steps.push('Relationship ' + r.name + ' is the identifying relationship of a weak entity, so it needs no table.'); return; }
+      if (card === 'M:N') {
+        var R2 = { name: r.name, cols: [], pk: [], fk: [], from: [r.a, r.b] };
+        var ca = fkCols(R2, r.a, roles[0]); ca.forEach(function (c) { addCol(R2, c); R2.pk.push(c); });
+        var cb = fkCols(R2, r.b, roles[1]); cb.forEach(function (c) { addCol(R2, c); R2.pk.push(c); });
+        R2.fk.push({ cols: ca, ref: r.a }, { cols: cb, ref: r.b });
+        (r.attrs || []).forEach(function (c) { addCol(R2, c); });
+        tables.push(R2); steps.push('M:N relationship ' + r.name + ' → its own table ' + r.name + '(' + R2.cols.join(', ') + '); the keys of both sides together form the primary key.');
+        return;
+      }
+      if (card === '1:1' && r.totalA && r.totalB && spec.merge11 !== false && !rec) {
+        var TA = tab[r.a], TB = tab[r.b];
+        if (TA === TB) { (r.attrs || []).forEach(function (c) { addCol(TA, c); }); return; }
+        TB.cols.forEach(function (c) { addCol(TA, c); }); (r.attrs || []).forEach(function (c) { addCol(TA, c); });
+        TA.fk = TA.fk.concat(TB.fk); TA.from = TA.from.concat(TB.from); TA.name = TA.name + '_' + TB.name;
+        tables.splice(tables.indexOf(TB), 1); Object.keys(tab).forEach(function (k) { if (tab[k] === TB) tab[k] = TA; });
+        steps.push('1:1 relationship ' + r.name + ' with total participation on both sides → ' + r.a + ' and ' + r.b + ' merge into one table ' + TA.name + ' (primary key ' + TA.pk.join(', ') + ').');
+        return;
+      }
+      // FK goes into the "many" side; for 1:1 into the side with total participation (else side b)
+      var into, other, role;
+      if (card === '1:N') { into = r.b; other = r.a; role = roles[0]; }
+      else if (card === 'N:1') { into = r.a; other = r.b; role = roles[1]; }
+      else if (r.totalA && !r.totalB) { into = r.a; other = r.b; role = roles[1]; }
+      else { into = r.b; other = r.a; role = roles[0]; }
+      var T = tab[into], cs = fkCols(T, other, role);
+      cs.forEach(function (c) { addCol(T, c); }); T.fk.push({ cols: cs, ref: other });
+      (r.attrs || []).forEach(function (c) { addCol(T, c); });
+      steps.push(card + ' relationship ' + r.name + ' → no new table: the key of ' + other + ' (' + cs.join(', ') + ') goes into ' + T.name + ' as a foreign key' + ((r.attrs || []).length ? ', with ' + r.attrs.join(', ') : '') + (card === '1:1' ? ' (the side with total participation, so the column is never empty)' : ' (the “many” side)') + '.');
+    });
+    var all = tables.concat(multiTables);
+    return { count: all.length, tables: all.map(function (T) { return { name: T.name, cols: T.cols, pk: T.pk, fk: T.fk }; }),
+      names: all.map(function (T) { return T.name; }), text: all.map(function (T) { return T.name + '(' + T.cols.map(function (c) { return T.pk.indexOf(c) >= 0 ? c + '*' : c; }).join(', ') + ')'; }), steps: steps };
+  };
+  /* Text form of an ER design, one item per line:
+       entity Student: roll*, name(first last), {phone}, [age], dob     (* key, ( ) composite, { } multivalued, [ ] derived)
+       weak Dependent of Employee: dname*, dob                           (* partial key)
+       rel Enrols: Student M:N Course; grade                             (! after a name = total participation)
+       rel Supplies: Supplier, Part, Project; qty                        (three or more names = n-ary) */
+  E.parseER = function (text) {
+    var spec = { entities: [], rels: [] };
+    String(text).split(/\n|;;/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#'; }).forEach(function (line) {
+      var m;
+      if ((m = line.match(/^(entity|weak)\s+(\w+)(?:\s+of\s+(\w+))?\s*:\s*(.*)$/i))) {
+        var weak = m[1].toLowerCase() === 'weak', e = { name: m[2], key: [], attrs: [], composite: {}, multi: [], derived: [], weak: weak };
+        if (weak) { if (!m[3]) throw new Error('Write: weak ' + m[2] + ' of OwnerEntity: …'); e.owner = m[3]; e.partial = []; }
+        var items = [], depth = 0, cur = '';
+        m[4].split('').forEach(function (ch) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { items.push(cur); cur = ''; } else cur += ch; }); items.push(cur);
+        items.map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (it) {
+          var key = /\*$/.test(it); it = it.replace(/\*$/, '').trim(); var mm;
+          if ((mm = it.match(/^\{\s*(\w+)\s*\}$/))) { e.attrs.push(mm[1]); e.multi.push(mm[1]); return; }
+          if ((mm = it.match(/^\[\s*(\w+)\s*\]$/))) { e.attrs.push(mm[1]); e.derived.push(mm[1]); return; }
+          if ((mm = it.match(/^(\w+)\s*\(([^)]*)\)$/))) { e.attrs.push(mm[1]); e.composite[mm[1]] = mm[2].split(/[\s,]+/).filter(Boolean); if (key) (weak ? e.partial : e.key).push.apply(weak ? e.partial : e.key, e.composite[mm[1]]); return; }
+          if (!/^\w+$/.test(it)) throw new Error('Cannot read the attribute “' + it + '”.');
+          if (key) (weak ? e.partial : e.key).push(it); else e.attrs.push(it);
+        });
+        spec.entities.push(e); return;
+      }
+      if ((m = line.match(/^rel\s+(\w+)\s*:\s*([^;]*?)\s*(?:;\s*(.*))?$/i))) {
+        var body = m[2], attrs = (m[3] || '').split(/[\s,]+/).filter(Boolean), c;
+        if ((c = body.match(/^(\w+)(!?)\s+(1:1|1:N|N:1|M:N|1:M|M:1|N:M)\s+(\w+)(!?)$/i))) { spec.rels.push({ name: m[1], a: c[1], b: c[4], card: c[3].toUpperCase(), totalA: !!c[2], totalB: !!c[5], attrs: attrs }); return; }
+        var list = body.split(/[\s,]+/).filter(Boolean).map(function (s) { return s.replace(/!$/, ''); });
+        if (list.length >= 3) { spec.rels.push({ name: m[1], ents: list, attrs: attrs }); return; }
+        throw new Error('Write a relationship as: rel Name: A 1:N B; attributes');
+      }
+      throw new Error('Each line must start with entity, weak or rel: “' + line + '”.');
+    });
+    return spec;
+  };
+  /* Smallest and largest number of relationship pairs between m entities of A and n entities of B. */
+  E.erPairs = function (m, n, card, totalA, totalB) {
+    m = +m; n = +n; if (!(m >= 0 && n >= 0 && m % 1 === 0 && n % 1 === 0)) throw new Error('Entity counts must be whole numbers.');
+    card = String(card).toUpperCase(); if (card === '1:M') card = '1:N'; if (card === 'M:1') card = 'N:1';
+    var max, min, ok = true, why = '';
+    if (card === '1:1') {
+      max = Math.min(m, n);
+      if (totalA && totalB) { ok = m === n; min = m; why = 'Every A and every B is paired exactly once, so m must equal n.'; }
+      else if (totalA) { ok = m <= n; min = m; why = 'Every A needs its own B.'; }
+      else if (totalB) { ok = n <= m; min = n; why = 'Every B needs its own A.'; }
+      else min = 0;
+    } else if (card === '1:N') {
+      max = n; min = totalB ? n : totalA ? m : 0; if (totalA) { ok = n >= m; why = 'Each A needs at least one B of its own.'; }
+    } else if (card === 'N:1') {
+      max = m; min = totalA ? m : totalB ? n : 0; if (totalB) { ok = m >= n; why = 'Each B needs at least one A of its own.'; }
+    } else if (card === 'M:N') {
+      max = m * n; min = totalA && totalB ? Math.max(m, n) : totalA ? m : totalB ? n : 0;
+      if (totalA && !n || totalB && !m) { ok = false; why = 'Total participation needs at least one partner.'; }
+    } else throw new Error('Cardinality must be 1:1, 1:N, N:1 or M:N.');
+    return { max: max, min: ok ? min : null, feasible: ok, reason: ok ? '' : why };
+  };
+  /* Mapping a specialisation of one superclass into k subclasses (Elmasri and Navathe options 8A–8D). */
+  E.specMap = function (k, total, disjoint, method) {
+    k = +k; if (!(k >= 1 && k % 1 === 0)) throw new Error('Number of subclasses must be 1 or more.');
+    var M = { 'super+sub': [k + 1, true, 'One table for the superclass and one for each subclass; each subclass table holds the superclass key. Works for every case.'],
+      'sub-only': [k, total, total ? (disjoint ? 'One table per subclass, each repeating the superclass attributes.' : 'One table per subclass; an entity in two subclasses has its superclass data stored twice (redundancy).') : 'Not allowed: a superclass entity that is in no subclass would have no table to live in (the specialisation is partial).'],
+      'single-type': [1, disjoint, disjoint ? 'One table with all attributes and one type column; columns of other subclasses stay NULL.' : 'Not allowed: one type column cannot say that an entity is in two subclasses (overlapping).'],
+      'single-flags': [1, true, 'One table with all attributes and one yes/no flag column per subclass; works for overlapping too, with many NULLs.'] };
+    var r = M[method]; if (!r) throw new Error('Method must be super+sub, sub-only, single-type or single-flags.');
+    return { tables: r[0], valid: r[1], note: r[2], flags: method === 'single-flags' ? k : 0 };
+  };
+  /* Which SQL sub-language a statement belongs to. */
+  E.sqlKind = function (stmt) {
+    var s = String(stmt).trim().replace(/^\(+/, '').toUpperCase(), w = (s.match(/^[A-Z]+/) || [''])[0], w2 = (s.match(/^[A-Z]+\s+([A-Z]+)/) || [])[1];
+    if (!w) throw new Error('Type an SQL statement.');
+    var map = { CREATE: 'DDL', ALTER: 'DDL', DROP: 'DDL', TRUNCATE: 'DDL', RENAME: 'DDL', COMMENT: 'DDL', SELECT: 'DQL', INSERT: 'DML', UPDATE: 'DML', DELETE: 'DML', MERGE: 'DML', GRANT: 'DCL', REVOKE: 'DCL', COMMIT: 'TCL', ROLLBACK: 'TCL', SAVEPOINT: 'TCL' };
+    var kind = map[w];
+    if (!kind && (w === 'START' || w === 'BEGIN')) kind = 'TCL';
+    if (!kind && w === 'SET' && w2 === 'TRANSACTION') kind = 'TCL';
+    if (!kind) throw new Error('“' + w + '” is not a statement keyword this tool knows.');
+    var full = { DDL: 'Data definition language: defines or changes structure', DML: 'Data manipulation language: changes the rows', DQL: 'Data query language: reads rows (many books call SELECT DML)', DCL: 'Data control language: gives or takes back permissions', TCL: 'Transaction control language: ends or marks a transaction' }[kind];
+    return { kind: kind, keyword: w, alsoDML: kind === 'DQL', autoCommit: kind === 'DDL', meaning: full };
+  };
+  /* Space wasted when the same records are kept in several files, and how many copies go stale after an update. */
+  E.fileRedundancy = function (records, bytes, copies, updated) {
+    records = +records; bytes = +bytes; copies = +copies; if (!(records >= 0 && bytes > 0 && copies >= 1)) throw new Error('Give records ≥ 0, bytes > 0 and copies ≥ 1.');
+    var needed = records * bytes, stored = needed * copies;
+    var r = { needed: needed, stored: stored, wasted: stored - needed, wastePct: Math.round((copies - 1) / copies * 10000) / 100 };
+    if (updated != null && updated !== '') { updated = +updated; if (!(updated >= 0 && updated <= copies)) throw new Error('Updated copies must be between 0 and the number of copies.'); r.staleCopies = copies - updated; r.inconsistent = updated > 0 && updated < copies; }
+    return r;
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {
