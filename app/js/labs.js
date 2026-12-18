@@ -840,6 +840,54 @@
       }, S);
     } });
 
+  /* ---------- 9e. Data communication ---------- */
+  lab({ id: 'datacomm', name: 'Data communication lab', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Work out period and wavelength, baud rate, Nyquist and Shannon limits; draw a bit string in every line code and 4B/5B; size a PCM stream; find the bandwidth of ASK, FSK, PSK and QAM; size FDM and TDM links; and compare circuit, message and packet switching delays.',
+    render: function (el) {
+      var S = [{ name: 'Telephone line', v: { f: '1000', B: '3000', L: '2', snr: '30', bits: '01001110', pcmF: '4000', pcmN: '8', pcmC: '1', mod: 'ask', baud: '50000', d: '1', df: '25000', n: '4', chBw: '4000', guard: '500', rate: '64000', k: '8', framing: '0', msg: '8000', lr: '1000000', hops: '3', prop: '0', setup: '0.5', pkt: '1000', hdr: '0' } },
+        { name: 'Shannon then Nyquist (1 MHz, SNR 63)', v: { f: '2400000000', B: '1000000', L: '8', snr: '17.993', bits: '10110001', pcmF: '5000', pcmN: '8', pcmC: '2', mod: 'qam', baud: '6000000', d: '0', df: '0', n: '5', chBw: '100000', guard: '10000', rate: '1000', k: '1', framing: '0', msg: '8000', lr: '1000000', hops: '3', prop: '0.002', setup: '0.5', pkt: '1000', hdr: '100' } },
+        { name: 'T-1 line and FSK', v: { f: '50', B: '20000', L: '4', snr: '20', bits: '0000111100001111', pcmF: '20000', pcmN: '16', pcmC: '2', mod: 'bfsk', baud: '25000', d: '1', df: '25000', n: '24', chBw: '4000', guard: '0', rate: '64000', k: '8', framing: '1', msg: '80000', lr: '2000000', hops: '4', prop: '0.001', setup: '0.2', pkt: '2000', hdr: '0' } }];
+      var f = S[0].v;
+      el.innerHTML = shell(
+        '<h3>Signal and rate limits</h3>' + input('f', 'Signal frequency f (Hz)', f.f) + input('B', 'Channel bandwidth B (Hz)', f.B) + input('L', 'Signal levels L (for Nyquist and baud rate)', f.L) + input('snr', 'Signal-to-noise ratio in dB (for Shannon)', f.snr) +
+        '<h3>Line coding</h3>' + input('bits', 'Bit string (0s and 1s; a multiple of 4 bits for 4B/5B)', f.bits) +
+        '<h3>PCM</h3>' + input('pcmF', 'Highest analog frequency f_max (Hz)', f.pcmF) + input('pcmN', 'Bits per sample n', f.pcmN) + input('pcmC', 'Channels', f.pcmC) +
+        '<h3>Digital-to-analog modulation</h3>' + select('mod', 'Method', [['ask', 'ASK'], ['psk', 'PSK'], ['bfsk', 'binary FSK'], ['qam', 'QAM (uses L above as the number of points; the rate box is then the bit rate)']], f.mod) + input('baud', 'Baud rate S (or bit rate N for QAM)', f.baud) + input('d', 'Shaping factor d (0 to 1)', f.d) + input('df', 'Δf for FSK (half the carrier gap, Hz)', f.df) +
+        '<h3>Multiplexing</h3>' + input('n', 'Number of inputs n', f.n) + input('chBw', 'FDM: bandwidth of each channel (Hz)', f.chBw) + input('guard', 'FDM: guard band (Hz)', f.guard) + input('rate', 'TDM: rate of each input (bps)', f.rate) + input('k', 'TDM: bits per slot', f.k) + input('framing', 'TDM: framing bits per frame', f.framing) +
+        '<h3>Switching</h3>' + input('msg', 'Message size (bits)', f.msg) + input('lr', 'Link rate (bps)', f.lr) + input('hops', 'Number of links (hops)', f.hops) + input('prop', 'Propagation delay per link (s)', f.prop) + input('setup', 'Circuit setup time (s)', f.setup) + input('pkt', 'Packet payload (bits)', f.pkt) + input('hdr', 'Packet header (bits)', f.hdr), S,
+        'Nyquist C = 2B log₂ L (noiseless). Shannon C = B log₂(1 + SNR) (noisy). PCM bit rate = 2 f_max × n × channels. ASK and PSK B = (1 + d)S; binary FSK adds 2Δf. FDM = nB + (n − 1) × guard. TDM output = (rate ÷ k) × (n × k + framing). Packet switching = (hops + packets − 1) × packet time + hops × propagation. Line codes follow Forouzan: NRZ-L 0 is +, Manchester 0 is high-to-low, first AMI 1 is +.');
+      wire(el, function () {
+        var out = '', num = function (name) { var x = +v(el, name); if (v(el, name) === '' || isNaN(x)) throw new Error('"' + name + '" needs a number.'); return x; };
+        try {
+          var w = E.wave(num('f')), nq = E.nyquist(num('B'), num('L')), sh = E.shannon(num('B'), num('snr'), true), lv = E.nyquistLevels(num('B'), sh.capacity), bb = E.bitBaud(nq.maxRate, num('L'));
+          out += '<h3>Signal and rate limits</h3>' + table(['Quantity', 'Value'], [['Period T = 1 ÷ f', w.period + ' s'], ['Wavelength λ = c ÷ f', w.wavelength + ' m'], ['Nyquist maximum bit rate', nq.maxRate + ' bps (' + nq.bitsPerLevel + ' bits per level)'], ['Baud rate at that bit rate', bb.baud + ' baud'], ['SNR as a ratio', sh.snr], ['Shannon capacity', sh.capacity + ' bps'], ['Levels Nyquist needs to reach the Shannon capacity', lv.levels + ' (use ' + lv.wholeLevels + ')']]);
+        } catch (e) { out += '<h3>Signal and rate limits</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var bits = v(el, 'bits'), rows = ['nrz-l', 'nrz-i', 'rz', 'manchester', 'diff-manchester', 'ami', 'pseudoternary'].map(function (s) { var c = E.lineCode(bits, s); return [esc(c.scheme), '<code>' + esc(c.text) + '</code>', c.changes]; });
+          out += '<h3>Line coding of ' + esc(bits) + '</h3>' + table(['Scheme', 'Levels per bit', 'Level changes'], rows);
+          if (bits.length % 4 === 0) { var b = E.block4b5b(bits); out += '<p>4B/5B: <strong>' + esc(b.text) + '</strong> (' + b.outBits + ' bits sent for ' + bits.length + ', overhead ' + b.overhead + ').</p>'; }
+          else out += '<p class="small">4B/5B needs a multiple of 4 bits.</p>';
+        } catch (e) { out += '<h3>Line coding</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var p = E.pcm(num('pcmF'), num('pcmN'), num('pcmC'));
+          out += '<h3>PCM</h3><p>Sampling rate <strong>' + p.samplingRate + '</strong> samples/s per channel, <strong>' + p.levels + '</strong> levels, bit rate <strong>' + p.bitRate + ' bps</strong>, minimum bandwidth about ' + p.minBandwidth + ' Hz, SQNR about <strong>' + p.sqnrDb + ' dB</strong>.</p>';
+        } catch (e) { out += '<h3>PCM</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var m = v(el, 'mod'), mb = m === 'qam' ? E.modBandwidth('qam', { N: num('baud'), L: num('L'), d: num('d') }) : E.modBandwidth(m, { S: num('baud'), d: num('d'), df: num('df') });
+          out += '<h3>Modulation</h3><p>Bandwidth needed: <strong>' + mb.bandwidth + ' Hz</strong>' + (m === 'qam' ? ' (' + mb.bitsPerSymbol + ' bits per element, ' + mb.baud + ' baud)' : '') + '.</p>';
+        } catch (e) { out += '<h3>Modulation</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var fd = E.fdm(num('n'), num('chBw'), num('guard')), td = E.tdm(num('n'), num('rate'), num('k'), num('framing'));
+          out += '<h3>Multiplexing</h3>' + table(['Quantity', 'Value'], [['FDM total bandwidth', fd.bandwidth + ' Hz'], ['TDM frame size', td.frameBits + ' bits'], ['TDM frame rate', td.frameRate + ' frames/s'], ['TDM frame duration', td.frameDuration + ' s'], ['TDM output rate', td.outputRate + ' bps'], ['Output bit duration', td.bitDuration + ' s']]);
+        } catch (e) { out += '<h3>Multiplexing</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var base = { L: num('msg'), R: num('lr'), hops: num('hops'), prop: num('prop') };
+          var c = E.switchDelay({ mode: 'circuit', L: base.L, R: base.R, hops: base.hops, prop: base.prop, setup: num('setup') }), g = E.switchDelay({ mode: 'message', L: base.L, R: base.R, hops: base.hops, prop: base.prop }), k = E.switchDelay({ mode: 'packet', L: base.L, R: base.R, hops: base.hops, prop: base.prop, P: num('pkt'), H: num('hdr') });
+          out += '<h3>Switching</h3>' + table(['Method', 'Total time'], [['Circuit (with setup)', c.total + ' s'], ['Message', g.total + ' s'], ['Packet (' + k.packets + ' packets of ' + k.packetTime + ' s)', k.total + ' s']]);
+        } catch (e) { out += '<h3>Switching</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

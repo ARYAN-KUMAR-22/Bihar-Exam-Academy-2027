@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; if (L.id === 'cs-dbms-transactions') window.__dbTxnLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; if (L.id === 'cs-dbms-transactions') window.__dbTxnLesson = L; if (L.id === 'cs-cn-data-communication') window.__cnDataLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -48,6 +48,7 @@
 <script src="../content/cs/dbms-relational-model.js"></script>
 <script src="../content/cs/dbms-sql.js"></script>
 <script src="../content/cs/dbms-transactions.js"></script>
+<script src="../content/cs/cn-data-communication.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -945,6 +946,31 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('DBMS transactions chapter', 'count', function () { eq('DBMS transactions chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
+  })();
+  /* ---------- Data communication engines: signals, rate limits, line coding, PCM, modulation, multiplexing, switching ---------- */
+  run('Data communication', 'Signals, decibels, Nyquist and Shannon', function () { eq('Data communication', 'Period, wavelength, baud, dB chain, Nyquist, levels, Shannon', [E.wave(50).period, E.wave(100000000).wavelength, E.bitBaud(4000, 16).baud, E.decibel(1, 10000), E.dbChain([-3, 7, -3]).total, E.nyquist(3000, 2).maxRate, E.nyquistLevels(1000000, 4000000).levels, E.nyquistLevels(20000, 265000).wholeLevels, E.shannon(1000000, 63).capacity, E.shannon(3000, 3162).capacity, E.bdp(1000000, 0.002).bits], [0.02, 3, 1000, 40, 1, 6000, 4, 128, 6000000, 34881.234, 2000]); });
+  run('Data communication', 'Line coding and 4B/5B', function () { eq('Data communication', 'NRZ-L, NRZ-I, Manchester, differential Manchester, AMI, 4B/5B', [E.lineCode('01001110', 'nrz-l').text, E.lineCode('01001110', 'nrz-i').text, E.lineCode('10110001', 'manchester').text, E.lineCode('0101', 'diff-manchester').text, E.lineCode('10110001', 'ami').text, E.block4b5b('10100011').text, E.block4b5b('00001111').text], ['+ - + + - - - +', '+ - - - + - + +', '-+ +- -+ -+ +- +- +- -+', '-+ +- +- -+', '+ 0 - + 0 0 0 -', '10110 10101', '11110 11101']); });
+  run('Data communication', 'PCM and modulation bandwidth', function () { eq('Data communication', 'PCM rate, SQNR bits, ASK, FSK, QAM, AM, FM', [E.pcm(4000, 8).bitRate, E.pcm(5000, 8, 2).bitRate, E.pcm(4000, 8).sqnrDb, E.pcmBits(40).bits, E.pcmBits(30).bits, E.modBandwidth('ask', { S: 50000, d: 1 }).bandwidth, E.modBandwidth('bfsk', { S: 25000, d: 1, df: 25000 }).bandwidth, E.modBandwidth('qam', { N: 24000000, L: 16 }).baud, E.modBandwidth('am', { B: 5000 }).bandwidth, E.modBandwidth('fm', { B: 15000, beta: 4 }).bandwidth], [64000, 160000, 49.92, 7, 5, 100000, 100000, 6000000, 10000, 150000]); });
+  run('Data communication', 'Multiplexing and switching', function () { eq('Data communication', 'FDM with guard bands, TDM, T-1, circuit, message and packet switching', [E.fdm(5, 100000, 10000).bandwidth, E.tdm(4, 1000, 1, 0).outputRate, E.tdm(4, 800, 8, 0).frameBits, E.tdm(24, 64000, 8, 1).outputRate, E.switchDelay({ mode: 'circuit', L: 8000, R: 1000000, hops: 3, prop: 0.001, setup: 0.5 }).total, E.switchDelay({ mode: 'message', L: 8000, R: 1000000, hops: 3 }).total, E.switchDelay({ mode: 'packet', L: 8000, P: 1000, H: 0, R: 1000000, hops: 3 }).total, E.switchDelay({ mode: 'packet', L: 8000, P: 1000, H: 100, R: 1000000, hops: 3, prop: 0.002 }).total], [540000, 4000, 32, 1544000, 0.511, 0.024, 0.01, 0.017]); });
+  (function () {
+    var L = window.__cnDataLesson; if (!L) { run('CN data communication chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('CN data communication chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('CN data communication chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('CN data communication chapter', 'count', function () { eq('CN data communication chapter', 'Engine-checked items found in the chapter (at least 70)', n >= 70, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

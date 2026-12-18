@@ -4123,6 +4123,98 @@
     return { serial: f(a.length), total: Math.round(total), concurrentNonSerial: Math.round(total) - f(a.length), operations: N };
   };
 
+  /* =============== Data communication (CN.1) =============== */
+  var cnR = function (x, d) { var p = Math.pow(10, d == null ? 6 : d); return Math.round(x * p) / p; };
+  var cnLog2 = function (x) { return Math.log(x) / Math.LN2; };
+  E.wave = function (f, speed) { // f in Hz, speed in m/s (default light in vacuum)
+    if (!(f > 0)) throw new Error('Frequency must be positive');
+    var v = speed || 3e8;
+    return { frequency: f, period: cnR(1 / f, 12), wavelength: cnR(v / f, 9) };
+  };
+  E.bitBaud = function (bitRate, levels) { // bitRate bps, levels L
+    if (!(levels >= 2)) throw new Error('At least 2 signal levels are needed');
+    var r = cnLog2(levels);
+    return { bitsPerSymbol: cnR(r, 6), baud: cnR(bitRate / r, 6), bitDuration: cnR(1 / bitRate, 12) };
+  };
+  E.decibel = function (p1, p2) { return cnR(10 * Math.log(p2 / p1) / Math.LN10, 4); };
+  E.fromDb = function (db) { return cnR(Math.pow(10, db / 10), 6); };
+  E.dbChain = function (list) { // list of dB gains (+) and losses (−)
+    var t = list.reduce(function (a, b) { return a + b; }, 0);
+    return { total: cnR(t, 4), ratio: cnR(Math.pow(10, t / 10), 6) };
+  };
+  E.nyquist = function (B, L) {
+    if (!(L >= 2)) throw new Error('At least 2 levels are needed');
+    return { maxRate: cnR(2 * B * cnLog2(L), 3), bitsPerLevel: cnR(cnLog2(L), 6) };
+  };
+  E.nyquistLevels = function (B, rate) { // levels needed for a bit rate
+    var L = Math.pow(2, rate / (2 * B));
+    return { levels: cnR(L, 6), wholeLevels: Math.pow(2, Math.ceil(cnLog2(cnR(L, 9)))) };
+  };
+  E.shannon = function (B, snr, inDb) {
+    var s = inDb ? Math.pow(10, snr / 10) : snr;
+    return { snr: cnR(s, 6), snrDb: cnR(10 * Math.log(s) / Math.LN10, 4), capacity: cnR(B * cnLog2(1 + s), 3) };
+  };
+  var CODES = {
+    'nrz-l': 'NRZ-L', 'nrz-i': 'NRZ-I', rz: 'RZ', manchester: 'Manchester', 'diff-manchester': 'Differential Manchester', ami: 'AMI (bipolar)', pseudoternary: 'Pseudoternary'
+  };
+  E.lineCode = function (bits, scheme, start) { // start: level before the first bit for NRZ-I and differential Manchester ('+' default)
+    bits = String(bits).replace(/\s+/g, '');
+    if (!/^[01]+$/.test(bits)) throw new Error('Bits must be 0s and 1s');
+    if (!CODES[scheme]) throw new Error('Unknown scheme ' + scheme);
+    var prev = start || '+', lastOne = '-', lastZero = '-', out = [];
+    var inv = function (x) { return x === '+' ? '-' : '+'; };
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i], s;
+      if (scheme === 'nrz-l') s = b === '0' ? '+' : '-';                    // Forouzan: 0 positive, 1 negative
+      else if (scheme === 'nrz-i') { if (b === '1') prev = inv(prev); s = prev; }   // 1 = invert, 0 = no change
+      else if (scheme === 'rz') s = b === '1' ? '+0' : '-0';                 // goes to zero in the middle of every bit
+      else if (scheme === 'manchester') s = b === '0' ? '+-' : '-+';         // IEEE 802.3: 0 high-to-low, 1 low-to-high
+      else if (scheme === 'diff-manchester') { var first = b === '0' ? inv(prev) : prev; s = first + inv(first); prev = inv(first); }
+      else if (scheme === 'ami') { if (b === '1') { lastOne = inv(lastOne); s = lastOne; } else s = '0'; }
+      else { if (b === '0') { lastZero = inv(lastZero); s = lastZero; } else s = '0'; }
+      out.push(s);
+    }
+    var flat = out.join(''), changes = 0;
+    for (var k = 1; k < flat.length; k++) if (flat[k] !== flat[k - 1]) changes++;
+    return { scheme: CODES[scheme], levels: out, text: out.join(' '), changes: changes };
+  };
+  var B4B5 = ['11110', '01001', '10100', '10101', '01010', '01011', '01110', '01111', '10010', '10011', '10110', '10111', '11010', '11011', '11100', '11101'];
+  E.block4b5b = function (bits) {
+    bits = String(bits).replace(/\s+/g, '');
+    if (!/^[01]+$/.test(bits) || bits.length % 4) throw new Error('Give a whole number of 4-bit groups');
+    var g = bits.match(/.{4}/g), c = g.map(function (x) { return B4B5[parseInt(x, 2)]; });
+    return { groups: g, codes: c, text: c.join(' '), outBits: c.length * 5, overhead: '25%' };
+  };
+  E.pcm = function (fmax, n, channels) { // highest frequency Hz, bits per sample
+    var fs = 2 * fmax, rate = fs * n * (channels || 1);
+    return { samplingRate: fs, levels: Math.pow(2, n), bitRate: rate, minBandwidth: rate / 2, sqnrDb: cnR(6.02 * n + 1.76, 2) };
+  };
+  E.pcmBits = function (sqnrDb) { var n = Math.ceil((sqnrDb - 1.76) / 6.02 - 1e-9); return { bits: n, levels: Math.pow(2, n), sqnrDb: cnR(6.02 * n + 1.76, 2) }; };
+  E.modBandwidth = function (type, o) { // o: {S baud | N bit rate & L, d, df, B analog bandwidth, beta}
+    var d = o.d || 0;
+    if (type === 'ask' || type === 'psk') return { bandwidth: cnR((1 + d) * o.S, 3) };
+    if (type === 'bfsk') return { bandwidth: cnR((1 + d) * o.S + 2 * o.df, 3) };
+    if (type === 'qam') { var r = cnLog2(o.L), S = o.N / r; return { bitsPerSymbol: r, baud: cnR(S, 3), bandwidth: cnR((1 + d) * S, 3) }; }
+    if (type === 'am') return { bandwidth: 2 * o.B };
+    if (type === 'fm' || type === 'pm') return { bandwidth: cnR(2 * (1 + o.beta) * o.B, 3) };
+    throw new Error('Unknown modulation ' + type);
+  };
+  E.fdm = function (n, bw, guard) { return { bandwidth: n * bw + (n - 1) * (guard || 0) }; };
+  E.tdm = function (n, rate, bitsPerSlot, framing) { // n inputs at rate bps each, k bits per slot, framing bits per frame
+    var k = bitsPerSlot || 1, f = framing || 0, frameRate = rate / k, frameBits = n * k + f;
+    return { frameRate: cnR(frameRate, 6), frameDuration: cnR(1 / frameRate, 12), frameBits: frameBits, outputRate: cnR(frameRate * frameBits, 6), slotDuration: cnR(k / (frameRate * frameBits), 12), bitDuration: cnR(1 / (frameRate * frameBits), 12), inputBitDuration: cnR(1 / rate, 12) };
+  };
+  E.switchDelay = function (o) { // o: {mode, L message bits, R bps, hops links, prop per link s, setup s, P packet payload bits, H header bits}
+    var h = o.hops || 1, tp = o.prop || 0, R = o.R;
+    if (o.mode === 'circuit') { var t = (o.setup || 0) + o.L / R + h * tp; return { total: cnR(t, 9), transmission: cnR(o.L / R, 9) }; }
+    if (o.mode === 'message') { var tm = h * (o.L / R) + h * tp; return { total: cnR(tm, 9), transmission: cnR(o.L / R, 9) }; }
+    if (o.mode === 'packet') {
+      var np = Math.ceil(o.L / o.P), tpk = (o.P + (o.H || 0)) / R, tt = (h + np - 1) * tpk + h * tp;
+      return { packets: np, packetTime: cnR(tpk, 9), total: cnR(tt, 9) };
+    }
+    throw new Error('Unknown switching mode');
+  };
+  E.bdp = function (R, delay) { return { bits: cnR(R * delay, 3) }; };
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

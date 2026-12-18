@@ -503,6 +503,19 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 3 && /Not conflict serializable: cycle T3 → T2 → T3/.test(outs[0]) && /Redo: T1/.test(outs[0]) && /Undo: T2/.test(outs[0]) && /All schedules: 6/.test(outs[0]) && /View serializable, equivalent to T1 → T2 → T3/.test(outs[1]) && /Blind writes by T2, T3/.test(outs[1]) && /Strict, not rigorous/.test(outs[1]) && /Discarded: T2/.test(outs[1]) && /All schedules: 35/.test(outs[1]) && /recoverable but not cascadeless/.test(outs[2]) && /Not 2PL/.test(outs[2]) && /Undo: T2, T4/.test(outs[2]) && /Ignored \(committed before the checkpoint\): T1/.test(outs[2]) && /All schedules: 1680/.test(outs[2]), 'Transactions lab samples run serializability, recoverability, timestamps, 2PL, recovery and counting', outs.map(o => o.slice(0, 160)).join(' || ')); }
   const dbIds6 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
   ok(dbIds6.includes('DB.6') && !dbIds6.includes('cs-dbms-transactions'), 'DB.6 is upgraded in place, not added twice');
+  m = await go('#/learn/CN.1?t=0');
+  ok(/Simplex/.test(m.textContent) && /Syntax, \(b\) semantics, \(c\) timing/.test(m.textContent), 'CN.1 opens the data communication chapter with its worked answers');
+  m = await go('#/learn/CN.1?t=4');
+  ok(/6000 bps/.test(m.textContent) && /Use about 4 Mbps with 4 signal levels/.test(m.textContent) && m.querySelector('a[href="#/labs/datacomm"]') && !/&lt;|&gt;/.test(m.textContent), 'CN.1 Nyquist and Shannon topic shows its worked answers and the data communication lab link');
+  m = await go('#/learn/CN.1?t=6');
+  ok(/\+ 0 − \+ 0 0 0 −/.test(m.textContent) && m.querySelector('svg') && m.querySelector('a[href="#/labs/datacomm"]'), 'CN.1 line coding topic shows its diagram, AMI answer and the lab link');
+  m = await go('#/learn/CN.1?t=11');
+  ok(/Message switching 24 ms; packet switching 10 ms/.test(m.textContent) && /0\.511 s/.test(m.textContent) && m.querySelector('a[href="#/labs/datacomm"]'), 'CN.1 switching topic shows its delay worked answers and links the lab');
+  m = await go('#/labs/datacomm');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && /Nyquist maximum bit rate\s*6000 bps/.test(outs[0]) && /\+ - \+ \+ - - - \+/.test(outs[0]) && /64000 bps/.test(outs[0]) && /100000 Hz/.test(outs[0]) && /Message\s*0\.024 s/.test(outs[0]) && /\+ 0 - \+ 0 0 0 -/.test(outs[1]) && /540000 Hz/.test(outs[1]) && /0\.017 s/.test(outs[1]) && /1544000 bps/.test(outs[2]) && /193 bits/.test(outs[2]), 'Data communication lab samples run rate limits, line codes, PCM, modulation, multiplexing and switching', outs.map(o => o.slice(0, 200)).join(' || ')); }
+  const cn1Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
+  ok(cn1Ids.includes('CN.1') && !cn1Ids.includes('cs-cn-data-communication'), 'CN.1 is upgraded in place, not added twice');
   m = await go('#/learn/DS.1?t=6');
   ok(/a74/.test(m.textContent) && m.querySelector('sub') && !/&lt;|&gt;|<sub>/.test(m.textContent), 'chapter text shows subscripts and < signs, not raw markup (DS.1 special matrices)');
   console.log(`PASS ${pass} / ${pass + fail}`);
