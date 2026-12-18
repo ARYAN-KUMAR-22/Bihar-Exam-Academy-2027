@@ -799,26 +799,73 @@
       }, S);
     } });
 
-  /* ---------- 14. BST / AVL & traversals ---------- */
-  lab({ id: 'tree', name: 'BST / AVL & traversal visualiser', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Insert keys into a BST or AVL tree; see rotations, height and all four traversals.',
+  /* ---------- 14. Tree lab: BST / AVL, traversals, rebuild, expression, B-tree, heap, Huffman ---------- */
+  lab({ id: 'tree', name: 'Tree lab', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'BST and AVL insertion with rotations, BST deletion, rebuilding a tree from two traversals, expression trees, B-tree insertion with splits, heap operations, Huffman codes and binary-tree counts.',
     render: function (el) {
-      var S = [{ name: 'BST 50 30 70 20 40 60 80', v: { keys: '50 30 70 20 40 60 80', avl: 'bst' } }, { name: 'AVL 10 20 30 40 50 25', v: { keys: '10 20 30 40 50 25', avl: 'avl' } }];
-      el.innerHTML = shell(input('keys', 'Keys to insert (in order)', '50 30 70 20 40 60 80') + select('avl', 'Tree type', [['bst', 'Binary search tree'], ['avl', 'AVL tree (self-balancing)']], 'bst'), S,
-        'Inorder of a BST is always sorted. Preorder = root, left, right; postorder = left, right, root; level order = breadth-first. AVL balance factor = height(left) − height(right) must be −1, 0 or +1; LL/RR need one rotation, LR/RL need two.');
+      var S = [{ name: 'BST 50 30 70 20 40 60 80', v: { keys: '50 30 70 20 40 60 80', avl: 'bst', other: '' } }, { name: 'AVL 10 20 30 40 50 25', v: { keys: '10 20 30 40 50 25', avl: 'avl', other: '' } },
+        { name: 'BST delete 50 (successor)', v: { keys: '50 30 70 20 40 60 80', avl: 'del', other: '50' } }, { name: 'BST delete 50 (predecessor)', v: { keys: '50 30 70 20 40 60 80', avl: 'delp', other: '50' } },
+        { name: 'Rebuild: inorder + preorder', v: { keys: 'D B E A F C G', avl: 'pre', other: 'A B D E C F G' } }, { name: 'Rebuild: inorder + postorder', v: { keys: '4 2 5 1 6 7 3 8', avl: 'post', other: '4 5 2 6 7 8 3 1' } },
+        { name: 'Expression (a+b)*c-d/e', v: { keys: '(a+b)*c-d/e', avl: 'expr', other: '' } }, { name: 'Expression (5+3)*(8-2)/4', v: { keys: '(5+3)*(8-2)/4', avl: 'expr', other: '' } },
+        { name: 'B-tree order 3: 1 to 7', v: { keys: '1 2 3 4 5 6 7', avl: 'btree', other: '3' } }, { name: 'B-tree order 5: 20 keys', v: { keys: '1 12 8 2 25 5 14 28 17 7 52 16 48 68 3 26 29 53 55 45', avl: 'btree', other: '5' } },
+        { name: 'Max-heap: insert, delete twice', v: { keys: '15 10 20 5 30 d d', avl: 'maxheap', other: '' } }, { name: 'Min-heap: insert, delete once', v: { keys: '7 3 9 1 d', avl: 'minheap', other: '' } },
+        { name: 'Huffman a45 b13 c12 d16 e9 f5', v: { keys: 'a 45, b 13, c 12, d 16, e 9, f 5', avl: 'huffman', other: '' } }, { name: 'Counts for 7 nodes', v: { keys: '7', avl: 'counts', other: '' } }];
+      el.innerHTML = shell(input('keys', 'Keys, traversal, expression or symbols (see the Method)', '50 30 70 20 40 60 80') +
+        select('avl', 'What to do', [['bst', 'Binary search tree: insert keys'], ['avl', 'AVL tree: insert keys with rotations'], ['del', 'BST: build, then delete (inorder successor)'], ['delp', 'BST: build, then delete (inorder predecessor)'], ['pre', 'Rebuild from inorder (above) + preorder (below)'], ['post', 'Rebuild from inorder (above) + postorder (below)'], ['expr', 'Expression tree from an infix expression'], ['btree', 'B-tree insertion (order below)'], ['maxheap', 'Max-heap operations (d = delete root)'], ['minheap', 'Min-heap operations (d = delete root)'], ['huffman', 'Huffman codes (symbol weight, …)'], ['counts', 'Binary-tree counts for n nodes']], 'bst') +
+        input('other', 'Second input: keys to delete, the other traversal, or the B-tree order', ''), S,
+        'Inorder of a BST is always sorted. Preorder = root, left, right; postorder = left, right, root; level order = breadth-first. AVL balance factor = height(left) − height(right) must be −1, 0 or +1; LL/RR need one rotation, LR/RL need two. Rebuilding: the first preorder key (or last postorder key) is the root; split the inorder around it. B-tree of order m: a node holding m keys splits and its key at position ⌊(m − 1)/2⌋ (counting from 0) moves up. Heaps: type numbers to insert and d to delete the root. Huffman: type pairs like “a 45, b 13”; ties go to the node made first, and 0 is the branch to the smaller node. Heights here count edges, except the BST/AVL insert view, which counts nodes on the longest path.');
       wire(el, function () {
-        var r = E.bst(nums(v(el, 'keys')), v(el, 'avl') === 'avl');
-        return '<div id="treeSvg">' + drawTree(r.root) + '</div>' + (r.log.length ? '<h3>Rotations</h3><ol class="lab-steps">' + r.log.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
-          table(['Traversal', 'Order'], [['Preorder', r.pre.join(' ')], ['Inorder', r.in.join(' ')], ['Postorder', r.post.join(' ')], ['Level order', r.level.join(' ')]]) + '<p>Height (nodes on longest root-to-leaf path) = ' + r.height + '</p>';
+        var mode = v(el, 'avl'), raw = String(v(el, 'keys')).trim(), other = String(v(el, 'other')).trim(), L = function (x) { return x.join(' '); };
+        var trav = function (r, unit) { return table(['Traversal', 'Order'], [['Preorder', esc(L(r.pre))], ['Inorder', esc(L(r.in))], ['Postorder', esc(L(r.post))], ['Level order', esc(L(r.level))]]) + '<p>Height = ' + r.height + ' ' + unit + (r.leaves != null ? ' · leaves = ' + r.leaves : '') + '</p>'; };
+        var steps = function (h, arr) { return arr.length ? '<h3>' + h + '</h3><ol class="lab-steps">' + arr.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : ''; };
+        if (mode === 'bst' || mode === 'avl') {
+          var r = E.bst(nums(raw), mode === 'avl');
+          return '<div id="treeSvg">' + drawTree(r.root) + '</div>' + steps('Rotations', r.log) + trav(r, '(nodes on the longest root-to-leaf path)');
+        }
+        if (mode === 'del' || mode === 'delp') {
+          if (!other) throw new Error('Type the key(s) to delete in the second box.');
+          var d = E.bstDelete(nums(raw), nums(other), mode === 'del' ? 'succ' : 'pred');
+          return '<div id="treeSvg">' + drawTree(d.root) + '</div>' + steps('Deletions', d.log) + trav(d, '(edges)');
+        }
+        if (mode === 'pre' || mode === 'post') {
+          var sp = function (x) { return String(x).split(/[\s,]+/).filter(Boolean); };
+          if (!other) throw new Error('Type the ' + (mode === 'pre' ? 'preorder' : 'postorder') + ' in the second box.');
+          var t = E.treeBuild(sp(raw), sp(other), mode);
+          return '<div id="treeSvg">' + drawTree(t.root) + '</div>' + trav(t, '(edges)');
+        }
+        if (mode === 'expr') {
+          var x = E.exprTree(raw);
+          return table(['Form', 'Expression'], [['Prefix (preorder)', esc(x.prefix)], ['Postfix (postorder)', esc(x.postfix)], ['Fully bracketed infix', esc(x.infix)]]) + '<p>' + x.nodes + ' nodes, ' + x.leaves + ' leaves (operands), height ' + x.height + (x.value != null ? ' · value = <b>' + x.value + '</b>' : ' · contains letters, so no value') + '</p>';
+        }
+        if (mode === 'btree') {
+          var m = +(other || 3); if (!(m >= 3 && m <= 10)) throw new Error('Type an order from 3 to 10 in the second box.');
+          var b = E.btree(nums(raw), m);
+          return '<div class="trace">' + b.levels.map(function (lev, i) { return 'Level ' + (i + 1) + ': ' + lev.map(function (n) { return '[' + n.join(' ') + ']'; }).join('  '); }).join('\n') + '</div><p>' + b.height + ' levels · ' + b.nodes + ' nodes · ' + b.splits + ' split' + (b.splits === 1 ? '' : 's') + '</p>' + steps('Splits', b.log);
+        }
+        if (mode === 'maxheap' || mode === 'minheap') {
+          var ops = String(raw).split(/[\s,]+/).filter(Boolean).map(function (o) { if (/^d$/i.test(o)) return 'd'; if (isNaN(+o)) throw new Error('"' + o + '" is not a number or d.'); return +o; });
+          var h = E.heapOps(ops, mode === 'maxheap' ? 'max' : 'min');
+          return table(['Step', 'Operation', 'Array after'], h.steps.map(function (s, i) { return [i + 1, esc(s.op) + (s.removed != null ? ' (removed ' + s.removed + ')' : ''), '[' + s.heap.join(', ') + ']']; })) + (h.heap.length ? '<div id="treeSvg">' + drawTree(heapNode(h.heap, 0)) + '</div>' : '<p>The heap is empty.</p>');
+        }
+        if (mode === 'huffman') {
+          var pairs = raw.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { var p = s.split(/[\s:=]+/); if (p.length !== 2 || isNaN(+p[1]) || +p[1] <= 0) throw new Error('Write each symbol as “name weight”, for example “a 45”.'); return [p[0], +p[1]]; });
+          var hf = E.huffman(pairs);
+          return table(['Symbol', 'Weight', 'Code', 'Length'], pairs.map(function (p) { return [esc(p[0]), p[1], hf.codes[p[0]], hf.lengths[p[0]]]; })) + steps('Merges (two smallest each time)', hf.merges) + '<p>Total = ' + hf.totalBits + ' · average = ' + hf.avgBits + ' bits per symbol (fixed-length code: ' + hf.fixedBits + ' bits each)</p>';
+        }
+        var n = +raw; if (!(n >= 1 && n <= 20 && n === Math.floor(n))) throw new Error('Type a whole number of nodes from 1 to 20.');
+        var c = E.binTree(n);
+        return table(['Quantity', 'Value'], [['Edges', c.edges], ['NULL links', c.nullLinks], ['Smallest height (complete tree)', c.minHeight], ['Largest height (chain)', c.maxHeight], ['Different shapes (Catalan number)', c.shapes], ['Labelled trees (shapes × n!)', c.labelled]]);
       }, S);
     } });
+  function heapNode(a, i) { return i < a.length ? { k: a[i], l: heapNode(a, 2 * i + 1), r: heapNode(a, 2 * i + 2) } : null; }
   function drawTree(root) {
     if (!root) return '';
     var pos = [], x = 0, maxD = 0;
     (function walk(n, d) { if (!n) return; walk(n.l, d + 1); pos.push({ n: n, x: x++, d: d }); if (d > maxD) maxD = d; walk(n.r, d + 1); })(root, 0);
-    var W = Math.max(300, pos.length * 46), H = (maxD + 1) * 60 + 20, at = {};
-    pos.forEach(function (p) { at[p.n.k] = { x: 30 + p.x * ((W - 60) / Math.max(1, pos.length - 1)), y: 30 + p.d * 60 }; });
+    var W = Math.max(300, pos.length * 46), H = (maxD + 1) * 60 + 20;
+    pos.forEach(function (p) { p.cx = 30 + p.x * ((W - 60) / Math.max(1, pos.length - 1)); p.cy = 30 + p.d * 60; });
+    var find = function (n) { for (var i = 0; i < pos.length; i++) if (pos[i].n === n) return pos[i]; return null; };
     var lines = '', circles = '';
-    pos.forEach(function (p) { var a = at[p.n.k]; [p.n.l, p.n.r].forEach(function (c) { if (c) { var b = at[c.k]; lines += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="currentColor" opacity=".5"/>'; } }); circles += '<circle cx="' + a.x + '" cy="' + a.y + '" r="16" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="' + a.x + '" y="' + (a.y + 4) + '" text-anchor="middle" font-size="12" fill="var(--ink)">' + p.n.k + '</text>'; });
+    pos.forEach(function (a) { [a.n.l, a.n.r].forEach(function (c) { if (c) { var b = find(c); lines += '<line x1="' + a.cx + '" y1="' + a.cy + '" x2="' + b.cx + '" y2="' + b.cy + '" stroke="currentColor" opacity=".5"/>'; } }); circles += '<circle cx="' + a.cx + '" cy="' + a.cy + '" r="16" fill="var(--brand-soft)" stroke="var(--brand)"/><text x="' + a.cx + '" y="' + (a.cy + 4) + '" text-anchor="middle" font-size="12" fill="var(--ink)">' + esc(String(a.n.k)) + '</text>'; });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-height:360px;color:var(--ink2)" role="img" aria-label="Tree diagram">' + lines + circles + '</svg>';
   }
 

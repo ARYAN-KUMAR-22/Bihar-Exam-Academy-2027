@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -40,6 +40,7 @@
 <script src="../content/cs/coa-pipelining-parallel.js"></script>
 <script src="../content/cs/alg-analysis.js"></script>
 <script src="../content/cs/alg-search-sort.js"></script>
+<script src="../content/cs/ds-trees.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -726,6 +727,33 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Searching and sorting chapter', 'count', function () { eq('Searching and sorting chapter', 'Engine-checked items found in the chapter (at least 62)', n >= 62, true); });
+  })();
+  /* ---------- Trees: counts, traversals, expression trees, BST, AVL, B-trees, heaps, Huffman ---------- */
+  run('Trees', 'Counts', function () { eq('Trees', 'binary tree 7 nodes; height 3; 3-ary with 10 internal; Catalan 10', [E.binTree(7).edges, E.binTree(7).nullLinks, E.binTree(7).shapes, E.binTree(7).labelled, E.binTreeH(3).maxNodes, E.binTreeH(3).minNodes, E.kAryTree(3, 10).leaves, E.binTree(10).shapes], [6, 8, 429, 2162160, 15, 4, 21, 16796]); });
+  run('Trees', 'Rebuilding and expression trees', function () { eq('Trees', 'in DBEAFCG + pre ABDECFG → post; in + post → pre; (a+b)*c-d/e; 2^3^2', [E.treeBuild('D B E A F C G'.split(' '), 'A B D E C F G'.split(' '), 'pre').post.join(''), E.treeBuild([4, 2, 5, 1, 6, 7, 3, 8], [4, 5, 2, 6, 7, 8, 3, 1], 'post').pre.join(' '), E.exprTree('(a+b)*c-d/e').prefix, E.exprTree('2^3^2').value, E.exprTree('(5+3)*(8-2)/4').value], ['DEBFGCA', '1 2 4 5 3 7 6 8', '- * + a b c / d e', 512, 12]); });
+  run('Trees', 'Rebuilding refuses mismatched traversals', function () { var threw = false; try { E.treeBuild(['A', 'B'], ['A', 'C'], 'pre'); } catch (e) { threw = true; } eq('Trees', 'mismatched keys throw', threw, true); });
+  run('Trees', 'BST search and delete', function () { var K = [50, 30, 70, 20, 40, 60, 80]; eq('Trees', 'search 60 and 65; delete 50 by successor and predecessor; delete 70 with 65 present', [E.bstSearch(K, 60).comparisons, E.bstSearch(K, 65).found, E.bstDelete(K, [50]).pre, E.bstDelete(K, [50], 'pred').pre, E.bstDelete(K.concat([65]), [70]).pre, E.bstDelete([10, 20, 30, 40, 50], []).height], [3, false, [60, 30, 20, 40, 70, 80], [40, 30, 20, 70, 60, 80], [50, 30, 20, 40, 80, 60, 65], 4]); });
+  run('Trees', 'AVL', function () { eq('Trees', 'AVL inserts; N(5) = 20; max height for 12 and 20 nodes', [E.bst([10, 20, 30, 40, 50, 25], true).pre, E.bst([30, 10, 20], true).pre, E.bst([1, 2, 3, 4, 5, 6, 7], true).pre, E.avlBounds(5).minNodes, E.avlHeight(12).maxHeight, E.avlHeight(20).maxHeight], [[30, 20, 10, 25, 40, 50], [20, 10, 30], [4, 2, 1, 3, 6, 5, 7], 20, 4, 5]); });
+  run('Trees', 'B-trees, heaps and Huffman', function () { eq('Trees', 'B-tree order 5 root and splits; bounds 1000/5; heap ops; Huffman totals', [E.btree([1, 12, 8, 2, 25, 5, 14, 28, 17, 7, 52, 16, 48, 68, 3, 26, 29, 53, 55, 45], 5).levels[0], E.btree([1, 12, 8, 2, 25, 5, 14, 28, 17, 7, 52, 16, 48, 68, 3, 26, 29, 53, 55, 45], 5).splits, E.btreeBounds(1000, 5).minLevels, E.btreeBounds(1000, 5).maxLevels, E.heapOps([15, 10, 20, 5, 30, 'd', 'd'], 'max').heap, E.heapOps([7, 3, 9, 1, 'd'], 'min').heap, E.huffman([['a', 45], ['b', 13], ['c', 12], ['d', 16], ['e', 9], ['f', 5]]).totalBits, E.huffman([['a', 10], ['e', 15], ['i', 12], ['s', 3], ['t', 4], ['sp', 13], ['nl', 1]]).totalBits], [[[17]], 6, 5, 6, [15, 10, 5], [3, 7, 9], 224, 146]); });
+  (function () {
+    var L = window.__dsTreeLesson; if (!L) { run('Trees chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Trees chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Trees chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Trees chapter', 'count', function () { eq('Trees chapter', 'Engine-checked items found in the chapter (at least 72)', n >= 72, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

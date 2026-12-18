@@ -2372,6 +2372,157 @@
     return { perms: f, log2: +lg.toPrecision(10), minHeight: Math.ceil(lg - 1e-9) };
   };
 
+  /* =============== Trees (DS.4) =============== */
+  // Traversals of a {k, l, r} tree; height counts edges (an empty tree has height −1, one node 0).
+  function treeOut(root) {
+    var pre = [], ino = [], post = [], lvl = [], leaves = 0, nodes = 0;
+    (function walk(n) { if (!n) return; nodes++; if (!n.l && !n.r) leaves++; pre.push(n.k); walk(n.l); ino.push(n.k); walk(n.r); post.push(n.k); })(root);
+    var q = root ? [root] : []; while (q.length) { var c = q.shift(); lvl.push(c.k); if (c.l) q.push(c.l); if (c.r) q.push(c.r); }
+    var ht = function (n) { return n ? 1 + Math.max(ht(n.l), ht(n.r)) : -1; };
+    return { root: root, pre: pre, in: ino, post: post, level: lvl, height: ht(root), nodes: nodes, leaves: leaves };
+  }
+  function catalanN(n) { var c = 1; for (var i = 0; i < n; i++) c = c * 2 * (2 * i + 1) / (i + 2); return Math.round(c); }
+  // Facts about binary trees with n nodes.
+  E.binTree = function (n) {
+    n = +n; if (!(n >= 1 && n <= 20 && Math.floor(n) === n)) throw new Error('Give n from 1 to 20.');
+    var f = 1; for (var i = 2; i <= n; i++) f *= i;
+    return { edges: n - 1, nullLinks: n + 1, minHeight: Math.ceil(Math.log2(n + 1) - 1e-12) - 1, maxHeight: n - 1, shapes: catalanN(n), labelled: catalanN(n) * f };
+  };
+  // Facts about binary trees of height h (edges), root at level 0.
+  E.binTreeH = function (h) {
+    h = +h; if (!(h >= 0 && h <= 40 && Math.floor(h) === h)) throw new Error('Give h from 0 to 40.');
+    return { atLevel: Math.pow(2, h), maxNodes: Math.pow(2, h + 1) - 1, minNodes: h + 1, maxLeaves: Math.pow(2, h) };
+  };
+  // Full k-ary tree with i internal nodes: leaves = (k − 1)i + 1.
+  E.kAryTree = function (k, internal) {
+    k = +k; internal = +internal; if (!(k >= 2 && internal >= 0)) throw new Error('Need k ≥ 2 and internal nodes ≥ 0.');
+    return { leaves: (k - 1) * internal + 1, total: k * internal + 1 };
+  };
+  // Rebuild a binary tree from its inorder and its preorder or postorder (distinct keys).
+  E.treeBuild = function (inorder, other, kind) {
+    var ino = inorder.map(String), oth = other.map(String); kind = kind || 'pre';
+    if (ino.length !== oth.length) throw new Error('Both traversals must have the same number of keys.');
+    if (ino.slice().sort().join('\u0001') !== oth.slice().sort().join('\u0001')) throw new Error('The two traversals do not hold the same keys.');
+    if (new Set(ino).size !== ino.length) throw new Error('Keys must be distinct.');
+    var pi = kind === 'pre' ? 0 : oth.length - 1;
+    var build = function (lo, hi) {
+      if (lo > hi) return null;
+      var k = oth[pi]; pi += kind === 'pre' ? 1 : -1;
+      var m = ino.indexOf(k); if (m < lo || m > hi) throw new Error('These traversals do not describe one binary tree.');
+      var n = { k: k, l: null, r: null };
+      if (kind === 'pre') { n.l = build(lo, m - 1); n.r = build(m + 1, hi); } else { n.r = build(m + 1, hi); n.l = build(lo, m - 1); }
+      return n;
+    };
+    return treeOut(build(0, ino.length - 1));
+  };
+  // Expression tree from an infix expression: prefix, postfix, fully bracketed infix, height and value.
+  E.exprTree = function (infix) {
+    var pf = E.infixToPostfix(infix).postfix.split(' ').filter(Boolean), st = [];
+    pf.forEach(function (t) {
+      if (/^[A-Za-z0-9]+$/.test(t)) st.push({ k: t, l: null, r: null });
+      else { if (st.length < 2) throw new Error('Operator ' + t + ' is missing an operand.'); var b = st.pop(), a = st.pop(); st.push({ k: t, l: a, r: b }); }
+    });
+    if (st.length !== 1) throw new Error('Could not read the expression.');
+    var o = treeOut(st[0]);
+    var br = function (n) { return n.l ? '(' + br(n.l) + ' ' + n.k + ' ' + br(n.r) + ')' : n.k; };
+    var numeric = pf.every(function (t) { return !/^[A-Za-z]/.test(t); });
+    return { prefix: o.pre.join(' '), postfix: o.post.join(' '), infix: br(st[0]), height: o.height, nodes: o.nodes, leaves: o.leaves, value: numeric ? rnd(E.evalPostfix(o.post.join(' ')).value) : null };
+  };
+  function bstInsertPlain(root, k) {
+    var n = { k: k, l: null, r: null }; if (!root) return n;
+    var c = root; while (true) { if (k < c.k) { if (!c.l) { c.l = n; break; } c = c.l; } else if (k > c.k) { if (!c.r) { c.r = n; break; } c = c.r; } else break; }
+    return root;
+  }
+  // Search a BST built by inserting keys in order: path of keys compared.
+  E.bstSearch = function (keys, key) {
+    var root = null; keys.forEach(function (k) { root = bstInsertPlain(root, k); });
+    var path = [], c = root; while (c) { path.push(c.k); if (key === c.k) return { found: true, path: path, comparisons: path.length }; c = key < c.k ? c.l : c.r; }
+    return { found: false, path: path, comparisons: path.length };
+  };
+  // Build a BST from keys, then delete keys one by one (two children: inorder successor or predecessor).
+  E.bstDelete = function (keys, dels, mode) {
+    mode = mode || 'succ'; var root = null, log = []; keys.forEach(function (k) { root = bstInsertPlain(root, k); });
+    var del = function (n, k) {
+      if (!n) { log.push(k + ' is not in the tree'); return null; }
+      if (k < n.k) { n.l = del(n.l, k); return n; } if (k > n.k) { n.r = del(n.r, k); return n; }
+      if (!n.l && !n.r) { log.push('Delete ' + k + ': a leaf, removed'); return null; }
+      if (!n.l || !n.r) { var ch = n.l || n.r; log.push('Delete ' + k + ': one child, replaced by ' + ch.k); return ch; }
+      var s;
+      if (mode === 'succ') { s = n.r; while (s.l) s = s.l; log.push('Delete ' + k + ': two children, replaced by inorder successor ' + s.k); n.k = s.k; n.r = delQuiet(n.r, s.k); }
+      else { s = n.l; while (s.r) s = s.r; log.push('Delete ' + k + ': two children, replaced by inorder predecessor ' + s.k); n.k = s.k; n.l = delQuiet(n.l, s.k); }
+      return n;
+    };
+    var delQuiet = function (n, k) { var keep = log.length, r = del(n, k); log.length = keep; return r; };
+    dels.forEach(function (k) { root = del(root, k); });
+    var o = treeOut(root); o.log = log; return o;
+  };
+  // AVL trees: fewest nodes for height h (edges) and the greatest height for n nodes.
+  E.avlBounds = function (h) {
+    h = +h; if (!(h >= 0 && h <= 60 && Math.floor(h) === h)) throw new Error('Give h from 0 to 60.');
+    var N = [1, 2]; for (var i = 2; i <= h; i++) N.push(N[i - 1] + N[i - 2] + 1);
+    return { minNodes: N[h], maxNodes: Math.pow(2, h + 1) - 1, sequence: N.slice(0, h + 1) };
+  };
+  E.avlHeight = function (n) {
+    n = +n; if (!(n >= 1)) throw new Error('Give n ≥ 1.');
+    var N = [1, 2], h = 0; while (true) { var next = h + 1 < 2 ? N[h + 1] : N[h] + N[h - 1] + 1; if (h + 1 >= 2) N.push(next); if (next > n) break; h++; }
+    return { maxHeight: h, minHeight: Math.ceil(Math.log2(n + 1) - 1e-12) - 1 };
+  };
+  // B-tree of order m (at most m − 1 keys and m children per node). Insert keys one by one; a node that reaches m keys
+  // splits and sends up the key at index ⌊(m − 1)/2⌋ (0-based), so the left part keeps the smaller half.
+  E.btree = function (keys, m) {
+    m = +m; if (!(m >= 3 && m <= 10)) throw new Error('Give an order m from 3 to 10.');
+    var root = { keys: [], kids: [] }, splits = 0, log = [];
+    var split = function (n) { var mid = Math.floor((m - 1) / 2), up = n.keys[mid];
+      var L = { keys: n.keys.slice(0, mid), kids: n.kids.slice(0, mid + 1) }, R = { keys: n.keys.slice(mid + 1), kids: n.kids.slice(mid + 1) };
+      splits++; return { up: up, L: L, R: R }; };
+    var ins = function (n, k) {
+      if (n.keys.indexOf(k) >= 0) { log.push(k + ' is a duplicate: ignored'); return null; }
+      var i = 0; while (i < n.keys.length && k > n.keys[i]) i++;
+      if (!n.kids.length) n.keys.splice(i, 0, k);
+      else { var r = ins(n.kids[i], k); if (r) { n.keys.splice(i, 0, r.up); n.kids.splice(i, 1, r.L, r.R); } }
+      if (n.keys.length >= m) { var s = split(n); log.push('Insert ' + k + ': a node held ' + m + ' keys, so ' + s.up + ' moves up'); return s; }
+      return null;
+    };
+    keys.forEach(function (k) { var r = ins(root, k); if (r) root = { keys: [r.up], kids: [r.L, r.R] }; });
+    var levels = [], q = [root], nodes = 0; while (q.length) { levels.push(q.map(function (n) { return n.keys.slice(); })); nodes += q.length; var nx = []; q.forEach(function (n) { nx = nx.concat(n.kids); }); q = nx; }
+    return { levels: levels, height: levels.length, splits: splits, nodes: nodes, log: log };
+  };
+  // Levels a B-tree of order m holding n keys can have: fewest when every node is full, most when every node is minimal.
+  E.btreeBounds = function (n, m) {
+    n = +n; m = +m; if (!(n >= 1 && m >= 3)) throw new Error('Need n ≥ 1 and m ≥ 3.');
+    var t = Math.ceil(m / 2), minL = 1; while (Math.pow(m, minL) - 1 < n) minL++;
+    var maxL = 1; while (2 * Math.pow(t, maxL) - 1 <= n) maxL++;
+    return { minLevels: minL, maxLevels: maxL, t: t, capacity: Math.pow(m, minL) - 1 };
+  };
+  // Priority queue as a binary heap: a number inserts it, 'd' deletes the root.
+  E.heapOps = function (ops, kind) {
+    var a = [], better = kind === 'min' ? function (x, y) { return x < y; } : function (x, y) { return x > y; }, steps = [];
+    ops.forEach(function (op) {
+      if (op === 'd' || op === 'D') {
+        if (!a.length) throw new Error('Delete from an empty heap.');
+        var top = a[0], last = a.pop();
+        if (a.length) { a[0] = last; var i = 0; while (true) { var l = 2 * i + 1, r = l + 1, b = i; if (l < a.length && better(a[l], a[b])) b = l; if (r < a.length && better(a[r], a[b])) b = r; if (b === i) break; var tmp = a[i]; a[i] = a[b]; a[b] = tmp; i = b; } }
+        steps.push({ op: 'delete', removed: top, heap: a.slice() });
+      } else {
+        var x = +op; if (isNaN(x)) throw new Error('"' + op + '" is not a number or d.');
+        a.push(x); var j = a.length - 1; while (j > 0 && better(a[j], a[(j - 1) >> 1])) { var p = (j - 1) >> 1, t2 = a[j]; a[j] = a[p]; a[p] = t2; j = p; }
+        steps.push({ op: 'insert ' + x, heap: a.slice() });
+      }
+    });
+    return { heap: a, steps: steps };
+  };
+  // Huffman code. The two lowest weights are joined each time; ties go to the node made earlier; the first removed is the 0 branch.
+  E.huffman = function (pairs) {
+    if (!pairs || pairs.length < 2) throw new Error('Give at least two symbols.');
+    var id = 0, pq = pairs.map(function (p) { return { s: String(p[0]), w: +p[1], id: id++ }; }), merges = [];
+    pq.forEach(function (x) { if (!(x.w > 0)) throw new Error('Weights must be positive.'); });
+    var pick = function () { var b = 0; for (var i = 1; i < pq.length; i++) if (pq[i].w < pq[b].w || (pq[i].w === pq[b].w && pq[i].id < pq[b].id)) b = i; return pq.splice(b, 1)[0]; };
+    while (pq.length > 1) { var a = pick(), b = pick(), n = { w: a.w + b.w, l: a, r: b, id: id++ }; merges.push(rnd(a.w) + ' + ' + rnd(b.w) + ' = ' + rnd(n.w)); pq.push(n); }
+    var codes = {}, lengths = {}, total = 0, W = 0;
+    (function walk(n, c) { if (n.s !== undefined) { codes[n.s] = c || '0'; lengths[n.s] = (c || '0').length; total += n.w * (c || '0').length; W += n.w; return; } walk(n.l, c + '0'); walk(n.r, c + '1'); })(pq[0], '');
+    return { codes: codes, lengths: lengths, totalBits: rnd(total), avgBits: rnd(total / W), merges: merges, fixedBits: Math.ceil(Math.log2(pairs.length)) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

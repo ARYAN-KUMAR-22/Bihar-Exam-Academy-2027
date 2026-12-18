@@ -419,6 +419,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 16 && !outs.some(o => o.startsWith('ERR')) && /Comparisons = 9 · swaps = 4/.test(outs[0]) && /Comparisons = 10 · swaps = 3/.test(outs[1]) && /Comparisons = 9 · shifts = 7/.test(outs[2]) && /Comparisons = 19 · moves = 7/.test(outs[3]) && /total comparisons = 14/.test(outs[4]) && /comparisons = 14 · swaps = 7/.test(outs[5]) && /partitions = 5 · comparisons = 27/.test(outs[6]) && /Heap : 10 5 3 4 1/.test(outs[7]) && /from the right\): 0 0 2 2 3 3 3 5/.test(outs[8]) && /2 24 45 66 75 90 170 802/.test(outs[9]) && /Sorted: 0\.12 0\.17 0\.21 0\.23 0\.26 0\.39 0\.68 0\.72 0\.78 0\.94/.test(outs[10]) && /Inversions = 5/.test(outs[11]) && /Found at index 6 after 4 comparisons/.test(outs[12]) && /Found at index 3 after 4 comparisons/.test(outs[13]) && /Found at index 6 after 3 probes/.test(outs[14]) && /Found at index 10 after 6 comparisons in all/.test(outs[15]), 'Sorting and searching lab: all 16 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const alg2Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'ALG').chapters.map(c => c.id);
   ok(alg2Ids.filter(id => id === 'ALG.2').length === 1 && !alg2Ids.includes('cs-alg-search-sort'), 'ALG.2 is upgraded in place, not added twice: ' + alg2Ids.join(','));
+  m = await go('#/learn/DS.4?t=3');
+  ok(/Postorder D E B F G C A; level order A B C D E F G/.test(m.textContent), 'DS.4 traversals topic shows its worked answers');
+  m = await go('#/learn/DS.4?t=8');
+  ok(/Rotations RR, RR, RL; preorder 30 20 10 25 40 50/.test(m.textContent), 'DS.4 AVL topic shows its worked answers');
+  m = await go('#/learn/DS.4?t=13');
+  ok(/224 bits \(2\.24 bits per character\)/.test(m.textContent), 'DS.4 Huffman topic shows its worked answers');
+  m = await go('#/labs/tree');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 14 && !outs.some(o => o.startsWith('ERR')) && /50 30 20 40 70 60 80/.test(outs[0]) && /RL case/.test(outs[1]) && /30 20 10 25 40 50/.test(outs[1]) && /60 30 20 40 70 80/.test(outs[2]) && /40 30 20 70 60 80/.test(outs[3]) && /D E B F G C A/.test(outs[4]) && /1 2 4 5 3 7 6 8/.test(outs[5]) && /- \* \+ a b c \/ d e/.test(outs[6]) && /value = 12/.test(outs[7]) && /Level 1: \[4\]/.test(outs[8]) && /4 splits/.test(outs[8]) && /Level 1: \[17\]/.test(outs[9]) && /6 splits/.test(outs[9]) && /\[15, 10, 5\]/.test(outs[10]) && /\[3, 7, 9\]/.test(outs[11]) && /Total = 224/.test(outs[12]) && /429/.test(outs[13]) && /2162160/.test(outs[13]), 'Tree lab: all 14 samples compute: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const ds4Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
+  ok(ds4Ids.filter(id => id === 'DS.4').length === 1 && !ds4Ids.includes('cs-ds-trees'), 'DS.4 is upgraded in place, not added twice: ' + ds4Ids.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
