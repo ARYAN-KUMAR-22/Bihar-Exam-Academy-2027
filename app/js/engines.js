@@ -2640,6 +2640,227 @@
     return r;
   };
 
+  /* =============== Stacks and queues (DS.3) =============== */
+  // ops: ['push', v] | ['pop'] | ['peek']. cap = array size (omit for a linked stack). Overflow and underflow are recorded, not thrown.
+  E.stackOps = function (ops, cap) {
+    var st = [], steps = [], popped = [], peeked = [], ov = 0, un = 0, maxSize = 0, lim = cap > 0 ? cap : Infinity;
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'push') { if (st.length >= lim) { ov++; res = 'overflow (top = ' + (st.length - 1) + ' = MAX − 1)'; } else { st.push(o[1]); res = 'pushed ' + o[1]; } }
+      else if (o[0] === 'pop') { if (!st.length) { un++; res = 'underflow (top = −1)'; } else { var x = st.pop(); popped.push(x); res = 'popped ' + x; } }
+      else if (o[0] === 'peek') { if (!st.length) { un++; res = 'underflow (empty)'; } else { peeked.push(st[st.length - 1]); res = 'top is ' + st[st.length - 1]; } }
+      else throw new Error('Unknown stack operation "' + o[0] + '".');
+      maxSize = Math.max(maxSize, st.length);
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, stack: st.slice(), top: st.length - 1 });
+    });
+    return { stack: st, top: st.length - 1, popped: popped, peeked: peeked, overflows: ov, underflows: un, maxSize: maxSize, steps: steps };
+  };
+  // Two stacks in one array of size cap: stack 1 grows from index 0, stack 2 from index cap − 1.
+  E.twoStacks = function (cap, ops) {
+    var s1 = [], s2 = [], steps = [], ov = 0, popped = [];
+    ops.forEach(function (o) {
+      var res, which = o[0].charAt(o[0].length - 1);
+      if (o[0] === 'push1' || o[0] === 'push2') {
+        if (s1.length + s2.length >= cap) { ov++; res = 'overflow: top1 + 1 = top2'; } else { (which === '1' ? s1 : s2).push(o[1]); res = 'pushed ' + o[1] + ' on stack ' + which; }
+      } else if (o[0] === 'pop1' || o[0] === 'pop2') {
+        var s = which === '1' ? s1 : s2; if (!s.length) res = 'underflow on stack ' + which; else { var x = s.pop(); popped.push(x); res = 'popped ' + x + ' from stack ' + which; }
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, top1: s1.length - 1, top2: cap - s2.length, s1: s1.slice(), s2: s2.slice() });
+    });
+    return { s1: s1, s2: s2, top1: s1.length - 1, top2: cap - s2.length, free: cap - s1.length - s2.length, overflows: ov, popped: popped, steps: steps };
+  };
+  function exprTokens(expr) { return expr.replace(/\s+/g, '').match(/[A-Za-z0-9]+|[-+*/^()]/g) || []; }
+  // Infix → prefix by the reversal method: reverse (swapping brackets), convert (popping only strictly higher precedence,
+  // or equal precedence for ^), then reverse the output.
+  E.infixToPrefix = function (expr) {
+    var prec = { '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 }, toks = exprTokens(expr).reverse().map(function (t) { return t === '(' ? ')' : t === ')' ? '(' : t; });
+    var out = [], st = [], steps = [];
+    toks.forEach(function (t) {
+      if (/^[A-Za-z0-9]+$/.test(t)) out.push(t);
+      else if (t === '(') st.push(t);
+      else if (t === ')') { while (st.length && st[st.length - 1] !== '(') out.push(st.pop()); if (!st.length) throw new Error('Unbalanced brackets.'); st.pop(); }
+      else { while (st.length && st[st.length - 1] !== '(' && (prec[st[st.length - 1]] > prec[t] || (prec[st[st.length - 1]] === prec[t] && t === '^'))) out.push(st.pop()); st.push(t); }
+      steps.push({ tok: t, stack: st.join(' '), out: out.join(' ') });
+    });
+    while (st.length) { var o = st.pop(); if (o === '(') throw new Error('Unbalanced brackets.'); out.push(o); }
+    return { prefix: out.slice().reverse().join(' '), reversedInfix: toks.join(' '), beforeReverse: out.join(' '), steps: steps };
+  };
+  E.evalPrefix = function (expr) {
+    var st = [], steps = [], tk = expr.trim().split(/\s+/);
+    for (var i = tk.length - 1; i >= 0; i--) {
+      var t = tk[i];
+      if (/^-?\d+(\.\d+)?$/.test(t)) { st.push(+t); steps.push('push ' + t + '   stack: [' + st.join(', ') + ']'); continue; }
+      if (st.length < 2) throw new Error('Not enough operands for "' + t + '".');
+      var a = st.pop(), b = st.pop(), r = { '+': a + b, '-': a - b, '*': a * b, '/': a / b, '^': Math.pow(a, b) }[t];
+      if (r === undefined) throw new Error('Unknown operator ' + t);
+      st.push(r); steps.push('pop ' + a + ', pop ' + b + ' → ' + a + ' ' + t + ' ' + b + ' = ' + r + '   stack: [' + st.join(', ') + ']');
+    }
+    if (st.length !== 1) throw new Error('Expression leaves ' + st.length + ' values on the stack.');
+    return { value: st[0], steps: steps };
+  };
+  // Postfix or prefix → infix (minimal brackets and fully bracketed), prefix and postfix, through the expression tree.
+  E.exprConvert = function (expr, from) {
+    var prec = { '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 }, tk = expr.trim().split(/\s+/), st = [], isOp = function (t) { return prec[t] !== undefined; };
+    var mk = function (op, l, r) {
+      var lw = l.op && (prec[l.op] < prec[op] || (prec[l.op] === prec[op] && op === '^')), rw = r.op && (prec[r.op] < prec[op] || (prec[r.op] === prec[op] && op !== '^'));
+      return { op: op, min: (lw ? '(' + l.min + ')' : l.min) + ' ' + op + ' ' + (rw ? '(' + r.min + ')' : r.min), full: '(' + l.full + ' ' + op + ' ' + r.full + ')', pre: op + ' ' + l.pre + ' ' + r.pre, post: l.post + ' ' + r.post + ' ' + op };
+    };
+    var leaf = function (t) { return { min: t, full: t, pre: t, post: t }; };
+    if (from === 'postfix') tk.forEach(function (t) { if (!isOp(t)) st.push(leaf(t)); else { if (st.length < 2) throw new Error('Not enough operands for "' + t + '".'); var r = st.pop(), l = st.pop(); st.push(mk(t, l, r)); } });
+    else if (from === 'prefix') for (var i = tk.length - 1; i >= 0; i--) { var t = tk[i]; if (!isOp(t)) st.push(leaf(t)); else { if (st.length < 2) throw new Error('Not enough operands for "' + t + '".'); var l2 = st.pop(), r2 = st.pop(); st.push(mk(t, l2, r2)); } }
+    else throw new Error('Choose postfix or prefix.');
+    if (st.length !== 1) throw new Error('The expression is not complete: ' + st.length + ' parts are left.');
+    return { infix: st[0].min, full: st[0].full, prefix: st[0].pre, postfix: st[0].post };
+  };
+  E.balanced = function (str) {
+    var open = '([{', close = ')]}', st = [], steps = [], depth = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charAt(i), oi = open.indexOf(c), ci = close.indexOf(c);
+      if (oi >= 0) { st.push(c); depth = Math.max(depth, st.length); steps.push({ pos: i + 1, ch: c, action: 'push', stack: st.join('') }); }
+      else if (ci >= 0) {
+        if (!st.length) { steps.push({ pos: i + 1, ch: c, action: 'stack empty', stack: '' }); return { balanced: false, reason: 'extra closing ' + c, at: i + 1, maxDepth: depth, steps: steps }; }
+        var t = st.pop();
+        if (open.indexOf(t) !== ci) { steps.push({ pos: i + 1, ch: c, action: 'pop ' + t + ': mismatch', stack: st.join('') }); return { balanced: false, reason: t + ' closed by ' + c, at: i + 1, maxDepth: depth, steps: steps }; }
+        steps.push({ pos: i + 1, ch: c, action: 'pop ' + t + ': match', stack: st.join('') });
+      }
+    }
+    if (st.length) return { balanced: false, reason: st.length + ' unclosed (' + st.join('') + ')', at: str.length, maxDepth: depth, steps: steps };
+    return { balanced: true, reason: 'every bracket matched', at: null, maxDepth: depth, steps: steps };
+  };
+  // Array queues. kind 'linear' (front = rear = −1), 'circular' (front = rear = −1, all cap cells used),
+  // 'gap' (front = rear = 0, one cell kept empty, so it holds cap − 1).
+  E.queueOps = function (ops, cap, kind) {
+    kind = kind || 'linear'; var Q = [], i, f = kind === 'gap' ? 0 : -1, r = f, steps = [], del = [], ov = 0, un = 0;
+    for (i = 0; i < cap; i++) Q.push(null);
+    var items = function () {
+      var a = [], k;
+      if (kind === 'gap') { for (k = f; k !== r;) { k = (k + 1) % cap; a.push(Q[k]); } }
+      else if (f !== -1) { if (kind === 'linear') for (k = f; k <= r; k++) a.push(Q[k]); else for (k = f; ; k = (k + 1) % cap) { a.push(Q[k]); if (k === r) break; } }
+      return a;
+    };
+    var slots = function () {
+      var s = Q.map(function () { return null; }), k;
+      if (kind === 'gap') { for (k = f; k !== r;) { k = (k + 1) % cap; s[k] = Q[k]; } }
+      else if (f !== -1) { if (kind === 'linear') for (k = f; k <= r; k++) s[k] = Q[k]; else for (k = f; ; k = (k + 1) % cap) { s[k] = Q[k]; if (k === r) break; } }
+      return s;
+    };
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'enq') {
+        var full = kind === 'linear' ? r === cap - 1 : (r + 1) % cap === f;
+        if (full) { ov++; res = 'overflow' + (kind === 'linear' && f > 0 ? ' (rear = MAX − 1 although ' + f + ' cells at the front are free)' : ''); }
+        else if (kind === 'gap') { r = (r + 1) % cap; Q[r] = o[1]; res = 'enqueued ' + o[1] + ' at index ' + r; }
+        else { if (f === -1) f = 0; r = kind === 'linear' ? r + 1 : (r + 1) % cap; Q[r] = o[1]; res = 'enqueued ' + o[1] + ' at index ' + r; }
+      } else if (o[0] === 'deq') {
+        var empty = kind === 'gap' ? f === r : f === -1;
+        if (empty) { un++; res = 'underflow'; }
+        else if (kind === 'gap') { f = (f + 1) % cap; del.push(Q[f]); res = 'dequeued ' + Q[f] + ' from index ' + f; }
+        else { var x = Q[f]; del.push(x); res = 'dequeued ' + x + ' from index ' + f; if (f === r) { f = -1; r = -1; } else f = kind === 'linear' ? f + 1 : (f + 1) % cap; }
+      } else throw new Error('Unknown queue operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, front: f, rear: r, slots: slots(), queue: items() });
+    });
+    var q = items();
+    return { queue: q, front: f, rear: r, count: q.length, slots: slots(), deleted: del, overflows: ov, underflows: un, capacity: kind === 'gap' ? cap - 1 : cap, steps: steps };
+  };
+  // Deque: 'if' insert front, 'ir' insert rear, 'df' delete front, 'dr' delete rear.
+  // restrict 'input' = insert at the rear only; 'output' = delete at the front only.
+  E.dequeOps = function (list, ops, restrict) {
+    var d = list.slice(), del = [], steps = [];
+    ops.forEach(function (o) {
+      if (restrict === 'input' && o[0] === 'if') throw new Error('An input-restricted deque inserts at the rear only.');
+      if (restrict === 'output' && o[0] === 'dr') throw new Error('An output-restricted deque deletes at the front only.');
+      var res;
+      if (o[0] === 'if') { d.unshift(o[1]); res = 'inserted ' + o[1] + ' at the front'; }
+      else if (o[0] === 'ir') { d.push(o[1]); res = 'inserted ' + o[1] + ' at the rear'; }
+      else if (o[0] === 'df' || o[0] === 'dr') { if (!d.length) throw new Error('Underflow: the deque is empty.'); var x = o[0] === 'df' ? d.shift() : d.pop(); del.push(x); res = 'deleted ' + x + ' from the ' + (o[0] === 'df' ? 'front' : 'rear'); }
+      else throw new Error('Unknown deque operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, deque: d.slice() });
+    });
+    return { deque: d, deleted: del, steps: steps };
+  };
+  // Can `output` be produced from `input` (taken in order) using a stack, a queue, an input-restricted or an output-restricted deque?
+  function seqCheck(inp, out, kind) {
+    var memo = {}, path = [];
+    function go(i, j, d) {
+      if (j === out.length) return true;
+      var key = i + '|' + j + '|' + d.join(','); if (memo[key]) return false; memo[key] = 1;
+      var want = out[j], n = d.length;
+      if (kind === 'stack') { if (n && d[n - 1] === want) { path.push('pop ' + want); if (go(i, j + 1, d.slice(0, -1))) return true; path.pop(); } }
+      else { if (n && d[0] === want) { path.push((kind === 'queue' ? 'dequeue ' : 'delete front ') + want); if (go(i, j + 1, d.slice(1))) return true; path.pop(); }
+        if (kind === 'input' && n > 1 && d[n - 1] === want) { path.push('delete rear ' + want); if (go(i, j + 1, d.slice(0, -1))) return true; path.pop(); } }
+      if (i < inp.length) {
+        var x = inp[i];
+        path.push((kind === 'stack' ? 'push ' : kind === 'queue' ? 'enqueue ' : kind === 'output' ? 'insert rear ' : 'insert ') + x); if (go(i + 1, j, d.concat([x]))) return true; path.pop();
+        if (kind === 'output') { path.push('insert front ' + x); if (go(i + 1, j, [x].concat(d))) return true; path.pop(); }
+      }
+      return false;
+    }
+    var ok = go(0, 0, []);
+    return { possible: ok, ops: ok ? path.slice() : [] };
+  }
+  E.seqPossible = function (input, output, kind) {
+    kind = kind || 'stack';
+    if (['stack', 'queue', 'input', 'output'].indexOf(kind) < 0) throw new Error('Kind must be stack, queue, input or output.');
+    if (input.length !== output.length || input.slice().sort().join() !== output.slice().sort().join()) throw new Error('The output must use exactly the input values.');
+    var r = seqCheck(input, output, kind), n = input.length;
+    if (n <= 7) {
+      var cnt = 0, perm = function (a, rest) { if (!rest.length) { if (seqCheck(input, a, kind).possible) cnt++; return; } for (var k = 0; k < rest.length; k++) perm(a.concat([rest[k]]), rest.slice(0, k).concat(rest.slice(k + 1))); };
+      perm([], input.slice()); r.count = cnt;
+    }
+    var f = 1; for (var k = 2; k <= n; k++) f *= k; r.permutations = f;
+    if (kind === 'stack') r.catalan = catalanN(n);
+    return r;
+  };
+  // Priority queue as a list: ['ins', value, priority] | ['del']. Smaller priority number is served first unless order = 'max'; ties are FIFO.
+  E.pqOps = function (ops, order) {
+    var q = [], del = [], steps = [], seq = 0;
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'ins') { q.push({ v: o[1], p: o[2], s: seq++ }); res = 'inserted ' + o[1] + ' (priority ' + o[2] + ')'; }
+      else if (o[0] === 'del') {
+        if (!q.length) throw new Error('Underflow: the priority queue is empty.');
+        var b = 0; for (var i = 1; i < q.length; i++) { var better = order === 'max' ? q[i].p > q[b].p : q[i].p < q[b].p; if (better) b = i; }
+        var x = q.splice(b, 1)[0]; del.push(x.v); res = 'deleted ' + x.v + ' (priority ' + x.p + ')';
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] + ',' + o[2] : ''), result: res, queue: q.map(function (e) { return e.v + '(' + e.p + ')'; }) });
+    });
+    return { deleted: del, remaining: q.map(function (e) { return e.v; }), steps: steps };
+  };
+  // Queue built from two stacks (lazy transfer): enqueue pushes on S1; dequeue pops S2, refilling it from S1 only when S2 is empty.
+  E.twoStackQueue = function (ops) {
+    var s1 = [], s2 = [], push = 0, pop = 0, transfers = 0, del = [], steps = [];
+    ops.forEach(function (o) {
+      var res;
+      if (o[0] === 'enq') { s1.push(o[1]); push++; res = 'push ' + o[1] + ' on S1'; }
+      else if (o[0] === 'deq') {
+        if (!s2.length) { if (!s1.length) throw new Error('Underflow: the queue is empty.'); var moved = s1.length; while (s1.length) { s2.push(s1.pop()); pop++; push++; } transfers++; res = 'move ' + moved + ' from S1 to S2, '; } else res = '';
+        var x = s2.pop(); pop++; del.push(x); res += 'pop ' + x + ' from S2';
+      } else throw new Error('Unknown operation "' + o[0] + '".');
+      steps.push({ op: o[0] + (o.length > 1 ? ' ' + o[1] : ''), result: res, s1: s1.slice(), s2: s2.slice() });
+    });
+    return { deleted: del, pushes: push, pops: pop, stackOps: push + pop, transfers: transfers, s1: s1, s2: s2, steps: steps };
+  };
+  // Tower of Hanoi from A to C using B. k (optional) asks which disk moves at move k.
+  E.hanoi = function (n, k) {
+    if (!(n >= 1 && n <= 30 && n === Math.floor(n))) throw new Error('Use 1 to 30 disks.');
+    var total = Math.pow(2, n) - 1, list = [];
+    if (n <= 6) (function mv(m, a, b, c) { if (!m) return; mv(m - 1, a, c, b); list.push('disk ' + m + ': ' + a + ' → ' + c); mv(m - 1, b, a, c); })(n, 'A', 'B', 'C');
+    var r = { moves: total, list: list, maxDepth: n, smallestDiskMoves: Math.pow(2, n - 1), largestDiskMoves: 1 };
+    if (k) { if (k < 1 || k > total) throw new Error('Move number must be 1 to ' + total + '.'); var d = 1, t = k; while (t % 2 === 0) { t /= 2; d++; } r.diskAt = d; }
+    return r;
+  };
+  // Calls and recursion depth for factorial (base n ≤ 1) and naive Fibonacci (fib(0) = 0, fib(1) = 1).
+  E.recTrace = function (fn, n) {
+    if (!(n >= 0 && n === Math.floor(n))) throw new Error('n must be a whole number.');
+    if (fn === 'fact') { var v = 1; for (var i = 2; i <= n; i++) v *= i; return { value: v, calls: Math.max(n, 1), maxDepth: Math.max(n, 1), multiplications: Math.max(n - 1, 0) }; }
+    if (fn === 'fib') {
+      if (n > 40) throw new Error('Use n ≤ 40.');
+      var F = [0, 1], C = [1, 1]; for (var j = 2; j <= n + 1; j++) { F.push(F[j - 1] + F[j - 2]); C.push(1 + C[j - 1] + C[j - 2]); }
+      return { value: F[n], calls: C[n], additions: Math.max(F[n + 1] - 1, 0), maxDepth: Math.max(n, 1), formula: '2·F(' + (n + 1) + ') − 1 = ' + (2 * F[n + 1] - 1) };
+    }
+    throw new Error('Choose fact or fib.');
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

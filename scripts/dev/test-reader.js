@@ -452,6 +452,17 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 9 && !outs.some(o => o.startsWith('ERR')) && /Final list: 5 → 10 → 15 → 20 → 40 → 50\. Total moves 12, comparisons 10/.test(outs[0]) && /Final list: 10 ⇄ 30 ⇄ 40\. Total moves 0/.test(outs[1]) && /Total moves 2/.test(outs[2]) && /head = 4/.test(outs[3]) && /9 at node 4/.test(outs[4]) && /4 at node 5/.test(outs[4]) && /8 after 7 steps/.test(outs[5]) && /Survivor: 4/.test(outs[6]) && /3x\^4 \+ 5x\^3 \+ 4x \+ 1/.test(outs[7]) && /x\^3 − 1/.test(outs[8]) && hid[0] === 'none' && hid[7] === '', 'Linked list lab: all 9 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const ds2Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
   ok(ds2Ids.filter(id => id === 'DS.2').length === 1 && !ds2Ids.includes('cs-ds-linked-lists'), 'DS.2 is upgraded in place, not added twice: ' + ds2Ids.join(','));
+  m = await go('#/learn/DS.3?t=4');
+  ok(/A B C \+ \* D \/ E −/.test(m.textContent) && m.querySelector('a[href="#/labs/stack"]'), 'DS.3 infix-to-postfix topic shows its worked answers and links the stack and queue lab');
+  m = await go('#/learn/DS.3?t=7');
+  ok(/4 1 3 2 is impossible; 14 of the 24 orders are possible/.test(m.textContent), 'DS.3 stack applications topic shows its worked answers');
+  m = await go('#/learn/DS.3?t=9');
+  ok(/No overflow; front = 3, rear = 1; the queue holds 40, 50, 60, 70/.test(m.textContent), 'DS.3 circular queue topic shows its worked answers');
+  m = await go('#/labs/stack');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = [], hid = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); hid.push(m.querySelector('[data-m="hanoi"]').style.display); }
+    ok(btns.length === 11 && !outs.some(o => o.startsWith('ERR')) && /Postfix: A B C \* \+ D E \/ -/.test(outs[0]) && /Prefix: - \+ A \* B C \/ D E/.test(outs[0]) && /Value = 9/.test(outs[0]) && /Prefix value = 4/.test(outs[0]) && /Postfix: A B \+ C D - E F \^ \^ \*/.test(outs[1]) && /Value = 52/.test(outs[1]) && /Final stack: 10, 20; top = 1\. Popped: 30, 50, 40\. Overflows 1/.test(outs[2]) && /top1 = 2, top2 = 3, free cells 0, overflows 1/.test(outs[3]) && /Balanced\. Deepest stack: 3/.test(outs[4]) && /Impossible\./.test(outs[5]) && /14 of 24/.test(outs[5]) && /40, 50, 60, 70; front = 3, rear = 1, count 4 of 5/.test(outs[6]) && /Deleted: 3, 4; left: 1, 2/.test(outs[7]) && /Served: B, D, E; still waiting: A, C/.test(outs[8]) && /Pushes 8, pops 8 \(16 stack operations\), transfers 2/.test(outs[9]) && /Moves = 2\^3 − 1 = 7/.test(outs[10]) && /2·F\(6\) − 1 = 15/.test(outs[10]) && hid[0] === 'none' && hid[10] === '', 'Stack and queue lab: all 11 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
+  const ds3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
+  ok(ds3Ids.filter(id => id === 'DS.3').length === 1 && !ds3Ids.includes('cs-ds-stacks-queues'), 'DS.3 is upgraded in place, not added twice: ' + ds3Ids.join(','));
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -43,6 +43,7 @@
 <script src="../content/cs/ds-trees.js"></script>
 <script src="../content/cs/ds-arrays.js"></script>
 <script src="../content/cs/ds-linked-lists.js"></script>
+<script src="../content/cs/ds-stacks-queues.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -807,6 +808,32 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Linked lists chapter', 'count', function () { eq('Linked lists chapter', 'Engine-checked items found in the chapter (at least 45)', n >= 45, true); });
+  })();
+  /* ---------- Stacks and queues: operations, conversions, brackets, recursion, queues and deques ---------- */
+  run('Stacks and queues', 'Stack operations', function () { var s = E.stackOps([['push', 10], ['push', 20], ['push', 30], ['pop'], ['push', 40], ['peek'], ['push', 50], ['push', 60], ['pop'], ['pop']], 4), t = E.twoStacks(6, [['push1', 1], ['push1', 2], ['push2', 9], ['push2', 8], ['push2', 7], ['push1', 3], ['push1', 4]]); eq('Stacks and queues', 'array stack MAX 4 with an overflow; underflow; two stacks in 6 cells', [s.stack, s.popped, s.overflows, s.top, E.stackOps([['push', 5], ['pop'], ['pop'], ['push', 7]]).underflows, t.top1, t.top2, t.overflows], [[10, 20], [30, 50, 40], 1, 1, 1, 2, 3, 1]); });
+  run('Stacks and queues', 'Expression conversion', function () { eq('Stacks and queues', 'prefix of 4 expressions; postfix and prefix back to infix', [E.infixToPrefix('A+B*C-D/E').prefix, E.infixToPrefix('(A-B/C)*(A/K-L)').prefix, E.infixToPrefix('A-B-C').prefix, E.infixToPrefix('A^B^C').prefix, E.exprConvert('A B C * + D -', 'postfix').full, E.exprConvert('- A - B C', 'prefix').infix, E.exprConvert('A B ^ C ^', 'postfix').infix, E.exprConvert('* + A B - C D', 'prefix').postfix], ['- + A * B C / D E', '* - A / B C - / A K L', '- - A B C', '^ A ^ B C', '((A + (B * C)) - D)', 'A - (B - C)', '(A ^ B) ^ C', 'A B + C D - *']); });
+  run('Stacks and queues', 'Evaluation, brackets, recursion and Hanoi', function () { eq('Stacks and queues', 'prefix values; bracket checks; fib and fact calls; Hanoi moves and disk at move k', [E.evalPrefix('- * 2 3 / 8 4').value, E.evalPrefix('+ 9 * 2 6').value, E.evalPostfix('6 2 3 + - 3 8 2 / + * 2 ^ 3 +').value, E.balanced('{[()()]}').maxDepth, E.balanced('([)]').at, E.balanced('(()').balanced, E.balanced('())').reason, E.recTrace('fib', 10).calls, E.recTrace('fact', 5).calls, E.hanoi(10).moves, E.hanoi(5, 8).diskAt], [4, 21, 52, 3, 3, false, 'extra closing )', 177, 5, 1023, 4]); });
+  run('Stacks and queues', 'Queues, deques and output orders', function () { var ops = [['enq', 10], ['enq', 20], ['enq', 30], ['enq', 40], ['enq', 50], ['deq'], ['deq'], ['enq', 60], ['enq', 70], ['deq']]; eq('Stacks and queues', 'linear, circular and one-cell-empty queues; deque; output orders; priority queue; two-stack queue', [E.queueOps(ops, 5, 'linear').overflows, E.queueOps(ops, 5, 'circular').queue, E.queueOps(ops, 5, 'gap').queue, E.dequeOps([], [['ir', 1], ['ir', 2], ['if', 3], ['ir', 4], ['df'], ['dr']]).deleted, E.seqPossible([1, 2, 3], [3, 1, 2], 'stack').possible, E.seqPossible([1, 2, 3, 4], [4, 1, 3, 2], 'input').possible, E.seqPossible([1, 2, 3, 4], [4, 1, 3, 2], 'output').count, E.seqPossible([1, 2, 3, 4, 5], [1, 2, 3, 4, 5], 'stack').count, E.pqOps([['ins', 'A', 3], ['ins', 'B', 1], ['ins', 'C', 2], ['ins', 'D', 1], ['del'], ['del']]).deleted, E.twoStackQueue([['enq', 1], ['enq', 2], ['enq', 3], ['deq'], ['enq', 4], ['deq'], ['deq'], ['deq']]).stackOps], [2, [40, 50, 60, 70], [40, 60, 70], [3, 4], false, true, 22, 42, ['B', 'D'], 16]); });
+  run('Stacks and queues', 'Operations refuse bad input', function () { var a = false, b = false, c = false, d = false; try { E.dequeOps([], [['if', 1]], 'input'); } catch (e) { a = true; } try { E.hanoi(0); } catch (e) { b = true; } try { E.seqPossible([1, 2, 3], [1, 2, 4], 'stack'); } catch (e) { c = true; } try { E.evalPrefix('+ 1'); } catch (e) { d = true; } eq('Stacks and queues', 'restricted deque, zero disks, wrong output values and a short prefix all throw', [a, b, c, d], [true, true, true, true]); });
+  (function () {
+    var L = window.__dsSqLesson; if (!L) { run('Stacks and queues chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Stacks and queues chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Stacks and queues chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Stacks and queues chapter', 'count', function () { eq('Stacks and queues chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

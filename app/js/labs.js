@@ -1007,14 +1007,100 @@
       }, S);
     } });
 
-  /* ---------- 16. Stack: infix → postfix and evaluation ---------- */
-  lab({ id: 'stack', name: 'Stack: infix → postfix & evaluation', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Operator-stack conversion with the stack after each token, and postfix evaluation.',
+  /* ---------- 16. Stack and queue lab (DS.3) ---------- */
+  lab({ id: 'stack', name: 'Stack and queue lab', group: 'Data structures & algorithms', exams: ['STET', 'TRE'], desc: 'Convert infix to postfix and prefix with the stack after each symbol, evaluate postfix and prefix, run push and pop on array, linked and shared stacks, check brackets, test which output orders a stack or deque can give, trace linear and circular queues, deques, priority queues and a queue made of two stacks, and count Tower of Hanoi moves and recursive calls.',
     render: function (el) {
-      var S = [{ name: 'A+B*C-D/E', v: { inf: 'A+B*C-D/E', post: '2 3 4 * + 5 -' } }, { name: '(A+B)*(C-D)^E^F', v: { inf: '(A+B)*(C-D)^E^F', post: '6 2 3 + - 3 8 2 / + * 2 ^ 3 +' } }];
-      el.innerHTML = shell(input('inf', 'Infix expression', 'A+B*C-D/E') + input('post', 'Postfix to evaluate (space separated numbers)', '2 3 4 * + 5 -'), S, 'Precedence: ^ (right-associative) > * / > + − (left-associative). Operands go straight to output; an operator pops higher (or equal, for left-associative) operators first.');
+      var S = [
+        { name: 'A+B*C-D/E', v: { mode: 'conv', inf: 'A+B*C-D/E', post: '2 3 4 * + 5 -', pre: '- * 2 3 / 8 4' } },
+        { name: '(A+B)*(C-D)^E^F', v: { mode: 'conv', inf: '(A+B)*(C-D)^E^F', post: '6 2 3 + - 3 8 2 / + * 2 ^ 3 +', pre: '+ 9 * 2 6' } },
+        { name: 'Array stack, MAX 4', v: { mode: 'stack', ops: 'push 10, push 20, push 30, pop, push 40, peek, push 50, push 60, pop, pop', cap: '4' } },
+        { name: 'Two stacks in 6 cells', v: { mode: 'two', ops: 'push1 1, push1 2, push2 9, push2 8, push2 7, push1 3, push1 4', cap: '6' } },
+        { name: 'Bracket check', v: { mode: 'br', br: '{[(a+b)*c]-(d/e)}' } },
+        { name: 'Stack output 4 1 3 2?', v: { mode: 'seq', inp: '1 2 3 4', out: '4 1 3 2', kind: 'stack' } },
+        { name: 'Circular queue, MAX 5', v: { mode: 'queue', ops: 'enq 10, enq 20, enq 30, enq 40, enq 50, deq, deq, enq 60, enq 70, deq', cap: '5', qk: 'circular' } },
+        { name: 'Deque', v: { mode: 'deque', ops: 'ir 1, ir 2, if 3, ir 4, df, dr', dk: 'none' } },
+        { name: 'Priority queue', v: { mode: 'pq', ops: 'ins A 3, ins B 1, ins C 2, ins D 1, del, del, ins E 0, del', pk: 'min' } },
+        { name: 'Queue from two stacks', v: { mode: 'tsq', ops: 'enq 1, enq 2, enq 3, deq, enq 4, deq, deq, deq' } },
+        { name: 'Tower of Hanoi, 3 disks', v: { mode: 'hanoi', n: '3', k: '', rf: 'fib', rn: '5' } }];
+      el.innerHTML = shell(
+        select('mode', 'What to do', [['conv', 'Infix → postfix and prefix; evaluate'], ['stack', 'Stack: push, pop, peek'], ['two', 'Two stacks in one array'], ['br', 'Balanced brackets'], ['seq', 'Possible output order?'], ['queue', 'Queue: linear or circular'], ['deque', 'Deque'], ['pq', 'Priority queue'], ['tsq', 'Queue made of two stacks'], ['hanoi', 'Tower of Hanoi and recursion counts']], 'conv') +
+        '<div data-m="conv">' + input('inf', 'Infix expression', 'A+B*C-D/E') + input('post', 'Postfix to evaluate (space separated numbers)', '2 3 4 * + 5 -') + input('pre', 'Prefix to evaluate (space separated numbers)', '- * 2 3 / 8 4') + '</div>' +
+        '<div data-m="stack two queue deque pq tsq">' + input('ops', 'Operations, separated by commas (see the note below for each mode)', 'push 10, push 20, pop') + '</div>' +
+        '<div data-m="stack two queue">' + input('cap', 'Array size MAX (leave empty in stack mode for a linked stack)', '4') + '</div>' +
+        '<div data-m="queue">' + select('qk', 'Queue kind', [['linear', 'Linear (front = rear = −1)'], ['circular', 'Circular (front = rear = −1, all MAX cells used)'], ['gap', 'Circular (front = rear = 0, one cell kept empty)']], 'circular') + '</div>' +
+        '<div data-m="deque">' + select('dk', 'Restriction', [['none', 'None (both ends)'], ['input', 'Input-restricted (insert at rear only)'], ['output', 'Output-restricted (delete at front only)']], 'none') + '</div>' +
+        '<div data-m="pq">' + select('pk', 'Who is served first', [['min', 'Smallest priority number'], ['max', 'Largest priority number']], 'min') + '</div>' +
+        '<div data-m="br">' + input('br', 'Expression with brackets', '{[(a+b)*c]-(d/e)}') + '</div>' +
+        '<div data-m="seq">' + input('inp', 'Input order (space separated)', '1 2 3 4') + input('out', 'Wanted output order', '4 1 3 2') + select('kind', 'Through a', [['stack', 'Stack'], ['queue', 'Queue'], ['input', 'Input-restricted deque'], ['output', 'Output-restricted deque']], 'stack') + '</div>' +
+        '<div data-m="hanoi">' + input('n', 'Number of disks n (1 to 30)', '3', 'number') + input('k', 'Which disk moves at move number (optional)', '') + select('rf', 'Recursive function to count', [['fib', 'Naive Fibonacci fib(n)'], ['fact', 'Factorial fact(n)']], 'fib') + input('rn', 'n for the recursive function', '5', 'number') + '</div>',
+        S, 'Operations: stack mode push x, pop, peek; two stacks push1 x, push2 x, pop1, pop2; queue enq x, deq; deque if x, ir x, df, dr; priority queue ins x p, del; two-stack queue enq x, deq. Precedence: ^ (right-associative) > * / > + − (left-associative). Postfix evaluation: first pop is the right operand. Circular queue: next = (i + 1) % MAX; full when (rear + 1) % MAX == front.');
+      var show = function () { var md0 = v(el, 'mode'); BEA.$$('[data-m]', el).forEach(function (d) { d.style.display = d.getAttribute('data-m').split(' ').indexOf(md0) >= 0 ? '' : 'none'; }); };
+      el.querySelector('[name=mode]').addEventListener('change', show);
+      var val = function (z) { return z !== '' && !isNaN(+z) ? +z : z; };
+      function ops(allowed) {
+        return v(el, 'ops').split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+          var q = x.split(/\s+/), need = allowed[q[0]];
+          if (need == null || q.length !== need + 1) throw new Error('Cannot read the operation "' + x + '". Allowed: ' + Object.keys(allowed).join(', ') + '.');
+          return [q[0]].concat(q.slice(1).map(val));
+        });
+      }
+      var list = function (a) { return a.length ? a.join(', ') : 'empty'; };
       wire(el, function () {
-        var r = E.infixToPostfix(v(el, 'inf')), ev = E.evalPostfix(v(el, 'post'));
-        return '<h3>Infix → postfix</h3>' + table(['Token', 'Stack', 'Output'], r.steps.map(function (s) { return [esc(s.tok), esc(s.stack) || '—', esc(s.out)]; })) + '<p><strong>Postfix: ' + esc(r.postfix) + '</strong></p><h3>Postfix evaluation</h3><div class="trace">' + ev.steps.map(esc).join('\n') + '</div><p><strong>Value = ' + ev.value + '</strong></p>';
+        show();
+        var mode = v(el, 'mode'), cap = +v(el, 'cap');
+        if (mode === 'conv') {
+          var r = E.infixToPostfix(v(el, 'inf')), p = E.infixToPrefix(v(el, 'inf')), o = '';
+          o += '<h3>Infix → postfix</h3>' + table(['Symbol', 'Stack', 'Output'], r.steps.map(function (s) { return [esc(s.tok), esc(s.stack) || '—', esc(s.out) || '—']; })) + '<p><strong>Postfix: ' + esc(r.postfix) + '</strong></p>';
+          o += '<h3>Infix → prefix</h3><p>Reversed with brackets swapped: ' + esc(p.reversedInfix) + '</p>' + table(['Symbol', 'Stack', 'Output'], p.steps.map(function (s) { return [esc(s.tok), esc(s.stack) || '—', esc(s.out) || '—']; })) + '<p>Output ' + esc(p.beforeReverse) + ', reversed: <strong>Prefix: ' + esc(p.prefix) + '</strong></p>';
+          if (v(el, 'post').trim()) { var ev = E.evalPostfix(v(el, 'post')); o += '<h3>Postfix evaluation</h3><div class="trace">' + ev.steps.map(esc).join('\n') + '</div><p><strong>Value = ' + ev.value + '</strong></p>'; }
+          if (v(el, 'pre').trim()) { var ep = E.evalPrefix(v(el, 'pre')); o += '<h3>Prefix evaluation (right to left)</h3><div class="trace">' + ep.steps.map(esc).join('\n') + '</div><p><strong>Prefix value = ' + ep.value + '</strong></p>'; }
+          return o;
+        }
+        if (mode === 'stack') {
+          var st = E.stackOps(ops({ push: 1, pop: 0, peek: 0 }), v(el, 'cap').trim() === '' ? 0 : cap);
+          return '<h3>Step by step</h3>' + table(['Operation', 'Result', 'Stack (bottom → top)', 'top'], st.steps.map(function (s) { return [esc(s.op), esc(s.result), esc(list(s.stack)), s.top]; })) +
+            '<p><strong>Final stack: ' + esc(list(st.stack)) + '; top = ' + st.top + '. Popped: ' + esc(list(st.popped)) + '. Overflows ' + st.overflows + ', underflows ' + st.underflows + '.</strong></p>';
+        }
+        if (mode === 'two') {
+          if (!(cap >= 1)) throw new Error('Enter the array size.');
+          var tw = E.twoStacks(cap, ops({ push1: 1, push2: 1, pop1: 0, pop2: 0 }));
+          return '<h3>Step by step</h3>' + table(['Operation', 'Result', 'top1', 'top2', 'Stack 1', 'Stack 2']
+            , tw.steps.map(function (s) { return [esc(s.op), esc(s.result), s.top1, s.top2, esc(list(s.s1)), esc(list(s.s2))]; })) +
+            '<p><strong>top1 = ' + tw.top1 + ', top2 = ' + tw.top2 + ', free cells ' + tw.free + ', overflows ' + tw.overflows + '.</strong></p>';
+        }
+        if (mode === 'br') {
+          var b = E.balanced(v(el, 'br'));
+          return '<h3>Bracket stack</h3>' + table(['Position', 'Bracket', 'Action', 'Stack after'], b.steps.map(function (s) { return [s.pos, esc(s.ch), esc(s.action), esc(s.stack) || '—']; })) +
+            '<p><strong>' + (b.balanced ? 'Balanced' : 'Not balanced: ' + esc(b.reason) + ' (position ' + b.at + ')') + '. Deepest stack: ' + b.maxDepth + '.</strong></p>';
+        }
+        if (mode === 'seq') {
+          var sq = E.seqPossible(v(el, 'inp').trim().split(/\s+/).map(val), v(el, 'out').trim().split(/\s+/).map(val), v(el, 'kind'));
+          return '<p><strong>' + (sq.possible ? 'Possible' : 'Impossible') + '.</strong></p>' + (sq.possible ? '<div class="trace">' + sq.ops.map(esc).join('\n') + '</div>' : '') +
+            (sq.count != null ? '<p>Possible output orders for this input: ' + sq.count + ' of ' + sq.permutations + (sq.catalan ? ' (Catalan number ' + sq.catalan + ')' : '') + '.</p>' : '');
+        }
+        if (mode === 'queue') {
+          if (!(cap >= 1)) throw new Error('Enter the array size.');
+          var q = E.queueOps(ops({ enq: 1, deq: 0 }), cap, v(el, 'qk'));
+          return '<h3>Step by step</h3>' + table(['Operation', 'Result', 'front', 'rear', 'Array cells 0 … ' + (cap - 1)], q.steps.map(function (s) { return [esc(s.op), esc(s.result), s.front, s.rear, s.slots.map(function (x) { return x == null ? '·' : esc(String(x)); }).join(' | ')]; })) +
+            '<p><strong>Queue (front → rear): ' + esc(list(q.queue)) + '; front = ' + q.front + ', rear = ' + q.rear + ', count ' + q.count + ' of ' + q.capacity + '. Dequeued: ' + esc(list(q.deleted)) + '. Overflows ' + q.overflows + ', underflows ' + q.underflows + '.</strong></p>';
+        }
+        if (mode === 'deque') {
+          var d = E.dequeOps([], ops({ 'if': 1, ir: 1, df: 0, dr: 0 }), v(el, 'dk') === 'none' ? null : v(el, 'dk'));
+          return '<h3>Step by step</h3>' + table(['Operation', 'Result', 'Deque (front → rear)'], d.steps.map(function (s) { return [esc(s.op), esc(s.result), esc(list(s.deque))]; })) + '<p><strong>Deleted: ' + esc(list(d.deleted)) + '; left: ' + esc(list(d.deque)) + '.</strong></p>';
+        }
+        if (mode === 'pq') {
+          var pq = E.pqOps(ops({ ins: 2, del: 0 }), v(el, 'pk'));
+          return '<h3>Step by step</h3>' + table(['Operation', 'Result', 'Waiting (value(priority))'], pq.steps.map(function (s) { return [esc(s.op), esc(s.result), esc(list(s.queue))]; })) + '<p><strong>Served: ' + esc(list(pq.deleted)) + '; still waiting: ' + esc(list(pq.remaining)) + '.</strong></p>';
+        }
+        if (mode === 'tsq') {
+          var t2 = E.twoStackQueue(ops({ enq: 1, deq: 0 }));
+          return '<h3>Step by step</h3>' + table(['Operation', 'Stack work', 'S1 (bottom → top)', 'S2 (bottom → top)'], t2.steps.map(function (s) { return [esc(s.op), esc(s.result), esc(list(s.s1)), esc(list(s.s2))]; })) +
+            '<p><strong>Dequeued: ' + esc(list(t2.deleted)) + '. Pushes ' + t2.pushes + ', pops ' + t2.pops + ' (' + t2.stackOps + ' stack operations), transfers ' + t2.transfers + '.</strong></p>';
+        }
+        var hk = v(el, 'k').trim(), h = E.hanoi(+v(el, 'n'), hk === '' ? 0 : +hk), rc = E.recTrace(v(el, 'rf'), +v(el, 'rn'));
+        return '<h3>Tower of Hanoi (A → C using B)</h3><p><strong>Moves = 2^' + v(el, 'n') + ' − 1 = ' + h.moves + '</strong>; the smallest disk moves ' + h.smallestDiskMoves + ' times, the largest once; recursion depth ' + h.maxDepth + '.' + (h.diskAt ? ' Move ' + hk + ' moves <strong>disk ' + h.diskAt + '</strong>.' : '') + '</p>' +
+          (h.list.length ? '<div class="trace">' + h.list.map(function (m, i) { return (i + 1) + '. ' + m; }).join('\n') + '</div>' : '<p>(The move list is shown for up to 6 disks.)</p>') +
+          '<h3>Recursive ' + (v(el, 'rf') === 'fib' ? 'fib' : 'fact') + '(' + v(el, 'rn') + ')</h3>' + table(['Quantity', 'Value'], [['Value', rc.value], ['Calls', rc.calls + (rc.formula ? ' (' + rc.formula + ')' : '')], ['Maximum stack depth', rc.maxDepth]]);
       }, S);
     } });
 
