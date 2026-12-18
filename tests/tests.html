@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -39,6 +39,7 @@
 <script src="../content/cs/coa-memory-organization.js"></script>
 <script src="../content/cs/coa-pipelining-parallel.js"></script>
 <script src="../content/cs/alg-analysis.js"></script>
+<script src="../content/cs/alg-search-sort.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -698,6 +699,33 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Algorithm analysis chapter', 'count', function () { eq('Algorithm analysis chapter', 'Engine-checked items found in the chapter (at least 65)', n >= 65, true); });
+  })();
+  /* ---------- Searching and sorting: search traces, simple sorts, merge, quick, heap, linear-time sorts ---------- */
+  run('Searching and sorting', 'Searches', function () { var A = [3, 8, 12, 17, 23, 31, 42, 56, 64, 77]; eq('Searching and sorting', 'linear 3 → 4 comparisons; binary 42 → index 6, 4 comparisons; 5 → 3 comparisons; first and last 4 → 1, 3; n = 100 → max 7, average 5.8; interpolation 64 → 3 probes; jump 55 → 6 comparisons', [E.linSearch([12, 7, 25, 3, 18], 3).comparisons, E.binSearch(A, 42).index, E.binSearch(A, 42).comparisons, E.binSearch(A, 5).comparisons, E.binSearch([2, 4, 4, 4, 7, 9], 4, 'first').index, E.binSearch([2, 4, 4, 4, 7, 9], 4, 'last').index, E.binStats(100).max, E.binStats(100).avgSuccess, E.interpSearch([1, 2, 4, 8, 16, 32, 64, 128], 64).probes, E.jumpSearch([0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610], 55).comparisons], [4, 6, 4, 3, 1, 3, 7, 5.8, 3, 6]); });
+  run('Searching and sorting', 'Binary search refuses unsorted input', function () { var threw = false; try { E.binSearch([5, 1, 4], 4); } catch (e) { threw = true; } eq('Searching and sorting', 'unsorted array throws', threw, true); });
+  run('Searching and sorting', 'Simple sorts', function () { eq('Searching and sorting', 'bubble reverse 5 → 10/10; selection [4,2,4,1] → 1 2 4 4; insertion [31,41,59,26,41,58] → 9 comparisons, 5 shifts; inversions 13; Shell 9 elements → 24 comparisons, 9 moves', [E.sortTrace([5, 4, 3, 2, 1], 'bubble').comparisons, E.sortTrace([5, 4, 3, 2, 1], 'bubble').swaps, E.sortTrace([4, 2, 4, 1], 'selection').sorted, E.sortTrace([31, 41, 59, 26, 41, 58], 'insertion').comparisons, E.sortTrace([31, 41, 59, 26, 41, 58], 'insertion').swaps, E.inversions([35, 33, 42, 10, 14, 19, 27, 44]).count, E.shellSort([23, 29, 15, 19, 31, 7, 9, 5, 2]).comparisons, E.shellSort([23, 29, 15, 19, 31, 7, 9, 5, 2]).moves], [10, 10, [1, 2, 4, 4], 9, 5, 13, 24, 9]); });
+  run('Searching and sorting', 'Merge and quick sort', function () { eq('Searching and sorting', 'merge 8 elements → 17 comparisons; reverse 8 → 12; Lomuto [10,80,30,90,40,50,70] pivot at 4; quick on it → 13 comparisons; first-pivot partition of [5,3,8,4,2,7,1,10]', [E.mergeTrace([38, 27, 43, 3, 9, 82, 10, 15]).comparisons, E.mergeTrace([8, 7, 6, 5, 4, 3, 2, 1]).comparisons, E.partition([10, 80, 30, 90, 40, 50, 70], 'lomuto').pivotIndex, E.quickTrace([10, 80, 30, 90, 40, 50, 70], 'lomuto').comparisons, E.partition([5, 3, 8, 4, 2, 7, 1, 10], 'first').array], [17, 12, 4, 13, [2, 3, 1, 4, 5, 7, 8, 10]]); });
+  run('Searching and sorting', 'Heaps', function () { eq('Searching and sorting', 'bottom-up 11 keys; insertion method [10,20,15,30,40] → 5 swaps; heap sort [4,10,3,5,1] → 9 swaps', [E.heapBuild([1, 3, 5, 4, 6, 13, 10, 9, 8, 15, 17]).heap, E.heapBuild([10, 20, 15, 30, 40], 'max', 'insert').swaps, E.heapSort([4, 10, 3, 5, 1]).swaps], [[17, 15, 13, 9, 6, 5, 10, 4, 8, 3, 1], 5, 9]); });
+  run('Searching and sorting', 'Linear-time sorts and the lower bound', function () { eq('Searching and sorting', 'counting [4,1,3,4,3,1,0]; radix base 2 [5,3,7,1]; bucket 5 buckets; ⌈log₂ 5!⌉ = 7; log₂ 10! ≈ 21.79', [E.countingSort([4, 1, 3, 4, 3, 1, 0]).output, E.radixSort([5, 3, 7, 1], 2).sorted, E.bucketSort([0.42, 0.32, 0.23, 0.52, 0.25, 0.47, 0.51], 5).buckets[2], E.sortBound(5).minHeight, E.sortBound(10).log2], [[0, 1, 1, 3, 3, 4, 4], [1, 3, 5, 7], [0.42, 0.47, 0.51, 0.52], 7, 21.79106111]); });
+  (function () {
+    var L = window.__algSortLesson; if (!L) { run('Searching and sorting chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('Searching and sorting chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('Searching and sorting chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('Searching and sorting chapter', 'count', function () { eq('Searching and sorting chapter', 'Engine-checked items found in the chapter (at least 62)', n >= 62, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

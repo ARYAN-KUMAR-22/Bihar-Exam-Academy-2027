@@ -2232,6 +2232,146 @@
     return { copies: copies, total: n + copies, amortized: +((n + copies) / n).toPrecision(10), resizes: grows.length, capacity: cap, at: grows };
   };
 
+  /* =============== Searching and sorting (ALG.2) =============== */
+  E.linSearch = function (arr, key, sentinel) {
+    var a = arr.slice(), n = a.length, c = 0, i;
+    if (sentinel) { a.push(key); i = 0; while (true) { c++; if (a[i] === key) break; i++; } return { index: i < n ? i : -1, comparisons: c, boundChecks: 0 }; }
+    for (i = 0; i < n; i++) { c++; if (a[i] === key) return { index: i, comparisons: c, boundChecks: i + 1 }; }
+    return { index: -1, comparisons: c, boundChecks: n + 1 };
+  };
+  E.binSearch = function (arr, key, mode, noCheck) { // mode: undefined (any), 'first', 'last'
+    var lo = 0, hi = arr.length - 1, c = 0, steps = [], ans = -1;
+    if (!noCheck) for (var k = 1; k < arr.length; k++) if (arr[k] < arr[k - 1]) throw new Error('Binary search needs the array sorted in increasing order.');
+    while (lo <= hi) {
+      var mid = Math.floor((lo + hi) / 2); c++;
+      var st = { low: lo, high: hi, mid: mid, value: arr[mid] };
+      if (arr[mid] === key) { ans = mid; st.action = 'found';
+        if (mode === 'first') { hi = mid - 1; st.action = 'found, keep looking left'; } else if (mode === 'last') { lo = mid + 1; st.action = 'found, keep looking right'; } else { steps.push(st); break; } }
+      else if (arr[mid] < key) { lo = mid + 1; st.action = 'go right'; } else { hi = mid - 1; st.action = 'go left'; }
+      steps.push(st);
+    }
+    return { index: ans, found: ans >= 0, comparisons: c, steps: steps };
+  };
+  E.binStats = function (n) {
+    if (!(n >= 1 && n <= 200000)) throw new Error('Choose n from 1 to 200000.');
+    var a = [], s = 0, f = 0, mf = 0, i; for (i = 0; i < n; i++) a.push(2 * i + 2);
+    for (i = 0; i < n; i++) s += E.binSearch(a, a[i], undefined, true).comparisons;
+    for (i = 0; i <= n; i++) { var c = E.binSearch(a, 2 * i + 1, undefined, true).comparisons; f += c; if (c > mf) mf = c; }
+    var r = function (x) { return +x.toPrecision(10); };
+    return { max: Math.floor(Math.log2(n)) + 1, avgSuccess: r(s / n), avgFail: r(f / (n + 1)), maxFail: mf, totalSuccess: s };
+  };
+  E.interpSearch = function (arr, key) {
+    var lo = 0, hi = arr.length - 1, steps = [], probes = 0;
+    while (lo <= hi && key >= arr[lo] && key <= arr[hi]) {
+      var pos = arr[hi] === arr[lo] ? lo : lo + Math.floor((key - arr[lo]) * (hi - lo) / (arr[hi] - arr[lo]));
+      probes++; steps.push({ low: lo, high: hi, pos: pos, value: arr[pos] });
+      if (arr[pos] === key) return { index: pos, probes: probes, steps: steps };
+      if (arr[pos] < key) lo = pos + 1; else hi = pos - 1;
+    }
+    return { index: -1, probes: probes, steps: steps };
+  };
+  E.jumpSearch = function (arr, key, step) {
+    var n = arr.length, m = step || Math.floor(Math.sqrt(n)), prev = 0, end = m, jumps = 0, lin = 0;
+    while (true) { jumps++; if (arr[Math.min(end, n) - 1] >= key) break; prev = end; end += m; if (prev >= n) return { index: -1, jumps: jumps, linear: 0, comparisons: jumps, step: m }; }
+    for (var i = prev; i < Math.min(end, n); i++) { lin++; if (arr[i] === key) return { index: i, jumps: jumps, linear: lin, comparisons: jumps + lin, step: m, block: [prev, Math.min(end, n) - 1] }; if (arr[i] > key) break; }
+    return { index: -1, jumps: jumps, linear: lin, comparisons: jumps + lin, step: m, block: [prev, Math.min(end, n) - 1] };
+  };
+  E.inversions = function (arr) {
+    var c = 0, pairs = [];
+    for (var i = 0; i < arr.length; i++) for (var j = i + 1; j < arr.length; j++) if (arr[i] > arr[j]) { c++; if (pairs.length < 50) pairs.push([arr[i], arr[j]]); }
+    return { count: c, pairs: pairs, max: arr.length * (arr.length - 1) / 2 };
+  };
+  E.shellSort = function (arr, gaps) {
+    var a = arr.slice(), n = a.length, g = gaps || [], cmp = 0, mv = 0, passes = [];
+    if (!g.length) for (var h = Math.floor(n / 2); h >= 1; h = Math.floor(h / 2)) g.push(h);
+    g.forEach(function (gap) {
+      for (var i = gap; i < n; i++) { var t = a[i], j = i; while (j >= gap) { cmp++; if (a[j - gap] > t) { a[j] = a[j - gap]; j -= gap; mv++; } else break; } a[j] = t; }
+      passes.push({ gap: gap, array: a.slice() });
+    });
+    return { gaps: g, passes: passes, sorted: a, comparisons: cmp, moves: mv };
+  };
+  E.mergeTwo = function (x, y) {
+    var i = 0, j = 0, out = [], c = 0;
+    while (i < x.length && j < y.length) { c++; if (x[i] <= y[j]) out.push(x[i++]); else out.push(y[j++]); }
+    return { result: out.concat(x.slice(i), y.slice(j)), comparisons: c };
+  };
+  E.mergeTrace = function (arr) {
+    var merges = [], total = 0, depth = 0;
+    var go = function (a, d) { if (d > depth) depth = d; if (a.length <= 1) return a.slice(); var mid = Math.ceil(a.length / 2), L = go(a.slice(0, mid), d + 1), R = go(a.slice(mid), d + 1), m = E.mergeTwo(L, R); total += m.comparisons; merges.push({ left: L, right: R, result: m.result, comparisons: m.comparisons }); return m.result; };
+    var s = go(arr, 0);
+    return { sorted: s, merges: merges, comparisons: total, levels: depth };
+  };
+  function partLomuto(a, lo, hi, st) {
+    var p = a[hi], i = lo - 1, t;
+    for (var j = lo; j < hi; j++) { st.cmp++; if (a[j] <= p) { i++; if (i !== j) { t = a[i]; a[i] = a[j]; a[j] = t; st.sw++; } } }
+    if (i + 1 !== hi) { t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t; st.sw++; }
+    return i + 1;
+  }
+  function partFirst(a, lo, hi, st) {
+    var p = a[lo], i = lo + 1, j = hi, t;
+    while (true) {
+      while (i <= hi && (st.cmp++, a[i] <= p)) i++;
+      while ((st.cmp++, a[j] > p)) j--;
+      if (i < j) { t = a[i]; a[i] = a[j]; a[j] = t; st.sw++; } else break;
+    }
+    if (j !== lo) { t = a[lo]; a[lo] = a[j]; a[j] = t; st.sw++; }
+    return j;
+  }
+  E.partition = function (arr, scheme, lo, hi) {
+    var a = arr.slice(), st = { cmp: 0, sw: 0 }; lo = lo === undefined ? 0 : lo; hi = hi === undefined ? a.length - 1 : hi;
+    var pv = scheme === 'first' ? a[lo] : a[hi], k = (scheme === 'first' ? partFirst : partLomuto)(a, lo, hi, st);
+    return { array: a, pivot: pv, pivotIndex: k, comparisons: st.cmp, swaps: st.sw, left: a.slice(lo, k), right: a.slice(k + 1, hi + 1) };
+  };
+  E.quickTrace = function (arr, scheme) {
+    var a = arr.slice(), st = { cmp: 0, sw: 0 }, calls = [], depth = 0, f = scheme === 'first' ? partFirst : partLomuto;
+    var go = function (lo, hi, d) { if (lo >= hi) return; if (d > depth) depth = d; var pv = scheme === 'first' ? a[lo] : a[hi], k = f(a, lo, hi, st); calls.push({ low: lo, high: hi, pivot: pv, pivotIndex: k, array: a.slice() }); go(lo, k - 1, d + 1); go(k + 1, hi, d + 1); };
+    go(0, a.length - 1, 1);
+    return { sorted: a, calls: calls, partitions: calls.length, comparisons: st.cmp, swaps: st.sw, depth: depth };
+  };
+  function siftDown(a, i, n, min, st) {
+    while (true) { var l = 2 * i + 1, r = l + 1, b = i;
+      if (l < n) { st.cmp++; if (min ? a[l] < a[b] : a[l] > a[b]) b = l; }
+      if (r < n) { st.cmp++; if (min ? a[r] < a[b] : a[r] > a[b]) b = r; }
+      if (b === i) return; var t = a[i]; a[i] = a[b]; a[b] = t; st.sw++; i = b; }
+  }
+  E.heapBuild = function (arr, kind, method) {
+    var min = kind === 'min', st = { cmp: 0, sw: 0 }, steps = [], a;
+    if (method === 'insert') { a = [];
+      arr.forEach(function (x) { a.push(x); var i = a.length - 1; while (i > 0) { var p = Math.floor((i - 1) / 2); st.cmp++; if (min ? a[i] < a[p] : a[i] > a[p]) { var t = a[i]; a[i] = a[p]; a[p] = t; st.sw++; i = p; } else break; } steps.push({ insert: x, array: a.slice() }); });
+    } else { a = arr.slice(); for (var i = Math.floor(a.length / 2) - 1; i >= 0; i--) { siftDown(a, i, a.length, min, st); steps.push({ node: i, array: a.slice() }); } }
+    return { heap: a, swaps: st.sw, comparisons: st.cmp, steps: steps };
+  };
+  E.heapSort = function (arr) {
+    var b = E.heapBuild(arr, 'max'), a = b.heap.slice(), st = { cmp: 0, sw: 0 }, passes = [];
+    for (var end = a.length - 1; end > 0; end--) { var t = a[0]; a[0] = a[end]; a[end] = t; st.sw++; siftDown(a, 0, end, false, st); passes.push(a.slice()); }
+    return { built: b.heap, passes: passes, sorted: a, swaps: b.swaps + st.sw, buildSwaps: b.swaps };
+  };
+  E.countingSort = function (arr, k) {
+    var m = k === undefined ? Math.max.apply(null, arr) : k, cnt = [], i;
+    for (i = 0; i <= m; i++) cnt.push(0);
+    arr.forEach(function (x) { if (x < 0 || x > m || x !== Math.floor(x)) throw new Error('Counting sort needs whole numbers from 0 to ' + m + '.'); cnt[x]++; });
+    var cum = cnt.slice(); for (i = 1; i <= m; i++) cum[i] += cum[i - 1];
+    var pos = cum.slice(), out = new Array(arr.length);
+    for (i = arr.length - 1; i >= 0; i--) { pos[arr[i]]--; out[pos[arr[i]]] = arr[i]; }
+    return { count: cnt, cumulative: cum, output: out };
+  };
+  E.radixSort = function (arr, base) {
+    var b = base || 10, a = arr.slice(), mx = Math.max.apply(null, a), passes = [], d = 1;
+    if (a.some(function (x) { return x < 0 || x !== Math.floor(x); })) throw new Error('Radix sort here needs whole numbers 0 or more.');
+    do { var bk = []; for (var i = 0; i < b; i++) bk.push([]); a.forEach(function (x) { bk[Math.floor(x / d) % b].push(x); }); a = [].concat.apply([], bk); passes.push(a.slice()); d *= b; } while (Math.floor(mx / d) > 0);
+    return { passes: passes, sorted: a, digits: passes.length };
+  };
+  E.bucketSort = function (arr, nb) {
+    var k = nb || arr.length, bk = []; for (var i = 0; i < k; i++) bk.push([]);
+    arr.forEach(function (x) { if (x < 0 || x >= 1) throw new Error('Bucket sort here needs values from 0 up to (not including) 1.'); bk[Math.floor(x * k)].push(x); });
+    bk.forEach(function (b) { b.sort(function (p, q) { return p - q; }); });
+    return { buckets: bk, sorted: [].concat.apply([], bk) };
+  };
+  E.sortBound = function (n) {
+    var f = 1, lg = 0; for (var i = 2; i <= n; i++) { f *= i; lg += Math.log2(i); }
+    return { perms: f, log2: +lg.toPrecision(10), minHeight: Math.ceil(lg - 1e-9) };
+  };
+
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

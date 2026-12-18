@@ -33,7 +33,7 @@ Status words used here:
 | Unified library, 7 academies, path filter | Done & tested | |
 | Lesson reader: topic navigation, TOC, bookmarks, notes, highlights, font size, focus mode, level filter, find-in-lesson, mark-as-read, 9 lesson tabs | Done & tested | All 9 tabs checked on 7 chapters of all three kinds |
 | Mastery rule (transparent, 4 conditions) | Done & tested | |
-| 41 virtual labs | Done & tested | Every lab page loads; engines pass 1011/1011 tests (academy-v2) |
+| 41 virtual labs | Done & tested | Every lab page loads; engines pass 1085/1085 tests (academy-v2) |
 | 150-day planner (4 paths, phases, backlog, shift plan, capacity report) | Done & tested | Day totals checked for all 4 paths (≤ 131 min; full-mock days take the exam length) |
 | Spaced repetition 1-3-7-14-30, revision queue | Done & tested | Wrong answer → queue → review moved it to step 1 |
 | Question bank (4,025 auto-scored questions) | Done & tested | |
