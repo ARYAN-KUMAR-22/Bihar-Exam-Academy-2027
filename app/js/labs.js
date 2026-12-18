@@ -681,6 +681,213 @@
       }, S);
     } });
 
+  /* ---------- 9c. ER design lab (DB.1, DB.2) ---------- */
+  lab({ id: 'er', name: 'ER design lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Type an ER design and get every table with its primary and foreign keys and the mapping rule used; count the smallest and largest relationship pairs; check a specialisation mapping; put SQL commands in DDL, DML, DQL, DCL or TCL.',
+    render: function (el) {
+      var D1 = 'entity Employee: eid*, name(first last), {phone}, [age], dob, salary\nentity Department: dno*, dname\nweak Dependent of Employee: depname*, relation\nentity Project: pno*, pname\nrel WorksIn: Employee! N:1 Department!\nrel Manages: Employee 1:1 Department!; since\nrel WorksOn: Employee M:N Project; hours\nrel DepOf: Employee 1:N Dependent!',
+        D2 = 'entity Person: pid*, name\nentity Passport: pno*, issued\nrel Holds: Person! 1:1 Passport!',
+        D3 = 'entity Supplier: sid*, sname\nentity Part: pid*, pname\nentity Project: jid*, jname\nrel Supplies: Supplier, Part, Project; qty\nentity Emp: eid*, name\nrel Supervises: Emp 1:N Emp';
+      var S = [{ name: 'Company design (Example 11.1)', v: { er: D1, m: '4', n: '10', card: '1:N', ta: 'no', tb: 'yes', k: '3', tot: 'yes', dis: 'yes', meth: 'super+sub', sql: 'TRUNCATE TABLE result_2026\nDELETE FROM result_2026\nGRANT SELECT ON student TO clerk\nSAVEPOINT s1' } },
+        { name: 'Merged 1:1, M:N pairs, overlapping specialisation', v: { er: D2, m: '3', n: '5', card: 'M:N', ta: 'yes', tb: 'yes', k: '2', tot: 'no', dis: 'no', meth: 'single-type', sql: 'CREATE TABLE audit (id INT)\nSELECT * FROM student\nCOMMIT' } },
+        { name: 'Ternary and recursive relationships, impossible 1:1', v: { er: D3, m: '6', n: '4', card: '1:1', ta: 'yes', tb: 'no', k: '2', tot: 'no', dis: 'no', meth: 'single-flags', sql: 'ALTER TABLE emp ADD email VARCHAR(40)\nUPDATE emp SET salary = salary * 1.1\nREVOKE INSERT ON emp FROM clerk\nROLLBACK' } }];
+      var yn = [['no', 'partial'], ['yes', 'total']];
+      el.innerHTML = shell('<label class="f" for="lab-er">ER design, one line each: <code>entity Name: key*, attr, comp(part part), {multivalued}, [derived]</code>, <code>weak Name of Owner: partialkey*, attr</code>, <code>rel Name: A 1:N B; attributes</code> (add ! after an entity name for total participation; list three entities for a ternary relationship)</label><textarea id="lab-er" name="er" rows="8">' + esc(D1) + '</textarea>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('m', 'Pairs: entities in A (m)', '4', 'number') + input('n', 'Entities in B (n)', '10', 'number') + select('card', 'Cardinality A : B', [['1:1', '1:1'], ['1:N', '1:N'], ['N:1', 'N:1'], ['M:N', 'M:N']], '1:N') + select('ta', 'A participation', yn, 'no') + select('tb', 'B participation', yn, 'yes') + '</div>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('k', 'Specialisation: number of subclasses', '3', 'number') + select('tot', 'Completeness', yn, 'yes') + select('dis', 'Disjointness', [['yes', 'disjoint'], ['no', 'overlapping']], 'yes') + select('meth', 'Mapping', [['super+sub', 'superclass table + subclass tables'], ['sub-only', 'subclass tables only'], ['single-type', 'one table, one type column'], ['single-flags', 'one table, a flag per subclass']], 'super+sub') + '</div>' +
+        '<label class="f" for="lab-sql">SQL statements to classify, one per line</label><textarea id="lab-sql" name="sql" rows="4">TRUNCATE TABLE result_2026\nDELETE FROM result_2026\nGRANT SELECT ON student TO clerk\nSAVEPOINT s1</textarea>', S,
+        'Mapping rules: strong entity → table (composite stored as parts, derived left out); weak entity → table with owner key + partial key; multivalued attribute → own table; 1:N → foreign key in the N side; 1:1 → foreign key in the total side (merge if both total); M:N and n-ary → own table with all keys. Pairs: 1:1 max = min(m, n); 1:N max = n; M:N max = m × n; the minimum comes from total participation.');
+      wire(el, function () {
+        var r = E.erToTables(v(el, 'er')), out = '<h3>' + r.count + ' table' + (r.count === 1 ? '' : 's') + '</h3>';
+        out += table(['Table', 'Columns (primary key in bold)', 'Foreign keys'], r.tables.map(function (T) {
+          return [esc(T.name), T.cols.map(function (c) { return T.pk.indexOf(c) >= 0 ? '<strong><u>' + esc(c) + '</u></strong>' : esc(c); }).join(', '), T.fk.length ? T.fk.map(function (f) { return esc(f.cols.join(', ')) + ' → ' + esc(f.ref); }).join('; ') : '—'];
+        }));
+        out += '<ol class="small">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+        var p = E.erPairs(v(el, 'm'), v(el, 'n'), v(el, 'card'), v(el, 'ta') === 'yes', v(el, 'tb') === 'yes');
+        out += '<h3>Relationship pairs</h3><p>' + (p.feasible ? 'Smallest <strong>' + p.min + '</strong>, largest <strong>' + p.max + '</strong>.' : '<strong>Impossible</strong>: ' + esc(p.reason) + ' (largest possible is ' + p.max + ').') + '</p>';
+        var sp = E.specMap(v(el, 'k'), v(el, 'tot') === 'yes', v(el, 'dis') === 'yes', v(el, 'meth'));
+        out += '<h3>Specialisation mapping</h3><p><strong>' + sp.tables + ' table' + (sp.tables === 1 ? '' : 's') + '</strong>, ' + (sp.valid ? 'allowed' : '<strong>not allowed</strong>') + '. ' + esc(sp.note) + '</p>';
+        var lines = v(el, 'sql').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (lines.length) out += '<h3>SQL sub-languages</h3>' + table(['Statement', 'Group', 'Note'], lines.map(function (s) {
+          try { var k = E.sqlKind(s); return ['<code>' + esc(s) + '</code>', '<strong>' + k.kind + '</strong>', esc(k.meaning) + (k.autoCommit ? '; commits by itself in Oracle and MySQL' : '')]; } catch (e) { return ['<code>' + esc(s) + '</code>', '?', esc(e.message)]; }
+        }));
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 9d. Relational algebra lab (DB.3) ---------- */
+  lab({ id: 'relalg', name: 'Relational algebra lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Run relational algebra queries (σ, π, ρ, ∪, ∩, −, ×, joins, outer joins, ÷) on a small database and see the result, its degree and cardinality and each step; count super keys; get result-size bounds; trace CASCADE, SET NULL and RESTRICT.',
+    render: function (el) {
+      var DB = 'Student(roll, name, dept)\n1, Asha, CS\n2, Ravi, EE\n3, Meena, CS\n4, Kunal, ME\n5, Neha, CS\n\nCourse(cid, title, dept)\nC1, DBMS, CS\nC2, OS, CS\nE1, Circuits, EE\nM1, Thermo, ME\n\nEnrol(roll, cid)\n1, C1\n1, C2\n2, E1\n3, C1\n3, C2\n4, C1',
+        EMP = '1, NULL\n2, 1\n3, 1\n4, 2\n5, 4\n6, 3';
+      var S = [{ name: 'CS students who are enrolled (join)', v: { db: DB, q: 'π[name](σ[dept = \'CS\'](Student) ⋈ Enrol)', ra: 'ABCD', keys: 'A, B', op: 'cross', r: '5', s: '4', m: '3', n: '3', c: '0', fk: EMP, del: '2', act: 'cascade' } },
+        { name: 'Every CS course (division)', v: { db: DB, q: 'Enrol ÷ π[cid](σ[dept = \'CS\'](Course))', ra: 'ABCD', keys: 'AB->C, C->D, D->A', op: 'divide', r: '6', s: '2', m: '2', n: '1', c: '0', fk: EMP, del: '1', act: 'set null' } },
+        { name: 'Full outer join and the dept trap', v: { db: DB, q: 'π[name, title]((π[roll, name](Student) ⟗ Enrol) ⟗ π[cid, title](Course))', ra: 'ABCDE', keys: 'AB, CD', op: 'join-fk', r: '600', s: '40', m: '4', n: '3', c: '1', fk: EMP, del: '4', act: 'restrict' } }];
+      var ops = [['select', 'σ selection'], ['project', 'π projection'], ['project-key', 'π on a list with a key'], ['union', '∪ union'], ['intersect', '∩ intersection'], ['minus', '− difference'], ['cross', '× product'], ['join', '⋈ natural join'], ['join-key', '⋈ on a key of S'], ['join-fk', '⋈ on a NOT NULL foreign key'], ['ljoin', '⟕ left outer join'], ['fjoin', '⟗ full outer join'], ['divide', '÷ division']];
+      el.innerHTML = shell('<label class="f" for="lab-db">Database: a header line <code>Name(a, b, c)</code> then one row per line, values separated by commas (NULL for null); a blank line between relations</label><textarea id="lab-db" name="db" rows="9">' + esc(DB) + '</textarea>' +
+        input('q', 'Query: σ[cond](R), π[a, b](R), ρ[T](R) or ρ[T(a, b)](R), R ∪ S, R ∩ S, R − S, R × S, R ⋈ S, R ⋈[cond] S, R ⟕ S, R ⟖ S, R ⟗ S, R ÷ S (words select, project, rename, union, intersect, minus, cross, join, ljoin, rjoin, fjoin, divide also work)', 'π[name](σ[dept = \'CS\'](Student) ⋈ Enrol)') +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('ra', 'Super keys: attributes (one letter each)', 'ABCD') + input('keys', 'Candidate keys (A, BC) or FDs (AB->C, C->D)', 'A, B') + '</div>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">' + select('op', 'Size bounds: operator', ops, 'cross') + input('r', '|R|', '5', 'number') + input('s', '|S|', '4', 'number') + input('m', 'degree of R', '3', 'number') + input('n', 'degree of S', '3', 'number') + input('c', 'common attributes', '0', 'number') + '</div>' +
+        '<label class="f" for="lab-fk">Self-referencing table Emp(eid, mgr): one “eid, mgr” pair per line</label><textarea id="lab-fk" name="fk" rows="5">' + esc(EMP) + '</textarea>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + input('del', 'Delete eid', '2', 'number') + select('act', 'ON DELETE', [['cascade', 'CASCADE'], ['set null', 'SET NULL'], ['restrict', 'RESTRICT / NO ACTION']], 'cascade') + '</div>', S,
+        'The lab uses set semantics, as relational algebra does: every result is a set, so duplicate rows are removed. Natural joins match every attribute with the same name. Super keys = attribute sets that contain a candidate key (2^(n−k) for one key, inclusion–exclusion for more).');
+      wire(el, function () {
+        var out = '', r;
+        try {
+          r = E.relAlg(v(el, 'q'), v(el, 'db'));
+          out += '<h3>Result: degree ' + r.degree + ', cardinality ' + r.cardinality + '</h3>';
+          out += r.rows.length ? table(r.attrs.map(esc), r.rows.map(function (row) { return row.map(function (x) { return x === null ? '<em>NULL</em>' : esc(String(x)); }); })) : '<p><strong>Empty relation</strong> (columns: ' + esc(r.attrs.join(', ')) + ').</p>';
+          out += '<ol class="small">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+        } catch (e) { out += '<h3>Query error</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var kt = v(el, 'keys'), k = E.superKeys(v(el, 'ra').replace(/[^A-Za-z]/g, ''), kt.indexOf('->') >= 0 ? kt : kt.split(/[\s,]+/).filter(Boolean));
+          out += '<h3>Super keys</h3><p>Candidate keys: <strong>' + esc(k.keys.join(', ')) + '</strong>. Super keys: <strong>' + k.count + '</strong> of the ' + k.total + ' non-empty attribute sets.' + (k.list ? ' List: ' + esc(k.list.join(', ')) + '.' : '') + '</p>';
+        } catch (e) { out += '<h3>Super keys</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var b = E.raBounds(v(el, 'op'), +v(el, 'r'), +v(el, 's'), +v(el, 'm'), +v(el, 'n'), +v(el, 'c'));
+          out += '<h3>Size bounds</h3><p>' + (b.degree == null ? 'Degree: the length of the projection list. ' : 'Degree <strong>' + b.degree + '</strong>. ') + 'Rows: from <strong>' + b.min + '</strong> to <strong>' + b.max + '</strong>. ' + esc(b.note) + '.</p>';
+        } catch (e) { out += '<h3>Size bounds</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var rows = v(el, 'fk').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var p = x.split(/[\s,]+/); return [+p[0], /^(null|-)?$/i.test(p[1] || '') ? null : +p[1]]; });
+          var c = E.cascadeDelete(rows, +v(el, 'del'), v(el, 'act'));
+          out += '<h3>ON DELETE ' + esc(v(el, 'act').toUpperCase()) + '</h3><p>' + (c.allowed ? 'Deleted: <strong>' + esc(c.deleted.join(', ')) + '</strong>' + (c.setNull && c.setNull.length ? '; mgr set to NULL for <strong>' + esc(c.setNull.join(', ')) + '</strong>' : '') + '.' : '<strong>Rejected</strong>: employee ' + esc(c.blockedBy.join(', ')) + ' still refer' + (c.blockedBy.length === 1 ? 's' : '') + ' to it.') + ' Remaining rows: ' + esc(c.remaining.map(function (x) { return '(' + x[0] + ', ' + (x[1] === null ? 'NULL' : x[1]) + ')'; }).join(' ')) + '.</p>';
+        } catch (e) { out += '<h3>Referential actions</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 9c. SQL ---------- */
+  lab({ id: 'sql', name: 'SQL lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Run SQL scripts (CREATE, INSERT, UPDATE, DELETE, SELECT with joins, GROUP BY, subqueries, set operations, views, transactions) on the Student–Course–Enrol or Emp database, or on your own tables, and see every statement’s result and every constraint error.',
+    render: function (el) {
+      var DBS = {
+        college: 'Student(roll, name, dept, city, marks)\n1, Asha, CS, Patna, 82\n2, Ravi, EE, Gaya, 67\n3, Meena, CS, Patna, 91\n4, Kunal, ME, Muzaffarpur, NULL\n5, Neha, CS, Bhagalpur, 74\n6, Imran, EE, Patna, 58\n7, Pooja, ME, Gaya, 88\n\nCourse(cid, title, dept, credits)\nC1, DBMS, CS, 4\nC2, OS, CS, 4\nC3, Python, CS, 3\nE1, Circuits, EE, 4\nM1, Thermo, ME, 3\nX1, Ethics, HS, 2\n\nEnrol(roll, cid, grade)\n1, C1, A\n1, C2, B\n2, E1, B\n3, C1, A\n3, C2, A\n3, C3, B\n5, C1, C\n6, E1, NULL\n7, M1, A',
+        emp: 'Emp(eid, ename, salary, mgr)\n1, Rakesh, 90000, NULL\n2, Sunita, 60000, 1\n3, Vikas, 55000, 1\n4, Anil, 40000, 2\n5, Priya, 42000, 2\n6, Mohan, 30000, 3\n7, Geeta, 55000, 3',
+        none: ''
+      };
+      var S = [{ name: 'Joins, GROUP BY and HAVING', v: { db: 'college', q: "SELECT c.title, COUNT(e.roll) AS students\nFROM Course c LEFT JOIN Enrol e ON c.cid = e.cid\nGROUP BY c.title\nORDER BY students DESC;\n\nSELECT dept, COUNT(*), AVG(marks)\nFROM Student GROUP BY dept HAVING AVG(marks) > 70;" } },
+        { name: 'Second highest salary and the NOT IN trap', v: { db: 'emp', q: "SELECT MAX(salary) FROM Emp\nWHERE salary < (SELECT MAX(salary) FROM Emp);\n\nSELECT ename FROM Emp WHERE eid NOT IN (SELECT mgr FROM Emp);\n\nSELECT ename FROM Emp e\nWHERE NOT EXISTS (SELECT * FROM Emp x WHERE x.mgr = e.eid);" } },
+        { name: 'Constraints and a transaction', v: { db: 'none', q: "CREATE TABLE Acc (id INT PRIMARY KEY, bal INT CHECK (bal >= 0));\nINSERT INTO Acc VALUES (1, 5000), (2, 1000);\nINSERT INTO Acc VALUES (1, 300);\nSTART TRANSACTION;\nUPDATE Acc SET bal = bal + 7000 WHERE id = 2;\nUPDATE Acc SET bal = bal - 7000 WHERE id = 1;\nROLLBACK;\nSELECT * FROM Acc;" } }];
+      el.innerHTML = shell(select('db', 'Start from', [['college', 'Student, Course, Enrol (chapter database)'], ['emp', 'Emp (employees and managers)'], ['none', 'Empty database (create your own tables)']], 'college') +
+        '<label class="f" for="lab-q">SQL script: end each statement with a semicolon</label><textarea id="lab-q" name="q" rows="10" spellcheck="false" style="font-family:monospace">' + esc(S[0].v.q) + '</textarea>', S,
+        'Each statement runs in order; a statement that breaks a constraint fails as a whole and the next one still runs. Text comparison is case-sensitive, NULL sorts first in ascending order (as in MySQL), and each statement auto-commits unless you START TRANSACTION. DDL commits an open transaction. GRANT and REVOKE are accepted but change nothing, because the lab has one user.');
+      wire(el, function () {
+        var r, out = '';
+        try { r = E.sql(v(el, 'q'), DBS[v(el, 'db')] || ''); } catch (e) { return '<h3>Error</h3><p>' + esc(e.message) + '</p>'; }
+        if (!r.results.length) return '<p>No statement found. End each statement with a semicolon.</p>';
+        out += '<p><strong>' + r.results.length + '</strong> statement' + (r.results.length === 1 ? '' : 's') + ' run' + (r.failed.length ? ', <strong>' + r.failed.length + ' failed</strong> (number ' + r.failed.join(', ') + ')' : ', all succeeded') + '.</p>';
+        r.results.forEach(function (x, i) {
+          out += '<h3>' + (i + 1) + '. <code>' + esc(x.sql.length > 90 ? x.sql.slice(0, 87) + '…' : x.sql) + '</code></h3>';
+          if (!x.ok) { out += '<p><strong>Error:</strong> ' + esc(x.error) + '</p>'; return; }
+          if (x.cols) {
+            out += x.rows.length ? table(x.cols.map(esc), x.rows.map(function (row) { return row.map(function (c) { return c === null ? '<em>NULL</em>' : esc(E.sqlShow(c)); }); })) : '<p>Empty result (columns: ' + esc(x.cols.join(', ')) + ').</p>';
+            out += '<p class="small">' + x.rows.length + ' row' + (x.rows.length === 1 ? '' : 's') + '.</p>';
+          } else out += '<p>' + esc(x.msg) + '</p>';
+          if (x.notes && x.notes.length) out += '<p class="small">' + esc(x.notes.join(' ')) + '</p>';
+        });
+        var names = Object.keys(r.tables || {});
+        if (names.length) out += '<h3>Tables now</h3><p class="small">' + names.map(function (n) { return esc(n) + ' (' + r.tables[n].count + ' rows: ' + esc(r.tables[n].cols.join(', ')) + ')'; }).join('; ') + '.</p>';
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 9d. Transactions ---------- */
+  lab({ id: 'txn', name: 'Transactions lab', group: 'DBMS', exams: ['STET', 'TRE'], desc: 'Enter a schedule such as R1(A) W2(A) C1 and get its precedence graph, conflict and view serializability, equivalent serial orders and recoverability class; trace timestamp ordering with or without Thomas’ write rule; check a lock sequence for two-phase locking; recover from an undo/redo log with a checkpoint; and count schedules.',
+    render: function (el) {
+      var S = [{ name: 'Precedence graph with a cycle', v: { sched: 'R2(A) R1(B) W2(A) R3(A) W1(B) W3(B) W2(B)', ts: '', thomas: 'no', tpl: 'LS(A) R(A) LX(B) R(B) W(B) U(A) U(B) C', log: '<T1 start> <T1, A, 100, 50> <T1 commit> <T2 start> <T2, B, 200, 300>', mode: 'immediate', counts: '2, 2' } },
+        { name: 'View serializable, blind writes, Thomas’ rule', v: { sched: 'R1(A) W2(A) W1(A) W3(A)', ts: 'T1=10, T2=20, T3=30', thomas: 'yes', tpl: 'LS(A) LX(B) R(A) W(B) U(A) C U(B)', log: '<T1 start> <T1, A, 500> <T1, B, 700> <T1 commit> <T2 start> <T2, C, 300> <T3 start> <T3, A, 450> <T3 commit>', mode: 'deferred', counts: '3, 4' } },
+        { name: 'Cascading rollback and a checkpoint', v: { sched: 'W1(A) R2(A) W2(B) R3(B) A1', ts: '', thomas: 'no', tpl: 'LS(A) R(A) U(A) LX(B) W(B) U(B)', log: '<T1 start> <T1, A, 50, 80> <T2 start> <T2, B, 100, 90> <T1 commit> <checkpoint T2> <T3 start> <T3, C, 30, 40> <T2, A, 80, 60> <T3 commit> <T4 start> <T4, B, 90, 70>', mode: 'immediate', counts: '3, 3, 3' } }];
+      var f = S[0].v;
+      el.innerHTML = shell(input('sched', 'Schedule: R1(A) = T1 reads A, W2(B) = T2 writes B, C1 = T1 commits, A1 = T1 aborts', f.sched) +
+        input('ts', 'Timestamps for timestamp ordering (blank = T1=1, T2=2, …)', f.ts) +
+        select('thomas', 'Thomas’ write rule', [['no', 'off (basic timestamp ordering)'], ['yes', 'on']], f.thomas) +
+        input('tpl', 'One transaction’s lock sequence: LS(A) shared, LX(A) exclusive, U(A) unlock, R(A), W(A), C commit', f.tpl) +
+        '<label class="f" for="lab-log">Log at the crash: &lt;T1 start&gt; &lt;T1, A, old, new&gt; &lt;T1 commit&gt; &lt;checkpoint T2&gt;</label><textarea id="lab-log" name="log" rows="4" spellcheck="false" style="font-family:monospace">' + esc(f.log) + '</textarea>' +
+        select('mode', 'Update method', [['immediate', 'immediate update (undo and redo)'], ['deferred', 'deferred update (redo only; log new values)']], f.mode) +
+        input('counts', 'Number of operations in each transaction, for counting schedules', f.counts), S,
+        'Conflicts are checked between operations of different transactions on the same item where at least one is a write. Commit and abort marks are used only for the recoverability class and are ignored by the serializability tests, which consider committed transactions. In the log, the checkpoint lists the transactions active at that moment.');
+      wire(el, function () {
+        var out = '', s = v(el, 'sched');
+        try {
+          var c = E.conflictSerial(s);
+          out += '<h3>Conflict serializability</h3>';
+          out += c.edges.length ? table(['Edge', 'Because'], c.edges.map(function (e) { return ['T' + e[0] + ' → T' + e[1], esc(e[2])]; })) : '<p>No conflicting operations, so the precedence graph has no edges.</p>';
+          out += '<p>' + (c.serializable ? '<strong>Conflict serializable.</strong> Equivalent serial order' + (c.orders.length > 1 ? 's' : '') + ': <strong>' + esc(c.orders.join('; ')) + '</strong>.' : '<strong>Not conflict serializable</strong>: cycle ' + esc(c.cycle.map(function (x) { return 'T' + x; }).join(' → ')) + '.') + ' Conflicting pairs: ' + c.conflictCount + '.</p>';
+        } catch (e) { return '<h3>Schedule error</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var w = E.viewSerial(s);
+          out += '<h3>View serializability</h3><p>' + (w.serializable ? '<strong>View serializable</strong>, equivalent to <strong>' + esc(w.orders.join('; ')) + '</strong>.' : '<strong>Not view serializable.</strong>') + (w.blindWriters.length ? ' Blind writes by ' + esc(w.blindWriters.join(', ')) + '.' : ' No blind writes.') + '</p><p class="small">Reads: ' + esc(w.readsFrom.join('; ') || 'none') + '. Final writes: ' + esc(w.finalWrites.join('; ') || 'none') + '.</p>';
+        } catch (e) { out += '<h3>View serializability</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var r = E.recoverability(s);
+          out += '<h3>Recoverability</h3><p>Class: <strong>' + esc(r.classification) + '</strong>.</p>' + (r.reasons.length ? '<p class="small">' + esc(r.reasons.join(' ')) + '</p>' : '');
+        } catch (e) { out += '<h3>Recoverability</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var t = E.tsOrder(s, v(el, 'ts'), v(el, 'thomas') === 'yes');
+          out += '<h3>Timestamp ordering' + (v(el, 'thomas') === 'yes' ? ' with Thomas’ write rule' : '') + '</h3><ol>' + t.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p>Rolled back: <strong>' + esc(t.rolledBack.join(', ') || 'none') + '</strong>.' + (t.skipped.length ? ' Not run after the rollback: ' + esc(t.skipped.join(', ')) + '.' : '') + ' Final: ' + esc(t.final.join('; ')) + '.</p>';
+        } catch (e) { out += '<h3>Timestamp ordering</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var p = E.twoPL(v(el, 'tpl'));
+          out += '<h3>Two-phase locking</h3><p>' + (p.twoPhase ? '<strong>Follows 2PL</strong>; lock point <strong>' + esc(p.lockPoint) + '</strong>. ' + (p.rigorous ? 'Rigorous (and strict).' : p.strict ? 'Strict, not rigorous.' : 'Basic only: not strict.') : '<strong>Not 2PL</strong>: ' + esc(p.reason) + '.') + '</p>' + (p.note ? '<p class="small">' + esc(p.note) + '</p>' : '');
+        } catch (e) { out += '<h3>Two-phase locking</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var g = E.logRecover(v(el, 'log'), v(el, 'mode'));
+          out += '<h3>Recovery (' + esc(v(el, 'mode')) + ' update)</h3><p>Redo: <strong>' + esc(g.redo.join(', ') || 'none') + '</strong>. ' + (v(el, 'mode') === 'deferred' ? 'Discarded: <strong>' + esc(g.discarded.join(', ') || 'none') + '</strong>.' : 'Undo: <strong>' + esc(g.undo.join(', ') || 'none') + '</strong>.') + (g.ignored.length ? ' Ignored (committed before the checkpoint): <strong>' + esc(g.ignored.join(', ')) + '</strong>.' : '') + '</p><ol>' + g.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p>Values set by recovery: <strong>' + esc(g.values.join(', ') || 'none') + '</strong>.</p>';
+        } catch (e) { out += '<h3>Recovery</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var n = E.scheduleCount(v(el, 'counts'));
+          out += '<h3>Counting schedules</h3><p>All schedules: <strong>' + n.total + '</strong>; serial: <strong>' + n.serial + '</strong>; concurrent (non-serial): <strong>' + n.concurrentNonSerial + '</strong>.</p>';
+        } catch (e) { out += '<h3>Counting schedules</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
+  /* ---------- 9e. Data communication ---------- */
+  lab({ id: 'datacomm', name: 'Data communication lab', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Work out period and wavelength, baud rate, Nyquist and Shannon limits; draw a bit string in every line code and 4B/5B; size a PCM stream; find the bandwidth of ASK, FSK, PSK and QAM; size FDM and TDM links; and compare circuit, message and packet switching delays.',
+    render: function (el) {
+      var S = [{ name: 'Telephone line', v: { f: '1000', B: '3000', L: '2', snr: '30', bits: '01001110', pcmF: '4000', pcmN: '8', pcmC: '1', mod: 'ask', baud: '50000', d: '1', df: '25000', n: '4', chBw: '4000', guard: '500', rate: '64000', k: '8', framing: '0', msg: '8000', lr: '1000000', hops: '3', prop: '0', setup: '0.5', pkt: '1000', hdr: '0' } },
+        { name: 'Shannon then Nyquist (1 MHz, SNR 63)', v: { f: '2400000000', B: '1000000', L: '8', snr: '17.993', bits: '10110001', pcmF: '5000', pcmN: '8', pcmC: '2', mod: 'qam', baud: '6000000', d: '0', df: '0', n: '5', chBw: '100000', guard: '10000', rate: '1000', k: '1', framing: '0', msg: '8000', lr: '1000000', hops: '3', prop: '0.002', setup: '0.5', pkt: '1000', hdr: '100' } },
+        { name: 'T-1 line and FSK', v: { f: '50', B: '20000', L: '4', snr: '20', bits: '0000111100001111', pcmF: '20000', pcmN: '16', pcmC: '2', mod: 'bfsk', baud: '25000', d: '1', df: '25000', n: '24', chBw: '4000', guard: '0', rate: '64000', k: '8', framing: '1', msg: '80000', lr: '2000000', hops: '4', prop: '0.001', setup: '0.2', pkt: '2000', hdr: '0' } }];
+      var f = S[0].v;
+      el.innerHTML = shell(
+        '<h3>Signal and rate limits</h3>' + input('f', 'Signal frequency f (Hz)', f.f) + input('B', 'Channel bandwidth B (Hz)', f.B) + input('L', 'Signal levels L (for Nyquist and baud rate)', f.L) + input('snr', 'Signal-to-noise ratio in dB (for Shannon)', f.snr) +
+        '<h3>Line coding</h3>' + input('bits', 'Bit string (0s and 1s; a multiple of 4 bits for 4B/5B)', f.bits) +
+        '<h3>PCM</h3>' + input('pcmF', 'Highest analog frequency f_max (Hz)', f.pcmF) + input('pcmN', 'Bits per sample n', f.pcmN) + input('pcmC', 'Channels', f.pcmC) +
+        '<h3>Digital-to-analog modulation</h3>' + select('mod', 'Method', [['ask', 'ASK'], ['psk', 'PSK'], ['bfsk', 'binary FSK'], ['qam', 'QAM (uses L above as the number of points; the rate box is then the bit rate)']], f.mod) + input('baud', 'Baud rate S (or bit rate N for QAM)', f.baud) + input('d', 'Shaping factor d (0 to 1)', f.d) + input('df', 'Δf for FSK (half the carrier gap, Hz)', f.df) +
+        '<h3>Multiplexing</h3>' + input('n', 'Number of inputs n', f.n) + input('chBw', 'FDM: bandwidth of each channel (Hz)', f.chBw) + input('guard', 'FDM: guard band (Hz)', f.guard) + input('rate', 'TDM: rate of each input (bps)', f.rate) + input('k', 'TDM: bits per slot', f.k) + input('framing', 'TDM: framing bits per frame', f.framing) +
+        '<h3>Switching</h3>' + input('msg', 'Message size (bits)', f.msg) + input('lr', 'Link rate (bps)', f.lr) + input('hops', 'Number of links (hops)', f.hops) + input('prop', 'Propagation delay per link (s)', f.prop) + input('setup', 'Circuit setup time (s)', f.setup) + input('pkt', 'Packet payload (bits)', f.pkt) + input('hdr', 'Packet header (bits)', f.hdr), S,
+        'Nyquist C = 2B log₂ L (noiseless). Shannon C = B log₂(1 + SNR) (noisy). PCM bit rate = 2 f_max × n × channels. ASK and PSK B = (1 + d)S; binary FSK adds 2Δf. FDM = nB + (n − 1) × guard. TDM output = (rate ÷ k) × (n × k + framing). Packet switching = (hops + packets − 1) × packet time + hops × propagation. Line codes follow Forouzan: NRZ-L 0 is +, Manchester 0 is high-to-low, first AMI 1 is +.');
+      wire(el, function () {
+        var out = '', num = function (name) { var x = +v(el, name); if (v(el, name) === '' || isNaN(x)) throw new Error('"' + name + '" needs a number.'); return x; };
+        try {
+          var w = E.wave(num('f')), nq = E.nyquist(num('B'), num('L')), sh = E.shannon(num('B'), num('snr'), true), lv = E.nyquistLevels(num('B'), sh.capacity), bb = E.bitBaud(nq.maxRate, num('L'));
+          out += '<h3>Signal and rate limits</h3>' + table(['Quantity', 'Value'], [['Period T = 1 ÷ f', w.period + ' s'], ['Wavelength λ = c ÷ f', w.wavelength + ' m'], ['Nyquist maximum bit rate', nq.maxRate + ' bps (' + nq.bitsPerLevel + ' bits per level)'], ['Baud rate at that bit rate', bb.baud + ' baud'], ['SNR as a ratio', sh.snr], ['Shannon capacity', sh.capacity + ' bps'], ['Levels Nyquist needs to reach the Shannon capacity', lv.levels + ' (use ' + lv.wholeLevels + ')']]);
+        } catch (e) { out += '<h3>Signal and rate limits</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var bits = v(el, 'bits'), rows = ['nrz-l', 'nrz-i', 'rz', 'manchester', 'diff-manchester', 'ami', 'pseudoternary'].map(function (s) { var c = E.lineCode(bits, s); return [esc(c.scheme), '<code>' + esc(c.text) + '</code>', c.changes]; });
+          out += '<h3>Line coding of ' + esc(bits) + '</h3>' + table(['Scheme', 'Levels per bit', 'Level changes'], rows);
+          if (bits.length % 4 === 0) { var b = E.block4b5b(bits); out += '<p>4B/5B: <strong>' + esc(b.text) + '</strong> (' + b.outBits + ' bits sent for ' + bits.length + ', overhead ' + b.overhead + ').</p>'; }
+          else out += '<p class="small">4B/5B needs a multiple of 4 bits.</p>';
+        } catch (e) { out += '<h3>Line coding</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var p = E.pcm(num('pcmF'), num('pcmN'), num('pcmC'));
+          out += '<h3>PCM</h3><p>Sampling rate <strong>' + p.samplingRate + '</strong> samples/s per channel, <strong>' + p.levels + '</strong> levels, bit rate <strong>' + p.bitRate + ' bps</strong>, minimum bandwidth about ' + p.minBandwidth + ' Hz, SQNR about <strong>' + p.sqnrDb + ' dB</strong>.</p>';
+        } catch (e) { out += '<h3>PCM</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var m = v(el, 'mod'), mb = m === 'qam' ? E.modBandwidth('qam', { N: num('baud'), L: num('L'), d: num('d') }) : E.modBandwidth(m, { S: num('baud'), d: num('d'), df: num('df') });
+          out += '<h3>Modulation</h3><p>Bandwidth needed: <strong>' + mb.bandwidth + ' Hz</strong>' + (m === 'qam' ? ' (' + mb.bitsPerSymbol + ' bits per element, ' + mb.baud + ' baud)' : '') + '.</p>';
+        } catch (e) { out += '<h3>Modulation</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var fd = E.fdm(num('n'), num('chBw'), num('guard')), td = E.tdm(num('n'), num('rate'), num('k'), num('framing'));
+          out += '<h3>Multiplexing</h3>' + table(['Quantity', 'Value'], [['FDM total bandwidth', fd.bandwidth + ' Hz'], ['TDM frame size', td.frameBits + ' bits'], ['TDM frame rate', td.frameRate + ' frames/s'], ['TDM frame duration', td.frameDuration + ' s'], ['TDM output rate', td.outputRate + ' bps'], ['Output bit duration', td.bitDuration + ' s']]);
+        } catch (e) { out += '<h3>Multiplexing</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var base = { L: num('msg'), R: num('lr'), hops: num('hops'), prop: num('prop') };
+          var c = E.switchDelay({ mode: 'circuit', L: base.L, R: base.R, hops: base.hops, prop: base.prop, setup: num('setup') }), g = E.switchDelay({ mode: 'message', L: base.L, R: base.R, hops: base.hops, prop: base.prop }), k = E.switchDelay({ mode: 'packet', L: base.L, R: base.R, hops: base.hops, prop: base.prop, P: num('pkt'), H: num('hdr') });
+          out += '<h3>Switching</h3>' + table(['Method', 'Total time'], [['Circuit (with setup)', c.total + ' s'], ['Message', g.total + ' s'], ['Packet (' + k.packets + ' packets of ' + k.packetTime + ' s)', k.total + ' s']]);
+        } catch (e) { out += '<h3>Switching</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

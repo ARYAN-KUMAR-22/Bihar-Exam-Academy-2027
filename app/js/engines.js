@@ -2861,6 +2861,1360 @@
     throw new Error('Choose fact or fib.');
   };
 
+  /* =============== DBMS basics and the ER model (DB.1, DB.2) =============== */
+  /* ER diagram → relational tables, by the textbook mapping rules.
+     spec = { entities: [{ name, key: [..], attrs: [..], composite: { attr: [parts] }, multi: [..], derived: [..],
+                           weak: bool, owner: 'Name', partial: [..] }],
+              rels: [{ name, a, b, card: '1:1'|'1:N'|'N:1'|'M:N', totalA, totalB, attrs: [..], roles: [ra, rb] }
+                     or { name, ents: [E1, E2, E3], attrs: [..] } for a ternary (n-ary) relationship],
+              merge11: true merges a 1:1 relationship with total participation on both sides into one table } */
+  E.erToTables = function (spec) {
+    spec = typeof spec === 'string' ? E.parseER(spec) : spec;
+    var ents = spec.entities || [], rels = spec.rels || [], byName = {}, tables = [], tab = {}, steps = [], multiTables = [];
+    if (!ents.length) throw new Error('Give at least one entity.');
+    ents.forEach(function (e) { if (byName[e.name]) throw new Error('Entity ' + e.name + ' is given twice.'); byName[e.name] = e; });
+    function simple(e) {
+      var out = [];
+      (e.attrs || []).forEach(function (a) {
+        if ((e.derived || []).indexOf(a) >= 0 || (e.multi || []).indexOf(a) >= 0) return;
+        var parts = (e.composite || {})[a]; if (parts) parts.forEach(function (p) { out.push(p); }); else out.push(a);
+      });
+      return out;
+    }
+    function addCol(T, c) { if (T.cols.indexOf(c) < 0) T.cols.push(c); }
+    function pkOf(name, seen) {
+      var e = byName[name]; if (!e) throw new Error('No entity called ' + name + '.');
+      if (!e.weak) { if (!(e.key || []).length) throw new Error(name + ' is a strong entity, so it needs a key attribute.'); return e.key.slice(); }
+      seen = seen || {}; if (seen[name]) throw new Error('Weak entities ' + name + ' own each other in a loop.'); seen[name] = 1;
+      if (!e.owner) throw new Error('Weak entity ' + name + ' needs an owner entity.');
+      if (!(e.partial || []).length) throw new Error('Weak entity ' + name + ' needs a partial key (discriminator).');
+      return pkOf(e.owner, seen).concat(e.partial);
+    }
+    // 1. entities
+    ents.forEach(function (e) {
+      var pk = pkOf(e.name), T = { name: e.name, cols: [], pk: pk.slice(), fk: [], from: [e.name] };
+      pk.forEach(function (c) { addCol(T, c); });
+      simple(e).forEach(function (c) { addCol(T, c); });
+      if (e.weak) { T.fk.push({ cols: pkOf(e.owner), ref: e.owner }); steps.push('Weak entity ' + e.name + ' → table ' + e.name + '; its key is the owner ' + e.owner + '’s key + its partial key ' + e.partial.join(', ') + '. The identifying relationship needs no table of its own.'); }
+      else steps.push('Strong entity ' + e.name + ' → table ' + e.name + ' with primary key ' + pk.join(', ') + '.' + (Object.keys(e.composite || {}).length ? ' Composite attributes are stored as their parts.' : '') + ((e.derived || []).length ? ' Derived attribute ' + e.derived.join(', ') + ' is not stored.' : ''));
+      tables.push(T); tab[e.name] = T;
+      (e.multi || []).forEach(function (m) {
+        var M = { name: e.name + '_' + m, cols: pk.concat([m]), pk: pk.concat([m]), fk: [{ cols: pk.slice(), ref: e.name }], from: [e.name] };
+        multiTables.push(M);
+        steps.push('Multivalued attribute ' + m + ' of ' + e.name + ' → its own table ' + M.name + '(' + M.cols.join(', ') + '); all its columns form the key.');
+      });
+    });
+    function fkCols(T, owner, roleP) {
+      return pkOf(owner).map(function (c) { var n = roleP ? roleP + '_' + c : c; return T.cols.indexOf(n) >= 0 ? owner.toLowerCase() + '_' + n : n; });
+    }
+    // 2. relationships
+    rels.forEach(function (r) {
+      if (r.ents) {
+        r.ents.forEach(function (n) { if (!byName[n]) throw new Error('Relationship ' + r.name + ' names an unknown entity ' + n + '.'); });
+        var R = { name: r.name, cols: [], pk: [], fk: [], from: r.ents.slice() };
+        r.ents.forEach(function (n) { var cs = fkCols(R, n); cs.forEach(function (c) { addCol(R, c); R.pk.push(c); }); R.fk.push({ cols: cs, ref: n }); });
+        (r.attrs || []).forEach(function (c) { addCol(R, c); });
+        tables.push(R); steps.push(r.ents.length + '-ary relationship ' + r.name + ' → its own table with the keys of ' + r.ents.join(', ') + ' (together the primary key)' + ((r.attrs || []).length ? ' plus ' + r.attrs.join(', ') : '') + '.');
+        return;
+      }
+      var A = byName[r.a], B = byName[r.b];
+      if (!A || !B) throw new Error('Relationship ' + r.name + ' names an unknown entity.');
+      var card = String(r.card || '').toUpperCase().replace(/\s/g, ''); if (card === 'M:1') card = 'N:1'; if (card === '1:M') card = '1:N'; if (card === 'N:M' || card === 'M:M') card = 'M:N';
+      if (['1:1', '1:N', 'N:1', 'M:N'].indexOf(card) < 0) throw new Error('Cardinality of ' + r.name + ' must be 1:1, 1:N, N:1 or M:N.');
+      var rec = r.a === r.b, roles = r.roles || (rec ? [r.name.toLowerCase(), r.name.toLowerCase() + '2'] : [null, null]);
+      if ((A.weak && A.owner === r.b) || (B.weak && B.owner === r.a)) { steps.push('Relationship ' + r.name + ' is the identifying relationship of a weak entity, so it needs no table.'); return; }
+      if (card === 'M:N') {
+        var R2 = { name: r.name, cols: [], pk: [], fk: [], from: [r.a, r.b] };
+        var ca = fkCols(R2, r.a, roles[0]); ca.forEach(function (c) { addCol(R2, c); R2.pk.push(c); });
+        var cb = fkCols(R2, r.b, roles[1]); cb.forEach(function (c) { addCol(R2, c); R2.pk.push(c); });
+        R2.fk.push({ cols: ca, ref: r.a }, { cols: cb, ref: r.b });
+        (r.attrs || []).forEach(function (c) { addCol(R2, c); });
+        tables.push(R2); steps.push('M:N relationship ' + r.name + ' → its own table ' + r.name + '(' + R2.cols.join(', ') + '); the keys of both sides together form the primary key.');
+        return;
+      }
+      if (card === '1:1' && r.totalA && r.totalB && spec.merge11 !== false && !rec) {
+        var TA = tab[r.a], TB = tab[r.b];
+        if (TA === TB) { (r.attrs || []).forEach(function (c) { addCol(TA, c); }); return; }
+        TB.cols.forEach(function (c) { addCol(TA, c); }); (r.attrs || []).forEach(function (c) { addCol(TA, c); });
+        TA.fk = TA.fk.concat(TB.fk); TA.from = TA.from.concat(TB.from); TA.name = TA.name + '_' + TB.name;
+        tables.splice(tables.indexOf(TB), 1); Object.keys(tab).forEach(function (k) { if (tab[k] === TB) tab[k] = TA; });
+        steps.push('1:1 relationship ' + r.name + ' with total participation on both sides → ' + r.a + ' and ' + r.b + ' merge into one table ' + TA.name + ' (primary key ' + TA.pk.join(', ') + ').');
+        return;
+      }
+      // FK goes into the "many" side; for 1:1 into the side with total participation (else side b)
+      var into, other, role;
+      if (card === '1:N') { into = r.b; other = r.a; role = roles[0]; }
+      else if (card === 'N:1') { into = r.a; other = r.b; role = roles[1]; }
+      else if (r.totalA && !r.totalB) { into = r.a; other = r.b; role = roles[1]; }
+      else { into = r.b; other = r.a; role = roles[0]; }
+      var T = tab[into], cs = fkCols(T, other, role);
+      cs.forEach(function (c) { addCol(T, c); }); T.fk.push({ cols: cs, ref: other });
+      (r.attrs || []).forEach(function (c) { addCol(T, c); });
+      steps.push(card + ' relationship ' + r.name + ' → no new table: the key of ' + other + ' (' + cs.join(', ') + ') goes into ' + T.name + ' as a foreign key' + ((r.attrs || []).length ? ', with ' + r.attrs.join(', ') : '') + (card === '1:1' ? ' (the side with total participation, so the column is never empty)' : ' (the “many” side)') + '.');
+    });
+    var all = tables.concat(multiTables);
+    return { count: all.length, tables: all.map(function (T) { return { name: T.name, cols: T.cols, pk: T.pk, fk: T.fk }; }),
+      names: all.map(function (T) { return T.name; }), text: all.map(function (T) { return T.name + '(' + T.cols.map(function (c) { return T.pk.indexOf(c) >= 0 ? c + '*' : c; }).join(', ') + ')'; }), steps: steps };
+  };
+  /* Text form of an ER design, one item per line:
+       entity Student: roll*, name(first last), {phone}, [age], dob     (* key, ( ) composite, { } multivalued, [ ] derived)
+       weak Dependent of Employee: dname*, dob                           (* partial key)
+       rel Enrols: Student M:N Course; grade                             (! after a name = total participation)
+       rel Supplies: Supplier, Part, Project; qty                        (three or more names = n-ary) */
+  E.parseER = function (text) {
+    var spec = { entities: [], rels: [] };
+    String(text).split(/\n|;;/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#'; }).forEach(function (line) {
+      var m;
+      if ((m = line.match(/^(entity|weak)\s+(\w+)(?:\s+of\s+(\w+))?\s*:\s*(.*)$/i))) {
+        var weak = m[1].toLowerCase() === 'weak', e = { name: m[2], key: [], attrs: [], composite: {}, multi: [], derived: [], weak: weak };
+        if (weak) { if (!m[3]) throw new Error('Write: weak ' + m[2] + ' of OwnerEntity: …'); e.owner = m[3]; e.partial = []; }
+        var items = [], depth = 0, cur = '';
+        m[4].split('').forEach(function (ch) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { items.push(cur); cur = ''; } else cur += ch; }); items.push(cur);
+        items.map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (it) {
+          var key = /\*$/.test(it); it = it.replace(/\*$/, '').trim(); var mm;
+          if ((mm = it.match(/^\{\s*(\w+)\s*\}$/))) { e.attrs.push(mm[1]); e.multi.push(mm[1]); return; }
+          if ((mm = it.match(/^\[\s*(\w+)\s*\]$/))) { e.attrs.push(mm[1]); e.derived.push(mm[1]); return; }
+          if ((mm = it.match(/^(\w+)\s*\(([^)]*)\)$/))) { e.attrs.push(mm[1]); e.composite[mm[1]] = mm[2].split(/[\s,]+/).filter(Boolean); if (key) (weak ? e.partial : e.key).push.apply(weak ? e.partial : e.key, e.composite[mm[1]]); return; }
+          if (!/^\w+$/.test(it)) throw new Error('Cannot read the attribute “' + it + '”.');
+          if (key) (weak ? e.partial : e.key).push(it); else e.attrs.push(it);
+        });
+        spec.entities.push(e); return;
+      }
+      if ((m = line.match(/^rel\s+(\w+)\s*:\s*([^;]*?)\s*(?:;\s*(.*))?$/i))) {
+        var body = m[2], attrs = (m[3] || '').split(/[\s,]+/).filter(Boolean), c;
+        if ((c = body.match(/^(\w+)(!?)\s+(1:1|1:N|N:1|M:N|1:M|M:1|N:M)\s+(\w+)(!?)$/i))) { spec.rels.push({ name: m[1], a: c[1], b: c[4], card: c[3].toUpperCase(), totalA: !!c[2], totalB: !!c[5], attrs: attrs }); return; }
+        var list = body.split(/[\s,]+/).filter(Boolean).map(function (s) { return s.replace(/!$/, ''); });
+        if (list.length >= 3) { spec.rels.push({ name: m[1], ents: list, attrs: attrs }); return; }
+        throw new Error('Write a relationship as: rel Name: A 1:N B; attributes');
+      }
+      throw new Error('Each line must start with entity, weak or rel: “' + line + '”.');
+    });
+    return spec;
+  };
+  /* Smallest and largest number of relationship pairs between m entities of A and n entities of B. */
+  E.erPairs = function (m, n, card, totalA, totalB) {
+    m = +m; n = +n; if (!(m >= 0 && n >= 0 && m % 1 === 0 && n % 1 === 0)) throw new Error('Entity counts must be whole numbers.');
+    card = String(card).toUpperCase(); if (card === '1:M') card = '1:N'; if (card === 'M:1') card = 'N:1';
+    var max, min, ok = true, why = '';
+    if (card === '1:1') {
+      max = Math.min(m, n);
+      if (totalA && totalB) { ok = m === n; min = m; why = 'Every A and every B is paired exactly once, so m must equal n.'; }
+      else if (totalA) { ok = m <= n; min = m; why = 'Every A needs its own B.'; }
+      else if (totalB) { ok = n <= m; min = n; why = 'Every B needs its own A.'; }
+      else min = 0;
+    } else if (card === '1:N') {
+      max = n; min = totalB ? n : totalA ? m : 0; if (totalA) { ok = n >= m; why = 'Each A needs at least one B of its own.'; }
+    } else if (card === 'N:1') {
+      max = m; min = totalA ? m : totalB ? n : 0; if (totalB) { ok = m >= n; why = 'Each B needs at least one A of its own.'; }
+    } else if (card === 'M:N') {
+      max = m * n; min = totalA && totalB ? Math.max(m, n) : totalA ? m : totalB ? n : 0;
+      if (totalA && !n || totalB && !m) { ok = false; why = 'Total participation needs at least one partner.'; }
+    } else throw new Error('Cardinality must be 1:1, 1:N, N:1 or M:N.');
+    return { max: max, min: ok ? min : null, feasible: ok, reason: ok ? '' : why };
+  };
+  /* Mapping a specialisation of one superclass into k subclasses (Elmasri and Navathe options 8A–8D). */
+  E.specMap = function (k, total, disjoint, method) {
+    k = +k; if (!(k >= 1 && k % 1 === 0)) throw new Error('Number of subclasses must be 1 or more.');
+    var M = { 'super+sub': [k + 1, true, 'One table for the superclass and one for each subclass; each subclass table holds the superclass key. Works for every case.'],
+      'sub-only': [k, total, total ? (disjoint ? 'One table per subclass, each repeating the superclass attributes.' : 'One table per subclass; an entity in two subclasses has its superclass data stored twice (redundancy).') : 'Not allowed: a superclass entity that is in no subclass would have no table to live in (the specialisation is partial).'],
+      'single-type': [1, disjoint, disjoint ? 'One table with all attributes and one type column; columns of other subclasses stay NULL.' : 'Not allowed: one type column cannot say that an entity is in two subclasses (overlapping).'],
+      'single-flags': [1, true, 'One table with all attributes and one yes/no flag column per subclass; works for overlapping too, with many NULLs.'] };
+    var r = M[method]; if (!r) throw new Error('Method must be super+sub, sub-only, single-type or single-flags.');
+    return { tables: r[0], valid: r[1], note: r[2], flags: method === 'single-flags' ? k : 0 };
+  };
+  /* Which SQL sub-language a statement belongs to. */
+  E.sqlKind = function (stmt) {
+    var s = String(stmt).trim().replace(/^\(+/, '').toUpperCase(), w = (s.match(/^[A-Z]+/) || [''])[0], w2 = (s.match(/^[A-Z]+\s+([A-Z]+)/) || [])[1];
+    if (!w) throw new Error('Type an SQL statement.');
+    var map = { CREATE: 'DDL', ALTER: 'DDL', DROP: 'DDL', TRUNCATE: 'DDL', RENAME: 'DDL', COMMENT: 'DDL', SELECT: 'DQL', INSERT: 'DML', UPDATE: 'DML', DELETE: 'DML', MERGE: 'DML', GRANT: 'DCL', REVOKE: 'DCL', COMMIT: 'TCL', ROLLBACK: 'TCL', SAVEPOINT: 'TCL' };
+    var kind = map[w];
+    if (!kind && (w === 'START' || w === 'BEGIN')) kind = 'TCL';
+    if (!kind && w === 'SET' && w2 === 'TRANSACTION') kind = 'TCL';
+    if (!kind) throw new Error('“' + w + '” is not a statement keyword this tool knows.');
+    var full = { DDL: 'Data definition language: defines or changes structure', DML: 'Data manipulation language: changes the rows', DQL: 'Data query language: reads rows (many books call SELECT DML)', DCL: 'Data control language: gives or takes back permissions', TCL: 'Transaction control language: ends or marks a transaction' }[kind];
+    return { kind: kind, keyword: w, alsoDML: kind === 'DQL', autoCommit: kind === 'DDL', meaning: full };
+  };
+  /* Space wasted when the same records are kept in several files, and how many copies go stale after an update. */
+  E.fileRedundancy = function (records, bytes, copies, updated) {
+    records = +records; bytes = +bytes; copies = +copies; if (!(records >= 0 && bytes > 0 && copies >= 1)) throw new Error('Give records ≥ 0, bytes > 0 and copies ≥ 1.');
+    var needed = records * bytes, stored = needed * copies;
+    var r = { needed: needed, stored: stored, wasted: stored - needed, wastePct: Math.round((copies - 1) / copies * 10000) / 100 };
+    if (updated != null && updated !== '') { updated = +updated; if (!(updated >= 0 && updated <= copies)) throw new Error('Updated copies must be between 0 and the number of copies.'); r.staleCopies = copies - updated; r.inconsistent = updated > 0 && updated < copies; }
+    return r;
+  };
+
+  /* =============== Relational model: keys, constraints, relational algebra (DB.3) =============== */
+  /* Count super keys of a relation on attributes R (a string of capital letters) from its candidate keys
+     (array or comma list) or from functional dependencies (text with ->). */
+  E.superKeys = function (R, keysOrFds) {
+    R = String(R).replace(/[\s,{}()]/g, '');
+    if (!/^[A-Z]+$/.test(R)) throw new Error('Write the attributes as capital letters, e.g. ABCD.');
+    if (R.length > 16) throw new Error('At most 16 attributes.');
+    var keys, viaFd = typeof keysOrFds === 'string' && /->|→/.test(keysOrFds);
+    if (viaFd) keys = E.candidateKeys(R, E.parseFDs(keysOrFds)).keys;
+    else keys = (Array.isArray(keysOrFds) ? keysOrFds : String(keysOrFds).split(/[\s,;]+/)).map(function (k) { return String(k).replace(/[\s{}()]/g, ''); }).filter(Boolean);
+    if (!keys.length) throw new Error('Give at least one candidate key.');
+    keys.forEach(function (k) { k.split('').forEach(function (c) { if (R.indexOf(c) < 0) throw new Error('Key ' + k + ' uses ' + c + ', which is not in R.'); }); });
+    var n = R.length, masks = keys.map(function (k) { return k.split('').reduce(function (m, c) { return m | (1 << R.indexOf(c)); }, 0); }), count = 0, list = [];
+    for (var s = 1; s < (1 << n); s++) if (masks.some(function (m) { return (s & m) === m; })) { count++; if (n <= 5) list.push(R.split('').filter(function (c, i) { return s & (1 << i); }).join('')); }
+    list.sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); });
+    var minimal = keys.filter(function (k, i) { return !masks.some(function (m, j) { return j !== i && (masks[i] & m) === m && m !== masks[i]; }); });
+    return { count: count, total: Math.pow(2, n) - 1, keys: keys, minimal: minimal, list: n <= 5 ? list : null };
+  };
+
+  /* Relations as text: a header line Name(a, b, c), then one row per line (values separated by commas);
+     a blank line separates relations. NULL (or a dash) is a null. */
+  E.parseRelations = function (text) {
+    var db = {}, order = [];
+    String(text).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (block) {
+      var lines = block.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && l.charAt(0) !== '#'; });
+      if (!lines.length) return;
+      var h = lines[0].match(/^(\w+)\s*\(([^)]*)\)\s*$/); if (!h) throw new Error('A relation starts with a header like Student(roll, name): “' + lines[0] + '”.');
+      var attrs = h[2].split(',').map(function (a) { return a.trim(); }).filter(Boolean);
+      if (!attrs.length) throw new Error(h[1] + ' needs at least one attribute.');
+      attrs.forEach(function (a, i) { if (!/^\w+$/.test(a)) throw new Error('Bad attribute name “' + a + '”.'); if (attrs.indexOf(a) !== i) throw new Error(h[1] + ' repeats the attribute ' + a + '.'); });
+      var rows = lines.slice(1).map(function (l) {
+        var vals = l.split(',').map(function (x) { x = x.trim().replace(/^['"]|['"]$/g, ''); return /^(NULL|-)$/i.test(x) ? null : (x !== '' && !isNaN(+x) ? +x : x); });
+        if (vals.length !== attrs.length) throw new Error('Row “' + l + '” of ' + h[1] + ' has ' + vals.length + ' values, not ' + attrs.length + '.');
+        return vals;
+      });
+      if (db[h[1]]) throw new Error('Relation ' + h[1] + ' is given twice.');
+      db[h[1]] = { attrs: attrs.map(function (a) { return { name: a, rel: h[1] }; }), rows: rows }; order.push(h[1]);
+    });
+    if (!order.length) throw new Error('Give at least one relation.');
+    return { db: db, order: order };
+  };
+  function raDedup(rows) { var seen = {}, out = []; rows.forEach(function (r) { var k = JSON.stringify(r); if (!seen[k]) { seen[k] = 1; out.push(r); } }); return out; }
+  function raFind(attrs, ref) {
+    var p = ref.split('.'), hits = attrs.map(function (a, i) { return i; }).filter(function (i) { return p.length === 2 ? attrs[i].rel === p[0] && attrs[i].name === p[1] : attrs[i].name === ref; });
+    if (!hits.length) throw new Error('No attribute ' + ref + ' here (have: ' + attrs.map(function (a) { return a.rel ? a.rel + '.' + a.name : a.name; }).join(', ') + ').');
+    if (hits.length > 1) throw new Error('Attribute ' + ref + ' is ambiguous; write Relation.' + ref + '.');
+    return hits[0];
+  }
+  function raTok(s) {
+    var toks = [], re = /\s*(σ|π|ρ|∪|∩|−|×|⋈|⟕|⟖|⟗|÷|∧|∨|¬|<=|>=|<>|!=|≠|≤|≥|=|<|>|\(|\)|\[|\]|,|->|'[^']*'|"[^"]*"|-?\d+(?:\.\d+)?|[A-Za-z_]\w*(?:\.\w+)?|-)/y, m, i = 0;
+    s = String(s).replace(/\s+$/, '');
+    while (i < s.length) { re.lastIndex = i; m = re.exec(s); if (!m) throw new Error('Cannot read the query near “' + s.slice(i, i + 12) + '”.'); toks.push(m[1]); i = re.lastIndex; }
+    return toks;
+  }
+  var RA_WORD = { select: 'σ', sigma: 'σ', project: 'π', pi: 'π', rename: 'ρ', rho: 'ρ', union: '∪', intersect: '∩', minus: '−', '-': '−', cross: '×', times: '×', join: '⋈', natjoin: '⋈', ljoin: '⟕', rjoin: '⟖', fjoin: '⟗', divide: '÷', and: '∧', or: '∨', not: '¬', '≠': '!=', '<>': '!=', '≤': '<=', '≥': '>=' };
+  /* Evaluate a relational-algebra query on relations given as text (see E.parseRelations). Set semantics. */
+  E.relAlg = function (query, dbText) {
+    var P = typeof dbText === 'string' ? E.parseRelations(dbText) : dbText, db = P.db, steps = [];
+    var raw = raTok(query), toks = raw.map(function (t, i) { var w = RA_WORD[t.toLowerCase()]; if (!w) return t;
+      if (w === 'σ' || w === 'π' || w === 'ρ') return raw[i + 1] === '[' ? w : t;
+      return /^[A-Z]/.test(t) && /\w/.test(t) ? t : w; }), pos = 0;
+    function peek() { return toks[pos]; } function next() { return toks[pos++]; }
+    function want(t) { if (toks[pos] !== t) throw new Error('Expected “' + t + '” but found “' + (toks[pos] || 'end of query') + '”.'); pos++; }
+    function bracketTokens() { want('['); var depth = 1, out = []; while (pos < toks.length) { var t = next(); if (t === '[') depth++; if (t === ']' && !--depth) return out; out.push(t); } throw new Error('A [ is not closed.'); }
+    function lit(t) { if (/^['"]/.test(t)) return t.slice(1, -1); if (/^-?\d/.test(t)) return +t; return undefined; }
+    function compileCond(ct, attrs) {
+      var p = 0;
+      function or() { var a = and(); while (ct[p] === '∨') { p++; var b = and(), x = a; a = (function (x, b) { return function (r) { return x(r) || b(r); }; })(x, b); } return a; }
+      function and() { var a = not(); while (ct[p] === '∧') { p++; var b = not(), x = a; a = (function (x, b) { return function (r) { return x(r) && b(r); }; })(x, b); } return a; }
+      function not() { if (ct[p] === '¬') { p++; var a = not(); return function (r) { return !a(r); }; } if (ct[p] === '(') { p++; var e = or(); if (ct[p++] !== ')') throw new Error('A ( in the condition is not closed.'); return e; } return cmp(); }
+      function operand() { var t = ct[p++]; if (t === undefined) throw new Error('The condition ends too early.'); var l = lit(t); if (l !== undefined) return function () { return l; }; var i = raFind(attrs, t); return function (r) { return r[i]; }; }
+      function cmp() { var a = operand(), op = RA_WORD[ct[p]] || ct[p]; if (['=', '!=', '<', '>', '<=', '>='].indexOf(op) < 0) throw new Error('Expected a comparison (=, !=, <, >, <=, >=) in the condition.'); p++; var b = operand();
+        return function (r) { var x = a(r), y = b(r); if (x === null || y === null) return false; switch (op) { case '=': return x == y; case '!=': return x != y; case '<': return x < y; case '>': return x > y; case '<=': return x <= y; default: return x >= y; } }; }
+      var f = or(); if (p < ct.length) throw new Error('Cannot read the condition near “' + ct[p] + '”.'); return f;
+    }
+    function show(R) { return R.attrs.map(function (a) { return a.name; }).join(', '); }
+    function term() {
+      var t = peek();
+      if (t === '(') { next(); var e = expr(); want(')'); return e; }
+      if (t === 'σ') { next(); var ct = bracketTokens(); want('('); var R = expr(); want(')'); var f = compileCond(ct, R.attrs); var rows = R.rows.filter(f); steps.push('σ[' + ct.join(' ') + '] keeps ' + rows.length + ' of ' + R.rows.length + ' rows'); return { attrs: R.attrs, rows: rows }; }
+      if (t === 'π') { next(); var lt = bracketTokens().filter(function (x) { return x !== ','; }); want('('); var R2 = expr(); want(')'); var idx = lt.map(function (a) { return raFind(R2.attrs, a); });
+        var rows2 = raDedup(R2.rows.map(function (r) { return idx.map(function (i) { return r[i]; }); })); steps.push('π[' + lt.join(', ') + ']: ' + R2.rows.length + ' rows → ' + rows2.length + ' after removing duplicates'); return { attrs: idx.map(function (i) { return R2.attrs[i]; }), rows: rows2 }; }
+      if (t === 'ρ') { next(); var nt = bracketTokens(); want('('); var R3 = expr(); want(')'); var name = nt[0], attrs = R3.attrs.map(function (a) { return { name: a.name, rel: name }; });
+        if (nt[1] === '(') { var names = nt.slice(2, -1).filter(function (x) { return x !== ','; }); if (names.length !== attrs.length) throw new Error('ρ gives ' + names.length + ' names for ' + attrs.length + ' attributes.'); attrs = names.map(function (n) { return { name: n, rel: name }; }); }
+        else if (nt[1] === '->') { attrs = R3.attrs.map(function (a) { return { name: a.name, rel: a.rel }; }); for (var k = 0; k < nt.length; k += 4) { var i = raFind(attrs, nt[k]); attrs[i] = { name: nt[k + 2], rel: attrs[i].rel }; } }
+        steps.push('ρ renames to ' + nt.join('')); return { attrs: attrs, rows: R3.rows }; }
+      if (/^[A-Za-z_]\w*$/.test(t)) { next(); if (!db[t]) throw new Error('No relation called ' + t + '.'); return { attrs: db[t].attrs.slice(), rows: db[t].rows.slice() }; }
+      throw new Error('Unexpected “' + (t || 'end of query') + '”.');
+    }
+    function compatible(A, B, op) { if (A.attrs.length !== B.attrs.length) throw new Error(op + ' needs union-compatible relations: ' + A.attrs.length + ' and ' + B.attrs.length + ' columns.'); }
+    function binary(op, A, B, ct) {
+      var key = function (r) { return JSON.stringify(r); }, inB = {}, rows, attrs;
+      if (op === '∪' || op === '∩' || op === '−') {
+        compatible(A, B, op); B.rows.forEach(function (r) { inB[key(r)] = 1; });
+        rows = op === '∪' ? raDedup(A.rows.concat(B.rows)) : raDedup(A.rows.filter(function (r) { return op === '∩' ? inB[key(r)] : !inB[key(r)]; }));
+        steps.push(op + ': ' + A.rows.length + ' and ' + B.rows.length + ' rows → ' + rows.length); return { attrs: A.attrs, rows: rows };
+      }
+      if (op === '×' || (op === '⋈' && ct)) {
+        attrs = A.attrs.concat(B.attrs); rows = [];
+        A.rows.forEach(function (a) { B.rows.forEach(function (b) { rows.push(a.concat(b)); }); });
+        if (op === '×') { steps.push('×: ' + A.rows.length + ' × ' + B.rows.length + ' = ' + rows.length + ' rows, ' + attrs.length + ' columns'); return { attrs: attrs, rows: rows }; }
+        var f = compileCond(ct, attrs), kept = raDedup(rows.filter(f)); steps.push('⋈[' + ct.join(' ') + ']: ' + rows.length + ' combinations → ' + kept.length + ' rows'); return { attrs: attrs, rows: kept };
+      }
+      if (op === '⋈' || op === '⟕' || op === '⟖' || op === '⟗') {
+        var common = A.attrs.map(function (a) { return a.name; }).filter(function (n) { return B.attrs.some(function (b) { return b.name === n; }); });
+        var ia = common.map(function (n) { return A.attrs.map(function (a) { return a.name; }).indexOf(n); }), ib = common.map(function (n) { return B.attrs.map(function (b) { return b.name; }).indexOf(n); });
+        var rest = B.attrs.map(function (b, i) { return i; }).filter(function (i) { return ib.indexOf(i) < 0; });
+        attrs = A.attrs.concat(rest.map(function (i) { return B.attrs[i]; })); rows = [];
+        var usedB = {};
+        A.rows.forEach(function (a) { var hit = false; B.rows.forEach(function (b, j) { if (ia.every(function (x, k) { return a[x] !== null && a[x] == b[ib[k]]; })) { hit = true; usedB[j] = 1; rows.push(a.concat(rest.map(function (i) { return b[i]; }))); } });
+          if (!hit && (op === '⟕' || op === '⟗')) rows.push(a.concat(rest.map(function () { return null; }))); });
+        if (op === '⟖' || op === '⟗') B.rows.forEach(function (b, j) { if (usedB[j]) return; var r = A.attrs.map(function (x, i) { var k = ia.indexOf(i); return k >= 0 ? b[ib[k]] : null; }); rows.push(r.concat(rest.map(function (i) { return b[i]; }))); });
+        rows = raDedup(rows);
+        steps.push((op === '⋈' ? 'natural join' : op === '⟕' ? 'left outer join' : op === '⟖' ? 'right outer join' : 'full outer join') + (common.length ? ' on ' + common.join(', ') : ' (no common attribute, so it is a cartesian product)') + ': ' + rows.length + ' rows');
+        return { attrs: attrs, rows: rows };
+      }
+      if (op === '÷') {
+        var bn = B.attrs.map(function (b) { return b.name; }), ix = bn.map(function (n) { return raFind(A.attrs, n); }), keep = A.attrs.map(function (a, i) { return i; }).filter(function (i) { return ix.indexOf(i) < 0; });
+        if (!keep.length) throw new Error('÷ needs the dividend to have attributes the divisor does not.');
+        var have = {}; A.rows.forEach(function (r) { have[JSON.stringify(keep.map(function (i) { return r[i]; })) + '|' + JSON.stringify(ix.map(function (i) { return r[i]; }))] = 1; });
+        var cands = raDedup(A.rows.map(function (r) { return keep.map(function (i) { return r[i]; }); })), bRows = raDedup(B.rows);
+        rows = cands.filter(function (c) { return bRows.every(function (b) { return have[JSON.stringify(c) + '|' + JSON.stringify(b)]; }); });
+        steps.push('÷: ' + rows.length + ' of ' + cands.length + ' candidate rows pair with all ' + bRows.length + ' divisor rows'); return { attrs: keep.map(function (i) { return A.attrs[i]; }), rows: rows };
+      }
+      throw new Error('Unknown operator ' + op + '.');
+    }
+    function expr() {
+      var A = term();
+      while (['∪', '∩', '−', '×', '⋈', '⟕', '⟖', '⟗', '÷'].indexOf(peek()) >= 0) { var op = next(), ct = null; if (op === '⋈' && peek() === '[') ct = bracketTokens(); A = binary(op, A, term(), ct); }
+      return A;
+    }
+    var R = expr(); if (pos < toks.length) throw new Error('Unexpected “' + toks[pos] + '” after the end of the query.');
+    var names = R.attrs.map(function (a) { return a.name; }), dup = names.filter(function (n, i) { return names.indexOf(n) !== i; });
+    return { attrs: R.attrs.map(function (a) { return dup.indexOf(a.name) >= 0 && a.rel ? a.rel + '.' + a.name : a.name; }), rows: R.rows, degree: R.attrs.length, cardinality: R.rows.length, steps: steps,
+      text: R.rows.map(function (r) { return r.map(function (x) { return x === null ? 'NULL' : x; }).join(', '); }) };
+  };
+
+  /* Degree and the smallest and largest cardinality of a relational-algebra result.
+     r, s = rows of R and S; m, n = columns of R and S; c = common attributes (natural join). */
+  E.raBounds = function (op, r, s, m, n, c) {
+    r = +r; s = +(s || 0); m = +(m || 0); n = +(n || 0); c = +(c || 0);
+    if (!(r >= 0 && s >= 0)) throw new Error('Row counts must be 0 or more.');
+    var B = {
+      select: [m, 0, r, 'σ keeps the columns and any number of rows from none to all'],
+      project: [null, r ? 1 : 0, r, 'π removes duplicate rows, so at least 1 (if R is not empty) and at most r; exactly r if the list contains a key'],
+      'project-key': [null, r, r, 'projecting on a list that contains a key keeps every row'],
+      cross: [m + n, r * s, r * s, '× pairs every row of R with every row of S'],
+      union: [m, Math.max(r, s), r + s, '∪ needs union-compatible relations; overlap removes duplicates'],
+      intersect: [m, 0, Math.min(r, s), '∩ keeps rows in both'],
+      minus: [m, Math.max(0, r - s), r, 'R − S removes at most s rows of R'],
+      join: [m + n - c, 0, r * s, 'natural join: from no matches to every pair matching'],
+      'join-key': [m + n - c, 0, r, 'common attributes form a key of S: each R row matches at most one S row'],
+      'join-fk': [m + n - c, r, r, 'common attributes are S’s key and a NOT NULL foreign key in R: each R row matches exactly one S row'],
+      ljoin: [m + n - c, r, Math.max(r, r * s), 'left outer join keeps every R row at least once'],
+      fjoin: [m + n - c, Math.max(r, s), Math.max(r * s, r + s), 'full outer join keeps every row of both sides at least once'],
+      divide: [m - n, 0, s ? Math.floor(r / s) : r, 'R ÷ S: each answer row needs s rows of R']
+    }[op];
+    if (!B) throw new Error('Unknown operation ' + op + '.');
+    if ((op === 'union' || op === 'intersect' || op === 'minus') && m !== n) throw new Error(op + ' needs the same number of columns on both sides.');
+    return { degree: B[0], min: B[1], max: B[2], note: B[3] };
+  };
+
+  /* Delete rows from a self-referencing table rows = [[key, ref], …] (ref is a foreign key to key, or null)
+     with ON DELETE CASCADE, SET NULL or RESTRICT. */
+  E.cascadeDelete = function (rows, del, action) {
+    action = String(action || 'cascade').toLowerCase().replace(/\s|_/g, '');
+    var keys = rows.map(function (r) { return r[0]; }), dels = [].concat(del), gone = {}, order = [], q = dels.slice(), setNull = [];
+    dels.forEach(function (d) { if (keys.indexOf(d) < 0) throw new Error('No row with key ' + d + '.'); });
+    if (action === 'restrict' || action === 'noaction') {
+      var blockers = rows.filter(function (r) { return dels.indexOf(r[1]) >= 0 && dels.indexOf(r[0]) < 0; }).map(function (r) { return r[0]; });
+      if (blockers.length) return { allowed: false, blockedBy: blockers, deleted: [], remaining: rows.map(function (r) { return r.slice(); }) };
+      return { allowed: true, blockedBy: [], deleted: dels, remaining: rows.filter(function (r) { return dels.indexOf(r[0]) < 0; }) };
+    }
+    if (action === 'setnull') {
+      var rem = rows.filter(function (r) { return dels.indexOf(r[0]) < 0; }).map(function (r) { if (dels.indexOf(r[1]) >= 0) { setNull.push(r[0]); return [r[0], null]; } return r.slice(); });
+      return { allowed: true, deleted: dels, setNull: setNull, remaining: rem };
+    }
+    if (action !== 'cascade') throw new Error('Action must be cascade, set null or restrict.');
+    while (q.length) { var k = q.shift(); if (gone[k]) continue; gone[k] = 1; order.push(k); rows.forEach(function (r) { if (r[1] === k && !gone[r[0]]) q.push(r[0]); }); }
+    return { allowed: true, deleted: order, count: order.length, remaining: rows.filter(function (r) { return !gone[r[0]]; }) };
+  };
+
+  /* Does an instance allow these attributes to be a key? An instance can disprove a key, never prove one. */
+  E.keyHolds = function (relText, attrs) {
+    var P = E.parseRelations(relText), R = P.db[P.order[0]], names = R.attrs.map(function (a) { return a.name; });
+    var list = (Array.isArray(attrs) ? attrs : String(attrs).split(/[\s,]+/)).filter(Boolean), idx = list.map(function (a) { var i = names.indexOf(a); if (i < 0) throw new Error('No attribute ' + a + '.'); return i; });
+    var seen = {}, clashes = [], nulls = [];
+    R.rows.forEach(function (r, j) { var v = idx.map(function (i) { return r[i]; }); if (v.some(function (x) { return x === null; })) { nulls.push(j + 1); return; } var k = JSON.stringify(v); if (seen[k] !== undefined) clashes.push([seen[k] + 1, j + 1]); else seen[k] = j; });
+    return { possible: !clashes.length, clashes: clashes, nullRows: nulls, primaryOk: !clashes.length && !nulls.length };
+  };
+
+  /* =============== Small SQL engine (DB.4) ===============
+     E.sql(script, dbText?) runs SQL statements on an in-memory database and returns every statement's result.
+     Supports CREATE/DROP/ALTER/TRUNCATE TABLE with NOT NULL, UNIQUE, PRIMARY KEY, DEFAULT, CHECK and FOREIGN KEY
+     (ON DELETE CASCADE / SET NULL / RESTRICT), INSERT (VALUES or SELECT), UPDATE, DELETE, CREATE/DROP VIEW,
+     SELECT with DISTINCT, joins (inner, left, right, full, cross, natural, USING, self), WHERE with three-valued
+     logic, LIKE, BETWEEN, IN, EXISTS, ANY/ALL, scalar and correlated subqueries, CASE, GROUP BY, HAVING,
+     aggregates (COUNT, SUM, AVG, MIN, MAX, with DISTINCT), ORDER BY (NULLs first ascending, as in MySQL), LIMIT,
+     UNION [ALL], INTERSECT, EXCEPT/MINUS, and START TRANSACTION, SAVEPOINT, ROLLBACK [TO], COMMIT (DDL commits).
+     A failing statement changes nothing, is reported with its error, and later statements still run. */
+  var SQL_KW = ('select from where group by having order asc desc distinct all as on join inner left right full outer cross natural using ' +
+    'and or not null is in between like exists any some case when then else end union intersect except minus limit offset insert into values ' +
+    'update set delete create table drop alter add column truncate view primary key foreign references unique check default ' +
+    'cascade restrict no action true false start transaction begin commit rollback savepoint to work constraint grant revoke index if').split(' ');
+  function sqlTok(src) {
+    var out = [], i = 0, s = String(src), m;
+    var re = /\s+|--[^\n]*|\/\*[\s\S]*?\*\/|('(?:[^']|'')*')|(`[^`]+`|"[^"]+")|(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_$]*)|(<=|>=|<>|!=|\|\||[=<>+\-*\/%(),.;])/y;
+    while (i < s.length) {
+      re.lastIndex = i; m = re.exec(s);
+      if (!m) throw new Error('Cannot read the SQL near “' + s.slice(i, i + 15) + '”.');
+      if (m[1] !== undefined) out.push({ k: 'str', v: m[1].slice(1, -1).replace(/''/g, "'"), p: i, e: re.lastIndex });
+      else if (m[2] !== undefined) out.push({ k: 'id', v: m[2].slice(1, -1), p: i, e: re.lastIndex, q: 1 });
+      else if (m[3] !== undefined) out.push({ k: 'num', v: +m[3], p: i, e: re.lastIndex });
+      else if (m[4] !== undefined) { var lw = m[4].toLowerCase(); out.push(SQL_KW.indexOf(lw) >= 0 ? { k: 'kw', v: lw, p: i, e: re.lastIndex, raw: m[4] } : { k: 'id', v: m[4], p: i, e: re.lastIndex }); }
+      else if (m[5] !== undefined) out.push({ k: 'op', v: m[5] === '!=' ? '<>' : m[5], p: i, e: re.lastIndex });
+      i = re.lastIndex;
+    }
+    out.push({ k: 'eof', v: '', p: s.length, e: s.length });
+    return out;
+  }
+  var SQL_AGG = { count: 1, sum: 1, avg: 1, min: 1, max: 1 };
+  function sqlParser(src) {
+    var T = sqlTok(src), pos = 0;
+    function pk(o) { return T[pos + (o || 0)]; }
+    function isKw(w, o) { var t = pk(o); return t.k === 'kw' && t.v === w; }
+    function isOp(v, o) { var t = pk(o); return t.k === 'op' && t.v === v; }
+    function eatKw(w) { if (isKw(w)) { pos++; return true; } return false; }
+    function eatOp(v) { if (isOp(v)) { pos++; return true; } return false; }
+    function near() { var t = pk(); return t.k === 'eof' ? 'the end' : '“' + src.slice(t.p, t.p + 20) + '”'; }
+    function needKw(w) { if (!eatKw(w)) throw new Error('Expected ' + w.toUpperCase() + ' near ' + near() + '.'); }
+    function needOp(v) { if (!eatOp(v)) throw new Error('Expected “' + v + '” near ' + near() + '.'); }
+    function ident(what) {
+      var t = pk();
+      if (t.k === 'id') { pos++; return t.v; }
+      throw new Error('Expected ' + (what || 'a name') + ' near ' + near() + '.');
+    }
+    /* ---- expressions ---- */
+    function expr() { return orE(); }
+    function orE() { var a = andE(); while (eatKw('or')) a = { t: 'or', a: a, b: andE() }; return a; }
+    function andE() { var a = notE(); while (eatKw('and')) a = { t: 'and', a: a, b: notE() }; return a; }
+    function notE() { if (eatKw('not')) return { t: 'not', a: notE() }; return cmpE(); }
+    function cmpE() {
+      var start = pk().p;
+      if (isKw('exists')) { pos++; needOp('('); var q = query(); needOp(')'); return { t: 'exists', q: q }; }
+      var a = addE(), neg;
+      for (;;) {
+        var t = pk();
+        if (t.k === 'op' && /^(=|<>|<|>|<=|>=)$/.test(t.v)) {
+          pos++;
+          if (isKw('any') || isKw('some') || isKw('all')) { var qa = pk().v === 'all' ? 'all' : 'any'; pos++; needOp('('); var sq = query(); needOp(')'); a = { t: 'quant', op: t.v, q: qa, a: a, s: sq }; continue; }
+          a = { t: 'cmp', op: t.v, a: a, b: addE() }; continue;
+        }
+        if (isKw('is')) { pos++; neg = eatKw('not'); if (eatKw('null')) { a = { t: 'isnull', a: a, neg: neg }; continue; }
+          if (eatKw('true')) { a = { t: 'istruth', a: a, v: true, neg: neg }; continue; } if (eatKw('false')) { a = { t: 'istruth', a: a, v: false, neg: neg }; continue; }
+          throw new Error('Expected NULL after IS near ' + near() + '.'); }
+        neg = false;
+        if (isKw('not') && (isKw('in', 1) || isKw('between', 1) || isKw('like', 1))) { pos++; neg = true; }
+        if (eatKw('between')) { var lo = addE(); needKw('and'); a = { t: 'between', a: a, lo: lo, hi: addE(), neg: neg }; continue; }
+        if (eatKw('like')) { a = { t: 'like', a: a, b: addE(), neg: neg }; continue; }
+        if (eatKw('in')) {
+          needOp('(');
+          if (isKw('select')) { var iq = query(); needOp(')'); a = { t: 'insub', a: a, q: iq, neg: neg }; continue; }
+          var list = [expr()]; while (eatOp(',')) list.push(expr()); needOp(')');
+          a = { t: 'inlist', a: a, list: list, neg: neg }; continue;
+        }
+        if (neg) throw new Error('Expected IN, BETWEEN or LIKE after NOT near ' + near() + '.');
+        return a;
+      }
+    }
+    function addE() { var a = mulE(); for (;;) { if (isOp('+') || isOp('-') || isOp('||')) { var o = pk().v; pos++; a = { t: 'bin', op: o, a: a, b: mulE() }; } else return a; } }
+    function mulE() { var a = unE(); for (;;) { if (isOp('*') || isOp('/') || isOp('%')) { var o = pk().v; pos++; a = { t: 'bin', op: o, a: a, b: unE() }; } else return a; } }
+    function unE() { if (eatOp('-')) return { t: 'neg', a: unE() }; if (eatOp('+')) return unE(); return prim(); }
+    function prim() {
+      var t = pk(), start = t.p;
+      if (t.k === 'num') { pos++; return { t: 'lit', v: t.v }; }
+      if (t.k === 'str') { pos++; return { t: 'lit', v: t.v }; }
+      if (eatKw('null')) return { t: 'lit', v: null };
+      if (eatKw('true')) return { t: 'lit', v: true };
+      if (eatKw('false')) return { t: 'lit', v: false };
+      if (eatKw('case')) {
+        var base = null, whens = [], els = null;
+        if (!isKw('when')) base = expr();
+        while (eatKw('when')) { var c = expr(); needKw('then'); whens.push([c, expr()]); }
+        if (!whens.length) throw new Error('CASE needs at least one WHEN.');
+        if (eatKw('else')) els = expr(); needKw('end');
+        return { t: 'case', base: base, whens: whens, els: els };
+      }
+      if (eatOp('(')) {
+        if (isKw('select')) { var q = query(); needOp(')'); return { t: 'scalar', q: q }; }
+        var e = expr(); needOp(')'); return e;
+      }
+      if (t.k === 'id' || (t.k === 'kw' && (t.v === 'left' || t.v === 'right') && isOp('(', 1))) {
+        pos++; var name = t.v;
+        if (eatOp('(')) {
+          var fn = name.toLowerCase(), args = [], dist = false, star = false;
+          if (SQL_AGG[fn]) {
+            if (fn === 'count' && eatOp('*')) star = true;
+            else { dist = eatKw('distinct'); if (!dist) eatKw('all'); args.push(expr()); }
+            needOp(')'); return { t: 'agg', fn: fn, star: star, dist: dist, a: args[0], src: src.slice(start, T[pos - 1].e) };
+          }
+          if (!isOp(')')) { args.push(expr()); while (eatOp(',')) args.push(expr()); }
+          needOp(')'); return { t: 'fn', fn: fn, args: args };
+        }
+        if (eatOp('.')) { if (eatOp('*')) return { t: 'star', tb: name }; var c2 = ident('a column name'); return { t: 'col', tb: name, c: c2 }; }
+        return { t: 'col', tb: null, c: name };
+      }
+      throw new Error('Expected a value or column near ' + near() + '.');
+    }
+    /* ---- queries ---- */
+    function query() {
+      var q = selectCore();
+      while (isKw('union') || isKw('intersect') || isKw('except') || isKw('minus')) {
+        var op = pk().v; pos++; if (op === 'minus') op = 'except';
+        var all = eatKw('all'); if (!all) eatKw('distinct');
+        q = { t: 'setop', op: op, all: all, a: q, b: selectCore() };
+      }
+      if (isKw('order')) { pos++; needKw('by'); q.order = orderList(); }
+      if (eatKw('limit')) { q.limit = num(); if (eatOp(',')) { q.offset = q.limit; q.limit = num(); } else if (eatKw('offset')) q.offset = num(); }
+      return q;
+    }
+    function num() { var t = pk(); if (t.k !== 'num') throw new Error('Expected a number near ' + near() + '.'); pos++; return t.v; }
+    function orderList() {
+      var l = [];
+      do { var e = expr(), desc = false; if (eatKw('desc')) desc = true; else eatKw('asc'); l.push({ e: e, desc: desc }); } while (eatOp(','));
+      return l;
+    }
+    function selectCore() {
+      if (eatOp('(')) { var inner = query(); needOp(')'); return inner; }
+      needKw('select');
+      var q = { t: 'select', distinct: false, items: [], from: null, where: null, group: null, having: null };
+      if (eatKw('distinct')) q.distinct = true; else eatKw('all');
+      do {
+        var st = pk().p;
+        if (eatOp('*')) { q.items.push({ star: true }); continue; }
+        var e = expr(), alias = null, en = T[pos - 1].e;
+        if (eatKw('as')) alias = ident('an alias'); else if (pk().k === 'id') alias = ident();
+        q.items.push({ e: e, alias: alias, src: src.slice(st, en).replace(/\s+/g, ' ') });
+      } while (eatOp(','));
+      if (eatKw('from')) q.from = fromList();
+      if (eatKw('where')) q.where = expr();
+      if (isKw('group')) { pos++; needKw('by'); q.group = [expr()]; while (eatOp(',')) q.group.push(expr()); }
+      if (eatKw('having')) q.having = expr();
+      return q;
+    }
+    function tableRef() {
+      if (eatOp('(')) { var sq = query(); needOp(')'); eatKw('as'); var al = ident('an alias for the subquery in FROM'); return { t: 'sub', q: sq, alias: al }; }
+      var n = ident('a table name'), a = null;
+      if (eatKw('as')) a = ident('an alias'); else if (pk().k === 'id') a = ident();
+      return { t: 'tbl', name: n, alias: a || n };
+    }
+    function fromList() {
+      var f = joinChain();
+      while (eatOp(',')) f = { t: 'join', kind: 'cross', a: f, b: joinChain(), comma: true };
+      return f;
+    }
+    function joinChain() {
+      var f = tableRef();
+      for (;;) {
+        var kind = null, nat = false;
+        if (eatKw('natural')) nat = true;
+        if (eatKw('cross')) { needKw('join'); f = { t: 'join', kind: 'cross', a: f, b: tableRef() }; continue; }
+        if (eatKw('inner')) kind = 'inner';
+        else if (isKw('left') || isKw('right') || isKw('full')) { kind = pk().v; pos++; eatKw('outer'); }
+        if (!kind && !isKw('join')) { if (nat) throw new Error('Expected JOIN after NATURAL.'); return f; }
+        needKw('join'); kind = kind || 'inner';
+        var b = tableRef(), j = { t: 'join', kind: kind, a: f, b: b };
+        if (nat) j.natural = true;
+        else if (eatKw('on')) j.on = expr();
+        else if (eatKw('using')) { needOp('('); j.using = [ident()]; while (eatOp(',')) j.using.push(ident()); needOp(')'); }
+        else throw new Error(kind.toUpperCase() + ' JOIN needs ON or USING (or write NATURAL JOIN or CROSS JOIN).');
+        f = j;
+      }
+    }
+    /* ---- statements ---- */
+    function colDef() {
+      var c = { name: ident('a column name'), type: '', notNull: false, unique: false, pk: false, def: undefined, check: null, fk: null };
+      var tt = pk(); if (tt.k === 'id') { pos++; c.type = tt.v.toUpperCase();
+        if (eatOp('(')) { c.type += '(' + num(); while (eatOp(',')) c.type += ', ' + num(); needOp(')'); c.type += ')'; } }
+      for (;;) {
+        if (eatKw('constraint')) { ident(); continue; }
+        if (eatKw('not')) { needKw('null'); c.notNull = true; continue; }
+        if (eatKw('null')) continue;
+        if (eatKw('primary')) { needKw('key'); c.pk = true; continue; }
+        if (eatKw('unique')) { c.unique = true; continue; }
+        if (eatKw('default')) { c.def = expr(); continue; }
+        if (eatKw('check')) { needOp('('); var cs = pk().p, ce = expr(); c.check = { e: ce, src: src.slice(cs, T[pos - 1].e) }; needOp(')'); continue; }
+        if (eatKw('references')) { c.fk = refs([c.name]); continue; }
+        return c;
+      }
+    }
+    function refs(cols) {
+      var r = { cols: cols, table: ident('the referenced table'), rcols: null, onDelete: 'restrict', onUpdate: 'restrict' };
+      if (eatOp('(')) { r.rcols = [ident()]; while (eatOp(',')) r.rcols.push(ident()); needOp(')'); }
+      while (eatKw('on')) {
+        var ev = isKw('delete') ? 'onDelete' : isKw('update') ? 'onUpdate' : null; if (!ev) throw new Error('Expected ON DELETE or ON UPDATE.'); pos++;
+        if (eatKw('cascade')) r[ev] = 'cascade'; else if (eatKw('set')) { if (eatKw('null')) r[ev] = 'set null'; else { needKw('default'); r[ev] = 'set default'; } }
+        else if (eatKw('restrict')) r[ev] = 'restrict'; else if (eatKw('no')) { needKw('action'); r[ev] = 'restrict'; } else throw new Error('Expected CASCADE, SET NULL or RESTRICT.');
+      }
+      return r;
+    }
+    function nameList() { needOp('('); var l = [ident()]; while (eatOp(',')) l.push(ident()); needOp(')'); return l; }
+    function statement() {
+      var st = pk().p, s;
+      if (isKw('select') || isOp('(')) s = { t: 'query', q: query() };
+      else if (eatKw('create')) {
+        if (eatKw('table')) {
+          s = { t: 'create', name: ident('a table name'), cols: [], pk: null, uniques: [], checks: [], fks: [] };
+          needOp('(');
+          do {
+            if (eatKw('constraint')) ident();
+            if (eatKw('primary')) { needKw('key'); s.pk = nameList(); }
+            else if (eatKw('unique')) s.uniques.push(nameList());
+            else if (eatKw('check')) { needOp('('); var cs = pk().p, ce = expr(); s.checks.push({ e: ce, src: src.slice(cs, T[pos - 1].e) }); needOp(')'); }
+            else if (eatKw('foreign')) { needKw('key'); var fc = nameList(); needKw('references'); s.fks.push(refs(fc)); }
+            else s.cols.push(colDef());
+          } while (eatOp(','));
+          needOp(')');
+        } else if (eatKw('view')) { s = { t: 'cview', name: ident('a view name') }; needKw('as'); var qs = pk().p; s.q = query(); s.src = src.slice(qs, T[pos - 1].e); }
+        else if (eatKw('unique') || isKw('index')) { needKw('index'); s = { t: 'index', name: ident() }; needKw('on'); s.table = ident(); s.cols = nameList(); }
+        else throw new Error('This engine can CREATE TABLE, CREATE VIEW and CREATE INDEX.');
+      } else if (eatKw('drop')) {
+        var what = eatKw('table') ? 'table' : eatKw('view') ? 'view' : null; if (!what) throw new Error('Expected DROP TABLE or DROP VIEW.');
+        var ifx = false; if (eatKw('if')) { needKw('exists'); ifx = true; }
+        s = { t: 'drop', what: what, name: ident(), ifExists: ifx };
+      } else if (eatKw('truncate')) { eatKw('table'); s = { t: 'truncate', name: ident() }; }
+      else if (eatKw('alter')) {
+        needKw('table'); s = { t: 'alter', name: ident() };
+        if (eatKw('add')) { if (isKw('primary') || isKw('unique') || isKw('check') || isKw('foreign') || isKw('constraint')) throw new Error('This engine adds columns with ALTER TABLE; declare constraints in CREATE TABLE.'); eatKw('column'); s.add = colDef(); }
+        else if (eatKw('drop')) { eatKw('column'); s.drop = ident(); }
+        else throw new Error('This engine supports ALTER TABLE … ADD column and ALTER TABLE … DROP column.');
+      } else if (eatKw('insert')) {
+        needKw('into'); s = { t: 'insert', name: ident('a table name'), cols: null, rows: null, q: null };
+        if (isOp('(') && !isKw('select', 1)) s.cols = nameList();
+        if (eatKw('values')) { s.rows = []; do { needOp('('); var r = [expr()]; while (eatOp(',')) r.push(expr()); needOp(')'); s.rows.push(r); } while (eatOp(',')); }
+        else if (isKw('select') || isOp('(')) s.q = query();
+        else throw new Error('Expected VALUES or SELECT in INSERT.');
+      } else if (eatKw('update')) {
+        s = { t: 'update', name: ident('a table name'), sets: [] }; eatKw('as'); if (pk().k === 'id') s.alias = ident();
+        needKw('set'); do { var cn = ident('a column name'); if (eatOp('.')) cn = ident(); needOp('='); s.sets.push([cn, expr()]); } while (eatOp(','));
+        if (eatKw('where')) s.where = expr();
+      } else if (eatKw('delete')) { needKw('from'); s = { t: 'delete', name: ident('a table name') }; if (pk().k === 'id') s.alias = ident(); if (eatKw('where')) s.where = expr(); }
+      else if (eatKw('start')) { needKw('transaction'); s = { t: 'begin' }; }
+      else if (eatKw('begin')) { eatKw('transaction'); eatKw('work'); s = { t: 'begin' }; }
+      else if (eatKw('commit')) { eatKw('work'); s = { t: 'commit' }; }
+      else if (eatKw('rollback')) { eatKw('work'); s = { t: 'rollback' }; if (eatKw('to')) { eatKw('savepoint'); s.to = ident(); } }
+      else if (eatKw('savepoint')) s = { t: 'savepoint', name: ident() };
+      else if (eatKw('grant') || eatKw('revoke')) { while (!isOp(';') && pk().k !== 'eof') pos++; s = { t: 'dcl' }; }
+      else throw new Error('Cannot start a statement with ' + near() + '.');
+      s.src = src.slice(st, T[pos - 1] ? T[pos - 1].e : st).trim();
+      return s;
+    }
+    function script() {
+      var list = [];
+      for (;;) {
+        while (eatOp(';')) {}
+        if (pk().k === 'eof') return list;
+        var st = pk().p, item;
+        try { item = statement(); if (!isOp(';') && pk().k !== 'eof') throw new Error('Unexpected ' + near() + ' (missing semicolon?).'); }
+        catch (err) { var j = pos; while (T[j].k !== 'eof' && !(T[j].k === 'op' && T[j].v === ';')) j++; item = { t: 'error', err: err.message, src: src.slice(st, T[j].p).trim() }; pos = j; }
+        list.push(item);
+      }
+    }
+    return { script: script, expr: function () { var e = expr(); if (pk().k !== 'eof') throw new Error('Unexpected ' + near() + '.'); return e; } };
+  }
+  /* ---- evaluation ---- */
+  function sqlCopy(db) { var o = { tables: {}, views: {} }; Object.keys(db.tables).forEach(function (k) { var t = db.tables[k]; o.tables[k] = { name: t.name, cols: t.cols, pk: t.pk, uniques: t.uniques, checks: t.checks, fks: t.fks, rows: t.rows.map(function (r) { return r.slice(); }) }; }); Object.keys(db.views).forEach(function (k) { o.views[k] = db.views[k]; }); return o; }
+  function sqlNum(v) { if (v === null || v === undefined) return null; return typeof v === 'number' ? v : typeof v === 'boolean' ? (v ? 1 : 0) : v !== '' && !isNaN(+v) ? +v : null; }
+  function sqlCmp(a, b) { /* null if either is NULL; else -1/0/1 */
+    if (a === null || b === null || a === undefined || b === undefined) return null;
+    if (typeof a === 'boolean') a = a ? 1 : 0; if (typeof b === 'boolean') b = b ? 1 : 0;
+    if (typeof a === 'number' || typeof b === 'number') { var x = sqlNum(a), y = sqlNum(b); if (x !== null && y !== null) return x < y ? -1 : x > y ? 1 : 0; }
+    a = String(a); b = String(b); return a < b ? -1 : a > b ? 1 : 0;
+  }
+  function sqlOp(op, c) { if (c === null) return null; return op === '=' ? c === 0 : op === '<>' ? c !== 0 : op === '<' ? c < 0 : op === '>' ? c > 0 : op === '<=' ? c <= 0 : c >= 0; }
+  E.sqlLike = function (s, pat) {
+    if (s === null || pat === null) return null;
+    var re = '^' + String(pat).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$';
+    return new RegExp(re).test(String(s));
+  };
+  function sqlKey(r) { return JSON.stringify(r.map(function (v) { return typeof v === 'number' ? 'n' + v : v === null ? null : 's' + v; })); }
+  function sqlShow(v) { return v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(Math.round(v * 10000) / 10000) : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v); }
+  function sqlRun(db, stmts, log) {
+    var txn = null, saves = [];
+    function tbl(name, allowView) {
+      var k = name.toLowerCase();
+      if (db.tables[k]) return db.tables[k];
+      if (allowView && db.views[k]) return null;
+      throw new Error('There is no table ' + name + '.');
+    }
+    function colIdx(t, c) { var lc = c.toLowerCase(); for (var i = 0; i < t.cols.length; i++) if (t.cols[i].name.toLowerCase() === lc) return i; throw new Error(t.name + ' has no column ' + c + '.'); }
+    /* A relation in evaluation: { cols: [{ t: alias|null, c: name }], rows: [[…]] }. Scope: { rel cols, row, group, outer } */
+    function lookup(sc, tb, c) {
+      for (var s = sc; s; s = s.outer) {
+        var hits = [], lc = c.toLowerCase(), lt = tb && tb.toLowerCase();
+        s.cols.forEach(function (col, i) { if (col.c.toLowerCase() === lc && (!lt || (col.t && col.t.toLowerCase() === lt))) hits.push(i); });
+        if (hits.length > 1) {
+          var dup = hits.filter(function (i) { return !s.cols[i].hidden; }); if (dup.length === 1) hits = dup;
+          else throw new Error('Column ' + c + ' is ambiguous; write table.' + c + '.');
+        }
+        if (hits.length === 1) return { s: s, i: hits[0] };
+      }
+      throw new Error('Unknown column ' + (tb ? tb + '.' : '') + c + '.');
+    }
+    function truth(v) { return v === null || v === undefined ? null : typeof v === 'boolean' ? v : sqlNum(v) !== null ? sqlNum(v) !== 0 : null; }
+    function ev(e, sc) {
+      switch (e.t) {
+        case 'lit': return e.v;
+        case 'col': { var h = lookup(sc, e.tb, e.c); if (h.s.group && !h.s.inAgg) { if (!h.s.grouped(e)) throw new Error('Column ' + (e.tb ? e.tb + '.' : '') + e.c + ' must be in GROUP BY or inside an aggregate function.'); return h.s.group.length ? h.s.group[0][h.i] : null; } return h.s.row[h.i]; }
+        case 'star': throw new Error('* can only be used in the SELECT list or COUNT(*).');
+        case 'neg': { var n = sqlNum(ev(e.a, sc)); return n === null ? null : -n; }
+        case 'bin': {
+          var a = ev(e.a, sc), b = ev(e.b, sc);
+          if (e.op === '||') return a === null || b === null ? null : sqlShow(a) + sqlShow(b);
+          a = sqlNum(a); b = sqlNum(b); if (a === null || b === null) return null;
+          var rv = e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : b === 0 ? null : e.op === '/' ? a / b : a % b;
+          return rv === null ? null : Math.round(rv * 1e9) / 1e9;
+        }
+        case 'cmp': return sqlOp(e.op, sqlCmp(ev(e.a, sc), ev(e.b, sc)));
+        case 'and': { var x = truth(ev(e.a, sc)); if (x === false) return false; var y = truth(ev(e.b, sc)); return y === false ? false : x === null || y === null ? null : true; }
+        case 'or': { var x2 = truth(ev(e.a, sc)); if (x2 === true) return true; var y2 = truth(ev(e.b, sc)); return y2 === true ? true : x2 === null || y2 === null ? null : false; }
+        case 'not': { var z = truth(ev(e.a, sc)); return z === null ? null : !z; }
+        case 'isnull': { var v = ev(e.a, sc), r = v === null || v === undefined; return e.neg ? !r : r; }
+        case 'istruth': { var tv = truth(ev(e.a, sc)), r2 = tv === e.v; return e.neg ? !r2 : r2; }
+        case 'between': { var bv = ev(e.a, sc), lo = sqlOp('>=', sqlCmp(bv, ev(e.lo, sc))), hi = sqlOp('<=', sqlCmp(bv, ev(e.hi, sc))); var rb = lo === false || hi === false ? false : lo === null || hi === null ? null : true; return e.neg && rb !== null ? !rb : rb; }
+        case 'like': { var lk = E.sqlLike(ev(e.a, sc), ev(e.b, sc)); return e.neg && lk !== null ? !lk : lk; }
+        case 'inlist': case 'insub': {
+          var iv = ev(e.a, sc), vals = e.t === 'inlist' ? e.list.map(function (x) { return ev(x, sc); }) : column1(e.q, sc), sawNull = false, found = false;
+          vals.forEach(function (w) { var c = sqlCmp(iv, w); if (c === null) sawNull = true; else if (c === 0) found = true; });
+          var ri = found ? true : sawNull ? null : false; return e.neg && ri !== null ? !ri : ri;
+        }
+        case 'exists': return runQuery(e.q, sc).rows.length > 0;
+        case 'quant': {
+          var qv = ev(e.a, sc), qs = column1(e.s, sc), anyT = false, anyN = false, allT = true;
+          qs.forEach(function (w) { var r3 = sqlOp(e.op, sqlCmp(qv, w)); if (r3 === true) anyT = true; else if (r3 === null) { anyN = true; allT = false; } else allT = false; });
+          if (e.q === 'any') return anyT ? true : anyN ? null : false;
+          if (!qs.length) return true; var anyF = qs.some(function (w) { return sqlOp(e.op, sqlCmp(qv, w)) === false; });
+          return anyF ? false : anyN ? null : true;
+        }
+        case 'scalar': { var sr = runQuery(e.q, sc); if (sr.cols.length !== 1) throw new Error('A subquery used as a value must return one column.'); if (sr.rows.length > 1) throw new Error('A subquery used as a value returned ' + sr.rows.length + ' rows; it must return at most one.'); return sr.rows.length ? sr.rows[0][0] : null; }
+        case 'case': {
+          for (var i = 0; i < e.whens.length; i++) { var cond = e.base ? sqlOp('=', sqlCmp(ev(e.base, sc), ev(e.whens[i][0], sc))) : truth(ev(e.whens[i][0], sc)); if (cond === true) return ev(e.whens[i][1], sc); }
+          return e.els ? ev(e.els, sc) : null;
+        }
+        case 'agg': {
+          var g = sc; while (g && !g.group) g = g.outer;
+          if (!g || sc.inAgg) throw new Error((sc.inAgg ? 'Aggregates cannot be nested: ' : 'Aggregate functions are not allowed here (use HAVING, not WHERE): ') + e.src + '.');
+          var vals2 = [];
+          g.group.forEach(function (row) { if (e.star) { vals2.push(1); return; } var s2 = { cols: g.cols, row: row, outer: g.outer, inAgg: true }; var w = ev(e.a, s2); if (w !== null && w !== undefined) vals2.push(w); });
+          if (e.dist) { var seen = {}; vals2 = vals2.filter(function (w) { var k = sqlKey([w]); if (seen[k]) return false; seen[k] = 1; return true; }); }
+          if (e.fn === 'count') return vals2.length;
+          if (!vals2.length) return null;
+          if (e.fn === 'min' || e.fn === 'max') return vals2.reduce(function (m, w) { var c = sqlCmp(w, m); return (e.fn === 'min' ? c < 0 : c > 0) ? w : m; });
+          var nums = vals2.map(sqlNum); if (nums.some(function (w) { return w === null; })) throw new Error(e.fn.toUpperCase() + ' needs numbers.');
+          var sum = nums.reduce(function (p, w) { return p + w; }, 0); return e.fn === 'sum' ? sum : sum / nums.length;
+        }
+        case 'fn': {
+          var args = e.args.map(function (x) { return ev(x, sc); }), f = e.fn, a0 = args[0];
+          if (f === 'coalesce' || f === 'ifnull' || f === 'nvl') { for (var k = 0; k < args.length; k++) if (args[k] !== null) return args[k]; return null; }
+          if (f === 'nullif') return sqlCmp(a0, args[1]) === 0 ? null : a0;
+          if (f === 'concat') return args.some(function (w) { return w === null; }) ? null : args.map(sqlShow).join('');
+          if (a0 === null || a0 === undefined) return null;
+          if (f === 'upper' || f === 'ucase') return String(a0).toUpperCase();
+          if (f === 'lower' || f === 'lcase') return String(a0).toLowerCase();
+          if (f === 'length' || f === 'len' || f === 'char_length') return sqlShow(a0).length;
+          if (f === 'trim') return String(a0).trim();
+          if (f === 'abs') return Math.abs(sqlNum(a0));
+          if (f === 'round') { var d = args.length > 1 ? sqlNum(args[1]) : 0, p = Math.pow(10, d), n2 = sqlNum(a0); return Math.sign(n2) * Math.round(Math.abs(n2) * p) / p; }
+          if (f === 'floor') return Math.floor(sqlNum(a0)); if (f === 'ceil' || f === 'ceiling') return Math.ceil(sqlNum(a0));
+          if (f === 'mod') { var m2 = sqlNum(args[1]); return m2 === 0 || m2 === null ? null : sqlNum(a0) % m2; }
+          if (f === 'power' || f === 'pow') return Math.pow(sqlNum(a0), sqlNum(args[1]));
+          if (f === 'sqrt') return Math.sqrt(sqlNum(a0));
+          if (f === 'substr' || f === 'substring' || f === 'mid') { var st = sqlNum(args[1]) || 1, str = sqlShow(a0); var from = st > 0 ? st - 1 : Math.max(0, str.length + st); return args.length > 2 ? str.substr(from, sqlNum(args[2])) : str.substr(from); }
+          if (f === 'left') return sqlShow(a0).slice(0, sqlNum(args[1])); if (f === 'right') return sqlShow(a0).slice(-sqlNum(args[1]));
+          throw new Error('This engine does not know the function ' + f.toUpperCase() + '().');
+        }
+      }
+      throw new Error('Cannot evaluate this expression.');
+    }
+    function column1(q, sc) { var r = runQuery(q, sc); if (r.cols.length !== 1) throw new Error('A subquery after IN, ANY or ALL must return exactly one column.'); return r.rows.map(function (x) { return x[0]; }); }
+    function source(f, sc) {
+      if (f.t === 'tbl') {
+        var k = f.name.toLowerCase();
+        if (db.views[k]) { var vr = runQuery(db.views[k].q, null); return { cols: vr.cols.map(function (c) { return { t: f.alias, c: c }; }), rows: vr.rows }; }
+        var t = tbl(f.name);
+        return { cols: t.cols.map(function (c) { return { t: f.alias, c: c.name }; }), rows: t.rows.map(function (r) { return r.slice(); }) };
+      }
+      if (f.t === 'sub') { var sr = runQuery(f.q, sc); return { cols: sr.cols.map(function (c) { return { t: f.alias, c: c }; }), rows: sr.rows }; }
+      var A = source(f.a, sc), B = source(f.b, sc), cols = A.cols.concat(B.cols), rows = [], i, j;
+      var common = null;
+      if (f.natural || f.using) {
+        common = f.using || A.cols.filter(function (c) { return !c.hidden && B.cols.some(function (d) { return !d.hidden && d.c.toLowerCase() === c.c.toLowerCase(); }); }).map(function (c) { return c.c; });
+        common = common.map(function (c) {
+          var ai = A.cols.map(function (x, n) { return n; }).filter(function (n) { return !A.cols[n].hidden && A.cols[n].c.toLowerCase() === c.toLowerCase(); });
+          var bi = B.cols.map(function (x, n) { return n; }).filter(function (n) { return !B.cols[n].hidden && B.cols[n].c.toLowerCase() === c.toLowerCase(); });
+          if (ai.length !== 1 || bi.length !== 1) throw new Error('Column ' + c + ' must appear once on each side of the join.');
+          return { name: A.cols[ai[0]].c, a: ai[0], b: bi[0] };
+        });
+      }
+      function match(ra, rb) {
+        if (common) return common.every(function (c) { return sqlCmp(ra[c.a], rb[c.b]) === 0; });
+        if (!f.on) return true;
+        return truth(ev(f.on, { cols: cols, row: ra.concat(rb), outer: sc })) === true;
+      }
+      var nullA = A.cols.map(function () { return null; }), nullB = B.cols.map(function () { return null; }), usedB = {};
+      for (i = 0; i < A.rows.length; i++) {
+        var hit = false;
+        for (j = 0; j < B.rows.length; j++) if (match(A.rows[i], B.rows[j])) { rows.push(A.rows[i].concat(B.rows[j])); hit = true; usedB[j] = 1; }
+        if (!hit && (f.kind === 'left' || f.kind === 'full')) rows.push(A.rows[i].concat(nullB));
+      }
+      if (f.kind === 'right' || f.kind === 'full') for (j = 0; j < B.rows.length; j++) if (!usedB[j]) rows.push(nullA.concat(B.rows[j]));
+      if (common && common.length) {
+        /* the common columns are shown once, first, with the value from whichever side is present */
+        var front = common.map(function (c) { return { t: null, c: c.name }; }), keepA = [], keepB = [];
+        var hideA = common.map(function (c) { return c.a; }), hideB = common.map(function (c) { return c.b; });
+        var newCols = front.concat(A.cols.map(function (c, n) { return hideA.indexOf(n) >= 0 ? { t: c.t, c: c.c, hidden: true } : c; }), B.cols.map(function (c, n) { return hideB.indexOf(n) >= 0 ? { t: c.t, c: c.c, hidden: true } : c; }));
+        rows = rows.map(function (r) { return common.map(function (c) { var v = r[c.a]; return v === null ? r[A.cols.length + c.b] : v; }).concat(r); });
+        cols = newCols;
+      }
+      return { cols: cols, rows: rows };
+    }
+    function hasAgg(e) { if (!e || typeof e !== 'object') return false; if (e.t === 'agg') return true; if (e.t === 'scalar' || e.t === 'exists' || e.t === 'insub' || e.t === 'quant') return hasAgg(e.a); return ['a', 'b', 'lo', 'hi', 'base', 'els'].some(function (k) { return hasAgg(e[k]); }) || (e.list || e.args || []).some(hasAgg) || (e.whens || []).some(function (w) { return hasAgg(w[0]) || hasAgg(w[1]); }); }
+    function same(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
+    function runQuery(q, outer) {
+      if (q.t === 'setop') {
+        var A = runQuery(q.a, outer), B = runQuery(q.b, outer);
+        if (A.cols.length !== B.cols.length) throw new Error(q.op.toUpperCase() + ' needs both queries to return the same number of columns (' + A.cols.length + ' and ' + B.cols.length + ').');
+        var rows, kb = {}; B.rows.forEach(function (r) { var k = sqlKey(r); kb[k] = (kb[k] || 0) + 1; });
+        if (q.op === 'union') rows = A.rows.concat(B.rows);
+        else if (q.op === 'intersect') rows = A.rows.filter(function (r) { var k = sqlKey(r); if (kb[k]) { if (q.all) kb[k]--; return true; } return false; });
+        else rows = A.rows.filter(function (r) { var k = sqlKey(r); if (kb[k]) { if (q.all) kb[k]--; return false; } return true; });
+        if (!q.all) rows = dedup(rows);
+        return finish({ cols: A.cols, rows: rows }, q, outer, null);
+      }
+      var rel = q.from ? source(q.from, outer) : { cols: [], rows: [[]] };
+      if (q.where) { if (hasAgg(q.where)) throw new Error('WHERE cannot use aggregate functions; filter groups with HAVING.'); rel = { cols: rel.cols, rows: rel.rows.filter(function (r) { return truth(ev(q.where, { cols: rel.cols, row: r, outer: outer })) === true; }) }; }
+      var grouping = q.group || q.having || q.items.some(function (it) { return it.e && hasAgg(it.e); }) || (q.order || []).some(function (o) { return hasAgg(o.e); });
+      var outCols = [], exprs = [];
+      q.items.forEach(function (it) {
+        if (it.star || (it.e && it.e.t === 'star')) {
+          if (grouping) throw new Error('SELECT * cannot be used with GROUP BY or aggregates.');
+          var tb = it.e && it.e.tb, any = false;
+          rel.cols.forEach(function (c, i) { if (c.hidden && !tb) return; if (tb && !(c.t && c.t.toLowerCase() === tb.toLowerCase())) return; if (tb && c.hidden) return; any = true; outCols.push(c.c); exprs.push({ idx: i }); });
+          if (tb && !any) { if (!rel.cols.some(function (c) { return c.t && c.t.toLowerCase() === tb.toLowerCase(); })) throw new Error('No table ' + tb + ' in FROM.'); }
+          if (!q.from) throw new Error('SELECT * needs FROM.');
+        } else { outCols.push(it.alias || (it.e.t === 'col' ? it.e.c : it.src)); exprs.push({ e: it.e }); }
+      });
+      var units;
+      if (grouping) {
+        var groups = [], gk = {};
+        var gkeys = q.group || [];
+        rel.rows.forEach(function (r) { var sc = { cols: rel.cols, row: r, outer: outer }, key = sqlKey(gkeys.map(function (g) { return ev(g, sc); })); if (!(key in gk)) { gk[key] = groups.length; groups.push([]); } groups[gk[key]].push(r); });
+        if (!q.group && !groups.length) groups.push([]);
+        var grouped = function (e) { return gkeys.some(function (g) { if (same(g, e)) return true; if (g.t === 'col' && e.t === 'col' && g.c.toLowerCase() === e.c.toLowerCase()) { var a = lookup({ cols: rel.cols }, g.tb, g.c), b = lookup({ cols: rel.cols }, e.tb, e.c); return a.i === b.i; } return false; }); };
+        units = groups.map(function (g) { return { cols: rel.cols, row: g[0] || rel.cols.map(function () { return null; }), group: g, grouped: grouped, outer: outer }; });
+        if (q.having) units = units.filter(function (sc) { return truth(ev(q.having, sc)) === true; });
+      } else units = rel.rows.map(function (r) { return { cols: rel.cols, row: r, outer: outer }; });
+      var out = units.map(function (sc) { return exprs.map(function (x) { return x.idx !== undefined ? sc.row[x.idx] : ev(x.e, sc); }); });
+      var res = { cols: outCols, rows: out };
+      return finish(res, q, outer, units);
+    }
+    function dedup(rows) { var seen = {}; return rows.filter(function (r) { var k = sqlKey(r); if (seen[k]) return false; seen[k] = 1; return true; }); }
+    function finish(res, q, outer, units) {
+      var rows = res.rows.map(function (r, i) { return { r: r, u: units ? units[i] : null }; });
+      if (q.distinct) { var seen = {}; rows = rows.filter(function (x) { var k = sqlKey(x.r); if (seen[k]) return false; seen[k] = 1; return true; }); }
+      if (q.order) {
+        var keys = rows.map(function (x) {
+          return q.order.map(function (o) {
+            var e = o.e;
+            if (e.t === 'lit' && typeof e.v === 'number') { if (e.v < 1 || e.v > res.cols.length) throw new Error('ORDER BY ' + e.v + ' is not a column position.'); return x.r[e.v - 1]; }
+            if (e.t === 'col' && !e.tb) { var ai = res.cols.map(function (c) { return c.toLowerCase(); }).indexOf(e.c.toLowerCase()); if (ai >= 0 && (!x.u || q.t === 'setop' || q.items.some(function (it) { return it.alias && it.alias.toLowerCase() === e.c.toLowerCase(); }) || true)) return x.r[ai]; }
+            if (!x.u) throw new Error('ORDER BY after UNION, INTERSECT or EXCEPT must use a column name or position of the result.');
+            return ev(e, x.u);
+          });
+        });
+        var idx = rows.map(function (x, i) { return i; });
+        idx.sort(function (i, j) {
+          for (var k = 0; k < q.order.length; k++) {
+            var a = keys[i][k], b = keys[j][k], c;
+            if (a === null && b === null) c = 0; else if (a === null) c = -1; else if (b === null) c = 1; else c = sqlCmp(a, b);
+            if (c) return q.order[k].desc ? -c : c;
+          }
+          return i - j;
+        });
+        rows = idx.map(function (i) { return rows[i]; });
+      }
+      var out = rows.map(function (x) { return x.r; });
+      if (q.offset) out = out.slice(q.offset);
+      if (q.limit !== undefined) out = out.slice(0, q.limit);
+      return { cols: res.cols, rows: out };
+    }
+    /* ---- constraints ---- */
+    function checkTable(t, rows, which) {
+      rows.forEach(function (r) {
+        t.cols.forEach(function (c, i) {
+          if ((c.notNull || (t.pk && t.pk.some(function (p) { return p.toLowerCase() === c.name.toLowerCase(); }))) && r[i] === null) throw new Error((c.notNull ? 'NOT NULL' : 'PRIMARY KEY') + ' violated: ' + t.name + '.' + c.name + ' cannot be NULL.');
+          if (c.check && truth(ev(c.check.e, { cols: t.cols.map(function (x) { return { t: t.name, c: x.name }; }), row: r })) === false) throw new Error('CHECK (' + c.check.src + ') violated for ' + t.name + '.' + c.name + ' = ' + sqlShow(r[i]) + '.');
+        });
+        t.checks.forEach(function (ch) { if (truth(ev(ch.e, { cols: t.cols.map(function (x) { return { t: t.name, c: x.name }; }), row: r })) === false) throw new Error('CHECK (' + ch.src + ') violated in ' + t.name + '.'); });
+      });
+      var sets = (t.pk ? [{ cols: t.pk, kind: 'PRIMARY KEY' }] : []).concat(t.uniques.map(function (u) { return { cols: u, kind: 'UNIQUE' }; }));
+      sets.forEach(function (s) {
+        var ix = s.cols.map(function (c) { return colIdx(t, c); }), seen = {};
+        t.rows.forEach(function (r) { if (ix.some(function (i) { return r[i] === null; })) return; var k = sqlKey(ix.map(function (i) { return r[i]; })); if (seen[k]) throw new Error(s.kind + ' violated: duplicate value (' + ix.map(function (i) { return sqlShow(r[i]); }).join(', ') + ') in ' + t.name + '(' + s.cols.join(', ') + ').'); seen[k] = 1; });
+      });
+      t.fks.forEach(function (fk) {
+        var p = tbl(fk.table), ix = fk.cols.map(function (c) { return colIdx(t, c); }), px = fk.rcols.map(function (c) { return colIdx(p, c); });
+        t.rows.forEach(function (r) { if (ix.some(function (i) { return r[i] === null; })) return; var vals = ix.map(function (i) { return r[i]; });
+          if (!p.rows.some(function (pr) { return px.every(function (j, n) { return sqlCmp(pr[j], vals[n]) === 0; }); })) throw new Error('FOREIGN KEY violated: ' + t.name + '(' + fk.cols.join(', ') + ') = ' + vals.map(sqlShow).join(', ') + ' has no matching row in ' + p.name + '.'); });
+      });
+    }
+    function children(t) { var out = []; Object.keys(db.tables).forEach(function (k) { var c = db.tables[k]; c.fks.forEach(function (fk) { if (fk.table.toLowerCase() === t.name.toLowerCase()) out.push({ child: c, fk: fk }); }); }); return out; }
+    function removeRows(t, gone, notes) { /* gone: array of row objects being deleted from t; applies ON DELETE actions */
+      if (!gone.length) return;
+      children(t).forEach(function (ch) {
+        var ix = ch.fk.cols.map(function (c) { return colIdx(ch.child, c); }), px = ch.fk.rcols.map(function (c) { return colIdx(t, c); });
+        var refs = ch.child.rows.filter(function (r) { return gone.some(function (g) { return ix.every(function (i, n) { return sqlCmp(r[i], g[px[n]]) === 0; }); }) && (ch.child !== t || gone.indexOf(r) < 0); });
+        if (!refs.length) return;
+        if (ch.fk.onDelete === 'cascade') { ch.child.rows = ch.child.rows.filter(function (r) { return refs.indexOf(r) < 0; }); notes.push('ON DELETE CASCADE also deleted ' + refs.length + ' row' + (refs.length > 1 ? 's' : '') + ' of ' + ch.child.name + '.'); removeRows(ch.child, refs, notes); }
+        else if (ch.fk.onDelete === 'set null') { refs.forEach(function (r) { ix.forEach(function (i) { r[i] = null; }); }); notes.push('ON DELETE SET NULL set ' + ch.fk.cols.join(', ') + ' to NULL in ' + refs.length + ' row' + (refs.length > 1 ? 's' : '') + ' of ' + ch.child.name + '.'); }
+        else throw new Error('FOREIGN KEY violated: ' + refs.length + ' row' + (refs.length > 1 ? 's' : '') + ' of ' + ch.child.name + ' still refer' + (refs.length > 1 ? '' : 's') + ' to the row' + (gone.length > 1 ? 's' : '') + ' being deleted (ON DELETE RESTRICT).');
+      });
+    }
+    function checkAll() { Object.keys(db.tables).forEach(function (k) { checkTable(db.tables[k], db.tables[k].rows); }); }
+    function exec(s) {
+      var notes = [];
+      if (s.t === 'error') throw new Error(s.err);
+      if (s.t === 'query') { var r = runQuery(s.q, null); return { kind: 'rows', cols: r.cols, rows: r.rows, msg: r.rows.length + ' row' + (r.rows.length === 1 ? '' : 's') + '.' }; }
+      if (s.t === 'begin') { if (txn) { txn = null; } txn = sqlCopy(db); saves = []; return { msg: 'Transaction started; changes are not permanent until COMMIT.' }; }
+      if (s.t === 'commit') { txn = null; saves = []; return { msg: 'COMMIT: changes are now permanent.' }; }
+      if (s.t === 'savepoint') { if (!txn) return { msg: 'SAVEPOINT outside a transaction does nothing (auto-commit is on).' }; saves = saves.filter(function (x) { return x.name.toLowerCase() !== s.name.toLowerCase(); }); saves.push({ name: s.name, db: sqlCopy(db) }); return { msg: 'Savepoint ' + s.name + ' set.' }; }
+      if (s.t === 'rollback') {
+        if (s.to) { var sv = saves.filter(function (x) { return x.name.toLowerCase() === s.to.toLowerCase(); })[0]; if (!sv || !txn) throw new Error('There is no savepoint ' + s.to + '.'); var c1 = sqlCopy(sv.db); db.tables = c1.tables; db.views = c1.views; saves = saves.slice(0, saves.indexOf(sv) + 1); return { msg: 'Rolled back to savepoint ' + s.to + '; the transaction is still open.' }; }
+        if (!txn) return { msg: 'ROLLBACK with nothing to undo: auto-commit had already made every change permanent.' };
+        var c2 = sqlCopy(txn); db.tables = c2.tables; db.views = c2.views; txn = null; saves = []; return { msg: 'ROLLBACK: every change since START TRANSACTION was undone.' };
+      }
+      if (s.t === 'dcl') return { msg: 'GRANT and REVOKE change user privileges; this single-user engine accepts them and changes nothing.' };
+      var ddl = /^(create|drop|truncate|alter|cview|index)$/.test(s.t);
+      if (ddl && txn) { txn = null; saves = []; notes.push('DDL statements commit the open transaction automatically.'); }
+      if (s.t === 'create') {
+        var k = s.name.toLowerCase(); if (db.tables[k] || db.views[k]) throw new Error('A table or view called ' + s.name + ' already exists.');
+        if (!s.cols.length) throw new Error('A table needs at least one column.');
+        var pkc = s.cols.filter(function (c) { return c.pk; }).map(function (c) { return c.name; });
+        if (pkc.length && s.pk) throw new Error('A table has at most one PRIMARY KEY.'); if (pkc.length > 1) throw new Error('A table has at most one PRIMARY KEY; for a composite key write PRIMARY KEY (a, b) at the end.');
+        var t = { name: s.name, cols: s.cols, pk: s.pk || (pkc.length ? pkc : null), uniques: s.cols.filter(function (c) { return c.unique; }).map(function (c) { return [c.name]; }).concat(s.uniques), checks: s.checks, fks: s.fks.concat(s.cols.filter(function (c) { return c.fk; }).map(function (c) { return c.fk; })), rows: [] };
+        s.cols.forEach(function (c, i) { if (s.cols.map(function (x) { return x.name.toLowerCase(); }).indexOf(c.name.toLowerCase()) !== i) throw new Error('Column ' + c.name + ' is repeated.'); });
+        (t.pk || []).concat.apply([], t.uniques).forEach(function (c) { colIdx(t, c); });
+        db.tables[k] = t;
+        try { t.fks.forEach(function (fk) { var p = fk.table.toLowerCase() === k ? t : tbl(fk.table); if (!fk.rcols) { if (!p.pk) throw new Error(p.name + ' has no primary key to reference.'); fk.rcols = p.pk; } if (fk.rcols.length !== fk.cols.length) throw new Error('The foreign key and the referenced key have different numbers of columns.'); fk.rcols.forEach(function (c) { colIdx(p, c); }); fk.cols.forEach(function (c) { colIdx(t, c); }); }); }
+        catch (err) { delete db.tables[k]; throw err; }
+        return { msg: 'Table ' + s.name + ' created with ' + s.cols.length + ' column' + (s.cols.length > 1 ? 's' : '') + '.', notes: notes };
+      }
+      if (s.t === 'cview') { var kv = s.name.toLowerCase(); if (db.tables[kv] || db.views[kv]) throw new Error('A table or view called ' + s.name + ' already exists.'); runQuery(s.q, null); db.views[kv] = { name: s.name, q: s.q, src: s.src }; return { msg: 'View ' + s.name + ' created. It stores the query, not the rows.', notes: notes }; }
+      if (s.t === 'index') { var ti = tbl(s.table); s.cols.forEach(function (c) { colIdx(ti, c); }); return { msg: 'Index ' + s.name + ' created on ' + ti.name + '(' + s.cols.join(', ') + '). Results do not change; searches on these columns get faster.', notes: notes }; }
+      if (s.t === 'drop') {
+        var kd = s.name.toLowerCase();
+        if (s.what === 'view') { if (!db.views[kd]) { if (s.ifExists) return { msg: 'No view ' + s.name + '; nothing dropped.' }; throw new Error('There is no view ' + s.name + '.'); } delete db.views[kd]; return { msg: 'View ' + s.name + ' dropped. The base tables are unchanged.', notes: notes }; }
+        if (!db.tables[kd]) { if (s.ifExists) return { msg: 'No table ' + s.name + '; nothing dropped.' }; throw new Error('There is no table ' + s.name + '.'); }
+        var ch = children(db.tables[kd]).filter(function (c) { return c.child !== db.tables[kd]; }); if (ch.length) throw new Error('Cannot drop ' + s.name + ': table ' + ch[0].child.name + ' has a foreign key that refers to it.');
+        delete db.tables[kd]; return { msg: 'Table ' + s.name + ' dropped: its structure and all its rows are gone.', notes: notes };
+      }
+      if (s.t === 'truncate') { var tt = tbl(s.name); var chT = children(tt).filter(function (c) { return c.child !== tt && c.child.rows.length; }); if (chT.length) throw new Error('Cannot truncate ' + s.name + ': table ' + chT[0].child.name + ' refers to it.'); var nT = tt.rows.length; tt.rows = []; return { msg: 'TRUNCATE removed all ' + nT + ' row' + (nT === 1 ? '' : 's') + ' of ' + tt.name + '; the table structure stays.', notes: notes }; }
+      if (s.t === 'alter') {
+        var ta = tbl(s.name);
+        if (s.add) { if (ta.cols.some(function (c) { return c.name.toLowerCase() === s.add.name.toLowerCase(); })) throw new Error(ta.name + ' already has a column ' + s.add.name + '.'); if (s.add.pk || s.add.fk || s.add.unique) throw new Error('Add the column first; this engine does not add keys with ALTER TABLE.');
+          var dv = s.add.def !== undefined ? ev(s.add.def, { cols: [] }) : null; if (s.add.notNull && dv === null && ta.rows.length) throw new Error('Cannot add NOT NULL column ' + s.add.name + ' without a DEFAULT: the existing rows would get NULL.');
+          ta.cols = ta.cols.concat([s.add]); ta.rows.forEach(function (r) { r.push(dv); }); checkTable(ta, ta.rows); return { msg: 'Column ' + s.add.name + ' added to ' + ta.name + (ta.rows.length ? '; existing rows get ' + sqlShow(dv) + '.' : '.'), notes: notes }; }
+        var di = colIdx(ta, s.drop), dn = ta.cols[di].name;
+        if ((ta.pk || []).concat.apply([], ta.uniques).concat.apply([], ta.fks.map(function (f) { return f.cols; })).some(function (c) { return c.toLowerCase() === dn.toLowerCase(); })) throw new Error('Cannot drop ' + dn + ': a key uses it.');
+        if (children(ta).some(function (c) { return c.fk.rcols.some(function (x) { return x.toLowerCase() === dn.toLowerCase(); }); })) throw new Error('Cannot drop ' + dn + ': another table refers to it.');
+        if (ta.cols.length === 1) throw new Error('Cannot drop the only column of a table; use DROP TABLE.');
+        ta.cols = ta.cols.filter(function (c, i) { return i !== di; }); ta.rows.forEach(function (r) { r.splice(di, 1); }); return { msg: 'Column ' + dn + ' dropped from ' + ta.name + '.', notes: notes };
+      }
+      if (db.views[s.name.toLowerCase()]) throw new Error(s.name + ' is a view; this engine changes base tables only.');
+      var T = tbl(s.name), before = sqlCopy(db);
+      try {
+        if (s.t === 'insert') {
+          var cols = s.cols ? s.cols.map(function (c) { return colIdx(T, c); }) : T.cols.map(function (c, i) { return i; });
+          cols.forEach(function (c, i) { if (cols.indexOf(c) !== i) throw new Error('Column ' + T.cols[c].name + ' is listed twice.'); });
+          var src = s.rows ? s.rows.map(function (r) { return r.map(function (e) { return ev(e, { cols: [] }); }); }) : runQuery(s.q, null).rows;
+          var added = src.map(function (vals) {
+            if (vals.length !== cols.length) throw new Error('INSERT gives ' + vals.length + ' value' + (vals.length > 1 ? 's' : '') + ' for ' + cols.length + ' column' + (cols.length > 1 ? 's' : '') + '.');
+            var row = T.cols.map(function (c) { return c.def !== undefined ? ev(c.def, { cols: [] }) : null; });
+            cols.forEach(function (c, i) { row[c] = vals[i]; }); return row;
+          });
+          T.rows = T.rows.concat(added); checkTable(T, added); checkAll();
+          return { msg: added.length + ' row' + (added.length === 1 ? '' : 's') + ' inserted into ' + T.name + '.', notes: notes, count: added.length };
+        }
+        var al = s.alias || T.name, tcols = T.cols.map(function (c) { return { t: al, c: c.name }; });
+        var hit = T.rows.filter(function (r) { return !s.where || truth(ev(s.where, { cols: tcols, row: r })) === true; });
+        if (s.t === 'update') {
+          var newVals = hit.map(function (r) { return s.sets.map(function (st) { return ev(st[1], { cols: tcols, row: r }); }); });
+          var ix = s.sets.map(function (st) { return colIdx(T, st[0]); });
+                    hit.forEach(function (r, n) { var old = r.slice(); ix.forEach(function (i, m) { r[i] = newVals[n][m]; });
+            children(T).forEach(function (c) {
+              var cx = c.fk.cols.map(function (cc) { return colIdx(c.child, cc); }), px = c.fk.rcols.map(function (cc) { return colIdx(T, cc); });
+              if (px.every(function (pi) { return sqlCmp(old[pi], r[pi]) === 0; })) return;
+              var refsU = c.child.rows.filter(function (cr) { return cr !== r && cx.every(function (ci, q) { return sqlCmp(cr[ci], old[px[q]]) === 0; }); });
+              if (!refsU.length) return;
+              if (c.fk.onUpdate === 'cascade') { refsU.forEach(function (cr) { cx.forEach(function (ci, q) { cr[ci] = r[px[q]]; }); }); notes.push('ON UPDATE CASCADE changed ' + refsU.length + ' row' + (refsU.length > 1 ? 's' : '') + ' of ' + c.child.name + '.'); }
+              else if (c.fk.onUpdate === 'set null') { refsU.forEach(function (cr) { cx.forEach(function (ci) { cr[ci] = null; }); }); notes.push('ON UPDATE SET NULL changed ' + refsU.length + ' row' + (refsU.length > 1 ? 's' : '') + ' of ' + c.child.name + '.'); }
+              else throw new Error('FOREIGN KEY violated: ' + refsU.length + ' row' + (refsU.length > 1 ? 's' : '') + ' of ' + c.child.name + ' refer to the old value, so it cannot change (ON UPDATE RESTRICT).');
+            }); });
+          checkAll();
+          return { msg: hit.length + ' row' + (hit.length === 1 ? '' : 's') + ' updated in ' + T.name + '.', notes: notes, count: hit.length };
+        }
+        if (s.t === 'delete') { T.rows = T.rows.filter(function (r) { return hit.indexOf(r) < 0; }); removeRows(T, hit, notes); checkAll(); return { msg: hit.length + ' row' + (hit.length === 1 ? '' : 's') + ' deleted from ' + T.name + '.', notes: notes, count: hit.length }; }
+      } catch (err) { db.tables = before.tables; db.views = before.views; throw err; }
+      throw new Error('Unknown statement.');
+    }
+    var results = [];
+    stmts.forEach(function (s) {
+      try { var r = exec(s); r.ok = true; r.sql = s.src; results.push(r); }
+      catch (err) { results.push({ ok: false, sql: s.src, error: err.message }); }
+    });
+    return results;
+  }
+  /* Load relations written as text (E.parseRelations format) as tables without constraints. */
+  function sqlFromText(text) {
+    var db = { tables: {}, views: {} };
+    if (!text || !String(text).trim()) return db;
+    var P = E.parseRelations(text);
+    P.order.forEach(function (n) { db.tables[n.toLowerCase()] = { name: n, cols: P.db[n].attrs.map(function (a) { return { name: a.name, type: '' }; }), pk: null, uniques: [], checks: [], fks: [], rows: P.db[n].rows.map(function (r) { return r.slice(); }) }; });
+    return db;
+  }
+  /* E.sql(script, dbText) → { results: [{ok, sql, msg|error, cols?, rows?, notes?}], last (the last SELECT result), tables: {name: {cols, rows}}, text (last SELECT rows as "a, b"), count, failed } */
+  E.sql = function (script, dbText) {
+    var db = sqlFromText(dbText), stmts = sqlParser(String(script)).script();
+    if (!stmts.length) throw new Error('Type at least one SQL statement.');
+    var results = sqlRun(db, stmts), last = null;
+    results.forEach(function (r) { if (r.cols) last = r; });
+    var tables = {}; Object.keys(db.tables).forEach(function (k) { var t = db.tables[k]; tables[t.name] = { cols: t.cols.map(function (c) { return c.name; }), rows: t.rows.map(function (r) { return r.slice(); }), count: t.rows.length }; });
+    return {
+      results: results, last: last, tables: tables, views: Object.keys(db.views).map(function (k) { return db.views[k].name; }),
+      cols: last ? last.cols : null, rows: last ? last.rows : null, count: last ? last.rows.length : null,
+      text: last ? last.rows.map(function (r) { return r.map(sqlShow).join(', '); }) : null,
+      failed: results.map(function (r, i) { return r.ok ? 0 : i + 1; }).filter(Boolean),
+      errors: results.filter(function (r) { return !r.ok; }).map(function (r) { return r.error; })
+    };
+  };
+  /* Truth of a condition under SQL's three-valued logic: E.sqlTruth("NULL = NULL") → 'UNKNOWN' */
+  E.sqlTruth = function (cond) {
+    var e = sqlParser(String(cond)).expr();
+    var db = { tables: {}, views: {} }, r = sqlRun(db, [{ t: 'query', q: { t: 'select', items: [{ e: e, src: cond }], distinct: false }, src: cond }]);
+    if (!r[0].ok) throw new Error(r[0].error);
+    var v = r[0].rows[0][0];
+    return v === null ? 'UNKNOWN' : v === true ? 'TRUE' : v === false ? 'FALSE' : sqlShow(v);
+  };
+  E.sqlShow = sqlShow;
+
+  /* =============== Transactions: schedules, serializability, recoverability, locking, timestamps, recovery =============== */
+  /* A schedule is written as operations separated by spaces, commas or semicolons:
+     R1(A) W2(A) C1 A2   or   r1(A); w2(A); c1; a2   (R = read, W = write, C = commit, A = abort; the digit is the transaction). */
+  E.txnParse = function (s) {
+    var toks = String(s || '').replace(/[;,]/g, ' ').trim().split(/\s+/).filter(Boolean), ops = [];
+    toks.forEach(function (tk) {
+      var m = /^([RrWwCcAa])\s*(\d+)\s*(?:\(\s*([A-Za-z_]\w*)\s*\))?$/.exec(tk);
+      if (!m) throw new Error('Cannot read “' + tk + '”. Write operations like R1(A), W2(B), C1 or A2.');
+      var op = m[1].toUpperCase(), t = +m[2];
+      if ((op === 'R' || op === 'W') && !m[3]) throw new Error('“' + tk + '” needs a data item, as in ' + op + t + '(A).');
+      if ((op === 'C' || op === 'A') && m[3]) throw new Error('“' + tk + '”: commit and abort take no data item.');
+      ops.push({ t: t, op: op, x: m[3] || null, i: ops.length, s: op + t + (m[3] ? '(' + m[3] + ')' : '') });
+    });
+    if (!ops.length) throw new Error('Enter a schedule such as R1(A) W2(A) W1(A).');
+    var done = {};
+    ops.forEach(function (o) {
+      if (done[o.t]) throw new Error('T' + o.t + ' has an operation (' + o.s + ') after its ' + (done[o.t] === 'C' ? 'commit' : 'abort') + '.');
+      if (o.op === 'C' || o.op === 'A') done[o.t] = o.op;
+    });
+    return ops;
+  };
+  function txnList(ops) { var t = []; ops.forEach(function (o) { if (t.indexOf(o.t) < 0) t.push(o.t); }); return t.sort(function (a, b) { return a - b; }); }
+  function txnTopo(nodes, edges, cap) {
+    var out = [], used = {};
+    function rec(acc) {
+      if (out.length >= cap) return;
+      if (acc.length === nodes.length) { out.push(acc.slice()); return; }
+      nodes.forEach(function (n) {
+        if (used[n]) return;
+        if (edges.some(function (e) { return e[1] === n && !used[e[0]]; })) return;
+        used[n] = 1; acc.push(n); rec(acc); acc.pop(); used[n] = 0;
+      });
+    }
+    rec([]); return out;
+  }
+  function txnCycle(nodes, edges) {
+    var col = {}, stack = [], found = null;
+    function dfs(u) {
+      col[u] = 1; stack.push(u);
+      for (var k = 0; k < edges.length && !found; k++) {
+        if (edges[k][0] !== u) continue;
+        var v = edges[k][1];
+        if (col[v] === 1) { found = stack.slice(stack.indexOf(v)).concat([v]); return; }
+        if (!col[v]) dfs(v);
+      }
+      stack.pop(); col[u] = 2;
+    }
+    nodes.forEach(function (n) { if (!col[n] && !found) dfs(n); });
+    return found;
+  }
+  /* Conflict serializability by the precedence graph. Aborted transactions are left out, as the textbooks do for committed projections. */
+  E.conflictSerial = function (s) {
+    var all = typeof s === 'string' ? E.txnParse(s) : s, aborted = {};
+    all.forEach(function (o) { if (o.op === 'A') aborted[o.t] = 1; });
+    var ops = all.filter(function (o) { return (o.op === 'R' || o.op === 'W') && !aborted[o.t]; }), nodes = txnList(all).filter(function (t) { return !aborted[t]; }), edges = [], pairs = [];
+    for (var a = 0; a < ops.length; a++) for (var b = a + 1; b < ops.length; b++) {
+      var p = ops[a], q = ops[b];
+      if (p.t !== q.t && p.x === q.x && (p.op === 'W' || q.op === 'W')) {
+        pairs.push([p.s, q.s]);
+        if (!edges.some(function (e) { return e[0] === p.t && e[1] === q.t; })) edges.push([p.t, q.t, p.s + ' before ' + q.s]);
+      }
+    }
+    var cyc = txnCycle(nodes, edges), orders = cyc ? [] : txnTopo(nodes, edges, 24);
+    return { txns: nodes, edges: edges, conflicts: pairs, conflictCount: pairs.length, cycle: cyc, serializable: !cyc, orders: orders.map(function (o) { return o.map(function (t) { return 'T' + t; }).join(' → '); }), order: orders.length ? orders[0].map(function (t) { return 'T' + t; }).join(' → ') : null, aborted: Object.keys(aborted).map(Number) };
+  };
+  function txnViewInfo(ops) {
+    var last = {}, rf = [], fw = {};
+    ops.forEach(function (o) {
+      if (o.op === 'R') rf.push([o.t, o.x, last[o.x] === undefined ? 0 : last[o.x]]);
+      if (o.op === 'W') { last[o.x] = o.t; fw[o.x] = o.t; }
+    });
+    return { rf: rf, fw: fw };
+  }
+  function txnSame(a, b) {
+    var ka = Object.keys(a.fw), kb = Object.keys(b.fw);
+    if (ka.length !== kb.length || ka.some(function (k) { return a.fw[k] !== b.fw[k]; })) return false;
+    var A = a.rf.map(function (r) { return r.join(':'); }).sort(), B = b.rf.map(function (r) { return r.join(':'); }).sort();
+    return A.join('|') === B.join('|');
+  }
+  /* View serializability: try every serial order (up to 7 transactions). Reads-from uses 0 for the initial value. */
+  E.viewSerial = function (s) {
+    var all = typeof s === 'string' ? E.txnParse(s) : s, aborted = {};
+    all.forEach(function (o) { if (o.op === 'A') aborted[o.t] = 1; });
+    var ops = all.filter(function (o) { return (o.op === 'R' || o.op === 'W') && !aborted[o.t]; }), nodes = txnList(all).filter(function (t) { return !aborted[t]; });
+    if (nodes.length > 7) throw new Error('View serializability is checked for at most 7 transactions.');
+    var info = txnViewInfo(ops), found = [], perms = txnTopo(nodes, [], 5040);
+    perms.forEach(function (pm) {
+      var ser = [];
+      pm.forEach(function (t) { ops.forEach(function (o) { if (o.t === t) ser.push(o); }); });
+      if (txnSame(info, txnViewInfo(ser))) found.push(pm.map(function (t) { return 'T' + t; }).join(' → '));
+    });
+    var blind = nodes.filter(function (t) {
+      return ops.some(function (o) { return o.t === t && o.op === 'W' && !ops.some(function (r) { return r.t === t && r.op === 'R' && r.x === o.x && r.i < o.i; }); });
+    });
+    var cs = E.conflictSerial(all);
+    return { serializable: found.length > 0, orders: found, order: found[0] || null, conflictSerializable: cs.serializable, blindWriters: blind.map(function (t) { return 'T' + t; }),
+      readsFrom: info.rf.map(function (r) { return 'T' + r[0] + ' reads ' + r[1] + ' from ' + (r[2] ? 'T' + r[2] : 'the initial value'); }), finalWrites: Object.keys(info.fw).sort().map(function (k) { return k + ': T' + info.fw[k]; }) };
+  };
+  /* Recoverable, cascadeless (avoids cascading aborts) and strict. A transaction with no C or A in the schedule has not committed. */
+  E.recoverability = function (s) {
+    var ops = typeof s === 'string' ? E.txnParse(s) : s, endAt = {}, kind = {};
+    ops.forEach(function (o) { if (o.op === 'C' || o.op === 'A') { endAt[o.t] = o.i; kind[o.t] = o.op; } });
+    function endedBefore(t, i) { return endAt[t] !== undefined && endAt[t] < i; }
+    var lastW = {}, rf = [], rec = true, aca = true, strict = true, why = [];
+    ops.forEach(function (o) {
+      if (o.op !== 'R' && o.op !== 'W') return;
+      var w = lastW[o.x];
+      if (w && w.t !== o.t && !(kind[w.t] === 'A' && endedBefore(w.t, o.i))) {
+        if (!endedBefore(w.t, o.i)) {
+          if (strict) why.push(o.s + ' ' + (o.op === 'R' ? 'reads' : 'overwrites') + ' ' + o.x + ' written by T' + w.t + ', which has not committed yet: not strict.');
+          strict = false;
+          if (o.op === 'R') { if (aca) why.push(o.s + ' reads uncommitted data of T' + w.t + ': not cascadeless.'); aca = false; }
+        }
+        if (o.op === 'R') {
+          rf.push({ reader: o.t, writer: w.t, item: o.x, at: o.s });
+          if (kind[o.t] === 'C' && !(kind[w.t] === 'C' && endAt[w.t] < endAt[o.t])) { rec = false; why.push('T' + o.t + ' read ' + o.x + ' from T' + w.t + ' and commits before T' + w.t + (kind[w.t] === 'A' ? ' aborts' : kind[w.t] === 'C' ? ' commits' : ' ends') + ': not recoverable.'); }
+        }
+      }
+      if (o.op === 'W') lastW[o.x] = { t: o.t, i: o.i };
+    });
+    var cls = !rec ? 'not recoverable' : !aca ? 'recoverable but not cascadeless' : !strict ? 'cascadeless but not strict' : 'strict';
+    return { recoverable: rec, cascadeless: aca, strict: strict, classification: cls, readsFrom: rf.map(function (r) { return 'T' + r.reader + ' reads ' + r.item + ' from T' + r.writer + ' (' + r.at + ')'; }), reasons: why };
+  };
+  /* Two-phase locking check of one transaction's lock sequence: LS(A) / S(A) shared, LX(A) / X(A) exclusive, U(A) unlock, C commit. */
+  E.twoPL = function (seq) {
+    var toks = String(seq || '').replace(/[;,]/g, ' ').trim().split(/\s+/).filter(Boolean), held = {}, released = false, lockPoint = null, bad = null, ops = [], commitAt = null, xRelBefore = false, anyRelBefore = false;
+    toks.forEach(function (tk, i) {
+      var m = /^(LS|LX|S|X|U|UNLOCK|R|W)\s*\(\s*([A-Za-z_]\w*)\s*\)$/i.exec(tk), c = /^(C|COMMIT)$/i.test(tk);
+      if (!m && !c) throw new Error('Cannot read “' + tk + '”. Use LS(A), LX(A), U(A), R(A), W(A) and C.');
+      if (c) { commitAt = i; ops.push('C'); return; }
+      var k = m[1].toUpperCase(), x = m[2];
+      if (k === 'S') k = 'LS'; if (k === 'X') k = 'LX'; if (k === 'UNLOCK') k = 'U';
+      if (commitAt !== null && k !== 'U') throw new Error('“' + tk + '” comes after the commit; only unlocks may follow it.');
+      if (k === 'LS' || k === 'LX') {
+        if (held[x] === 'X' || (held[x] === 'S' && k === 'LS')) throw new Error(x + ' is already locked by this transaction.');
+        if (released && !bad) bad = tk + ' acquires a lock after an unlock';
+        held[x] = k === 'LX' ? 'X' : 'S'; if (!released) lockPoint = i;
+      } else if (k === 'U') {
+        if (!held[x]) throw new Error('U(' + x + ') unlocks an item that is not locked.');
+        if (commitAt === null) { if (held[x] === 'X') xRelBefore = true; anyRelBefore = true; } delete held[x]; released = true;
+      } else {
+        if (!held[x]) throw new Error(tk + ' needs a lock on ' + x + ' first.');
+        if (k === 'W' && held[x] !== 'X') throw new Error(tk + ' needs an exclusive lock on ' + x + '.');
+      }
+      ops.push(tk);
+    });
+    var is2pl = !bad;
+    var strict = is2pl && commitAt !== null && !xRelBefore, rigorous = is2pl && commitAt !== null && !anyRelBefore;
+    return { twoPhase: is2pl, reason: bad || (lockPoint === null ? 'no locks' : 'all locks are acquired before the first unlock'), lockPoint: lockPoint === null ? null : toks[lockPoint], strict: strict, rigorous: rigorous,
+      note: commitAt === null ? 'No commit in the sequence, so strict and rigorous 2PL cannot be judged.' : (rigorous ? 'Every lock is held until commit (rigorous, hence also strict).' : strict ? 'Exclusive locks are held until commit (strict), but a shared lock is released earlier.' : is2pl ? 'An exclusive lock is released before commit, so it is basic 2PL only.' : '') };
+  };
+  /* Basic timestamp ordering (optionally with Thomas' write rule). Timestamps default to the transaction numbers (T1 oldest). */
+  E.tsOrder = function (s, tsText, thomas) {
+    var ops = (typeof s === 'string' ? E.txnParse(s) : s).filter(function (o) { return o.op === 'R' || o.op === 'W'; }), ts = {}, rts = {}, wts = {}, dead = {}, steps = [], skipped = [];
+    txnList(ops).forEach(function (t) { ts[t] = t; });
+    String(tsText || '').split(/[,;\s]+/).filter(Boolean).forEach(function (p) {
+      var m = /^T?(\d+)\s*=\s*(\d+)$/i.exec(p); if (!m) throw new Error('Write timestamps as T1=5, T2=10.'); ts[+m[1]] = +m[2];
+    });
+    ops.forEach(function (o) {
+      var x = o.x, R = rts[x] || 0, W = wts[x] || 0, T = ts[o.t], act;
+      if (dead[o.t]) { skipped.push(o.s); return; }
+      if (o.op === 'R') {
+        if (T < W) { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W; dead[o.t] = 1; }
+        else { rts[x] = Math.max(R, T); act = 'allowed; R-TS(' + x + ') = ' + rts[x]; }
+      } else {
+        if (T < R) { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < R-TS(' + x + ') = ' + R; dead[o.t] = 1; }
+        else if (T < W) {
+          if (thomas) act = 'ignored (Thomas write rule): TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W;
+          else { act = 'rolled back: TS(T' + o.t + ') = ' + T + ' < W-TS(' + x + ') = ' + W; dead[o.t] = 1; }
+        } else { wts[x] = T; act = 'allowed; W-TS(' + x + ') = ' + T; }
+      }
+      steps.push(o.s + ': ' + act);
+    });
+    var items = Object.keys(Object.assign({}, rts, wts)).sort();
+    return { steps: steps, rolledBack: Object.keys(dead).map(function (t) { return 'T' + t; }), skipped: skipped, final: items.map(function (x) { return x + ': R-TS ' + (rts[x] || 0) + ', W-TS ' + (wts[x] || 0); }) };
+  };
+  /* Deadlock prevention: requester asks for an item held by holder. Smaller timestamp = older. */
+  E.deadlockPrevent = function (scheme, reqTs, holdTs) {
+    var r = +reqTs, h = +holdTs, sc = String(scheme).toLowerCase().replace(/[\s_]/g, '-');
+    if (!(r >= 0) || !(h >= 0) || r === h) throw new Error('Give two different timestamps.');
+    var older = r < h, res;
+    if (sc === 'wait-die') res = older ? { action: 'wait', text: 'The requester is older, so it waits.' } : { action: 'die', text: 'The requester is younger, so it dies (rolls back) and restarts later with its original timestamp.' };
+    else if (sc === 'wound-wait') res = older ? { action: 'wound', text: 'The requester is older, so it wounds the holder: the younger holder is rolled back.' } : { action: 'wait', text: 'The requester is younger, so it waits.' };
+    else throw new Error('Scheme must be wait-die or wound-wait.');
+    res.older = older ? 'requester' : 'holder'; return res;
+  };
+  /* Log-based recovery. Lines: <T1 start>, <T1, A, 100, 50> (immediate: old, new) or <T1, A, 50> (deferred: new only), <T1 commit>, <T1 abort>, <checkpoint T2, T3> or <checkpoint>. */
+  E.logRecover = function (text, mode) {
+    var lines = String(text || '').replace(/>\s*</g, '>\n<').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), recs = [], deferred = mode === 'deferred';
+    lines.forEach(function (l) {
+      var m = /^<\s*(.*?)\s*>$/.exec(l); if (!m) throw new Error('Each log record goes in angle brackets, like <T1 start>: “' + l + '”.');
+      var b = m[1], k;
+      if ((k = /^T(\d+)\s+(start|commit|abort)$/i.exec(b))) recs.push({ type: k[2].toLowerCase(), t: +k[1] });
+      else if ((k = /^checkpoint\s*(.*)$/i.exec(b))) recs.push({ type: 'ckpt', active: (k[1].match(/\d+/g) || []).map(Number) });
+      else {
+        var p = b.split(',').map(function (x) { return x.trim(); });
+        var tm = /^T(\d+)$/i.exec(p[0] || '');
+        if (!tm || p.length < 3 || p.length > 4) throw new Error('A write record is <T1, A, old, new> (or <T1, A, new> for deferred update): “' + l + '”.');
+        if (deferred && p.length !== 3) throw new Error('Deferred-update records carry only the new value: <T1, A, 50>.');
+        if (!deferred && p.length !== 4) throw new Error('Immediate-update records carry the old and new values: <T1, A, 100, 50>.');
+        var num = function (v) { return /^-?\d+(\.\d+)?$/.test(v) ? +v : v; };
+        recs.push({ type: 'w', t: +tm[1], x: p[1], old: deferred ? null : num(p[2]), nw: num(p[p.length - 1]) });
+      }
+    });
+    var ck = -1; recs.forEach(function (r, i) { if (r.type === 'ckpt') ck = i; });
+    var status = {}, started = {}, order = [];
+    recs.forEach(function (r) { if (r.type === 'start') { started[r.t] = 1; if (order.indexOf(r.t) < 0) order.push(r.t); status[r.t] = status[r.t] || 'active'; } if (r.type === 'commit') status[r.t] = 'committed'; if (r.type === 'abort') status[r.t] = 'aborted'; if (r.type === 'w' && order.indexOf(r.t) < 0) { order.push(r.t); status[r.t] = status[r.t] || 'active'; } });
+    var relevant = {}, ignored = [];
+    order.forEach(function (t) {
+      var stIdx = -1, endIdx = -1;
+      recs.forEach(function (r, i) { if ((r.type === 'start' || r.type === 'w') && r.t === t && stIdx < 0) stIdx = i; if ((r.type === 'commit' || r.type === 'abort') && r.t === t) endIdx = i; });
+      if (ck >= 0 && endIdx >= 0 && endIdx < ck && status[t] === 'committed') ignored.push('T' + t); else relevant[t] = 1;
+    });
+    var redo = order.filter(function (t) { return relevant[t] && status[t] === 'committed'; }), undo = deferred ? [] : order.filter(function (t) { return relevant[t] && status[t] !== 'committed'; }), val = {}, steps = [];
+    if (!deferred) for (var i = recs.length - 1; i >= 0; i--) { var r = recs[i]; if (r.type === 'w' && undo.indexOf(r.t) >= 0) { val[r.x] = r.old; steps.push('undo ' + r.x + ' = ' + r.old + ' (T' + r.t + ')'); } }
+    recs.forEach(function (r) { if (r.type === 'w' && redo.indexOf(r.t) >= 0) { val[r.x] = r.nw; steps.push('redo ' + r.x + ' = ' + r.nw + ' (T' + r.t + ')'); } });
+    var notRedone = deferred ? order.filter(function (t) { return relevant[t] && status[t] !== 'committed'; }) : [];
+    return { redo: redo.map(function (t) { return 'T' + t; }), undo: undo.map(function (t) { return 'T' + t; }), ignored: ignored, discarded: notRedone.map(function (t) { return 'T' + t; }), steps: steps,
+      values: Object.keys(val).sort().map(function (k) { return k + ' = ' + val[k]; }), checkpoint: ck >= 0 };
+  };
+  /* Number of schedules: n transactions with k1, k2, … operations. */
+  E.scheduleCount = function (lens) {
+    var a = (Array.isArray(lens) ? lens : String(lens).split(/[\s,]+/)).filter(function (x) { return x !== ''; }).map(Number);
+    if (!a.length || a.some(function (x) { return !(x >= 1) || Math.floor(x) !== x; })) throw new Error('Give the number of operations of each transaction, e.g. 2, 3.');
+    function f(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+    var N = a.reduce(function (s, x) { return s + x; }, 0);
+    if (N > 170) throw new Error('Too many operations.');
+    var total = f(N); a.forEach(function (x) { total /= f(x); });
+    return { serial: f(a.length), total: Math.round(total), concurrentNonSerial: Math.round(total) - f(a.length), operations: N };
+  };
+
+  /* =============== Data communication (CN.1) =============== */
+  var cnR = function (x, d) { var p = Math.pow(10, d == null ? 6 : d); return Math.round(x * p) / p; };
+  var cnLog2 = function (x) { return Math.log(x) / Math.LN2; };
+  E.wave = function (f, speed) { // f in Hz, speed in m/s (default light in vacuum)
+    if (!(f > 0)) throw new Error('Frequency must be positive');
+    var v = speed || 3e8;
+    return { frequency: f, period: cnR(1 / f, 12), wavelength: cnR(v / f, 9) };
+  };
+  E.bitBaud = function (bitRate, levels) { // bitRate bps, levels L
+    if (!(levels >= 2)) throw new Error('At least 2 signal levels are needed');
+    var r = cnLog2(levels);
+    return { bitsPerSymbol: cnR(r, 6), baud: cnR(bitRate / r, 6), bitDuration: cnR(1 / bitRate, 12) };
+  };
+  E.decibel = function (p1, p2) { return cnR(10 * Math.log(p2 / p1) / Math.LN10, 4); };
+  E.fromDb = function (db) { return cnR(Math.pow(10, db / 10), 6); };
+  E.dbChain = function (list) { // list of dB gains (+) and losses (−)
+    var t = list.reduce(function (a, b) { return a + b; }, 0);
+    return { total: cnR(t, 4), ratio: cnR(Math.pow(10, t / 10), 6) };
+  };
+  E.nyquist = function (B, L) {
+    if (!(L >= 2)) throw new Error('At least 2 levels are needed');
+    return { maxRate: cnR(2 * B * cnLog2(L), 3), bitsPerLevel: cnR(cnLog2(L), 6) };
+  };
+  E.nyquistLevels = function (B, rate) { // levels needed for a bit rate
+    var L = Math.pow(2, rate / (2 * B));
+    return { levels: cnR(L, 6), wholeLevels: Math.pow(2, Math.ceil(cnLog2(cnR(L, 9)))) };
+  };
+  E.shannon = function (B, snr, inDb) {
+    var s = inDb ? Math.pow(10, snr / 10) : snr;
+    return { snr: cnR(s, 6), snrDb: cnR(10 * Math.log(s) / Math.LN10, 4), capacity: cnR(B * cnLog2(1 + s), 3) };
+  };
+  var CODES = {
+    'nrz-l': 'NRZ-L', 'nrz-i': 'NRZ-I', rz: 'RZ', manchester: 'Manchester', 'diff-manchester': 'Differential Manchester', ami: 'AMI (bipolar)', pseudoternary: 'Pseudoternary'
+  };
+  E.lineCode = function (bits, scheme, start) { // start: level before the first bit for NRZ-I and differential Manchester ('+' default)
+    bits = String(bits).replace(/\s+/g, '');
+    if (!/^[01]+$/.test(bits)) throw new Error('Bits must be 0s and 1s');
+    if (!CODES[scheme]) throw new Error('Unknown scheme ' + scheme);
+    var prev = start || '+', lastOne = '-', lastZero = '-', out = [];
+    var inv = function (x) { return x === '+' ? '-' : '+'; };
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i], s;
+      if (scheme === 'nrz-l') s = b === '0' ? '+' : '-';                    // Forouzan: 0 positive, 1 negative
+      else if (scheme === 'nrz-i') { if (b === '1') prev = inv(prev); s = prev; }   // 1 = invert, 0 = no change
+      else if (scheme === 'rz') s = b === '1' ? '+0' : '-0';                 // goes to zero in the middle of every bit
+      else if (scheme === 'manchester') s = b === '0' ? '+-' : '-+';         // IEEE 802.3: 0 high-to-low, 1 low-to-high
+      else if (scheme === 'diff-manchester') { var first = b === '0' ? inv(prev) : prev; s = first + inv(first); prev = inv(first); }
+      else if (scheme === 'ami') { if (b === '1') { lastOne = inv(lastOne); s = lastOne; } else s = '0'; }
+      else { if (b === '0') { lastZero = inv(lastZero); s = lastZero; } else s = '0'; }
+      out.push(s);
+    }
+    var flat = out.join(''), changes = 0;
+    for (var k = 1; k < flat.length; k++) if (flat[k] !== flat[k - 1]) changes++;
+    return { scheme: CODES[scheme], levels: out, text: out.join(' '), changes: changes };
+  };
+  var B4B5 = ['11110', '01001', '10100', '10101', '01010', '01011', '01110', '01111', '10010', '10011', '10110', '10111', '11010', '11011', '11100', '11101'];
+  E.block4b5b = function (bits) {
+    bits = String(bits).replace(/\s+/g, '');
+    if (!/^[01]+$/.test(bits) || bits.length % 4) throw new Error('Give a whole number of 4-bit groups');
+    var g = bits.match(/.{4}/g), c = g.map(function (x) { return B4B5[parseInt(x, 2)]; });
+    return { groups: g, codes: c, text: c.join(' '), outBits: c.length * 5, overhead: '25%' };
+  };
+  E.pcm = function (fmax, n, channels) { // highest frequency Hz, bits per sample
+    var fs = 2 * fmax, rate = fs * n * (channels || 1);
+    return { samplingRate: fs, levels: Math.pow(2, n), bitRate: rate, minBandwidth: rate / 2, sqnrDb: cnR(6.02 * n + 1.76, 2) };
+  };
+  E.pcmBits = function (sqnrDb) { var n = Math.ceil((sqnrDb - 1.76) / 6.02 - 1e-9); return { bits: n, levels: Math.pow(2, n), sqnrDb: cnR(6.02 * n + 1.76, 2) }; };
+  E.modBandwidth = function (type, o) { // o: {S baud | N bit rate & L, d, df, B analog bandwidth, beta}
+    var d = o.d || 0;
+    if (type === 'ask' || type === 'psk') return { bandwidth: cnR((1 + d) * o.S, 3) };
+    if (type === 'bfsk') return { bandwidth: cnR((1 + d) * o.S + 2 * o.df, 3) };
+    if (type === 'qam') { var r = cnLog2(o.L), S = o.N / r; return { bitsPerSymbol: r, baud: cnR(S, 3), bandwidth: cnR((1 + d) * S, 3) }; }
+    if (type === 'am') return { bandwidth: 2 * o.B };
+    if (type === 'fm' || type === 'pm') return { bandwidth: cnR(2 * (1 + o.beta) * o.B, 3) };
+    throw new Error('Unknown modulation ' + type);
+  };
+  E.fdm = function (n, bw, guard) { return { bandwidth: n * bw + (n - 1) * (guard || 0) }; };
+  E.tdm = function (n, rate, bitsPerSlot, framing) { // n inputs at rate bps each, k bits per slot, framing bits per frame
+    var k = bitsPerSlot || 1, f = framing || 0, frameRate = rate / k, frameBits = n * k + f;
+    return { frameRate: cnR(frameRate, 6), frameDuration: cnR(1 / frameRate, 12), frameBits: frameBits, outputRate: cnR(frameRate * frameBits, 6), slotDuration: cnR(k / (frameRate * frameBits), 12), bitDuration: cnR(1 / (frameRate * frameBits), 12), inputBitDuration: cnR(1 / rate, 12) };
+  };
+  E.switchDelay = function (o) { // o: {mode, L message bits, R bps, hops links, prop per link s, setup s, P packet payload bits, H header bits}
+    var h = o.hops || 1, tp = o.prop || 0, R = o.R;
+    if (o.mode === 'circuit') { var t = (o.setup || 0) + o.L / R + h * tp; return { total: cnR(t, 9), transmission: cnR(o.L / R, 9) }; }
+    if (o.mode === 'message') { var tm = h * (o.L / R) + h * tp; return { total: cnR(tm, 9), transmission: cnR(o.L / R, 9) }; }
+    if (o.mode === 'packet') {
+      var np = Math.ceil(o.L / o.P), tpk = (o.P + (o.H || 0)) / R, tt = (h + np - 1) * tpk + h * tp;
+      return { packets: np, packetTime: cnR(tpk, 9), total: cnR(tt, 9) };
+    }
+    throw new Error('Unknown switching mode');
+  };
+  E.bdp = function (R, delay) { return { bits: cnR(R * delay, 3) }; };
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

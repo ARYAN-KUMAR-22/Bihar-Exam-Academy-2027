@@ -3,7 +3,6 @@
    scheduling engine (block type 'gantt'), and every worked example and numerical practice answer carries the engine's
    expected values, which tests/tests.html re-checks automatically ("CPU chapter" group). Practice questions are AI-generated (labelled). */
 (function () {
-var M = function (s) { return '<span style="font-family:var(--mono)">' + s + '</span>'; };
 
 var memSvg = '<svg viewBox="0 0 560 300" role="img" aria-label="A process in memory: text at the bottom, then data, heap growing upwards, free space, and the stack growing downwards from the top" style="font-family:var(--sans)">' +
   '<rect x="150" y="20" width="200" height="50" fill="var(--brand-soft)" stroke="var(--line)"/><text x="250" y="50" text-anchor="middle" font-size="15" fill="var(--ink)" font-weight="700">Stack</text>' +
@@ -64,7 +63,7 @@ BEA.reg.lesson({
   topics: [
   /* ---------------------------------------------------------------- 1 */
   { id: 'c1', title: '1. Starting from zero: program, process and the PCB', level: 1, blocks: [
-    { t: 'p', text: 'A **program** is a file of instructions stored on disk, for example ' + M('notepad.exe') + '. It is *passive*: it does nothing by itself. When you run it, the operating system loads it into memory and starts executing it. That running instance is a **process**: a program *in execution*. If you open Notepad twice, there is one program but **two processes**, each with its own data and its own position in the code.' },
+    { t: 'p', text: 'A **program** is a file of instructions stored on disk, for example `notepad.exe`. It is *passive*: it does nothing by itself. When you run it, the operating system loads it into memory and starts executing it. That running instance is a **process**: a program *in execution*. If you open Notepad twice, there is one program but **two processes**, each with its own data and its own position in the code.' },
     { t: 'callout', kind: 'analogy', text: 'A recipe book is a program. A cook actually making the dish — with ingredients on the counter, the oven on, and a finger marking "step 4" — is a process. Two cooks can follow the same recipe at the same time; each has their own counter and their own "current step".' },
     { t: 'h', text: 'What a process looks like in memory' },
     { t: 'svg', title: 'Layout of a process in memory', svg: memSvg, caption: 'Stack and heap grow towards each other into the free space. This is the standard textbook picture (Galvin).' },

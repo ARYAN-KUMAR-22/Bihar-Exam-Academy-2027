@@ -463,6 +463,61 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL', msg);
     ok(btns.length === 11 && !outs.some(o => o.startsWith('ERR')) && /Postfix: A B C \* \+ D E \/ -/.test(outs[0]) && /Prefix: - \+ A \* B C \/ D E/.test(outs[0]) && /Value = 9/.test(outs[0]) && /Prefix value = 4/.test(outs[0]) && /Postfix: A B \+ C D - E F \^ \^ \*/.test(outs[1]) && /Value = 52/.test(outs[1]) && /Final stack: 10, 20; top = 1\. Popped: 30, 50, 40\. Overflows 1/.test(outs[2]) && /top1 = 2, top2 = 3, free cells 0, overflows 1/.test(outs[3]) && /Balanced\. Deepest stack: 3/.test(outs[4]) && /Impossible\./.test(outs[5]) && /14 of 24/.test(outs[5]) && /40, 50, 60, 70; front = 3, rear = 1, count 4 of 5/.test(outs[6]) && /Deleted: 3, 4; left: 1, 2/.test(outs[7]) && /Served: B, D, E; still waiting: A, C/.test(outs[8]) && /Pushes 8, pops 8 \(16 stack operations\), transfers 2/.test(outs[9]) && /Moves = 2\^3 − 1 = 7/.test(outs[10]) && /2·F\(6\) − 1 = 15/.test(outs[10]) && hid[0] === 'none' && hid[10] === '', 'Stack and queue lab: all 11 samples compute and show only their fields: ' + outs.map(o => o.slice(0, 120)).join(' || ')); }
   const ds3Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'DS').chapters.map(c => c.id);
   ok(ds3Ids.filter(id => id === 'DS.3').length === 1 && !ds3Ids.includes('cs-ds-stacks-queues'), 'DS.3 is upgraded in place, not added twice: ' + ds3Ids.join(','));
+  m = await go('#/learn/DB.1?t=0');
+  ok(/2,400,000 bytes stored, 600,000 needed, 1,800,000 \(75%\) wasted/.test(m.textContent), 'DB.1 opens the DBMS introduction and ER chapter with its worked answers');
+  m = await go('#/learn/DB.2?t=10');
+  ok(/6 tables: Employee\(eid, first, last, dob, salary, dno\)/.test(m.textContent) && m.querySelector('a[href="#/labs/er"]'), 'DB.2 ER-to-table topic shows its worked answers and links the ER design lab');
+  m = await go('#/labs/er');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /6 tables/.test(outs[0]) && /Smallest 10, largest 10/.test(outs[0]) && /4 tables, allowed/.test(outs[0]) && /TRUNCATE TABLE result_2026\s*DDL/.test(outs[0]) && /^\s*1 table(?!s)/.test(outs[1]) && /Smallest 5, largest 15/.test(outs[1]) && /not allowed/.test(outs[1]) && /5 tables/.test(outs[2]) && /Impossible/.test(outs[2]) && /supervises_eid/.test(outs[2]), 'ER design lab: 3 samples give tables, pairs, specialisation and SQL groups: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds.filter(id => id === 'DB.1' || id === 'DB.2').length === 2 && !dbIds.includes('cs-dbms-intro-er'), 'DB.1 and DB.2 are upgraded in place, not added twice: ' + dbIds.join(','));
+  m = await go('#/learn/DB.3?t=0');
+  ok(/Student 3 and 5; Course 3 and 4; Enrol 2 and 6/.test(m.textContent), 'DB.3 opens the relational model chapter with its worked answers');
+  m = await go('#/learn/DB.3?t=8');
+  ok(/\{Kunal\}/.test(m.textContent) && m.querySelector('a[href="#/labs/relalg"]'), 'DB.3 query-writing topic shows its worked answers and links the relational algebra lab');
+  m = await go('#/labs/relalg');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR') || /Query error/.test(o)) && /degree 1, cardinality 2/.test(outs[0]) && /Super keys: 12 of the 15/.test(outs[0]) && /Rows: from 20 to 20/.test(outs[0]) && /Deleted: 2, 4, 5/.test(outs[0]) && /degree 1, cardinality 2/.test(outs[1]) && /Candidate keys: AB, BC, BD/.test(outs[1]) && /mgr set to NULL for 2, 3/.test(outs[1]) && /degree 2, cardinality 8/.test(outs[2]) && /Super keys: 14 of the 31/.test(outs[2]) && /Rows: from 600 to 600/.test(outs[2]) && /Rejected: employee 5/.test(outs[2]), 'relational algebra lab samples run the query, super-key, bounds and referential-action engines: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds3 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds3.includes('DB.3') && !dbIds3.includes('cs-dbms-relational-model'), 'DB.3 is upgraded in place, not added twice');
+  m = await go('#/learn/DB.4?t=0');
+  ok(/Largest 99999\.99/.test(m.textContent) && /\(Asha, 82\), \(Meena, 91\), \(Neha, 74\)/.test(m.textContent), 'DB.4 opens the SQL chapter with its worked answers');
+  m = await go('#/learn/DB.4?t=7');
+  ok(/Anil, Priya, Mohan, Geeta/.test(m.textContent) && /NOT IN/.test(m.textContent) && !/&lt;|&gt;/.test(m.textContent), 'DB.4 subquery topic shows the NOT IN trap and its worked answers');
+  m = await go('#/learn/DB.4?t=11');
+  ok(/Ravi \(EE, 67\), Meena \(CS, 91\), Pooja \(ME, 88\)/.test(m.textContent) && m.querySelector('a[href="#/labs/sql"]'), 'DB.4 query-method topic shows its worked answers and links the SQL lab');
+  m = await go('#/labs/sql');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.querySelector('.err') ? 'ERR ' + o.textContent.slice(0, 80) : o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && !outs.some(o => o.startsWith('ERR')) && /2 statements run, all succeeded/.test(outs[0]) && /DBMS\s*3/.test(outs[0]) && /Ethics\s*0/.test(outs[0]) && /CS\s*3\s*82\.3333/.test(outs[0]) && /3 statements run, all succeeded/.test(outs[1]) && /60000/.test(outs[1]) && /Empty result/.test(outs[1]) && /Anil/.test(outs[1]) && /8 statements run, 2 failed \(number 3, 6\)/.test(outs[2]) && /1\s*5000\s*2\s*1000/.test(outs[2]), 'SQL lab samples run joins, subqueries, constraints and a rolled-back transaction: ' + outs.map(o => o.slice(0, 60)).join(' || ')); }
+  const dbIds4 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds4.includes('DB.4') && !dbIds4.includes('cs-dbms-sql'), 'DB.4 is upgraded in place, not added twice');
+  m = await go('#/learn/DB.6?t=0');
+  ok(/A = 1500, B = 3000/.test(m.textContent) && /Atomicity/.test(m.textContent), 'DB.6 opens the transactions chapter with its worked answers');
+  m = await go('#/learn/DB.6?t=4');
+  ok(/T2 → T1 → T3/.test(m.textContent) && /T3 → T1 → T2/.test(m.textContent) && m.querySelector('a[href="#/labs/txn"]') && m.querySelector('svg') && !/&lt;|&gt;/.test(m.textContent), 'DB.6 conflict-serializability topic shows its precedence graph, worked answers and the transactions lab link');
+  m = await go('#/learn/DB.6?t=11');
+  ok(/Ignore T1, undo T2, redo T3/.test(m.textContent) && /A = 80, B = 100, C = 40/.test(m.textContent) && m.querySelector('a[href="#/labs/txn"]'), 'DB.6 recovery topic shows its checkpoint worked answers and links the transactions lab');
+  m = await go('#/labs/txn');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && /Not conflict serializable: cycle T3 → T2 → T3/.test(outs[0]) && /Redo: T1/.test(outs[0]) && /Undo: T2/.test(outs[0]) && /All schedules: 6/.test(outs[0]) && /View serializable, equivalent to T1 → T2 → T3/.test(outs[1]) && /Blind writes by T2, T3/.test(outs[1]) && /Strict, not rigorous/.test(outs[1]) && /Discarded: T2/.test(outs[1]) && /All schedules: 35/.test(outs[1]) && /recoverable but not cascadeless/.test(outs[2]) && /Not 2PL/.test(outs[2]) && /Undo: T2, T4/.test(outs[2]) && /Ignored \(committed before the checkpoint\): T1/.test(outs[2]) && /All schedules: 1680/.test(outs[2]), 'Transactions lab samples run serializability, recoverability, timestamps, 2PL, recovery and counting', outs.map(o => o.slice(0, 160)).join(' || ')); }
+  const dbIds6 = Object.values(BEA.cat.subjects).find(s => s.code === 'DB').chapters.map(c => c.id);
+  ok(dbIds6.includes('DB.6') && !dbIds6.includes('cs-dbms-transactions'), 'DB.6 is upgraded in place, not added twice');
+  m = await go('#/learn/CN.1?t=0');
+  ok(/Simplex/.test(m.textContent) && /Syntax, \(b\) semantics, \(c\) timing/.test(m.textContent), 'CN.1 opens the data communication chapter with its worked answers');
+  m = await go('#/learn/CN.1?t=4');
+  ok(/6000 bps/.test(m.textContent) && /Use about 4 Mbps with 4 signal levels/.test(m.textContent) && m.querySelector('a[href="#/labs/datacomm"]') && !/&lt;|&gt;/.test(m.textContent), 'CN.1 Nyquist and Shannon topic shows its worked answers and the data communication lab link');
+  m = await go('#/learn/CN.1?t=6');
+  ok(/\+ 0 − \+ 0 0 0 −/.test(m.textContent) && m.querySelector('svg') && m.querySelector('a[href="#/labs/datacomm"]'), 'CN.1 line coding topic shows its diagram, AMI answer and the lab link');
+  m = await go('#/learn/CN.1?t=11');
+  ok(/Message switching 24 ms; packet switching 10 ms/.test(m.textContent) && /0\.511 s/.test(m.textContent) && m.querySelector('a[href="#/labs/datacomm"]'), 'CN.1 switching topic shows its delay worked answers and links the lab');
+  m = await go('#/labs/datacomm');
+  { const btns = [...m.querySelectorAll('[data-sample]')], outs = []; for (const b of btns) { b.click(); await sleep(30); const o = m.querySelector('.out'); outs.push(o.textContent.replace(/\s+/g, ' ')); }
+    ok(btns.length === 3 && /Nyquist maximum bit rate\s*6000 bps/.test(outs[0]) && /\+ - \+ \+ - - - \+/.test(outs[0]) && /64000 bps/.test(outs[0]) && /100000 Hz/.test(outs[0]) && /Message\s*0\.024 s/.test(outs[0]) && /\+ 0 - \+ 0 0 0 -/.test(outs[1]) && /540000 Hz/.test(outs[1]) && /0\.017 s/.test(outs[1]) && /1544000 bps/.test(outs[2]) && /193 bits/.test(outs[2]), 'Data communication lab samples run rate limits, line codes, PCM, modulation, multiplexing and switching', outs.map(o => o.slice(0, 200)).join(' || ')); }
+  const cn1Ids = Object.values(BEA.cat.subjects).find(s => s.code === 'CN').chapters.map(c => c.id);
+  ok(cn1Ids.includes('CN.1') && !cn1Ids.includes('cs-cn-data-communication'), 'CN.1 is upgraded in place, not added twice');
+  m = await go('#/learn/DS.1?t=6');
+  ok(/a74/.test(m.textContent) && m.querySelector('sub') && !/&lt;|&gt;|<sub>/.test(m.textContent), 'chapter text shows subscripts and < signs, not raw markup (DS.1 special matrices)');
   console.log(`PASS ${pass} / ${pass + fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

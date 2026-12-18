@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; if (L.id === 'cs-dbms-transactions') window.__dbTxnLesson = L; if (L.id === 'cs-cn-data-communication') window.__cnDataLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -44,6 +44,11 @@
 <script src="../content/cs/ds-arrays.js"></script>
 <script src="../content/cs/ds-linked-lists.js"></script>
 <script src="../content/cs/ds-stacks-queues.js"></script>
+<script src="../content/cs/dbms-intro-er.js"></script>
+<script src="../content/cs/dbms-relational-model.js"></script>
+<script src="../content/cs/dbms-sql.js"></script>
+<script src="../content/cs/dbms-transactions.js"></script>
+<script src="../content/cs/cn-data-communication.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -834,6 +839,138 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('Stacks and queues chapter', 'count', function () { eq('Stacks and queues chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+  /* ---------- DBMS basics and the ER model: mapping, pairs, specialisation, SQL groups ---------- */
+  run('DBMS basics and ER', 'ER to tables', function () { var c = E.erToTables('entity Employee: eid*, name(first last), {phone}, [age], dob, salary\nentity Department: dno*, dname\nweak Dependent of Employee: depname*, relation\nentity Project: pno*, pname\nrel WorksIn: Employee! N:1 Department!\nrel Manages: Employee 1:1 Department!; since\nrel WorksOn: Employee M:N Project; hours\nrel DepOf: Employee 1:N Dependent!'); eq('DBMS basics and ER', 'Elmasri-style company schema; merged 1:1; ternary; recursive', [c.count, c.text.join(' | '), E.erToTables('entity A: a*\nentity B: b*\nrel R: A! 1:1 B!').text.join(), E.erToTables('entity A: a*\nentity B: b*\nrel R: A 1:1 B!').text.join(' '), E.erToTables('entity S: s*\nentity P: p*\nentity J: j*\nrel SPJ: S, P, J; qty').text[3], E.erToTables('entity Course: cid*\nrel Prereq: Course M:N Course').text[1]], [6, 'Employee(eid*, first, last, dob, salary, dno) | Department(dno*, dname, eid, since) | Dependent(eid*, depname*, relation) | Project(pno*, pname) | WorksOn(eid*, pno*, hours) | Employee_phone(eid*, phone*)', 'A_B(a*, b)', 'A(a*) B(b*, a)', 'SPJ(s*, p*, j*, qty)', 'Prereq(prereq_cid*, prereq2_cid*)']); });
+  run('DBMS basics and ER', 'Relationship pairs', function () { function f(m, n, c, a, b) { var r = E.erPairs(m, n, c, a, b); return r.feasible ? r.min + '-' + r.max : 'x' + r.max; } eq('DBMS basics and ER', '1:1, 1:N, N:1, M:N with every participation', [f(4, 10, '1:N', false, true), f(3, 5, 'M:N', true, true), f(6, 4, '1:1', true, false), f(4, 6, '1:1', true, false), f(5, 5, '1:1', true, true), f(5, 3, '1:N', true, false), f(3, 5, '1:N', true, false), f(8, 2, 'N:1', false, false), f(5, 8, 'M:N', false, false), f(4, 9, 'M:N', true, false)], ['10-10', '5-15', 'x4', '4-4', '5-5', 'x3', '3-5', '0-8', '0-40', '4-36']); });
+  run('DBMS basics and ER', 'Specialisation and SQL groups', function () { function m(k, t, d, x) { var r = E.specMap(k, t, d, x); return r.tables + (r.valid ? 'y' : 'n'); } eq('DBMS basics and ER', 'four mapping options; nine SQL commands; duplicate-file space', [m(3, true, true, 'super+sub'), m(3, false, true, 'sub-only'), m(2, true, false, 'sub-only'), m(2, false, false, 'single-type'), m(2, false, false, 'single-flags'), ['TRUNCATE TABLE t', 'DELETE FROM t', 'select 1', 'GRANT SELECT ON t TO u', 'SAVEPOINT a', 'SET TRANSACTION READ ONLY', 'MERGE INTO t', 'RENAME t TO u', 'REVOKE ALL ON t FROM u'].map(function (q) { return E.sqlKind(q).kind; }).join(), E.fileRedundancy(5000, 120, 4).wastePct, E.fileRedundancy(2000, 150, 3, 1).staleCopies], ['4y', '3n', '2y', '1n', '1y', 'DDL,DML,DQL,DCL,TCL,TCL,DML,DDL,DCL', 75, 2]); });
+  run('DBMS basics and ER', 'Operations refuse bad input', function () { var a = false, b = false, c = false, d = false; try { E.erToTables('entity A: x\n'); } catch (e) { a = true; } try { E.erToTables('weak D of Nobody: d*'); } catch (e) { b = true; } try { E.sqlKind('EXPLODE t'); } catch (e) { c = true; } try { E.erPairs(2, 3, '2:3'); } catch (e) { d = true; } eq('DBMS basics and ER', 'keyless strong entity; unknown owner; unknown keyword; bad cardinality', [a, b, c, d], [true, true, true, true]); });
+  (function () {
+    var L = window.__dbErLesson; if (!L) { run('DBMS introduction and ER chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS introduction and ER chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS introduction and ER chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS introduction and ER chapter', 'count', function () { eq('DBMS introduction and ER chapter', 'Engine-checked items found in the chapter (at least 28)', n >= 28, true); });
+  })();
+  /* ---------- The relational model: super keys, relational algebra, bounds, referential actions ---------- */
+  var RDB = 'Student(roll, name, dept)\n1, Asha, CS\n2, Ravi, EE\n3, Meena, CS\n4, Kunal, ME\n5, Neha, CS\n\nCourse(cid, title, dept)\nC1, DBMS, CS\nC2, OS, CS\nE1, Circuits, EE\nM1, Thermo, ME\n\nEnrol(roll, cid)\n1, C1\n1, C2\n2, E1\n3, C1\n3, C2\n4, C1';
+  function RA(q) { var r = E.relAlg(q, RDB); return r.text.join(' | '); }
+  run('Relational model', 'Super keys', function () { function c(R, k) { return E.superKeys(R, k).count; } eq('Relational model', 'one key 2^(n−k); two and three keys by inclusion–exclusion; from FDs', [c('ABCD', ['A']), c('ABCDE', ['A']), c('ABCDEF', ['AB']), c('ABCD', ['A', 'B']), c('ABCD', ['AB', 'CD']), c('ABC', ['A', 'BC']), c('ABCDE', ['AB', 'CD']), c('ABCD', ['A', 'B', 'C']), c('ABCD', 'AB->C, C->D, D->A'), E.superKeys('ABCDE', 'A->B, BC->E, ED->A').keys.slice().sort().join(',')], [8, 16, 16, 12, 7, 5, 14, 14, 7, 'ACD,BCD,CDE']); });
+  run('Relational model', 'Selection, projection and set operations', function () { eq('Relational model', 'σ, π (duplicates removed), ∪, ∩, − on Student, Course, Enrol', [RA('π[name](σ[dept = \'CS\'](Student))'), RA('σ[dept = \'CS\' and roll > 1](Student)'), RA('σ[not dept = \'CS\'](Student)'), RA('π[cid](Enrol)'), RA('π[title](σ[dept = \'CS\'](Course)) ∪ π[title](σ[cid = \'E1\'](Course))'), RA('π[roll](σ[cid = \'C1\'](Enrol)) ∩ π[roll](σ[cid = \'C2\'](Enrol))'), RA('π[roll](Student) − π[roll](Enrol)'), RA('project[dept](Student) union project[dept](Course)')], ['Asha | Meena | Neha', '3, Meena, CS | 5, Neha, CS', '2, Ravi, EE | 4, Kunal, ME', 'C1 | C2 | E1', 'DBMS | OS | Circuits', '1 | 3', '5', 'CS | EE | ME']); });
+  run('Relational model', 'Products, joins, outer joins and division', function () { var x = E.relAlg('Student × Course', RDB), t = E.relAlg('Student ⋈[Student.roll = Enrol.roll and Enrol.cid = \'C1\'] Enrol', RDB); eq('Relational model', '× sizes; natural, theta, self and outer joins; the dept trap; ÷ and its basic form', [x.degree + 'x' + x.cardinality, t.degree + 'x' + t.cardinality, E.relAlg('Student ⋈ Enrol', RDB).cardinality, E.relAlg('π[name, title](Student ⋈ Enrol ⋈ Course)', RDB).cardinality, E.relAlg('π[name, title](Student ⋈ Enrol ⋈ π[cid, title](Course))', RDB).cardinality, RA('π[A.name, B.name](σ[A.dept = B.dept and A.roll < B.roll](ρ[A](Student) × ρ[B](Student)))'), RA('π[name, cid](Student ⟕ Enrol)'), RA('Enrol ⟖ π[cid, title](Course)').split(' | ').pop(), E.relAlg('π[name, title]((π[roll, name](Student) ⟗ Enrol) ⟗ π[cid, title](Course))', RDB).cardinality, RA('Enrol ÷ π[cid](σ[dept = \'CS\'](Course))'), RA('π[roll](Enrol) − π[roll]((π[roll](Enrol) × π[cid](σ[dept = \'CS\'](Course))) − Enrol)'), E.relAlg('Enrol ÷ π[cid](Course)', RDB).cardinality, E.relAlg('ρ[T(r, n, d)](Student)', RDB).attrs.join(',')], ['6x20', '5x3', 6, 5, 6, 'Asha, Meena | Asha, Neha | Meena, Neha', 'Asha, C1 | Asha, C2 | Ravi, E1 | Meena, C1 | Meena, C2 | Kunal, C1 | Neha, NULL', 'NULL, M1, Thermo', 8, '1 | 3', '1 | 3', 0, 'r,n,d']); });
+  run('Relational model', 'Size bounds, referential actions and key checks', function () { function b(op, r, s, m, n, c) { var x = E.raBounds(op, r, s, m, n, c); return (x.degree == null ? '' : x.degree + ':') + x.min + '-' + x.max; } var EMP = [[1, null], [2, 1], [3, 1], [4, 2], [5, 4], [6, 3]], k = E.keyHolds('Emp(eid, name, phone)\n1, Asha, 98\nNULL, Ravi, 97\n3, Meena, 98', 'eid'), ph = E.keyHolds('Emp(eid, name, phone)\n1, Asha, 98\nNULL, Ravi, 97\n3, Meena, 98', 'phone');
+    eq('Relational model', 'bounds of every operator; CASCADE, SET NULL, RESTRICT; NULL and duplicate key values', [b('select', 200, 0, 5), b('project', 10, 4, 3), b('project-key', 50, 0, 4), b('union', 10, 4, 3, 3), b('intersect', 10, 4, 3, 3), b('minus', 10, 4, 3, 3), b('cross', 30, 8, 4, 3), b('join', 10, 4, 3, 2, 1), b('join-key', 600, 40, 4, 3, 1), b('join-fk', 600, 40, 4, 3, 1), b('ljoin', 600, 40, 4, 3, 1), b('fjoin', 10, 4, 3, 3, 1), b('divide', 100, 5, 2, 1), E.cascadeDelete(EMP, 2, 'cascade').deleted.join(','), E.cascadeDelete(EMP, 1, 'cascade').count, E.cascadeDelete(EMP, 1, 'set null').setNull.join(','), E.cascadeDelete(EMP, 4, 'restrict').blockedBy.join(','), E.cascadeDelete(EMP, 6, 'restrict').allowed, [k.possible, k.primaryOk, k.nullRows.join(',')].join('/'), [ph.possible, ph.clashes[0].join('-')].join('/')], ['5:0-200', '1-10', '50-50', '3:10-14', '3:0-4', '3:6-10', '7:240-240', '4:0-40', '6:0-600', '6:600-600', '6:600-24000', '5:10-40', '1:0-20', '2,4,5', 6, '2,3', '5', true, 'true/false/2', 'false/1-3']); });
+  run('Relational model', 'Operations refuse bad input', function () { function bad(f) { try { f(); return false; } catch (e) { return true; } } eq('Relational model', 'unknown relation or attribute, union-incompatible, broken condition, bad key, bad action, bad row', [bad(function () { E.relAlg('Teacher', RDB); }), bad(function () { E.relAlg('Student ∪ Enrol', RDB); }), bad(function () { E.relAlg('π[age](Student)', RDB); }), bad(function () { E.relAlg('σ[dept = ](Student)', RDB); }), bad(function () { E.relAlg('σ[dept = \'CS\'](π[name](Student))', RDB); }), bad(function () { E.superKeys('ABC', ['D']); }), bad(function () { E.cascadeDelete([[1, null]], 1, 'explode'); }), bad(function () { E.raBounds('warp', 1, 1, 1, 1); }), bad(function () { E.parseRelations('Student(a, b)\n1, 2, 3'); })], [true, true, true, true, true, true, true, true, true]); });
+  (function () {
+    var L = window.__dbRelLesson; if (!L) { run('DBMS relational model chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS relational model chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS relational model chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS relational model chapter', 'count', function () { eq('DBMS relational model chapter', 'Engine-checked items found in the chapter (at least 60)', n >= 60, true); });
+  })();
+  /* ---------- SQL engine: DDL, DML, constraints, SELECT, NULL, joins, subqueries, transactions ---------- */
+  var SDB = 'Student(roll, name, dept, city, marks)\n1, Asha, CS, Patna, 82\n2, Ravi, EE, Gaya, 67\n3, Meena, CS, Patna, 91\n4, Kunal, ME, Muzaffarpur, NULL\n5, Neha, CS, Bhagalpur, 74\n6, Imran, EE, Patna, 58\n7, Pooja, ME, Gaya, 88\n\nCourse(cid, title, dept, credits)\nC1, DBMS, CS, 4\nC2, OS, CS, 4\nC3, Python, CS, 3\nE1, Circuits, EE, 4\nM1, Thermo, ME, 3\nX1, Ethics, HS, 2\n\nEnrol(roll, cid, grade)\n1, C1, A\n1, C2, B\n2, E1, B\n3, C1, A\n3, C2, A\n3, C3, B\n5, C1, C\n6, E1, NULL\n7, M1, A';
+  function SQ(q) { return E.sql(q, SDB).text.join(' | '); }
+  run('SQL', 'SELECT, NULL and aggregates', function () { eq('SQL', 'COUNT(*) vs COUNT(col), AVG ignores NULL, three-valued logic, LIKE, ORDER BY NULL first', [SQ('SELECT COUNT(*), COUNT(marks) FROM Student'), SQ('SELECT AVG(marks) FROM Student'), SQ('SELECT COUNT(*) FROM Student WHERE marks <> 82'), SQ('SELECT name FROM Student WHERE marks IS NULL'), SQ("SELECT name FROM Student WHERE name LIKE '_e%'"), SQ('SELECT name FROM Student ORDER BY marks LIMIT 2'), SQ('SELECT SUM(marks) FROM Student WHERE roll > 10'), E.sqlTruth('NULL = NULL'), E.sqlTruth('FALSE AND NULL = 1'), E.sqlTruth('TRUE OR NULL = 1')], ['7, 6', '76.6667', '5', 'Kunal', 'Meena | Neha', 'Kunal | Imran', 'NULL', 'UNKNOWN', 'FALSE', 'TRUE']); });
+  run('SQL', 'GROUP BY, joins and subqueries', function () { eq('SQL', 'HAVING, outer-join counts, NOT IN trap, correlated subquery, division, set operations', [SQ('SELECT dept, COUNT(*) FROM Student GROUP BY dept HAVING AVG(marks) > 70'), SQ('SELECT COUNT(*) FROM Student s LEFT JOIN Enrol e ON s.roll = e.roll'), SQ('SELECT COUNT(*) FROM Student s RIGHT JOIN Course c ON s.dept = c.dept'), SQ('SELECT c.title, COUNT(e.roll) FROM Course c LEFT JOIN Enrol e ON c.cid = e.cid GROUP BY c.title ORDER BY c.title'), SQ('SELECT name FROM Student WHERE roll NOT IN (SELECT roll FROM Enrol)'), SQ('SELECT name FROM Student WHERE roll NOT IN (SELECT marks FROM Student)').length, SQ('SELECT name FROM Student s WHERE marks > (SELECT AVG(marks) FROM Student t WHERE t.dept = s.dept)'), SQ("SELECT name FROM Student s WHERE NOT EXISTS (SELECT * FROM Course c WHERE c.dept = 'CS' AND NOT EXISTS (SELECT * FROM Enrol e WHERE e.roll = s.roll AND e.cid = c.cid))"), SQ('SELECT dept FROM Course EXCEPT SELECT dept FROM Student'), E.sql('SELECT city FROM Student UNION ALL SELECT city FROM Student', SDB).count], ['CS, 3 | ME, 2', '10', '14', 'Circuits, 2 | DBMS, 3 | Ethics, 0 | OS, 2 | Python, 1 | Thermo, 1', 'Kunal', 0, 'Ravi | Meena', 'Meena', 'HS', 14]); });
+  run('SQL', 'Constraints, referential actions and transactions', function () { var mk = 'CREATE TABLE P (id INT PRIMARY KEY);\nCREATE TABLE C (cid INT PRIMARY KEY, pid INT REFERENCES P(id) ON DELETE CASCADE, v INT CHECK (v > 0));\nINSERT INTO P VALUES (1), (2);\nINSERT INTO C VALUES (10, 1, 5), (11, 1, 6), (12, 2, 7);\n';
+    var r1 = E.sql(mk + 'INSERT INTO C VALUES (13, 3, 1);\nINSERT INTO C VALUES (14, 2, 0);\nINSERT INTO P VALUES (1);\nDELETE FROM P WHERE id = 1;\nSELECT COUNT(*) FROM C;', ''), r2 = E.sql('CREATE TABLE A (x INT);\nINSERT INTO A VALUES (10);\nSTART TRANSACTION;\nINSERT INTO A VALUES (20);\nSAVEPOINT p;\nUPDATE A SET x = x * 2;\nDELETE FROM A WHERE x = 20;\nROLLBACK TO p;\nINSERT INTO A VALUES (30);\nCOMMIT;\nSELECT x FROM A;', ''), r3 = E.sql('CREATE TABLE A (x INT);\nINSERT INTO A VALUES (1);\nSTART TRANSACTION;\nINSERT INTO A VALUES (2);\nTRUNCATE TABLE A;\nROLLBACK;\nSELECT COUNT(*) FROM A;', '');
+    eq('SQL', 'FK, CHECK and PK rejections; ON DELETE CASCADE; savepoints; DDL implicit commit', [r1.failed.join(','), r1.text.join(), r2.text.join(','), r3.text.join(), E.sql('SELECT name, dept FROM Student GROUP BY dept', SDB).failed.join(), E.sql('SELECT roll, cid FROM Enrol UNION SELECT roll FROM Student', SDB).failed.join()], ['5,6,7', '1', '10,20,30', '0', '1', '1']); });
+  (function () {
+    var L = window.__dbSqlLesson; if (!L) { run('DBMS SQL chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS SQL chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS SQL chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS SQL chapter', 'count', function () { eq('DBMS SQL chapter', 'Engine-checked items found in the chapter (at least 90)', n >= 90, true); });
+  })();
+  /* ---------- Transactions engines: serializability, recoverability, locking, timestamps, recovery ---------- */
+  run('Transactions', 'Conflict serializability', function () { eq('Transactions', 'Precedence-graph verdicts, serial orders, cycles', [E.conflictSerial('R1(A) W2(A) W1(A)').serializable, E.conflictSerial('R1(X) R2(Y) R3(X) W1(Y) W2(Z) R3(Z) W3(X)').order, E.conflictSerial('R1(A) W1(A) R2(B) W2(B) R3(A)').orders.length, E.conflictSerial('R2(A) R1(B) W2(A) R3(A) W1(B) W3(B) W2(B)').cycle.join(), E.conflictSerial('R3(Y) R3(Z) R1(X) W1(X) W3(Y) W3(Z) R2(Z) R1(Y) W1(Y) R2(Y) W2(Y) R2(X) W2(X)').conflictCount], [false, 'T2 → T1 → T3', 3, '3,2,3', 13]); });
+  run('Transactions', 'View serializability and recoverability', function () { eq('Transactions', 'Blind writes; recoverable, cascadeless, strict', [E.viewSerial('R1(A) W2(A) W1(A) W3(A)').order, E.viewSerial('R1(A) R2(A) W1(A) W2(A)').serializable, E.viewSerial('W1(A) R2(A) W3(A) W2(A) R1(A)').serializable, E.recoverability('R1(A) W1(A) R2(A) C2 C1').classification, E.recoverability('R1(A) W1(A) R2(A) C1 C2').classification, E.recoverability('W1(A) W2(A) C1 C2').classification, E.recoverability('W1(A) C1 R2(A) W2(A) C2').classification], ['T1 → T2 → T3', false, false, 'not recoverable', 'recoverable but not cascadeless', 'cascadeless but not strict', 'strict']); });
+  run('Transactions', 'Locking, deadlock prevention and timestamps', function () { eq('Transactions', '2PL variants, wait-die, wound-wait, timestamp ordering, Thomas rule', [E.twoPL('LS(A) R(A) U(A) LX(B) W(B) U(B)').twoPhase, E.twoPL('LS(A) LX(B) R(A) W(B) U(A) C U(B)').strict, E.twoPL('LS(A) LX(B) R(A) W(B) C U(A) U(B)').rigorous, E.twoPL('LS(A) R(A) LX(A) W(A) U(A)').lockPoint, E.deadlockPrevent('wait-die', 15, 10).action, E.deadlockPrevent('wound-wait', 5, 10).action, E.tsOrder('R1(A) W2(A) W1(A) R2(A)', '', false).rolledBack.join(), E.tsOrder('R1(A) W2(A) W1(A) R2(A)', '', true).rolledBack.length, E.tsOrder('R2(A) W1(A) W2(A)', '', true).rolledBack.join()], [false, true, true, 'LX(A)', 'die', 'wound', 'T1', 0, 'T1']); });
+  run('Transactions', 'Log recovery and schedule counts', function () { var g = E.logRecover('<T1 start> <T1, A, 50, 80> <T2 start> <T2, B, 100, 90> <T1 commit> <checkpoint T2> <T3 start> <T3, C, 30, 40> <T2, A, 80, 60> <T3 commit> <T4 start> <T4, B, 90, 70>', 'immediate'), d = E.logRecover('<T0 start> <T0, A, 950> <T0, B, 2050> <T0 commit> <T1 start> <T1, C, 600>', 'deferred'); eq('Transactions', 'Checkpoint undo/redo, deferred update, counting', [g.redo.join(), g.undo.join(), g.ignored.join(), g.values.join(), d.redo.join(), d.discarded.join(), E.scheduleCount('3, 3, 3').total, E.scheduleCount('2, 2').serial], ['T3', 'T2,T4', 'T1', 'A = 80,B = 100,C = 40', 'T0', 'T1', 1680, 2]); });
+  (function () {
+    var L = window.__dbTxnLesson; if (!L) { run('DBMS transactions chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('DBMS transactions chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('DBMS transactions chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('DBMS transactions chapter', 'count', function () { eq('DBMS transactions chapter', 'Engine-checked items found in the chapter (at least 55)', n >= 55, true); });
+  })();
+  /* ---------- Data communication engines: signals, rate limits, line coding, PCM, modulation, multiplexing, switching ---------- */
+  run('Data communication', 'Signals, decibels, Nyquist and Shannon', function () { eq('Data communication', 'Period, wavelength, baud, dB chain, Nyquist, levels, Shannon', [E.wave(50).period, E.wave(100000000).wavelength, E.bitBaud(4000, 16).baud, E.decibel(1, 10000), E.dbChain([-3, 7, -3]).total, E.nyquist(3000, 2).maxRate, E.nyquistLevels(1000000, 4000000).levels, E.nyquistLevels(20000, 265000).wholeLevels, E.shannon(1000000, 63).capacity, E.shannon(3000, 3162).capacity, E.bdp(1000000, 0.002).bits], [0.02, 3, 1000, 40, 1, 6000, 4, 128, 6000000, 34881.234, 2000]); });
+  run('Data communication', 'Line coding and 4B/5B', function () { eq('Data communication', 'NRZ-L, NRZ-I, Manchester, differential Manchester, AMI, 4B/5B', [E.lineCode('01001110', 'nrz-l').text, E.lineCode('01001110', 'nrz-i').text, E.lineCode('10110001', 'manchester').text, E.lineCode('0101', 'diff-manchester').text, E.lineCode('10110001', 'ami').text, E.block4b5b('10100011').text, E.block4b5b('00001111').text], ['+ - + + - - - +', '+ - - - + - + +', '-+ +- -+ -+ +- +- +- -+', '-+ +- +- -+', '+ 0 - + 0 0 0 -', '10110 10101', '11110 11101']); });
+  run('Data communication', 'PCM and modulation bandwidth', function () { eq('Data communication', 'PCM rate, SQNR bits, ASK, FSK, QAM, AM, FM', [E.pcm(4000, 8).bitRate, E.pcm(5000, 8, 2).bitRate, E.pcm(4000, 8).sqnrDb, E.pcmBits(40).bits, E.pcmBits(30).bits, E.modBandwidth('ask', { S: 50000, d: 1 }).bandwidth, E.modBandwidth('bfsk', { S: 25000, d: 1, df: 25000 }).bandwidth, E.modBandwidth('qam', { N: 24000000, L: 16 }).baud, E.modBandwidth('am', { B: 5000 }).bandwidth, E.modBandwidth('fm', { B: 15000, beta: 4 }).bandwidth], [64000, 160000, 49.92, 7, 5, 100000, 100000, 6000000, 10000, 150000]); });
+  run('Data communication', 'Multiplexing and switching', function () { eq('Data communication', 'FDM with guard bands, TDM, T-1, circuit, message and packet switching', [E.fdm(5, 100000, 10000).bandwidth, E.tdm(4, 1000, 1, 0).outputRate, E.tdm(4, 800, 8, 0).frameBits, E.tdm(24, 64000, 8, 1).outputRate, E.switchDelay({ mode: 'circuit', L: 8000, R: 1000000, hops: 3, prop: 0.001, setup: 0.5 }).total, E.switchDelay({ mode: 'message', L: 8000, R: 1000000, hops: 3 }).total, E.switchDelay({ mode: 'packet', L: 8000, P: 1000, H: 0, R: 1000000, hops: 3 }).total, E.switchDelay({ mode: 'packet', L: 8000, P: 1000, H: 100, R: 1000000, hops: 3, prop: 0.002 }).total], [540000, 4000, 32, 1544000, 0.511, 0.024, 0.01, 0.017]); });
+  (function () {
+    var L = window.__cnDataLesson; if (!L) { run('CN data communication chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('CN data communication chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('CN data communication chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('CN data communication chapter', 'count', function () { eq('CN data communication chapter', 'Engine-checked items found in the chapter (at least 70)', n >= 70, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });
