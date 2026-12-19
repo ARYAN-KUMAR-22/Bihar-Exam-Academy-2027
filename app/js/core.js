@@ -104,8 +104,27 @@
   Object.keys(b.settings).forEach(function (k) { if (state.settings[k] === undefined) state.settings[k] = b.settings[k]; });
   BEA.state = state;
 
-  var saveTimer = null, listeners = [];
+  var saveTimer = null, listeners = [], stopped = false;
+  function stopSaving() {
+    stopped = true;
+    clearTimeout(saveTimer);
+  }
+  // A stale tab must not undo a restore or reset from a different tab.
+  window.addEventListener('storage', function (e) {
+    if (!stopped && e.storageArea === localStorage && (e.key === KEY || e.key === null)) {
+      stopSaving();
+      var notice = document.createElement('dialog');
+      notice.className = 'card';
+      notice.innerHTML = '<h2>Progress changed in another tab</h2><p>Saving is paused here. Reload to use the latest progress.</p><div class="row"><button class="btn">Reload</button><button class="btn quiet">Back up this tab first</button></div>';
+      document.body.appendChild(notice);
+      notice.querySelector('.btn').onclick = function () { location.reload(); };
+      notice.querySelector('.quiet').onclick = function () { BEA.download('previous-tab.json', BEA.exportState()); };
+      notice.oncancel = function (event) { event.preventDefault(); };
+      notice.showModal();
+    }
+  });
   BEA.save = function (now) {
+    if (stopped) return;
     clearTimeout(saveTimer);
     var doIt = function () {
       try { localStorage.setItem(KEY, JSON.stringify(state)); BEA.lastSaved = Date.now(); }
@@ -118,11 +137,23 @@
   window.addEventListener('beforeunload', function () { BEA.save(true); });
   BEA.exportState = function () { return JSON.stringify({ app: 'Bihar Exam Academy 2027', exported: new Date().toISOString(), state: state }, null, 1); };
   BEA.importState = function (text) {
-    var o = JSON.parse(text); var s = o.state || o;
+    var o = JSON.parse(text); var s = o && (o.state || o);
+    function record(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+    var defaults = blank();
+    if (!record(s) || !record(s.progress) || !record(s.profile) ||
+        ['combined', 'stet', 'tre', 'cce'].indexOf(s.profile.path) < 0 ||
+        (s.profile.start && !/^\d{4}-\d{2}-\d{2}$/.test(s.profile.start)) ||
+        (s.plan !== undefined && !record(s.plan && s.plan.done)) ||
+        (s.settings && s.settings.srsSteps !== undefined && !Array.isArray(s.settings.srsSteps)) ||
+        Object.keys(defaults).some(function (k) {
+          if (s[k] === undefined) return false;
+          if (Array.isArray(defaults[k])) return !Array.isArray(s[k]);
+          return record(defaults[k]) && !record(s[k]);
+        })) throw new Error('Invalid or incomplete backup. Your progress is unchanged.');
     if (!s || s.v !== 1 || !s.progress) throw new Error('This file is not a Bihar Exam Academy backup.');
-    localStorage.setItem(KEY, JSON.stringify(s)); location.reload();
+    localStorage.setItem(KEY, JSON.stringify(s)); stopSaving(); location.reload();
   };
-  BEA.resetState = function () { localStorage.removeItem(KEY); location.reload(); };
+  BEA.resetState = function () { localStorage.removeItem(KEY); stopSaving(); location.reload(); };
 
   /* ---------- HTML helpers ---------- */
   BEA.esc = function (s) {

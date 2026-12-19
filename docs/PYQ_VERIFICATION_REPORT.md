@@ -1,18 +1,19 @@
-# PYQ verification report
+# Previous papers and answer keys
 
-## Summary
-| Collection | Questions | Answers | Label in the app |
-|---|---|---|---|
-| BPSC CCE Prelims (60th–62nd to 71st, 12 papers) | 1,771 | 1,326 from official keys (742 final, 594 provisional — as recorded by BPSC-Saral). 435 have no official key available, 9 were deleted by BPSC, 1 has no key entry: these show **no answer** and are never scored | `PYQ — <exam> Q<n> (<Final/Provisional> key)` |
-| BPSC CCE Mains (60th–62nd to 71st) | 884 | None (BPSC publishes no model answers) | Exam · paper · question number |
-| STET / TRE question texts | **0** | — | — |
-| STET/TRE subject counts (5 real papers) | counts only | — | Shown as counts in CS chapters |
-| AI-generated practice | ≈ 2,700 auto-scored + descriptive | Written by AI | `AI-generated practice …` — **never** "PYQ" |
+Of 1,771 CCE Prelims items, 1,464 can be scored. There are 292 without a matched key, 13 deleted by the commission and two review exclusions. The 70th re-exam series is unknown. The cancelled 67th paper is not scored. The 884 Mains items are writing prompts.
 
-## How the BPSC PYQs were verified (by the BPSC-Saral project)
-- Question text was taken from the papers in the E:\BPSC library.
-- Answers were taken only from official BPSC answer keys (final where available, otherwise provisional). Official remarks are kept where BPSC gave them.
-- The chapter map was assigned by AI and is **not human-checked**. The app shows "(AI-mapped)" next to it.
+The series-specific overlay uses printed question numbers, including gaps in the imported question bank. Matching letters cannot guarantee that every third-party transcription preserves the original option order.
+
+| Paper | Series | BPSC source |
+|---|---|---|
+| 65th CCE Prelims | C | [Provisional](https://bpsc.bihar.gov.in/Archive/2019/65CCE-%28Pre%29-Answer-Key-GS-For-Invitation-of-Objection.pdf) |
+| 66th CCE Prelims | A | [Final](https://bpsc.bihar.gov.in/Archive/2021/NB-2021-03-24-02.pdf) |
+| 67th CCE Prelims (Re-exam) | B | [Final](https://bpsc.bihar.gov.in/Archive/2022/NB-2022-11-17-02.pdf) |
+| 69th CCE Prelims | A | [Final](https://bpsc.bihar.gov.in/Archive/2023/NB-2023-10-28-03.pdf) |
+| 70th CCE Prelims | E | [Final](https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/NB-2025-01-17-02.pdf) |
+| 71st CCE Prelims | E | [Final](https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/31-10-25-3-Final-Answer-Key-71st-CCE-Pre_BPSC-20251031-bmkwic.pdf) |
+
+The final keys changed four previously keyed items on the 66th paper and eight on the 67th re-exam. The 70th original paper now has 140 scoreable items. The 65th key remains provisional. Older papers retain their imported provenance.
 
 ## Checks done in this project
 - The PYQ ids linked from the benchmark chapters were confirmed to exist in the PYQ data:
@@ -25,14 +26,13 @@
 | 60th–62nd CCE Q126 (series D) — rights for citizens but not aliens | Final key: A "I and III" | Art. 14 (I) and Art. 21 (IV) apply to all persons; Arts. 19 (II) and 29 (III) are citizens-only, so D "II and III" | Check the official series-D booklet and the Final key PDF |
 | 65th CCE Q7 (series C) — writ called "post-mortem" | Provisional key: D "Quo warranto" | Textbooks call certiorari (C) the curative/post-mortem writ; quo warranto concerns a public office | Check the series-C booklet, the Provisional key and the Final key (Final not in the library) |
 
-Likely cause: question text from a coaching institute's typeset copy, keys matched by question number; a series or option-order mismatch. No wider sweep has been done yet [P8-05].
+Likely cause: question text from a coaching institute's typeset copy, keys matched by question number; a series or option-order mismatch. The two flagged entries remain excluded.
 - Scoring filter: only questions with a numeric answer and status `ok` are scored (`BEA.pyqQuestions`).
 - Five-option papers: older BPSC papers use option E as a real answer ("None of the above / More than one of the above"). The 72nd-pattern "Not attempted" option is a separate button in the test player, so the two cannot be confused.
 
-## Why no STET/TRE PYQs
-No question texts with official answer keys were available in a reusable form. The earlier project recorded only how many questions each subject had in STET 2025 (two shifts) and TRE 1.0–3.0. Showing AI questions as STET/TRE PYQs would break the user's rule, so none are shown.
 
-## To add real STET/TRE PYQs later
-1. Get the official paper and official answer key (bsebstet.org / bpsc.bihar.gov.in).
-2. Enter the questions in a new file `data/pyqs/stet-tre-<paper>.js` in the Prelims PYQ format (DATA_SCHEMA.md §4), with `keyType` and `source`.
-3. Add them to the pool in `BEA.pyqQuestions` and the PYQ bank page, and update this report.
+## Teacher papers
+
+The offline checker uses Q71–150 from the [BPSC TRE 3.0 final Computer Science key](https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/NB-2024-10-17-26.pdf). It handles four booklet sets separately. [Set E booklet](https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/QuestionBooklets/NB-2024-08-09-49.pdf#page=22). Topic links and worked hints are study aids. The checker reports counts without predicting marks.
+
+The 16 original unscored STET exercises use topics from Q1–8 of the 3 and 4 November 2025 second-shift copies linked in the app. Candidate choices were not used as answer keys.

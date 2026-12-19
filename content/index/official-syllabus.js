@@ -68,9 +68,9 @@ BEA.reg.data('official-syllabus', {
       source: 'Adda247 reports "Teaching Art & Skills 50"; another report splits Part B as Art of Teaching 30 + GK 5 + Environment 5 + Maths 5 + Reasoning 5. Official bulletin not read.',
       units: [
         { n: 1, name: 'Teaching art and skills (pedagogy)', areas: 'Child development, learning theories, teaching methods, planning, assessment, inclusion',
-          maps: ['PED'], coverage: 'partial', gaps: ['Only quick notes exist; no full pedagogy chapter yet'] },
+          maps: ['PED'], coverage: 'partial', gaps: ['Teaching methods, planning and assessment are included. Confirm the Part B distribution against the next bulletin.'] },
         { n: 2, name: 'General awareness, environment, maths, reasoning (one reported version only)', areas: 'Reported in one version of the split',
-          maps: ['GS', 'QA', 'RE', 'env-ecology'], coverage: 'partial', gaps: ['Light coverage only; depends on which split the next bulletin confirms'] }
+          maps: ['GS', 'QA', 'RE', 'env-ecology'], coverage: 'partial', gaps: ['Confirm the Part B split against the next bulletin.'] }
       ]
     },
     {
@@ -81,13 +81,13 @@ BEA.reg.data('official-syllabus', {
         { n: 1, name: 'Computer Science (subject part)', areas: 'Assumed to follow graduation-level CS and NCERT Class 11–12 CS, as in TRE 1.0–3.0 papers',
           maps: ['FUN', 'DL', 'COA', 'C', 'OOP', 'PY', 'DS', 'ALG', 'OS', 'DB', 'CN', 'WEB', 'SE', 'SEC', 'EMG'], coverage: 'partial', gaps: ['Official list unknown; re-check when the PDF can be read'] },
         { n: 2, name: 'General Studies part', areas: 'Bihar and India GS as in TRE papers', maps: ['GS', 'bihar', 'polity', 'history-modern', 'geography', 'science'], coverage: 'covered', gaps: [] },
-        { n: 3, name: 'Language part (qualifying)', areas: 'Hindi/English and other languages, qualifying', maps: ['LANG'], coverage: 'partial', gaps: ['Only one quick-notes chapter'] }
+        { n: 3, name: 'Language part (qualifying)', areas: 'Hindi/English and other languages, qualifying', maps: ['LANG'], coverage: 'partial', gaps: ['One combined Hindi and English lesson. Check additional language requirements in the recruitment notice.'] }
       ]
     },
     {
       id: 'CCE-PRE', exam: 'CCE', name: 'BPSC CCE Preliminary — General Studies',
       status: 'documented',
-      source: 'Seven syllabus areas from the BPSC notification, recorded by the earlier BPSC-Saral project (sources/bpsc-saral/PROJECT_STATE.md, session 45).',
+      source: 'BPSC Combined Competitive Examination syllabus, General Studies, page 55. Check the applicable notification for examination rules. https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Misc/Syllabus-CC-Exam-Updated.pdf#page=55',
       units: [
         { n: 1, name: 'General Science', areas: 'Physics, chemistry, biology, health and everyday science', maps: ['science'], coverage: 'covered', gaps: [] },
         { n: 2, name: 'Current events of national and international importance', areas: 'News of the last 12–18 months', maps: ['current-affairs'], coverage: 'partial', gaps: ['No verified current-affairs entries shipped; 2 weekly roundups are unverified'] },
@@ -107,13 +107,13 @@ BEA.reg.data('official-syllabus', {
         { n: 2, name: 'GS Paper I (300)', areas: 'Modern history and culture of India and Bihar; current events; statistical analysis, graphs and diagrams', maps: ['history-modern', 'culture', 'bih-history', 'bih-culture', 'gma-di', 'mains-answer'], coverage: 'covered', gaps: [] },
         { n: 3, name: 'GS Paper II (300)', areas: 'Indian polity; Indian economy and geography; role and impact of science and technology in the development of India and Bihar', maps: ['polity', 'economy', 'geography', 'science', 'bihar', 'mains-answer'], coverage: 'covered', gaps: [] },
         { n: 4, name: 'Essay (300)', areas: 'Three essays', maps: ['mains-essay'], coverage: 'covered', gaps: [] },
-        { n: 5, name: 'Optional subject (qualifying, 100 MCQ)', areas: 'Chosen subject', maps: [], coverage: 'missing', gaps: ['No optional-subject content; outside this project unless Aryan names one'] }
+        { n: 5, name: 'Optional subject (qualifying, 100 MCQ)', areas: 'Chosen subject', maps: [], coverage: 'missing', gaps: ['Choose a subject using the Mains selection guide. Subject-specific coursework is pending.'] }
       ]
     },
     {
       id: 'CCE-INT', exam: 'CCE', name: 'BPSC CCE Interview (120)',
       status: 'documented', source: '72nd advertisement as read by the BPSC-Saral project.',
-      units: [ { n: 1, name: 'Personality test', areas: 'Bio-data, Bihar, current affairs, subject of study, situational questions', maps: ['exam-pattern'], coverage: 'missing', gaps: ['No interview-preparation chapter yet (Phase 7)'] } ]
+      units: [ { n: 1, name: 'Personality test', areas: 'Bio-data, Bihar, current affairs, subject of study, situational questions', maps: ['cce-interview'], coverage: 'partial', gaps: ['Five rehearsal cases. Prepare a personal district brief and update current affairs separately.'] } ]
     }
   ]
 });

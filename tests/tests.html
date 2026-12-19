@@ -18,7 +18,7 @@
 <div id="sum">Running…</div>
 <table><thead><tr><th>Group</th><th>Test</th><th>Result</th><th>Expected</th><th>Got</th></tr></thead><tbody id="out"></tbody></table>
 <script src="../app/js/engines.js"></script>
-<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; if (L.id === 'cs-dbms-transactions') window.__dbTxnLesson = L; if (L.id === 'cs-cn-data-communication') window.__cnDataLesson = L; } };</script>
+<script>/* Load the CPU Scheduling chapter with a stub registry so its worked answers can be re-checked below. */ BEA.reg = BEA.reg || { lesson: function (L) { if (L.id === 'cs-os-cpu-scheduling') window.__cpuLesson = L; if (L.id === 'cs-dl-converters') window.__convLesson = L; if (L.id === 'cs-coa-alu-mcu') window.__aluLesson = L; if (L.id === 'cs-os-protection') window.__protLesson = L; if (L.id === 'cs-iot') window.__iotLesson = L; if (L.id === 'cs-ai-search') window.__aiLesson = L; if (L.id === 'cs-ecommerce') window.__ecomLesson = L; if (L.id === 'cs-multimedia') window.__mmLesson = L; if (L.id === 'cs-toc-cfg-tm') window.__tocLesson = L; if (L.id === 'cs-web-server-tools') window.__webLesson = L; if (L.id === 'cs-cn-network-layer') window.__cnLesson = L; if (L.id === 'cs-dl-number-systems') window.__dlnsLesson = L; if (L.id === 'cs-dl-boolean-algebra') window.__boolLesson = L; if (L.id === 'cs-dl-combinational') window.__combLesson = L; if (L.id === 'cs-os-synchronization-deadlock') window.__osSyncLesson = L; if (L.id === 'cs-os-memory-management') window.__osMemLesson = L; if (L.id === 'cs-cn-data-link-layer') window.__cnDllLesson = L; if (L.id === 'cs-coa-memory-organization') window.__coaMemLesson = L; if (L.id === 'cs-coa-pipelining-parallel') window.__coaPipeLesson = L; if (L.id === 'cs-alg-analysis') window.__algAnaLesson = L; if (L.id === 'cs-alg-search-sort') window.__algSortLesson = L; if (L.id === 'cs-ds-trees') window.__dsTreeLesson = L; if (L.id === 'cs-ds-arrays') window.__dsArrLesson = L; if (L.id === 'cs-ds-linked-lists') window.__dsListLesson = L; if (L.id === 'cs-ds-stacks-queues') window.__dsSqLesson = L; if (L.id === 'cs-dbms-intro-er') window.__dbErLesson = L; if (L.id === 'cs-dbms-relational-model') window.__dbRelLesson = L; if (L.id === 'cs-dbms-sql') window.__dbSqlLesson = L; if (L.id === 'cs-dbms-transactions') window.__dbTxnLesson = L; if (L.id === 'cs-cn-data-communication') window.__cnDataLesson = L; if (L.id === 'cs-cn-network-models') window.__cnModLesson = L; } };</script>
 <script src="../content/cs/os-cpu-scheduling.js"></script>
 <script src="../content/cs/dl-converters-families.js"></script>
 <script src="../content/cs/coa-alu-microcontrollers.js"></script>
@@ -49,6 +49,7 @@
 <script src="../content/cs/dbms-sql.js"></script>
 <script src="../content/cs/dbms-transactions.js"></script>
 <script src="../content/cs/cn-data-communication.js"></script>
+<script src="../content/cs/cn-network-models.js"></script>
 <script>
 (function () {
   var E = BEA.E, rows = [], pass = 0, fail = 0;
@@ -971,6 +972,45 @@
     }
     walk(L.topics, 'topic'); walk(L.practice, 'practice');
     run('CN data communication chapter', 'count', function () { eq('CN data communication chapter', 'Engine-checked items found in the chapter (at least 70)', n >= 70, true); });
+  })();
+  /* ---------- Network basics and models engines (CN.2) ---------- */
+  run('Network models', 'Topologies: mesh, star, bus, ring, dual-ring, tree, partial mesh', function () {
+    eq('Network models', 'Links and ports across topologies',
+      [E.topology('mesh', 6).links, E.topology('mesh', 6).portsPerNode, E.topology('star', 8).links, E.topology('bus', 6).terminators, E.topology('ring', 8).bidirMaxHops, E.topology('dual-ring', 9).links, E.topology('tree', 12).links, E.topology('partial-mesh', 10, { removed: 15 }).links],
+      [15, 5, 8, 2, 4, 18, 11, 30]);
+  });
+  run('Network models', 'Encapsulation overhead and efficiency', function () {
+    eq('Network models', 'Single frame TCP/IP/Eth, multi-frame MSS=1460, UDP/IP/Eth',
+      [E.encap(1000, [20, 20, 18]).totalBytes, E.encap(1000, [20, 20, 18]).efficiencyPct, E.encap(4000, [20, 20, 18], 1460).frames, E.encap(4000, [20, 20, 18], 1460).totalOverhead, E.encap(512, [8, 20, 18]).totalBytes],
+      [1058, 94.52, 3, 174, 558]);
+  });
+  run('Network models', 'OSI layers, devices, domains and switch MAC learning', function () {
+    var sw = E.switchTable(['A->B@1', 'B->A@2', 'C->B@3', 'A->C@1', 'B->BCAST@2']);
+    var d1 = E.domains({ routerBranches: [{ type: 'hub', hosts: 4 }, { type: 'switch', hosts: 6 }] });
+    var d2 = E.domains({ switches: [5, 4] });
+    eq('Network models', 'OSI L6, router info, domains, switch trace',
+      [E.osiLayer(6).name, E.osiLayer('Network').tcpip4, E.deviceInfo('switch').layer, E.deviceInfo('router').splitsBroadcast, d1.collisionDomains, d1.broadcastDomains, d2.collisionDomains, d2.broadcastDomains, sw.floods, sw.forwards, sw.filters],
+      ['Presentation', 'Internet', 2, true, 8, 2, 10, 1, 2, 3, 0]);
+  });
+  (function () {
+    var L = window.__cnModLesson; if (!L) { run('CN network models chapter', 'load', function () { throw new Error('Chapter file did not load'); }); return; }
+    var n = 0;
+    function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x) { walk(x, where); }); return; }
+      if (v.engine) { n++; check(v.engine, (v.title || v.q || v.id || 'item').toString().slice(0, 70), where); }
+      for (var k in v) if (k !== 'engine' && typeof v[k] === 'object') walk(v[k], v.title && v.blocks ? v.title.slice(0, 30) : where);
+    }
+    function check(s, name, where) {
+      run('CN network models chapter', name, function () {
+        var r = E[s.fn].apply(null, s.args), x = s.expect, got, exp;
+        if (typeof x !== 'object') { got = r; exp = x; }
+        else { got = {}; exp = {}; Object.keys(x).forEach(function (k) { exp[k] = x[k]; got[k] = r[k]; }); }
+        eq('CN network models chapter', where + ' · ' + name + ' (' + s.fn + ')', got, exp);
+      });
+    }
+    walk(L.topics, 'topic'); walk(L.practice, 'practice');
+    run('CN network models chapter', 'count', function () { eq('CN network models chapter', 'Engine-checked items found in the chapter (at least 35)', n >= 35, true); });
   })();
   /* ---------- DBMS: the DBMS Normalization chapter's worked examples ---------- */
   run('DBMS', 'Ex 5.1 closure', function () { eq('DBMS', 'Ex 5.1: (AG)⁺ = ABCGHI', E.closure('AG', F('A->B, A->C, CG->H, CG->I, B->H')).closure, 'ABCGHI'); });

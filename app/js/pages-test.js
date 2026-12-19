@@ -63,12 +63,12 @@
     if (S.activeTest && !confirm('A test is already in progress. Discard it and start a new one?')) { BEA.go('#/test'); return; }
     var m = main(); m.innerHTML = '<div class="page"><p class="loading">Preparing your test (loading questions)…</p></div>';
     var kind = q.kind || 'custom', X = EXAMS(), seen = {};
-    if (kind === 'full') {
+    if (kind === 'full' || kind === 'short') {
       var ex = X[q.exam] || X.STET, mk = ex.mock;
       return BEA.questionPool({ pyq: true }).then(function (pool) {
-        var qs = [], short = [];
-        mk.sections.forEach(function (s) { var got = pick(pool, s[1], areaFilter(s[2]), seen); if (got.length < s[1]) short.push(s[0] + ': ' + got.length + ' of ' + s[1]); got.forEach(function (x) { qs.push(snapshot(x, s[0])); }); });
-        startTest({ title: ex.short + ' full mock', kind: 'full', exam: ex.id, dur: mk.minutes * 60 * qs.length / mk.questions, scheme: { neg: mk.neg, blankNeg: mk.blankNeg || 0, optionE: !!mk.optionE }, qs: qs, qualifying: mk.qualifying || [], note: short.length ? 'Not enough questions in the bank for: ' + short.join('; ') + '. Time was reduced in proportion.' : '' });
+        var qs = [], short = [], reduced = kind === 'short' && mk.minutes > 120;
+        mk.sections.forEach(function (s) { var count = reduced ? Math.round(s[1] * 120 / mk.minutes) : s[1]; var got = pick(pool, count, areaFilter(s[2]), seen); if (got.length < count) short.push(s[0] + ': ' + got.length + ' of ' + count); got.forEach(function (x) { qs.push(snapshot(x, s[0])); }); });
+        startTest({ title: ex.short + (reduced ? ' practice mock' : ' full mock'), kind: reduced ? 'short' : 'full', exam: ex.id, dur: mk.minutes * 60 * qs.length / mk.questions, scheme: { neg: mk.neg, blankNeg: mk.blankNeg || 0, optionE: !!mk.optionE }, qs: qs, qualifying: mk.qualifying || [], note: short.length ? 'Not enough questions in the bank for: ' + short.join('; ') + '. Time was reduced in proportion.' : '' });
       });
     }
     if (kind === 'sectional') {
@@ -255,13 +255,14 @@
   /* ================= PYQ bank ================= */
   BEA.route('/pyq', function (q) {
     var m = main(), tab = q.tab || 'prelims';
+    if (tab === 'teacher') return BEA.teacherPapers(m);
     return BEA.loadPyq(['data/pyqs/bpsc-mains.js', 'data/pyqs/bpsc-pyq-chapters.js']).then(function () {
       var P = BEA.data['pyq-prelims'], M = BEA.data['pyq-mains'], map = (BEA.data['pyq-chapters'] || {}).map || {};
       var keyed = {}; BEA.pyqQuestions().forEach(function (x) { keyed[x.id.slice(4)] = x; });
       var page = +(q.page || 1), per = 20, f = (q.f || '').toLowerCase();
       var link = function (o) { var p = { tab: tab, exam: q.exam || '', subj: q.subj || '', key: q.key || '', f: q.f || '', page: page }; Object.keys(o).forEach(function (k) { p[k] = o[k]; }); return '#/pyq?' + Object.keys(p).filter(function (k) { return p[k]; }).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'); };
       var html = '<div class="page narrow"><h1>BPSC previous-year questions</h1><p class="lead">Real questions from BPSC CCE papers, imported from the BPSC-Saral project. Prelims answers come <strong>only</strong> from official BPSC answer keys (final or provisional, as marked); questions without an official key show no answer. BPSC does not publish model answers for Mains.</p>' +
-        '<div class="callout limit"><div class="co-h">About STET/TRE PYQs</div><div class="co-b">No STET or TRE question texts with official keys were available in a reusable form, so none are shown. Subject-wise question counts from 5 real papers are shown in each CS chapter under "PYQs & exam focus".</div></div>' +
+        '<div class="callout tip"><strong>Preparing for STET or TRE?</strong><p>Open five paper copies and check Computer Science responses against the BPSC TRE 3.0 final key.</p><a class="btn" href="#/pyq?tab=teacher">STET &amp; TRE papers &rarr;</a></div>' +
         '<div class="tabs"><a href="#/pyq" class="' + (tab === 'prelims' ? 'on' : '') + '">Prelims (' + P.length + ')</a><a href="#/pyq?tab=mains" class="' + (tab === 'mains' ? 'on' : '') + '">Mains (' + M.length + ')</a></div>';
       if (q.id) {
         var one = P.filter(function (x) { return x.id === q.id; })[0];
@@ -291,7 +292,8 @@
       function card(x) {
         var c = BEA.cat.chapters[map[x.id]];
         var qq = keyed[x.id] || BEA.pyqUnscored(x);
-        return '<div class="small muted" style="margin-top:12px">' + esc(x.subject) + (c ? ' · <a href="#/learn/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a> <span title="Chapter assigned by AI, not checked by a human">(AI-mapped)</span>' : '') + '</div>' + BEA.questionCard(qq, { src: 'pyq' });
+        var source = /^https:\/\/bpsc\.bihar\.gov\.in\//.test(x.keySource) ? ' · <a target="_blank" rel="noopener noreferrer" href="' + esc(x.keySource) + '">BPSC ' + esc(x.keyType) + ' key · Set ' + esc(x.series) + '</a>' : '';
+        return '<div class="small muted" style="margin-top:12px">' + esc(x.subject) + source + (c ? ' · <a href="#/learn/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a> <span title="Chapter assigned by AI, not checked by a human">(AI-mapped)</span>' : '') + '</div>' + BEA.questionCard(qq, { src: 'pyq' });
       }
     });
   }, { nav: 'pyq', title: 'PYQ bank' });
@@ -307,7 +309,7 @@
       var saved = Object.keys(S.mains).map(function (k) { var o = S.mains[k]; o.key = k; return o; }).sort(function (a, b) { return b.ts - a.ts; });
       var key = q.edit || (pq ? 'pyq:' + pq.id : (question ? 'q:' + question.slice(0, 60) : ''));
       var cur = S.mains[key] || {};
-      var html = '<div class="page narrow"><h1>Mains answer writing</h1><p class="lead">Practise BPSC Mains answers: pick a real Mains question, write against the clock, then check yourself with the rubric. Answers stay on this device.</p>' +
+      var html = '<div class="page narrow"><h1>Mains answer writing</h1><div class="row"><a class="btn quiet" href="#/learn/cce-interview">Interview practice · 5 cases</a></div><details class="recall-step"><summary>Choosing an optional subject</summary><p>Confirm the allowed subjects in your examination notice. Shortlist two you can study in your preferred language. For each, mark the syllabus topics you already know and attempt 20 questions in the same time limit.</p><p>Compare your correct answers, the time needed to fix mistakes and the quality of the books you have. Repeat with a fresh set a week later before choosing. A subject-specific course is still pending.</p></details><p class="lead">Practise BPSC Mains answers: pick a real Mains question, write against the clock, then check yourself with the rubric. Answers stay on this device.</p>' +
         '<aside class="callout limit"><div class="co-h">Honest limitation</div><div class="co-b">The app does not grade answers automatically — unvalidated automatic grading would be misleading. The rubric is a self-check; for real feedback, show your answers to a teacher or a study partner.</div></aside>';
       if (!question && !q.edit) {
         var gs = M.filter(function (x) { return /GS Paper|Essay/.test(x.paper); });

@@ -22,7 +22,7 @@
   var GS_ORDER = ['S-exam', 'S-bihar', 'S-polity', 'S-history-modern', 'S-geography', 'S-economy', 'S-history-ancient', 'S-history-medieval', 'S-science', 'S-culture', 'L-GS'];
   var LOW_PRIORITY_CS = { DM: 1, TOC: 1, CD: 1 }; // provisional for STET/TRE per syllabus marks
 
-  function units(subjectIds, cat, opts) {
+  function unitsForSchedule(subjectIds, cat, opts, legacy) {
     var out = [];
     subjectIds.forEach(function (sid) {
       var sub = cat.subjects[sid]; if (!sub) return;
@@ -32,9 +32,12 @@
         var n = ch.topics.length || 1, per = Math.max(15, Math.round((ch.est || n * 25) / n));
         if (ch.kind === 'full') { // full chapter: one task per lesson topic of the full lesson
           var f = (BEA.data['new-chapters'] || []).filter(function (x) { return x.id === ch.full; })[0];
-          var cnt = ch.full === 'cs-dbms-normalization' ? 18 : (f && f.topics ? f.topics.length : n);
-          per = Math.min(30, Math.max(15, Math.round(ch.est / cnt)));
-          for (var k = 0; k < cnt; k++) out.push({ ch: ch, topic: k, title: ch.fullTitle || ch.title, sub: 'Part ' + (k + 1) + ' of ' + cnt, min: per, pr: pr });
+          var info = !legacy && (BEA.data['lesson-map'] || {})[ch.full];
+          var mapped = info || (f && f.starts);
+          var offset = mapped ? ch.firstTopic || 0 : 0;
+          var cnt = (mapped && ch.topicCount) || (info && info.titles.length) || (ch.full === 'cs-dbms-normalization' ? 18 : (f && f.topics ? f.topics.length : n));
+          per = Math.min(30, Math.max(15, Math.round((legacy && f && !f.starts ? f.est : ch.est) / cnt)));
+          for (var k = 0; k < cnt; k++) out.push({ ch: ch, topic: offset + k, title: ch.fullTitle || ch.title, sub: info ? info.titles[offset + k] : 'Part ' + (k + 1) + ' of ' + cnt, min: per, pr: pr });
         } else ch.topics.forEach(function (t, j) {
           // long topics are split into parts of at most 30 minutes so every day stays near its budget
           var parts = Math.ceil(per / 30);
@@ -47,6 +50,8 @@
 
   BEA.buildPlan = function (profile) {
     var cat = BEA.cat, path = profile.path || 'combined', B = BUDGET[path];
+    var strict = !!profile.strict120;
+    function units(ids, catalogue, opts) { return unitsForSchedule(ids, catalogue, opts, profile.oldSchedule); }
     var streams = {};
     var csSubs = CS_ORDER.map(function (c) { return 'L-' + c; });
     if (B.cs) streams.cs = units(csSubs, cat);
@@ -95,7 +100,7 @@
       } else if (month <= 3 || (month === 4)) {
         // Month 4 adds a 30–40 min practice task every day, so learning shrinks to keep the day at ~120 min
         var factor = month === 4 ? Math.max(0.3, (120 - B.ca - B.rev - 40) / (120 - B.ca - B.rev)) : 1;
-        learnLeft = (120 - B.ca - B.rev - (month === 4 ? 40 : 0)) + 8;
+        learnLeft = (120 - B.ca - B.rev - (month === 4 ? 40 : 0)) + (strict ? 0 : 8);
         if (B.cs) take('cs', Math.round(B.cs * factor), d, tasks, 'cs');
         var gsMin = (B.gs || 0) * factor;
         if (path === 'combined') {
@@ -110,7 +115,7 @@
         // A stream that has run out of content gives its minutes to the rest of the syllabus (main subject first)
         ['cs', 'gs', 'math', 'ped', 'lang'].forEach(function (k) {
           var q = streams[k];
-          while (q && q.length && learnLeft - 8 >= q[0].min) take(k, q[0].min, d, tasks, k);
+          while (q && q.length && learnLeft - (strict ? 0 : 8) >= q[0].min) take(k, q[0].min, d, tasks, k);
         });
         if (month === 4) {
           if (d % 3 === 0) tasks.push({ kind: 'test', title: 'Sectional test', sub: 'Subject test on your weakest subject (see Analytics)', min: 40, pr: 'mand', href: '#/tests/new?kind=sectional' });
@@ -121,7 +126,9 @@
       } else { // Month 5: revision and mocks
         var mockFor = path === 'combined' ? ['STET', 'TRE', 'CCE'][Math.floor(d / 3) % 3] : ({ stet: 'STET', tre: 'TRE', cce: 'CCE' }[path]);
         // A full mock takes the real exam time (2 h CCE, 2 h 30 min STET/TRE); current affairs is skipped that day
-        if (d % 3 === 0) { tasks.length = 0; tasks.push({ kind: 'test', title: 'Full-length mock: ' + mockFor, sub: 'Exam pattern, timed (real exam length); analyse every wrong answer the next day', min: mockFor === 'CCE' ? 120 : 150, pr: 'mand', href: '#/tests/new?kind=full&exam=' + mockFor }); }
+        if (d % 3 === 0 && strict && mockFor !== 'CCE') {
+          tasks = [{ kind: 'test', title: mockFor + ' practice mock', sub: '120 questions in two hours. Full mocks are available in Tests.', min: 120, pr: 'mand', href: '#/tests/new?kind=short&exam=' + mockFor }];
+        } else if (d % 3 === 0) { tasks.length = 0; tasks.push({ kind: 'test', title: 'Full-length mock: ' + mockFor, sub: 'Exam pattern, timed (real exam length); analyse every wrong answer the next day', min: mockFor === 'CCE' ? 120 : 150, pr: 'mand', href: '#/tests/new?kind=full&exam=' + mockFor }); }
         else if (d % 3 === 1) tasks.push({ kind: 'revise', title: 'Mock analysis + mistake revision', sub: 'Re-learn every topic you got wrong in the last mock; add flashcards', min: 60, pr: 'mand', href: '#/analytics' }, { kind: 'revise', title: 'Formula & fact revision', sub: 'Formula sheets and summary pages of high-weight chapters', min: 45, pr: 'mand', href: '#/revision?mode=formulas' });
         else tasks.push({ kind: 'test', title: 'Sectional test + weak topics', sub: 'Test on one weak subject, then re-read its summary', min: 60, pr: 'mand', href: '#/tests/new?kind=sectional' }, { kind: 'revise', title: 'Revision queue', sub: 'All due revision items', min: 45, pr: 'mand', href: '#/revision' });
       }
@@ -133,7 +140,7 @@
     var mandLeft = left.filter(function (u) { return u.pr === 'mand'; });
     var di = 120;
     mandLeft.forEach(function (u) {
-      while (di < 150 && days[di].total + u.min > 135) di++;
+      while (di < 150 && days[di].total + u.min > (strict ? 120 : 135)) di++;
       if (di >= 150) return;
       days[di].tasks.push({ id: 'd' + (di + 1) + '-x' + days[di].tasks.length, kind: 'learn', stream: 'catch', chapter: u.ch.id, topic: u.topic, title: u.title, sub: u.sub, min: u.min, pr: 'mand', href: '#/learn/' + encodeURIComponent(u.ch.id) + '?t=' + u.topic, objective: 'Finish this mandatory topic.' });
       days[di].total += u.min; u.placed = true;
@@ -150,13 +157,57 @@
     var s = BEA.state.profile.start; if (!s) return null;
     return BEA.daysBetween(s, BEA.today()) + 1;
   };
+  // Old checklist entries used day and slot. Move only matching topics to the new schedule.
+  function migrateChecklist(p, plan) {
+    var done = BEA.state.plan.done, prefix = p.path + (p.strict120 ? ':120:' : ':');
+    if (!Object.keys(done).some(function (key) { return key.indexOf(prefix+'d') === 0; })) return;
+    var old = BEA.buildPlan(Object.assign({}, p, {oldSchedule:true}));
+    var completed = new Map();
+    old.days.forEach(function (day) { day.tasks.forEach(function (t) {
+      var key = prefix + t.id;
+      if (!done[key]) return;
+      if (t.kind === 'learn') completed.set(t.href+'|'+t.sub, done[key]);
+      else completed.set(day.day+'|'+t.href, done[key]);
+      done['archive:'+key] = done[key];
+      delete done[key];
+    }); });
+    plan.days.forEach(function (day) { day.tasks.forEach(function (t) {
+      var oldLabel = t.sub, c = BEA.cat.chapters[t.chapter];
+      if (c && c.kind === 'full') {
+        var f = BEA.data['new-chapters'].find(function (x) { return x.id === c.full; });
+        var n = f.starts ? c.topicCount : c.full === 'cs-dbms-normalization' ? 18 : f.topics ? f.topics.length : c.topics.length || 1;
+        oldLabel = 'Part ' + (t.topic + 1 - (f.starts ? c.firstTopic : 0)) + ' of ' + n;
+      }
+      var stamp = completed.get(t.kind === 'learn' ? t.href+'|'+oldLabel : day.day+'|'+t.href);
+      if (stamp) done[taskKey(t)] = stamp;
+    }); });
+    BEA.save();
+  }
   BEA.plan = function () {
-    var p = BEA.state.profile, key = p.path + '|' + (p.start || '');
-    if (!BEA._plan || BEA._planKey !== key) { BEA._plan = BEA.buildPlan(p); BEA._planKey = key; }
+    var p = BEA.state.profile, key = p.path + (p.strict120 ? '-120' : '') + '|' + (p.start || '');
+    if (!BEA._plan || BEA._planKey !== key) { BEA._plan = BEA.buildPlan(p); BEA._planKey = key; migrateChecklist(p, BEA._plan); }
     return BEA._plan;
   };
-  BEA.taskDone = function (t) { return !!BEA.state.plan.done[BEA.state.profile.path + ':' + t.id]; };
-  BEA.setTaskDone = function (t, v) { var k = BEA.state.profile.path + ':' + t.id; if (v) BEA.state.plan.done[k] = Date.now(); else delete BEA.state.plan.done[k]; BEA.save(); };
+  // The two schedules may assign different topics to the same day and slot.
+  function taskKey(t) {
+    var p = BEA.state.profile;
+    return 'mapped:' + p.path + (p.strict120 ? ':120:' : ':') + t.id;
+  }
+  BEA.taskDone = function (t) { return !!BEA.state.plan.done[taskKey(t)]; };
+  BEA.setTaskDone = function (t, v) { var k = taskKey(t); if (v) BEA.state.plan.done[k] = Date.now(); else delete BEA.state.plan.done[k]; BEA.save(); };
+  BEA.extensionDays = function (plan) {
+    var days = [], rank = {mand:0,rec:1,adv:2}, batch;
+    plan.unscheduled.slice().sort(function(a,b){return rank[a.pr]-rank[b.pr];}).forEach(function(u){
+      if (!batch || batch.total + u.min > 120 || batch.priority !== u.pr) {
+        batch = { priority:u.pr, total:15, tasks:[] };
+        days.push(batch);
+      }
+      batch.total += u.min;
+      batch.tasks.push({id:'extra:'+u.ch.id+':'+u.topic+':'+u.sub, title:u.title, sub:u.sub,
+        min:u.min, href:'#/learn/'+encodeURIComponent(u.ch.id)+'?t='+u.topic});
+    });
+    return days;
+  };
   BEA.backlog = function () {
     var cur = BEA.planDay(); if (!cur) return [];
     var out = [];

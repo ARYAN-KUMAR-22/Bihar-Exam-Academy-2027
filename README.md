@@ -14,18 +14,23 @@ The online copy keeps your progress in that browser only. Progress does not move
 - Nothing to install. No internet needed. Your progress is saved in your browser; use Settings → Backup to save a copy.
 
 ## What is inside
-- **Library:** 175 chapters across seven academies (CS, GS, Bihar, Maths & Reasoning, Teaching Aptitude, Language, Mains & Interview):
-  - 3 new full benchmark chapters;
-  - 86 detailed imported chapters;
-  - 88 quick-notes chapters, still to be upgraded.
+- **Library:** 186 syllabus entries across seven academies (CS, GS, Bihar, Maths & Reasoning, Teaching Aptitude, Language, Mains & Interview):
+  - 100 full syllabus entries served by 63 lessons (some lessons span several entries),
+  - 86 imported chapters.
 - **Lesson reader:** topics, examples, practice, PYQs, revision, flashcards, Mains, assessment and notes.
-- **20 virtual labs:** number systems, K-map, scheduling, paging, banker, disk, normalization, subnetting, CRC/Hamming, sorting, trees and more.
+- **47 virtual labs:** number systems, K-map, scheduling, paging, banker, disk, normalization, subnetting, CRC/Hamming, sorting, trees and more.
 - **Planner:** 150 days, four paths (Combined/STET/TRE/CCE). Spaced revision at 1-3-7-14-30 days.
 - **Questions:**
-  - 1,771 real BPSC Prelims PYQs (1,326 with official keys) and 884 Mains PYQs.
-  - About 2,700 AI-generated practice questions, always labelled as such.
+  - 1,771 real BPSC Prelims PYQs (1,464 eligible for scoring) and 884 Mains PYQs.
+  - 4,927 practice questions with distinct IDs, separate from the CCE past papers.
 - **Mock tests:** timer, palette, negative marking, Option E, results analysis.
 - **Other pages:** answer writing, current affairs (verified entries you add), recruitment tracker, syllabus coverage matrix.
+
+## Study tools
+Open Mains answer writing for the optional subject guide and five interview cases. The PYQ bank includes STET recall drills and a TRE 3.0 subject answer checker. The planner’s After day 150 tab groups additional lessons into sessions of up to two hours.
+
+## Daily study settings
+New plans default to a two-hour cap. Existing plans retain their daily limit setting. The updated planner remaps older checkmarks by task and archives previous checklist keys. In Settings, select "Limit each day to 2 hours" to switch. Each mode keeps its checklist separately and shares lesson progress and scores. The capped plan uses shorter STET and TRE practice mocks. Full versions are available in Tests.
 
 ## Folder structure
 ```
@@ -41,7 +46,7 @@ docs/       project documents
 The folder is fully self-contained. It does not need `D:\bpsc-saral` or `D:\stet-tre-cs-roadmap-2027`, and it can be moved or copied anywhere.
 
 ## Engine tests
-Open http://localhost:5190/tests/tests.html. Result: 69/69 pass.
+Open http://localhost:5190/tests/tests.html. Result: 1,757 engine checks pass. Run `node tests/regression.cjs` from the project root for planner, storage and engine checks without extra dependencies.
 
 ## Documents
 See `docs/`. Start with:
@@ -51,5 +56,5 @@ See `docs/`. Start with:
 
 ## Honesty notes
 - Exam facts are labelled documented / reported / unknown. Always confirm on bsebstet.org and bpsc.bihar.gov.in.
-- No STET/TRE question texts are included, because none were available with official keys.
+- Match the booklet set for TRE. STET recall drills are original practice and unscored.
 - 300 hours cannot cover all three exams completely; the planner shows what does not fit.

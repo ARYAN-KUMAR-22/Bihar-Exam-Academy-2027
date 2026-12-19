@@ -75,13 +75,17 @@
   }, { nav: function (id) { return 'centre-' + id; }, title: 'Centre' });
 
   /* ================= Onboarding / Dashboard ================= */
+  var CENTRE_ICONS = { study: '⌂', library: '▤', problems: '⚙', exam: '⏱', progress: '↻' };
   BEA.route('/', function () {
     if (!S.profile.start) return onboarding();
     var plan = BEA.plan(), day = BEA.planDay(), m = main();
     var today = plan.days[Math.min(Math.max(day, 1), 150) - 1];
     var before = day < 1, after = day > 150;
+    var clampedDay = Math.min(Math.max(day, 0), 150);
+    var planPct = Math.round(100 * clampedDay / 150);
     var due = BEA.srsDue().length, backlog = BEA.backlog();
     var last = S.lastLesson && BEA.cat.chapters[S.lastLesson];
+    var lastSt = last ? BEA.chStatus(last) : null;
     var t = S.study[BEA.today()] || 0, wk = weekSeconds(0);
     var exams = BEA.PATHS[S.profile.path].exams;
     var upcoming = []; plan.days.slice(Math.max(day, 1) - 1, Math.max(day, 1) + 13).forEach(function (d) { d.tasks.forEach(function (x) { if (x.kind === 'test' && !BEA.taskDone(x)) upcoming.push({ d: d, t: x }); }); });
@@ -90,15 +94,45 @@
     var rec = BEA.data.exams.recruitment.filter(function (r) { return exams.indexOf(r.exam) >= 0 && r.certainty !== 'historical'; });
     var subj = {}; allChapters().filter(function (c) { return BEA.chapterInPath(c); }).forEach(function (c) { var s = subj[c.academy] = subj[c.academy] || { n: 0, read: 0 }; s.n++; if (BEA.chStatus(c).level >= 2) s.read++; });
     var days7 = [], lab7 = []; for (var i = 6; i >= 0; i--) { var dd = BEA.addDays(BEA.today(), -i); days7.push(Math.round((S.study[dd] || 0) / 60)); lab7.push(BEA.parseDate(dd).toLocaleDateString('en-IN', { weekday: 'short' })); }
-    m.innerHTML = '<div class="page"><div class="hero"><div class="card"><div class="row" style="justify-content:space-between"><div><div class="muted small">Namaste, ' + esc((S.profile.name || 'Student').split(' ')[0]) + ' · ' + esc(BEA.PATHS[S.profile.path].name) + '</div>' +
-      (before ? '<div class="daynum">Starts ' + BEA.fmtDate(S.profile.start) + '</div>' : after ? '<div class="daynum">Plan complete</div>' : '<div class="daynum">Day ' + day + ' <span class="muted" style="font-size:1rem;font-weight:500">of 150 · ' + (150 - day) + ' days left</span></div>') +
-      '<div class="small" style="margin-top:6px">' + esc(today.phase.name) + ' — ' + esc(today.phase.goal) + '</div></div></div>' +
-      '<h2 style="font-size:1rem;margin-top:14px">' + (before ? 'Day 1 schedule' : 'Today’s schedule') + ' <span class="muted small">(' + today.total + ' min)</span></h2><div id="todayTasks">' + taskList(today) + '</div>' +
-      '<div class="row" style="margin-top:8px"><a class="btn ghost sm" href="#/planner?day=' + today.day + '">Open planner</a>' + (backlog.length ? '<a class="btn quiet sm" href="#/planner?view=backlog">Backlog: ' + backlog.length + ' topics</a>' : '') + '</div></div>' +
-      '<div class="grid"><div class="card"><div class="card-h"><h2>Continue learning</h2></div>' + (last ? '<a href="#/learn/' + encodeURIComponent(last.id) + '"><strong>' + esc(last.title) + '</strong></a><div class="small muted">' + esc(last.subjectName) + ' · ' + BEA.chStatus(last).label + ' · ' + BEA.chStatus(last).readPct + '% read</div>' : '<p class="empty">You have not opened a lesson yet. Start with today’s first task.</p>') + '</div>' +
-      '<div class="grid g2"><div class="card stat"><div class="n">' + BEA.fmtMin(t) + '</div><div class="l">Studied today</div></div><div class="card stat"><div class="n">' + BEA.fmtMin(wk) + '</div><div class="l">Last 7 days</div></div>' +
-      '<a class="card stat" href="#/revision" style="text-decoration:none;color:inherit"><div class="n">' + due + '</div><div class="l">Revision items due</div></a><div class="card stat"><div class="n">' + upcoming.length + '</div><div class="l">Tests in next 14 days</div></div></div></div></div>' +
-      '<div class="grid g3" style="margin-top:16px">' + exams.map(function (e) { var p = examProgress(e); return '<div class="card"><div class="card-h"><h3>' + pills([e]) + ' ' + esc(BEA.EXAM_NAMES[e]) + '</h3></div><div class="bar"><i style="width:' + BEA.pct(p.read, p.total) + '%"></i></div><div class="small" style="margin-top:6px">' + p.read + ' of ' + p.total + ' chapters read · ' + p.mastered + ' mastered · ' + p.started + ' started</div></div>'; }).join('') + '</div>' +
+    var doneCount = today.tasks.filter(BEA.taskDone).length, totalCount = today.tasks.length;
+    
+
+    m.innerHTML = '<div class="page">' +
+      '<section class="dash-banner"><div class="dash-banner-main">' +
+      '<div class="dash-greet"><span>Namaste, ' + esc((S.profile.name || 'Student').split(' ')[0]) + '</span><span class="pill imported">' + esc(BEA.PATHS[S.profile.path].name) + '</span></div>' +
+      (before ? '<div class="daynum">Starts ' + BEA.fmtDate(S.profile.start) + '</div>' : after ? '<div class="daynum">150-day plan complete</div>' : '<div class="daynum">Day ' + day + ' <span class="muted" style="font-size:1rem;font-weight:500">of 150 · ' + (150 - day) + ' days left</span></div>') +
+      '<div class="dash-phase"><strong>' + esc(today.phase.name) + '</strong> — ' + esc(today.phase.goal) + '</div>' +
+      '<div class="dash-prog"><div class="dash-prog-lbl"><span>Plan timeline</span><span>' + planPct + '%</span></div><div class="bar"><i style="width:' + planPct + '%"></i></div></div>' +
+      '</div><div class="dash-actions">' +
+      (last ? '<a class="btn ghost" href="#/learn/' + encodeURIComponent(last.id) + '">Continue lesson</a>' : '') +
+      (due ? '<a class="btn ghost" href="#/revision">Revise (' + due + ' due)</a>' : '') +
+      '<a class="btn quiet" href="#/planner?day=' + today.day + '">150-day planner</a>' +
+      '</div></section>' +
+      (!before && !after ? '<section class="focus-task" id="focusTask" aria-live="polite">' + focusTask(today) + '</section>' : '') +
+
+      '<section class="dash-kpis">' +
+      '<div class="kpi"><div class="n">' + BEA.fmtMin(t) + '</div><div class="l">Studied today</div></div>' +
+      '<div class="kpi kpi-ok"><div class="n">' + BEA.fmtMin(wk) + '</div><div class="l">Last 7 days</div></div>' +
+      '<a class="kpi kpi-accent" href="#/revision"><div class="n">' + due + '</div><div class="l">Revision due →</div></a>' +
+      '<a class="kpi" href="#/tests"><div class="n">' + upcoming.length + '</div><div class="l">Tests in 14 days →</div></a>' +
+      '</section>' +
+
+      '<section class="dash-main">' +
+      '<div class="card"><div class="card-h"><h2>' + (before ? 'Day 1 schedule' : 'Today’s schedule') + '</h2>' +
+      '<div class="sched-meta"><span class="pill full" id="todayDonePill">' + doneCount + '/' + totalCount + ' done</span><span class="small muted">' + today.total + ' min</span></div></div>' +
+      '<div class="bar" style="margin-bottom:10px"><i id="todayDoneBar" style="width:' + BEA.pct(doneCount, totalCount) + '%"></i></div>' +
+      '<div id="todayTasks">' + taskList(today) + '</div>' +
+      '<div class="row" style="margin-top:12px"><a class="btn ghost sm" href="#/planner?day=' + today.day + '">Open planner</a>' + (backlog.length ? '<a class="btn quiet sm" href="#/planner?view=backlog">Backlog: ' + backlog.length + ' topics</a>' : '') + '</div></div>' +
+
+      '<div class="dash-side">' +
+      '<div class="card resume-card"><div class="card-h"><h2>Continue learning</h2>' + (lastSt ? '<span class="pill imported">' + esc(lastSt.label) + '</span>' : '') + '</div>' +
+      (last ? '<a class="resume-title" href="#/learn/' + encodeURIComponent(last.id) + '">' + esc(last.title) + '</a><div class="small muted" style="margin-bottom:8px">' + esc(last.subjectName) + ' · ' + lastSt.readPct + '% read</div><div class="bar" style="margin-bottom:10px"><i style="width:' + lastSt.readPct + '%"></i></div><a class="btn sm" href="#/learn/' + encodeURIComponent(last.id) + '">Resume chapter →</a>' : '<p class="empty">You have not opened a lesson yet. Start with today’s first task or browse the Library.</p><a class="btn sm" href="#/library">Browse library →</a>') +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Learning centres</h2><a class="small" href="#/syllabus">Syllabus</a></div><div class="quick-centres">' +
+      BEA.CENTRES.map(function (c) { return '<a class="qc-link" href="#/centre/' + c.id + '"><span>' + (CENTRE_ICONS[c.id] || '•') + '</span><span>' + esc(c.name) + '</span></a>'; }).join('') +
+      '</div></div></div></section>' +
+
+      '<div class="grid g3" style="margin-top:16px">' + exams.map(function (e) { var p = examProgress(e), pc = BEA.pct(p.read, p.total); return '<div class="card exam-card"><div class="card-h"><h3>' + pills([e]) + ' ' + esc(BEA.EXAM_NAMES[e]) + '</h3><span class="exam-pct">' + pc + '%</span></div><div class="bar"><i style="width:' + pc + '%"></i></div><div class="small muted" style="margin-top:8px">' + p.read + ' of ' + p.total + ' read · ' + p.mastered + ' mastered · ' + p.started + ' started</div></div>'; }).join('') + '</div>' +
       '<div class="grid g2" style="margin-top:16px"><div class="card"><div class="card-h"><h2>Study time, last 7 days (minutes)</h2></div>' + barChart(days7, lab7, { label: 'Minutes studied per day' }) + '</div>' +
       '<div class="card"><div class="card-h"><h2>Subject progress (your path)</h2></div>' + Object.keys(subj).map(function (k) { var a = BEA.ACADEMIES.filter(function (x) { return x.id === k; })[0]; return '<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><a href="#/library/' + k + '">' + esc(a.short) + '</a><span class="small muted">' + subj[k].read + '/' + subj[k].n + '</span></div><div class="bar"><i style="width:' + BEA.pct(subj[k].read, subj[k].n) + '%"></i></div></div>'; }).join('') + '</div></div>' +
       '<div class="grid g3" style="margin-top:16px"><div class="card"><div class="card-h"><h2>Upcoming assessments</h2></div>' + (upcoming.length ? '<ul class="list">' + upcoming.slice(0, 5).map(function (u) { return '<li><span>Day ' + u.d.day + ': ' + esc(u.t.title) + '</span><a class="small" href="' + u.t.href + '">Start</a></li>'; }).join('') + '</ul>' : '<p class="empty">No tests in the next two weeks.</p>') + '</div>' +
@@ -107,6 +141,19 @@
       '<div class="card" style="margin-top:16px"><div class="card-h"><h2>Recruitment notices for your path</h2><a class="small" href="#/recruitment">Tracker</a></div><ul class="list">' + rec.map(function (r) { return '<li><span>' + pills([r.exam]) + ' ' + esc(r.event) + ': ' + esc(r.date) + '</span><span class="small st-' + r.certainty + '">' + r.certainty + '</span></li>'; }).join('') + '</ul><p class="small muted">Last checked ' + BEA.fmtDate(BEA.data.exams.researched) + '. No future date is guessed; confirm on the official websites.</p></div></div>';
     wireTasks(m);
   }, { nav: 'home', title: 'Dashboard' });
+
+  function focusTask(day) {
+    var left = day.tasks.filter(function (t) { return !BEA.taskDone(t); });
+    var next = left[0], minutes = left.reduce(function (a, t) { return a + t.min; }, 0);
+    if (!next) return '<div><strong>Day ' + day.day + ' complete</strong><div>Every task is checked off.</div></div><a class="btn" href="#/analytics">See progress</a>';
+    return '<div><span class="focus-label">Up next &nbsp; / &nbsp; ' + next.min + ' min</span><h2>' + esc(next.title) + '</h2><div class="small">' + esc(next.sub || '') + '</div></div>' +
+      '<div class="focus-action"><a class="btn" href="' + esc(next.href) + '">Start task &rarr;</a><span class="small">' + minutes + ' min left in plan today</span></div>';
+  }
+
+  function paceControl(enabled) {
+    return '<div class="pace-control"><label><input type="checkbox" id="strict120"' + (enabled ? ' checked' : '') + '> Limit each day to 2 hours</label>' +
+      '<div class="small muted">Uses shorter STET and TRE practice mocks. Full mocks stay in Tests. Each schedule keeps its own checklist. Lessons and scores are shared.</div></div>';
+  }
 
   function taskList(day) {
     return day.tasks.map(function (t) {
@@ -120,6 +167,14 @@
       cb.addEventListener('change', function () {
         var d = BEA.plan().days[+cb.getAttribute('data-day') - 1], t = d.tasks.filter(function (x) { return x.id === cb.getAttribute('data-task'); })[0];
         BEA.setTaskDone(t, cb.checked); cb.closest('.task').classList.toggle('done', cb.checked);
+        var pill = document.getElementById('todayDonePill'), bar = document.getElementById('todayDoneBar');
+        if (pill && bar) {
+          var dn = d.tasks.filter(BEA.taskDone).length, tot = d.tasks.length;
+          var focus = document.getElementById('focusTask');
+          if (focus) focus.innerHTML = focusTask(d);
+          pill.textContent = dn + '/' + tot + ' done';
+          bar.style.width = BEA.pct(dn, tot) + '%';
+        }
       });
     });
   }
@@ -127,19 +182,70 @@
 
   function onboarding() {
     var m = main();
-    m.innerHTML = '<div class="page narrow"><h1>Welcome to Bihar Exam Academy 2027</h1><p class="lead">Your personal coaching platform for Bihar STET Paper II (Computer Science), BPSC TRE Classes 11–12 Computer Science and the BPSC Combined Competitive Examination. Everything is stored on this computer; nothing is sent anywhere.</p>' +
-      '<div class="card"><form id="ob"><label class="f" for="obName">Your name</label><input id="obName" type="text" value="' + esc(S.profile.name) + '" placeholder="Your name" autocomplete="name" style="width:100%">' +
-      '<label class="f" for="obStart">Day 1 of your 150-day plan</label><input id="obStart" type="date" value="' + BEA.today() + '">' +
-      '<label class="f">Preparation path</label>' + Object.keys(BEA.PATHS).map(function (k) { return '<label style="display:block;margin:4px 0"><input type="radio" name="path" value="' + k + '"' + (k === 'combined' ? ' checked' : '') + '> <strong>' + BEA.PATHS[k].name + '</strong> — ' + BEA.PATHS[k].exams.map(function (e) { return BEA.EXAM_NAMES[e]; }).join(', ') + '</label>'; }).join('') +
-      '<p class="small muted">You can change the path at any time in Settings. Progress in shared chapters counts for every exam.</p><button class="btn">Create my plan</button></form></div>' +
-      '<div class="callout warn"><div class="co-h">Honest expectations</div><div class="co-b">300 hours over 150 days can cover the STET/TRE Computer Science syllabus and build a solid BPSC foundation. It cannot guarantee complete Civil Services mastery or selection. The plan marks mandatory, recommended and advanced content so you can prioritise.</div></div></div>';
+    var chCount = allChapters().length;
+    var fullCount = allChapters().filter(function (c) { return c.kind === 'full'; }).length;
+    var labCount = (BEA.LABS || []).length;
+    m.innerHTML = '<div class="page"><div class="lp-wrap">' +
+      '<section class="lp-hero">' +
+      '<div>' +
+      '<span class="lp-kicker">Offline-first · Free · Bihar 2027</span>' +
+      '<h1 class="lp-title">Bihar Exam Academy 2027</h1>' +
+      '<p class="lp-sub">A calm, structured digital coaching platform for <strong>Bihar STET Paper II (CS)</strong>, <strong>BPSC TRE 11–12 (CS)</strong> and <strong>BPSC CCE</strong>. Built around 2 focused hours a day for 150 days — with everything saved privately in your browser.</p>' +
+      '<div class="lp-exams">' + pills(['STET', 'TRE', 'CCE']) + ' <span class="pill full">Works 100% offline</span></div>' +
+      '<div class="lp-stats">' +
+      '<div class="lp-stat"><b>' + chCount + '</b><span>Chapters (' + fullCount + ' full)</span></div>' +
+      '<div class="lp-stat"><b>' + labCount + '</b><span>Interactive labs</span></div>' +
+      '<div class="lp-stat"><b>150</b><span>Day study plan</span></div>' +
+      '<div class="lp-stat"><b>2 hrs</b><span>Daily pace</span></div>' +
+      '</div></div>' +
+
+      '<div class="lp-setup">' +
+      '<h2>Build your 150-day study plan</h2>' +
+      '<p class="lp-setup-sub">Takes 10 seconds. Change your path anytime in Settings.</p>' +
+      '<form id="ob">' +
+      '<div class="lp-row2">' +
+      '<div><label class="f" for="obName">Your name</label><input id="obName" type="text" value="' + esc(S.profile.name) + '" placeholder="e.g. Aryan" autocomplete="name"></div>' +
+      '<div><label class="f" for="obStart">Day 1 start date</label><input id="obStart" type="date" value="' + BEA.today() + '"></div>' +
+      '</div>' +
+      '<label class="f">Choose your preparation path</label>' +
+      '<div class="path-grid">' + Object.keys(BEA.PATHS).map(function (k) {
+        var on = k === 'combined';
+        return '<label class="path-opt' + (on ? ' is-on' : '') + '"><input type="radio" name="path" value="' + k + '"' + (on ? ' checked' : '') + '><div class="path-opt-body"><div class="path-opt-top"><strong>' + esc(BEA.PATHS[k].name) + '</strong><span>' + pills(BEA.PATHS[k].exams) + '</span></div><div class="path-opt-desc">' + BEA.PATHS[k].exams.map(function (e) { return esc(BEA.EXAM_NAMES[e]); }).join(' · ') + '</div></div></label>';
+      }).join('') + '</div>' +
+      paceControl(true) +
+      '<button class="btn lp-cta">Create my 150-day plan →</button>' +
+      '<p class="small muted" style="margin:10px 0 0">Stored locally on this device only. Nothing is uploaded.</p>' +
+      '</form></div>' +
+      '</section>' +
+
+      '<section>' +
+      '<div class="lp-sec-h"><div><h2>Five learning centres</h2><p>Jump straight into any workspace, or start your guided daily plan above.</p></div><a class="btn quiet sm" href="#/library">Browse all ' + chCount + ' chapters →</a></div>' +
+      '<div class="lp-centres">' + BEA.CENTRES.map(function (c) {
+        return '<a class="lp-centre" href="#/centre/' + c.id + '"><span class="lp-ic" aria-hidden="true">' + (CENTRE_ICONS[c.id] || '•') + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.about) + '</p><span class="lp-go">Open centre →</span></a>';
+      }).join('') + '</div>' +
+      '</section>' +
+
+      '<section class="lp-pillars">' +
+      '<div class="lp-pillar"><span class="lp-ic" aria-hidden="true">⚙</span><h3>Step-by-step virtual labs</h3><p>' + labCount + ' interactive CS labs (K-maps, CPU scheduling, paging, SQL, subnetting, network models) where every numerical result is verified by automatic engine tests.</p></div>' +
+      '<div class="lp-pillar"><span class="lp-ic" aria-hidden="true">✓</span><h3>Real PYQs & honest labels</h3><p>Real BPSC Prelims and Mains questions with official keys where available. Every AI-generated practice question is clearly labelled — never disguised as a PYQ.</p></div>' +
+      '<div class="lp-pillar"><span class="lp-ic" aria-hidden="true">↻</span><h3>Spaced revision & offline backup</h3><p>Wrong answers enter your 1-3-7-14-30 day revision queue automatically. Export or restore your entire progress JSON anytime with zero accounts or lock-in.</p></div>' +
+      '</section>' +
+
+      '<div class="callout warn"><div class="co-h">Honest expectations</div><div class="co-b">300 hours over 150 days can cover the STET/TRE Computer Science syllabus and build a solid BPSC foundation. It cannot guarantee complete Civil Services mastery or selection. The plan marks mandatory, recommended and advanced content so you can prioritise.</div></div>' +
+      '</div></div>';
+
+    BEA.$$('.path-opt input[name=path]', m).forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        BEA.$$('.path-opt', m).forEach(function (el) { el.classList.remove('is-on'); });
+        inp.closest('.path-opt').classList.add('is-on');
+      });
+    });
     document.getElementById('ob').addEventListener('submit', function (e) {
-      e.preventDefault(); S.profile.name = document.getElementById('obName').value.trim() || 'Student';
+      e.preventDefault(); S.profile.strict120 = document.getElementById('strict120').checked; S.profile.name = document.getElementById('obName').value.trim() || 'Student';
       S.profile.start = document.getElementById('obStart').value || BEA.today(); S.profile.path = (BEA.$('input[name=path]:checked') || {}).value || 'combined';
       BEA.save(true); BEA.updateChrome(); BEA.render();
     });
   }
-
   /* ================= Planner ================= */
   BEA.route('/planner', function (q) {
     if (!S.profile.start) return BEA.go('#/');
@@ -148,19 +254,31 @@
     var view = q.view || 'day';
     var backlog = BEA.backlog();
     var html = '<div class="page"><h1>150-day planner</h1><p class="lead">' + esc(BEA.PATHS[plan.path].name) + ' · Day 1 = ' + BEA.fmtDate(plan.start) + ' · daily budget: ' + Object.keys(plan.budget).map(function (k) { return k.toUpperCase() + ' ' + plan.budget[k]; }).join(', ') + ' min</p>' +
-      '<div class="tabs"><a href="#/planner?view=day&day=' + sel + '" class="' + (view === 'day' ? 'on' : '') + '">Day view</a><a href="#/planner?view=month" class="' + (view === 'month' ? 'on' : '') + '">All 150 days</a><a href="#/planner?view=backlog" class="' + (view === 'backlog' ? 'on' : '') + '">Backlog (' + backlog.length + ')</a><a href="#/planner?view=about" class="' + (view === 'about' ? 'on' : '') + '">How the plan works</a></div>';
+      '<div class="tabs"><a href="#/planner?view=day&day=' + sel + '" class="' + (view === 'day' ? 'on' : '') + '">Day view</a><a href="#/planner?view=month" class="' + (view === 'month' ? 'on' : '') + '">All 150 days</a><a href="#/planner?view=extra" class="' + (view === 'extra' ? 'on' : '') + '">After day 150</a><a href="#/planner?view=backlog" class="' + (view === 'backlog' ? 'on' : '') + '">Backlog (' + backlog.length + ')</a><a href="#/planner?view=about" class="' + (view === 'about' ? 'on' : '') + '">How the plan works</a></div>';
     if (view === 'day') {
       var d = plan.days[sel - 1];
       html += '<div class="row" style="justify-content:space-between"><a class="btn quiet sm" href="#/planner?day=' + Math.max(1, sel - 1) + '">← Day ' + Math.max(1, sel - 1) + '</a><div><strong>Day ' + sel + '</strong> · ' + BEA.fmtDate(d.date) + (sel === cur ? ' · <span class="pill full">Today</span>' : sel < cur ? ' · past' : '') + '</div><a class="btn quiet sm" href="#/planner?day=' + Math.min(150, sel + 1) + '">Day ' + Math.min(150, sel + 1) + ' →</a></div>' +
         '<div class="card" style="margin-top:12px"><div class="small muted">' + esc(d.phase.name) + ' — ' + esc(d.phase.goal) + '</div>' + taskList(d) + '<p class="small muted" style="margin-top:8px">Total ' + d.total + ' minutes.</p></div>' +
         '<div class="card" style="margin-top:12px"><h3>Expected outcome for today</h3><ul>' + d.tasks.filter(function (t) { return t.objective; }).map(function (t) { return '<li>' + esc(t.objective) + '</li>'; }).join('') + '<li>All due revision cleared; today’s practice answers recorded.</li></ul></div>';
+    } else if (view === 'extra') {
+      var extras = BEA.extensionDays(plan), remaining = [], next = false;
+      html += '<h2>After day 150</h2><p>' + extras.length + ' extra study days for lessons outside the original plan. Each total includes 15 minutes for <a href="#/revision">revision</a>. Finish missed days separately in Backlog.</p>';
+      html += extras.map(function(group,i){
+        var count = group.tasks.filter(BEA.taskDone).length, active = !next && count < group.tasks.length;
+        if (active) next = true;
+        return '<details class="recall-step"'+(active?' open':'')+'><summary>Day '+(151+i)+' · '+({mand:'Mandatory',rec:'Recommended',adv:'Advanced'})[group.priority]+' · '+group.total+' min</summary>' +
+          group.tasks.map(function(t){
+            var index = remaining.push(t)-1;
+            return '<div class="task"><input type="checkbox" data-extra="'+index+'" aria-label="Complete '+esc(t.sub)+'"'+(BEA.taskDone(t)?' checked':'')+'><div class="tt"><a href="'+t.href+'">'+esc(t.title)+'</a><div class="small muted">'+esc(t.sub)+'</div></div><div class="tm">'+t.min+' min</div></div>';
+          }).join('')+'</details>';
+      }).join('');
     } else if (view === 'month') {
       html += BEA.PHASES.map(function (ph) {
         return '<h2>' + esc(ph.name) + '</h2><p class="small muted">' + esc(ph.goal) + '</p><div class="tbl-scroll"><table class="data"><thead><tr><th>Day</th><th>Date</th><th>Tasks</th><th>Min</th><th>Done</th></tr></thead><tbody>' + plan.days.slice(ph.from - 1, ph.to).map(function (d) {
           var done = d.tasks.filter(BEA.taskDone).length;
           return '<tr' + (d.day === cur ? ' style="background:var(--brand-soft)"' : '') + '><td><a href="#/planner?day=' + d.day + '">' + d.day + '</a></td><td class="small">' + BEA.fmtDate(d.date) + '</td><td class="small">' + d.tasks.filter(function (t) { return t.kind !== 'ca' && t.kind !== 'revise' || /Weekly/.test(t.title); }).map(function (t) { return '<a href="' + t.href + '">' + esc(t.kind === 'learn' ? t.sub : t.title) + '</a>'; }).join(' · ') + '</td><td>' + d.total + '</td><td>' + done + '/' + d.tasks.length + '</td></tr>';
         }).join('') + '</tbody></table></div>';
-      }).join('') + (plan.unscheduled.length ? '<h2>Advanced reference content not scheduled (' + plan.unscheduled.length + ' topics)</h2><p class="small">These topics are lower priority for your path and did not fit into 300 hours. They remain fully available in the Library.</p><ul class="small">' + plan.unscheduled.slice(0, 80).map(function (u) { return '<li><a href="#/learn/' + encodeURIComponent(u.ch.id) + '?t=' + u.topic + '">' + esc(u.title + ' — ' + u.sub) + '</a> <span class="tag-m ' + u.pr + '">' + u.pr + '</span></li>'; }).join('') + (plan.unscheduled.length > 80 ? '<li>… and ' + (plan.unscheduled.length - 80) + ' more</li>' : '') + '</ul>' : '');
+      }).join('') + (plan.unscheduled.length ? '<h2>Outside this schedule (' + plan.unscheduled.length + ' topics)</h2><p class="small">Mandatory topics appear first. Select a topic to open its lesson.</p><ul class="small">' + plan.unscheduled.slice().sort(function (a,b) { var rank = { mand:0, rec:1, adv:2 }; return rank[a.pr] - rank[b.pr]; }).map(function (u) { return '<li><a href="#/learn/' + encodeURIComponent(u.ch.id) + '?t=' + u.topic + '">' + esc(u.title + ' — ' + u.sub) + '</a> <span class="tag-m ' + u.pr + '">' + ({ mand:'Mandatory', rec:'Recommended', adv:'Advanced' })[u.pr] + '</span></li>'; }).join('') + '</ul>' : '');
     } else if (view === 'backlog') {
       html += backlog.length ? '<div class="card"><p>You have <strong>' + backlog.length + '</strong> learning topics from earlier days that are not ticked. Do them in order (mandatory first), or shift the remaining plan.</p><div class="row"><button class="btn" id="shift1">Shift plan by 1 day</button><button class="btn quiet" id="shiftN">Shift by the number of missed days</button></div><p class="small muted">Shifting moves Day 1 later, so every future task moves too; ticks already made stay with their tasks.</p></div><div class="card" style="margin-top:12px"><ul class="list">' +
         backlog.sort(function (a, b) { return ({ mand: 0, rec: 1, adv: 2 }[a.task.pr]) - ({ mand: 0, rec: 1, adv: 2 }[b.task.pr]) || a.day - b.day; }).map(function (b) { return '<li><span><span class="tag-m ' + b.task.pr + '">' + b.task.pr + '</span> Day ' + b.day + ': <a href="' + b.task.href + '">' + esc(b.task.sub) + '</a> <span class="small muted">' + esc(b.task.title) + '</span></span><span class="small">' + b.task.min + ' min</span></li>'; }).join('') + '</ul></div>' : '<p class="empty">No backlog. Well done.</p>';
@@ -168,13 +286,16 @@
       var C = plan.capacity, NAMES = { 'learn:cs': 'Learning — Computer Science', 'learn:gs': 'Learning — General Studies & Bihar', 'learn:ped': 'Learning — Teaching aptitude', 'learn:lang': 'Learning — Language', 'learn:math': 'Learning — Maths & reasoning', 'learn:catch-up': 'Learning — catch-up of mandatory topics (Month 5)', ca: 'Current affairs', revise: 'Revision', test: 'Tests and mocks', pyq: 'PYQ practice', mains: 'Mains answer writing' };
       var hrs = function (m) { return Math.round(m / 6) / 10 + ' h'; };
       html += '<div class="card" style="margin-bottom:16px"><h3>Where your ' + hrs(C.total) + ' go (' + esc(BEA.PATHS[plan.path].name) + ')</h3><table class="data">' + Object.keys(C.scheduled).sort(function (a, b) { return C.scheduled[b] - C.scheduled[a]; }).map(function (k) { return '<tr><td>' + esc(NAMES[k] || k) + '</td><td>' + hrs(C.scheduled[k]) + '</td><td><div class="bar" style="width:140px"><i style="width:' + BEA.pct(C.scheduled[k], C.total) + '%"></i></div></td></tr>'; }).join('') + '</table>' +
-        '<h3>What does not fit into 150 × 2 hours</h3><p>Mandatory: <strong>' + hrs(C.unscheduled.mand) + '</strong> · Recommended: <strong>' + hrs(C.unscheduled.rec) + '</strong> · Advanced: <strong>' + hrs(C.unscheduled.adv) + '</strong> of lesson time (estimates).</p>' +
-        (C.unscheduled.mand ? '<p class="callout warn">Some mandatory topics still do not fit. Options: study a little longer on weekends, choose a narrower path (for example STET only until the STET exam), or skip "Recommended" topics you already know. The list is in the "All 150 days" tab.</p>' : '<p class="small">All mandatory topics are scheduled. Unscheduled recommended/advanced topics stay available in the Library.</p>') +
+        '<h3>Topics outside the 150-day schedule</h3><p>Mandatory: <strong>' + hrs(C.unscheduled.mand) + '</strong> · Recommended: <strong>' + hrs(C.unscheduled.rec) + '</strong> · Advanced: <strong>' + hrs(C.unscheduled.adv) + '</strong> of lesson time (estimates).</p>' +
+        (C.unscheduled.mand ? '<p class="callout warn">Some mandatory topics need extra time. Open <a href="#/planner?view=extra">After day 150</a> for a continuation plan with up to two hours per day.</p>' : '<p class="small">All mandatory topics are scheduled. Unscheduled recommended/advanced topics stay available in the Library.</p>') +
         '<p class="small muted">Estimates come from each chapter’s estimated study time (imported chapters) or 25 minutes per quick-notes topic. They are planning figures, not promises.</p></div>';
       html += '<div class="card"><h3>How the plan is built</h3><ul><li>Every learning task points to a real lesson section in the Library (Computer Science, General Studies, Bihar, Teaching Aptitude, Language, Maths).</li><li>Content is ordered by priority: <span class="tag-m mand">Mandatory</span> high-weight chapters first, then <span class="tag-m rec">Recommended</span>, then <span class="tag-m adv">Advanced</span>. Anything that does not fit 300 hours is listed, not hidden.</li><li>Every 7th day (Months 1–4) is a test + revision day. Month 4 adds sectional tests, PYQs and Mains writing; Month 5 is mocks and revision.</li><li>Daily spaced revision follows the 1-3-7-14-30 day schedule and adapts to your answers.</li><li>Missed days go to the Backlog; you can shift the plan. Weak topics (accuracy &lt; 60%) appear on the dashboard for priority revision.</li><li>Changing your path in Settings rebuilds the plan instantly.</li></ul><p class="small muted">' + esc(BEA.MASTERY_RULE) + '</p></div>';
     }
     m.innerHTML = html + '</div>';
     wireTasks(m);
+    if (view === 'extra') BEA.$$('[data-extra]',m).forEach(function(box) {
+      box.onchange = function () { BEA.setTaskDone(remaining[Number(box.dataset.extra)],box.checked); };
+    });
     var shift = function (n) { S.profile.start = BEA.addDays(S.profile.start, n); BEA.save(true); BEA.toast('Plan shifted by ' + n + ' day(s).'); BEA.render(); };
     var s1 = document.getElementById('shift1'); if (s1) s1.onclick = function () { shift(1); };
     var sN = document.getElementById('shiftN'); if (sN) sN.onclick = function () { var daysMissed = {}; backlog.forEach(function (b) { daysMissed[b.day] = 1; }); shift(Object.keys(daysMissed).length); };
@@ -362,7 +483,7 @@
       papers.forEach(function (p) { p.units.forEach(function (u) { counts[u.coverage] = (counts[u.coverage] || 0) + 1; }); });
       box.innerHTML = '<h2>Official syllabus units</h2><p>' + counts.covered + ' covered · ' + counts.partial + ' partly covered · ' + counts.missing + ' not covered yet. Each unit lists the chapters here that teach it and the gaps that still have no lesson. Checked on ' + BEA.fmtDate(OS.researched) + '.</p>' +
         papers.map(function (p) {
-          return '<div class="card" style="margin:12px 0"><h3 style="margin-top:0">' + esc(p.name) + '</h3><p class="small"><strong>' + esc(SRC[p.status] || p.status) + '.</strong> ' + esc(p.source || '') + '</p>' +
+          return '<div class="card" style="margin:12px 0"><h3 style="margin-top:0">' + esc(p.name) + '</h3><p class="small"><strong>' + esc(SRC[p.status] || p.status) + '.</strong> ' + esc(p.source || '').replace(/https:\/\/bpsc\.bihar\.gov\.in\/[^\s]+/g, function (url) { return '<a href="' + url + '" rel="noopener noreferrer" target="_blank">BPSC syllabus PDF</a>'; }) + '</p>' +
             '<div class="tbl-scroll"><table class="data"><thead><tr><th>Unit</th><th>Coverage</th><th>Chapters here</th><th>Gaps (no lesson yet)</th></tr></thead><tbody>' +
             p.units.map(function (u) {
               var seen = {}, chs = []; (u.maps || []).forEach(function (mm) { resolve(mm).forEach(function (id) { if (!seen[id] && cat.chapters[id]) { seen[id] = 1; chs.push(cat.chapters[id]); } }); });
@@ -427,7 +548,8 @@
       var files = {}; allChapters().forEach(function (c) { files[c.kind === 'full' ? c.fullFile : c.file] = 1; if (c.plus) files[c.plus.file] = 1; });
       Promise.all([BEA.loadAll(Object.keys(files)), BEA.loadPyq()]).then(function () {
         var out = [];
-        Object.keys(BEA.lessons).forEach(function (id) { var l = BEA.lessons[id]; (l.topics || []).forEach(function (t, i) { var txt = JSON.stringify(t.blocks).toLowerCase(), at = txt.indexOf(low); if (at >= 0) { var chId = id === 'cs-dbms-normalization' ? 'DB.5' : id; out.push('<li><a href="#/learn/' + encodeURIComponent(chId) + '?t=' + i + '&find=' + encodeURIComponent(term) + '">' + esc(l.title + ' — ' + t.title) + '</a><div class="small muted">…' + esc(JSON.stringify(t.blocks).slice(Math.max(0, at - 60), at + 80).replace(/["{}\[\]]|\\n|"t":"\w+",|"text":/g, ' ')) + '…</div></li>'); } }); });
+        Object.keys(BEA.lessons).forEach(function (id) { var l = BEA.lessons[id]; (l.topics || []).forEach(function (t, i) { var txt = JSON.stringify(t.blocks).toLowerCase(), at = txt.indexOf(low); if (at >= 0) { var owner = allChapters().find(function (c) { return c.full === id && (!c.topicCount || (i >= c.firstTopic && i < c.firstTopic + c.topicCount)); });
+          var chId = owner ? owner.id : id; out.push('<li><a href="#/learn/' + encodeURIComponent(chId) + '?t=' + i + '&find=' + encodeURIComponent(term) + '">' + esc(l.title + ' — ' + t.title) + '</a><div class="small muted">…' + esc(JSON.stringify(t.blocks).slice(Math.max(0, at - 60), at + 80).replace(/["{}\[\]]|\\n|"t":"\w+",|"text":/g, ' ')) + '…</div></li>'); } }); });
         Object.keys(LESSONS).forEach(function (id) { var o = LESSONS[id]; var txt = ((o.e || []).join(' ') + ' ' + (o.x || '')).toLowerCase(); if (txt.indexOf(low) >= 0) { var ch = id.split('.').slice(0, 2).join('.'); out.push('<li><a href="#/learn/' + ch + '?t=' + (+id.split('.')[2] - 1) + (BEA.cat.chapters[ch] && BEA.cat.chapters[ch].kind === 'full' ? '&quick=1' : '') + '">' + esc((BEA.cat.chapters[ch] || {}).title + ' — quick notes ' + id) + '</a></li>'); } });
         var pyq = (BEA.data['pyq-prelims'] || []).filter(function (p) { return (p.q + ' ' + p.options.join(' ')).toLowerCase().indexOf(low) >= 0; });
         box.innerHTML = '<h3>Lessons (' + out.length + ')</h3>' + (out.length ? '<ul class="list">' + out.slice(0, 80).join('') + '</ul>' : '<p class="empty">No lesson text matches.</p>') + '<h3>BPSC PYQs (' + pyq.length + ')</h3>' + (pyq.length ? '<ul class="list">' + pyq.slice(0, 40).map(function (p) { return '<li><span>' + esc(p.q.slice(0, 160)) + '</span><a class="small" href="#/pyq?id=' + encodeURIComponent(p.id) + '">' + esc(p.exam) + ' Q' + p.qno + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">No PYQ matches.</p>');
@@ -441,6 +563,7 @@
     var m = main(), size = (localStorage.getItem('bea2027.v1') || '').length;
     m.innerHTML = '<div class="page narrow"><h1>Settings & backup</h1><form class="card" id="pf"><h2>Profile and plan</h2><label class="f" for="pn">Name</label><input id="pn" type="text" value="' + esc(S.profile.name) + '" style="width:100%"><label class="f" for="ps">Day 1 of the plan</label><input id="ps" type="date" value="' + esc(S.profile.start || BEA.today()) + '">' +
       '<label class="f" for="pp">Preparation path</label><select id="pp">' + Object.keys(BEA.PATHS).map(function (k) { return '<option value="' + k + '"' + (k === S.profile.path ? ' selected' : '') + '>' + BEA.PATHS[k].name + '</option>'; }).join('') + '</select>' +
+      paceControl(S.profile.strict120) +
       '<label class="f" for="pt">Theme</label><select id="pt">' + [['auto', 'Follow system'], ['light', 'Light'], ['dark', 'Dark']].map(function (o) { return '<option value="' + o[0] + '"' + (S.settings.theme === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       '<label class="f" for="pf2">Reading font size (px)</label><input id="pf2" type="number" min="14" max="24" value="' + S.settings.font + '">' +
       '<label class="f" for="pr">Revision intervals (days, comma separated)</label><input id="pr" type="text" value="' + S.settings.srsSteps.join(', ') + '">' +
@@ -448,12 +571,12 @@
       '<div class="card" style="margin-top:16px"><h2>Backup and restore</h2><p>Your progress is saved automatically in this browser (' + Math.round(size / 1024) + ' KB used). Browsers can clear storage, so download a backup every week and keep it on the D drive or a pen drive.</p><div class="row"><button class="btn" id="bk">Download backup</button><label class="btn quiet" for="rs">Restore from backup…</label><input type="file" id="rs" accept=".json" hidden></div>' +
       '<p class="small muted">Restoring replaces all current progress with the backup.</p><h3>Reset</h3><button class="btn warn" id="rst">Erase all progress</button></div>' +
       '<div class="card" style="margin-top:16px"><h2>Offline use</h2><p>The whole platform — lessons, labs, tests, PYQs — is stored in this folder and needs no internet. Start it with <code>START.bat</code> (local server, recommended) or open <code>index.html</code> directly. Only links to official websites need internet.</p></div>' +
-      '<div class="card" style="margin-top:16px"><h2>Where content comes from</h2><ul class="small"><li><strong>Full chapters (benchmark):</strong> written for this platform; worked examples verified by automatic tests.</li><li><strong>Full chapters (imported):</strong> 86 lessons from the earlier BPSC-Saral project, with source page references.</li><li><strong>Quick notes:</strong> 318 short topic lessons from the earlier STET-TRE roadmap project — not yet at full-chapter depth.</li><li><strong>PYQs:</strong> 1,771 real BPSC CCE Prelims questions (answers only from official keys) and 884 Mains questions. STET/TRE question texts are not included (not available in a reusable form).</li><li><strong>Practice questions:</strong> AI-generated, always labelled.</li></ul></div></div>';
+      '<div class="card" style="margin-top:16px"><h2>Where content comes from</h2><ul class="small"><li><strong>Full chapters (benchmark):</strong> written for this platform; selected worked examples checked by automated tests.</li><li><strong>Full chapters (imported):</strong> 86 lessons from the earlier BPSC-Saral project, with source page references.</li><li><strong>Quick notes:</strong> Short topic lessons from the earlier STET-TRE roadmap project — not yet at full-chapter depth.</li><li><strong>PYQs:</strong> 1,771 real BPSC CCE Prelims questions (answers only from official keys) and 884 Mains questions. The PYQ bank links to STET and TRE paper copies and includes a TRE 3.0 Computer Science answer checker.</li><li><strong>Practice questions:</strong> AI-generated, always labelled.</li></ul></div></div>';
     document.getElementById('pf').onsubmit = function (e) {
       e.preventDefault();
       var steps = document.getElementById('pr').value.split(/[\s,]+/).map(Number).filter(function (x) { return x > 0; });
       if (!steps.length || steps.some(function (x, i) { return i && x <= steps[i - 1]; })) { BEA.toast('Revision intervals must be increasing numbers.', 'warn'); return; }
-      S.profile.name = document.getElementById('pn').value.trim() || S.profile.name; S.profile.start = document.getElementById('ps').value || S.profile.start; S.profile.path = document.getElementById('pp').value;
+      S.profile.strict120 = document.getElementById('strict120').checked; S.profile.name = document.getElementById('pn').value.trim() || S.profile.name; S.profile.start = document.getElementById('ps').value || S.profile.start; S.profile.path = document.getElementById('pp').value;
       S.settings.theme = document.getElementById('pt').value; S.settings.font = Math.min(24, Math.max(14, +document.getElementById('pf2').value || 18)); S.settings.srsSteps = steps;
       BEA.save(true); BEA.applyTheme(); BEA.updateChrome(); BEA.toast('Settings saved. The plan was rebuilt for your path.');
     };

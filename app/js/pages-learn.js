@@ -49,7 +49,7 @@
   var VIEWS = [['learn', 'Learn'], ['visual', 'Visualize'], ['methods', 'Methods'], ['examples', 'Solved examples'], ['practice', 'Practice'], ['pyq', 'PYQs & exam focus'], ['assess', 'Assessment'], ['revision', 'Revise'], ['flashcards', 'Flashcards'], ['mains', 'Answer writing'], ['notes', 'My notes']];
   /* Virtual labs that teach each chapter (shown in the Visualize tab). */
   var LAB_CHAPTERS = { base: ['DL.1'], complement: ['DL.1'], ieee754: ['DL.1'], kmap: ['DL.3'], boolean: ['DL.3'], combo: ['DL.4'], hamming: ['DL.2', 'CN.3'], cpu: ['OS.2'], banker: ['OS.3'], sync: ['OS.3'], paging: ['OS.4'], memory: ['OS.4'], datalink: ['CN.3'], memorg: ['COA.3'], pipeline: ['COA.5'], complexity: ['ALG.1'], disk: ['OS.5'],
-    fd: ['DB.5'], er: ['DB.1', 'DB.2'], relalg: ['DB.3'], sql: ['DB.4'], txn: ['DB.6'], datacomm: ['CN.1'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], array: ['DS.1'], linkedlist: ['DS.2'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
+    fd: ['DB.5'], er: ['DB.1', 'DB.2'], relalg: ['DB.3'], sql: ['DB.4'], txn: ['DB.6'], datacomm: ['CN.1'], netmodels: ['CN.2'], decomp: ['DB.5'], subnet: ['CN.4'], iproute: ['CN.4'], crc: ['CN.3'], delay: ['CN.1', 'CN.3'], sort: ['ALG.2'], tree: ['DS.4'], array: ['DS.1'], linkedlist: ['DS.2'], graph: ['DS.5', 'ALG.4'], stack: ['DS.3'],
     cache: ['COA.3', 'COA.5'], converter: ['cs-dl-converters'], alu: ['cs-coa-alu-mcu', 'DL.4'], protection: ['cs-os-protection'], iot: ['cs-iot'], 'ai-search': ['cs-ai-search'], ecommerce: ['cs-ecommerce'], multimedia: ['cs-multimedia'], toc: ['cs-toc-cfg-tm'], webtools: ['cs-web-server-tools'], 'bihar-rivers': ['bih-rivers', 'bih-geography'], constitution: ['pol-fr'] };
   function labsFor(cid) { return (BEA.LABS || []).filter(function (l) { return (LAB_CHAPTERS[l.id] || []).indexOf(cid) >= 0; }); }
   BEA.labsFor = labsFor;
@@ -62,7 +62,7 @@
   BEA.route('/learn/([^/?]+)', function (cid, q) {
     var ch = BEA.cat.chapters[cid], m = main();
     if (!ch) { m.innerHTML = '<div class="page"><h1>Chapter not found</h1><p>No chapter has the id ' + esc(cid) + '. <a href="#/library">Open the library</a>.</p></div>'; return; }
-    var quick = q.quick === '1' && ch.kind === 'full' && ch.fullFile !== ch.file;
+    var quick = q.quick === '1' && ch.kind === 'full' && ch.file !== ch.fullFile && ch.file.indexOf('legacy-cs/') >= 0;
     return BEA.getLesson(cid, { quick: quick }).then(function (L) { reader(ch, L, q, quick); });
   }, { nav: 'library', title: 'Lesson', reader: true });
 
@@ -84,8 +84,8 @@
     var pid = quick ? ch.id + '~quick' : ch.id, p = BEA.prog(pid), m = main();
     L.chapterId = ch.id;
     var resumed = false;
-    if (q.t == null && q.view == null && !q.find && p.pos && p.pos.t > 0 && p.pos.t < L.topics.length) { q = Object.assign({}, q, { t: p.pos.t }); resumed = true; }
-    var view = q.view || 'learn', ti = Math.min(Math.max(+(q.t || 0), 0), L.topics.length - 1);
+    if (q.t == null && q.view == null && !q.find && p.pos && p.pos.t >= 0 && p.pos.t < L.topics.length) { q = Object.assign({}, q, { t: p.pos.t }); resumed = true; }
+    var view = q.view || 'learn', ti = Math.min(Math.max(+(q.t == null && !quick ? ch.firstTopic || 0 : q.t || 0), 0), L.topics.length - 1);
     if (!views(L).some(function (v) { return v[0] === view; })) view = 'learn';
     var firstOpen = !p.opened;
     if (view === 'learn') p.pos = { t: ti, y: p.pos && p.pos.t === ti ? p.pos.y || 0 : 0 };
@@ -107,9 +107,10 @@
 
     var head = '<header><div class="meta-row row">' + BEA.kindPill(quick ? 'quick' : L.kind || ch.kind) + ' ' + BEA.pills(ch.exams) + ' <span class="small muted">~' + Math.round(ch.est / 6) / 10 + ' h planned · reading ≈ ' + chMin + ' min' + (leftMin < chMin ? ' (' + leftMin + ' min left)' : '') + ' · ' + mast.label + ' · ' + mast.readPct + '% read' + (mast.attempted ? ' · ' + mast.attempted + '/' + mast.total + ' questions, ' + mast.acc + '%' : '') + '</span></div><h1>' + esc(L.title) + '</h1>' +
       '<div class="row small" role="toolbar" aria-label="Reading tools"><button class="btn quiet sm" id="bkBtn" aria-pressed="' + bk + '">' + (bk ? '★ Bookmarked' : '☆ Bookmark') + '</button><button class="btn quiet sm" id="fMinus" aria-label="Smaller text">A−</button><button class="btn quiet sm" id="fPlus" aria-label="Larger text">A+</button><button class="btn quiet sm" id="focusBtn">Focus mode</button><button class="btn quiet sm" id="hlBtn" title="Select text in the lesson first">Highlight selection</button>' +
+      (ch.file.indexOf('legacy-cs/') >= 0 ? '<a class="btn quiet sm" href="#/learn/' + encodeURIComponent(ch.id) + (quick ? '">Full lesson' : '?quick=1">Quick revision') + '</a>' : '') +
       '<label>Level <select id="lvlSel" aria-label="Difficulty level filter"><option value="all">All levels</option><option value="1"' + (lvl == 1 ? ' selected' : '') + '>Foundation only</option><option value="2"' + (lvl == 2 ? ' selected' : '') + '>Up to exam level</option></select></label>' +
       '<form id="inFind" class="row" style="gap:4px"><input type="search" id="inFindQ" placeholder="Find in lesson" value="' + esc(q.find || '') + '" style="width:130px" aria-label="Find in this lesson"></form>' +
-      (ch.kind === 'full' && ch.fullFile !== ch.file ? (quick ? '<a class="btn ghost sm" href="#/learn/' + encodeURIComponent(ch.id) + '">Open full chapter</a>' : '<a class="btn quiet sm" href="#/learn/' + encodeURIComponent(ch.id) + '?quick=1">Quick-notes version</a>') : '') + '</div>' +
+      '</div>' +
       '<nav class="tabs" aria-label="Lesson sections">' + views(L).map(function (v) { return '<a href="' + base + 'view=' + v[0] + (v[0] === 'learn' ? '&t=' + ti : '') + '" class="' + (view === v[0] ? 'on' : '') + '">' + v[1] + '</a>'; }).join('') + '</nav></header>';
 
     var body = '';
@@ -165,6 +166,11 @@
     out += '<section class="topic"><div class="topic-head"><h2>' + esc(t.title) + '</h2>' + (t.level ? '<span class="lvl l' + t.level + ' level-chip">' + LVL[t.level] + '</span>' : '') + '<span class="small muted read-time">Topic ' + (ti + 1) + ' of ' + L.topics.length + ' · ≈ ' + readMin(t.blocks) + ' min</span></div>' + levelFilter(t.blocks || [], lvl) +
       (t.source ? '<p class="small muted">Source: ' + esc(t.source) + '</p>' : '') + '</section>';
     var qs = (L.practice || []).filter(function (x) { return x.topicId === t.id; });
+    if (ch.kind === 'imported' && L.flashcards && L.flashcards.length) {
+      var recall = L.flashcards.filter(function (card, j) { return j % L.topics.length === ti; });
+      if (recall.length) out += '<section><h3>Chapter recall</h3><p class="small muted">Try answering from memory before opening each card.</p>' +
+        recall.map(function (card) { return '<details class="recall-step"><summary>' + md(card.q) + '</summary><p>' + md(card.a) + '</p></details>'; }).join('') + '</section>';
+    }
     if (qs.length) out += '<section><h3 class="bh">Check yourself: ' + qs.length + ' questions on this topic</h3>' + qs.map(function (x) { return BEA.questionCard(x, { src: 'practice' }); }).join('') + '</section>';
     out += '<div class="row" style="justify-content:space-between;margin:26px 0"><span>' + (ti > 0 ? '<a class="btn quiet" href="' + base + 't=' + (ti - 1) + '">← Previous</a>' : '') + '</span>' +
       '<button class="btn mark-read ' + (p.read[t.id] ? 'ghost' : '') + '" id="markRead">' + (p.read[t.id] ? '✓ Marked as read' : 'Mark this topic as read') + '</button>' +
@@ -236,7 +242,7 @@
         }).join('');
       });
     } else if (ch.academy === 'cs' || ch.academy === 'ped' || ch.academy === 'lang' || /^L-/.test(ch.subject)) {
-      out += '<aside class="callout limit"><div class="co-h">No verified STET/TRE question texts</div><div class="co-b">The earlier STET-TRE project had only question <em>counts</em> per subject from STET 2025 and TRE 1.0–3.0 papers, not the question texts with official keys. So no question here is labelled a PYQ. The counts (how often each subject is asked) are shown below where available.</div></aside>' + tallyFor(ch);
+      out += '<aside class="callout tip"><div class="co-h">Practise with past papers</div><div class="co-b"><a href="#/pyq?tab=teacher">STET recall drills and TRE 3.0 final answer checker</a>. The counts below describe previous papers and do not predict the next paper.</div></aside>' + tallyFor(ch);
     } else out += '<p class="empty">No BPSC PYQs are linked to this chapter yet. Search the PYQ bank by keyword.</p><a class="btn quiet" href="#/pyq?f=' + encodeURIComponent(ch.title.split(/[:—(]/)[0].trim()) + '">Search PYQs for "' + esc(ch.title.split(/[:—(]/)[0].trim()) + '"</a>';
     return out || '<p class="empty">No exam-focus information for this chapter.</p>';
   }

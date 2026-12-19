@@ -72,7 +72,22 @@
         };
         ch.numerical = ch.topics.some(function (t) { return /N/.test(t.types); });
         var f = fullByCover[cid];
-        if (f) { ch.full = f.id; ch.kind = 'full'; ch.fullFile = f.file; ch.fullTitle = f.title; ch.est = f.est; }
+        if (f) { ch.full = f.id; ch.kind = 'full'; ch.fullFile = f.file; ch.fullTitle = f.title; ch.est = f.est;
+          var info = (D['lesson-map'] || {})[f.id];
+          if (info) {
+            var start = info.starts[f.covers.indexOf(cid)];
+            ch.firstTopic = start;
+            ch.topicCount = (info.starts[f.covers.indexOf(cid) + 1] || info.titles.length) - start;
+            ch.fullTitle = f.covers.length > 1 ? ch.title : f.title;
+            ch.est = Math.round(f.est * ch.topicCount / info.titles.length);
+          } else if (f.starts) {
+            var slot = f.covers.indexOf(cid);
+            ch.firstTopic = f.starts[slot];
+            ch.topicCount = (f.starts[slot + 1] || f.count) - ch.firstTopic;
+            ch.fullTitle = ch.title;
+            ch.est = Math.round(f.est * ch.topicCount / f.count);
+          }
+        }
         ch.est = ch.est || ch.topics.length * 25;
         addChapter(sub, ch);
       });
@@ -156,6 +171,8 @@
     return BEA.loadAll(files).then(function () {
       var l = BEA.lessons[lid];
       if (!l) throw new Error('Lesson file loaded but lesson ' + lid + ' not found');
+      // A shared file can back multiple syllabus chapters. Never mutate its question IDs.
+      l = Object.assign({}, l, { practice: (l.practice || []).map(function (q) { return Object.assign({}, q); }) });
       l.exams = l.exams || ch.exams; l.kind = l.kind || ch.kind;
       (l.practice || []).forEach(function (q) {
         q.lesson = ch.id; q.subject = ch.subject; q.academy = ch.academy; q.exams = q.exams || ch.exams;
@@ -178,15 +195,31 @@
     var chs = Object.keys(cat.chapters).map(function (k) { return cat.chapters[k]; });
     if (opts.chapters) chs = chs.filter(function (c) { return opts.chapters.indexOf(c.id) >= 0; });
     var richer = chs.filter(function (c) { return c.kind !== 'quick'; });
-    richer.forEach(function (c) { jobs.push(BEA.getLesson(c.id)); });
+    var byChapter = {};
+    richer.forEach(function (c) {
+      jobs.push(BEA.getLesson(c.id).then(function (lesson) { byChapter[c.id] = lesson; }));
+    });
     if (opts.pyq) jobs.push(BEA.loadPyq());
     return Promise.all(jobs).then(function () {
-      var out = [];
+      var out = [], included = new Set();
       chs.forEach(function (c) {
         if (c.kind === 'quick' || c.kind === 'full') c.topics.forEach(function (t) { out = out.concat(BEA.legacyQuestions(t.id, LESSONS[t.id], c)); });
         if (c.kind !== 'quick') {
-          var l = BEA.lessons[c.kind === 'full' ? c.full : c.id];
-          if (l) (l.practice || []).forEach(function (q) { var n = BEA.normQ(q); if (n) out.push(n); });
+          var l = byChapter[c.id];
+          (l.practice || []).forEach(function (q, i) {
+            var key = l.id + ':' + i;
+            if (included.has(key)) return;
+            if (c.topicCount && q.topicId) {
+              var at = l.topics.findIndex(function (topic) { return topic.id === q.topicId; });
+              if (at >= 0 && (at < c.firstTopic || at >= c.firstTopic + c.topicCount) && (!opts.chapters || opts.chapters.length > 1)) {
+                var owner = chs.some(function (other) { return other.full === c.full && at >= other.firstTopic && at < other.firstTopic + other.topicCount; });
+                if (owner) return;
+              }
+            }
+            included.add(key);
+            var n = BEA.normQ(q);
+            if (n) out.push(n);
+          });
         }
       });
       if (!opts.chapters) {
@@ -225,7 +258,21 @@
     return null;
   };
   // Load the PYQ bank together with the review-flag overlay (plus any extra files)
-  BEA.loadPyq = function (extra) { return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/pyq-review-flags.js'].concat(extra || [])); };
+  BEA.loadPyq = function (extra) {
+    return BEA.loadAll(['data/pyqs/bpsc-prelims.js', 'data/pyqs/pyq-review-flags.js', 'data/pyqs/series-keys.js'].concat(extra || [])).then(function () {
+      var keys = D['series-keys'];
+      D['pyq-prelims'].forEach(function (p) {
+        var row = keys[p.exam];
+        if (!row || row.series !== p.series || p.qno < 1 || p.qno > 150 || row.answers.length !== 150) return;
+        var letter = row.answers[p.qno - 1], index = 'ABCDE'.indexOf(letter);
+        if (letter !== '-' && (index < 0 || !p.options[index])) return;
+        p.answer = letter === '-' ? null : index;
+        p.status = letter === '-' ? 'deleted-by-bpsc' : 'ok';
+        p.keyType = row.type;
+        p.keySource = row.url;
+      });
+    });
+  };
   // A question whose stored key looks wrong for its text: shown, never auto-scored
   BEA.pyqFlag = function (id) { return (D['pyq-flags'] || {})[String(id).replace(/^pyq:/, '')] || null; };
   // Card data for a PYQ that is not auto-scored (no key, deleted, or key under review)

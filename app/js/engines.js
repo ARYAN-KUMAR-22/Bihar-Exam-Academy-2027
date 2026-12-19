@@ -4215,6 +4215,123 @@
     throw new Error('Unknown switching mode');
   };
   E.bdp = function (R, delay) { return { bits: cnR(R * delay, 3) }; };
+  /* =============== Network basics and models (CN.2) =============== */
+  E.topology = function (type, n, opts) {
+    opts = opts || {};
+    n = Math.floor(Number(n));
+    if (!(n >= 2)) throw new Error('Need at least 2 nodes');
+    if (type === 'mesh') return { type: 'mesh', nodes: n, links: n * (n - 1) / 2, portsPerNode: n - 1, maxHops: 1, spof: false };
+    if (type === 'star') return { type: 'star', nodes: n, links: n, portsPerNode: 1, hubPorts: n, maxHops: 2, spof: true };
+    if (type === 'bus') return { type: 'bus', nodes: n, links: 1, dropLines: n, terminators: 2, portsPerNode: 1, maxHops: 1, spof: true };
+    if (type === 'ring') return { type: 'ring', nodes: n, links: n, portsPerNode: 2, maxHops: n - 1, bidirMaxHops: Math.floor(n / 2), spof: true };
+    if (type === 'dual-ring') return { type: 'dual-ring', nodes: n, links: 2 * n, portsPerNode: 4, maxHops: Math.floor(n / 2), spof: false };
+    if (type === 'tree') return { type: 'tree', nodes: n, links: n - 1, portsPerNode: null, maxHops: opts.height ? 2 * opts.height : null, spof: true };
+    if (type === 'partial-mesh') {
+      var full = n * (n - 1) / 2, rem = Math.max(0, Math.floor(Number(opts.removed || 0)));
+      if (rem > full - (n - 1)) throw new Error('Too many links removed to stay connected');
+      return { type: 'partial-mesh', nodes: n, links: full - rem, savedLinks: rem, spof: false };
+    }
+    throw new Error('Unknown topology ' + type);
+  };
+  E.encap = function (payloadBytes, headers, mss) {
+    var payload = Number(payloadBytes);
+    if (!(payload >= 0)) throw new Error('Payload must be non-negative');
+    var hList = Array.isArray(headers) ? headers : (headers && typeof headers === 'object' ? [headers.app || 0, headers.transport || 0, headers.network || 0, headers.datalink || 0] : [20, 20, 18]);
+    var headerPerFrame = hList.reduce(function (a, b) { return a + Number(b || 0); }, 0);
+    var frames = mss && mss > 0 ? Math.max(1, Math.ceil(payload / mss)) : 1;
+    var totalOverhead = frames * headerPerFrame;
+    var totalBytes = payload + totalOverhead;
+    return {
+      payload: payload,
+      frames: frames,
+      headerPerFrame: headerPerFrame,
+      totalOverhead: totalOverhead,
+      totalBytes: totalBytes,
+      overheadPct: totalBytes ? cnR(100 * totalOverhead / totalBytes, 2) : 0,
+      efficiencyPct: totalBytes ? cnR(100 * payload / totalBytes, 2) : 0
+    };
+  };
+  var OSI_LAYERS = [
+    { number: 1, name: 'Physical', pdu: 'Bit', tcpip4: 'Network Access', tcpip5: 'Physical', addressing: 'None (raw signal)', delivery: 'Bit-by-bit over medium' },
+    { number: 2, name: 'Data Link', pdu: 'Frame', tcpip4: 'Network Access', tcpip5: 'Data Link', addressing: 'Physical (MAC, 48-bit)', delivery: 'Node-to-node (hop-to-hop)' },
+    { number: 3, name: 'Network', pdu: 'Packet', tcpip4: 'Internet', tcpip5: 'Network', addressing: 'Logical (IPv4 32-bit / IPv6 128-bit)', delivery: 'Host-to-host (source to destination)' },
+    { number: 4, name: 'Transport', pdu: 'Segment', tcpip4: 'Transport', tcpip5: 'Transport', addressing: 'Port (service-point, 16-bit)', delivery: 'Process-to-process (end-to-end)' },
+    { number: 5, name: 'Session', pdu: 'Data', tcpip4: 'Application', tcpip5: 'Application', addressing: 'Session token / ID', delivery: 'Dialog control and synchronisation' },
+    { number: 6, name: 'Presentation', pdu: 'Data', tcpip4: 'Application', tcpip5: 'Application', addressing: 'Format / encoding', delivery: 'Translation, encryption, compression' },
+    { number: 7, name: 'Application', pdu: 'Data', tcpip4: 'Application', tcpip5: 'Application', addressing: 'Application-specific (URL, email)', delivery: 'User and network services' }
+  ];
+  E.osiLayer = function (q) {
+    if (typeof q === 'number' || /^\d+$/.test(String(q).trim())) {
+      var idx = Number(q) - 1;
+      if (idx < 0 || idx > 6) throw new Error('OSI layer must be 1 to 7');
+      return Object.assign({}, OSI_LAYERS[idx]);
+    }
+    var s = String(q || '').trim().toLowerCase();
+    var hit = OSI_LAYERS.find(function (l) { return l.name.toLowerCase() === s || l.name.toLowerCase().indexOf(s) === 0; });
+    if (!hit) throw new Error('Unknown OSI layer ' + q);
+    return Object.assign({}, hit);
+  };
+  E.domains = function (spec) {
+    spec = spec || {};
+    if (Array.isArray(spec.routerBranches)) {
+      var cd = 0, bd = 0;
+      spec.routerBranches.forEach(function (b) {
+        var t = b.type || 'host', h = Math.max(0, Math.floor(Number(b.hosts || 0))), v = Math.max(1, Math.floor(Number(b.vlans || 1)));
+        if (t === 'host' || t === 'hub') { cd += 1; bd += 1; }
+        else if (t === 'switch' || t === 'bridge') { cd += h + 1; bd += 1; }
+        else if (t === 'vlan-switch') { cd += h + 1; bd += v; }
+        else throw new Error('Unknown branch type ' + t);
+      });
+      return { collisionDomains: cd, broadcastDomains: bd };
+    }
+    if (Array.isArray(spec.switches)) {
+      var totalHosts = spec.switches.reduce(function (a, b) { return a + Math.max(0, Math.floor(Number(b || 0))); }, 0);
+      var interLinks = Math.max(0, spec.switches.length - 1);
+      return { collisionDomains: totalHosts + interLinks, broadcastDomains: Math.max(1, Math.floor(Number(spec.vlans || 1))) };
+    }
+    var dev = String(spec.device || '').toLowerCase(), p = Math.max(1, Math.floor(Number(spec.ports || 1)));
+    if (dev === 'hub' || dev === 'repeater') return { collisionDomains: 1, broadcastDomains: 1 };
+    if (dev === 'bridge' || dev === 'switch') return { collisionDomains: p, broadcastDomains: 1 };
+    if (dev === 'vlan-switch') return { collisionDomains: p, broadcastDomains: Math.max(1, Math.floor(Number(spec.vlans || 1))) };
+    if (dev === 'router') return { collisionDomains: p, broadcastDomains: p };
+    throw new Error('Unknown device ' + dev);
+  };
+  E.switchTable = function (frames, initialTable) {
+    var table = Object.assign({}, initialTable || {}), steps = [], floods = 0, forwards = 0, filters = 0;
+    (frames || []).forEach(function (f) {
+      var src, dst, port;
+      if (typeof f === 'string') {
+        var m = f.trim().match(/^([^-\s]+)\s*->\s*([^@\s]+)\s*@\s*(\d+)$/);
+        if (!m) throw new Error('Write each frame as SRC->DST@PORT: ' + f);
+        src = m[1]; dst = m[2]; port = Number(m[3]);
+      } else { src = f.src; dst = f.dst; port = Number(f.port); }
+      var learned = table[src] !== port;
+      table[src] = port;
+      var action, outPort;
+      if (dst.toUpperCase() === 'BCAST' || dst.toUpperCase() === 'FF:FF:FF:FF:FF:FF') { action = 'flood'; outPort = 'all-except-' + port; floods++; }
+      else if (table[dst] == null) { action = 'flood'; outPort = 'all-except-' + port; floods++; }
+      else if (table[dst] === port) { action = 'filter'; outPort = 'drop'; filters++; }
+      else { action = 'forward'; outPort = String(table[dst]); forwards++; }
+      steps.push({ src: src, dst: dst, inPort: port, learned: learned, action: action, outPort: outPort });
+    });
+    return { steps: steps, table: table, floods: floods, forwards: forwards, filters: filters };
+  };
+  var NET_DEVICES = {
+    repeater: { name: 'Repeater', layer: 1, addressUsed: 'None', splitsCollision: false, splitsBroadcast: false, translatesProtocol: false },
+    hub: { name: 'Hub', layer: 1, addressUsed: 'None', splitsCollision: false, splitsBroadcast: false, translatesProtocol: false },
+    bridge: { name: 'Bridge', layer: 2, addressUsed: 'MAC', splitsCollision: true, splitsBroadcast: false, translatesProtocol: false },
+    switch: { name: 'Switch (L2)', layer: 2, addressUsed: 'MAC', splitsCollision: true, splitsBroadcast: false, translatesProtocol: false },
+    router: { name: 'Router', layer: 3, addressUsed: 'IP', splitsCollision: true, splitsBroadcast: true, translatesProtocol: false },
+    gateway: { name: 'Gateway', layer: 7, addressUsed: 'All layers', splitsCollision: true, splitsBroadcast: true, translatesProtocol: true },
+    wap: { name: 'Wireless Access Point', layer: 2, addressUsed: 'MAC', splitsCollision: false, splitsBroadcast: false, translatesProtocol: false },
+    modem: { name: 'Modem', layer: 1, addressUsed: 'None', splitsCollision: false, splitsBroadcast: false, translatesProtocol: false },
+    nic: { name: 'Network Interface Card', layer: 2, addressUsed: 'MAC', splitsCollision: false, splitsBroadcast: false, translatesProtocol: false }
+  };
+  E.deviceInfo = function (name) {
+    var k = String(name || '').trim().toLowerCase();
+    if (!NET_DEVICES[k]) throw new Error('Unknown network device ' + name);
+    return Object.assign({}, NET_DEVICES[k]);
+  };
   /* =============== Test scoring =============== */
   // responses[i]: null/undefined = no response (blank), 'E' = Option E (not attempted), number = chosen option
   E.scoreTest = function (questions, responses, scheme) {

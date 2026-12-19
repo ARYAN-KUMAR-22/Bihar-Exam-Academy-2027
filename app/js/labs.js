@@ -888,6 +888,52 @@
       }, S);
     } });
 
+  /* ---------- 9f. Network topologies, layers and devices ---------- */
+  lab({ id: 'netmodels', name: 'Network models, topologies & devices lab', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Compare links and ports across mesh, star, bus, ring and tree topologies; compute OSI/TCP-IP encapsulation overhead and efficiency; count collision and broadcast domains for hubs, switches, routers and VLANs; and trace Layer-2 switch MAC learning.',
+    render: function (el) {
+      var S = [
+        { name: 'College lab (6 nodes, TCP/IP/Ethernet)', v: { n: '6', payload: '1000', h4: '20', h3: '20', h2: '18', mss: '0', b1t: 'hub', b1h: '4', b1v: '1', b2t: 'switch', b2h: '6', b2v: '1', frames: 'A->B@1\nB->A@2\nC->B@3\nA->C@1\nB->BCAST@2' } },
+        { name: 'Large file split into 1460-byte TCP segments', v: { n: '10', payload: '4000', h4: '20', h3: '20', h2: '18', mss: '1460', b1t: 'vlan-switch', b1h: '8', b1v: '3', b2t: 'switch', b2h: '4', b2v: '1', frames: 'H1->H2@1\nH2->H1@2\nH3->H1@1\nH1->H3@1' } },
+        { name: 'Small office (4 nodes, UDP + IP + Ethernet)', v: { n: '4', payload: '512', h4: '8', h3: '20', h2: '18', mss: '0', b1t: 'host', b1h: '1', b1v: '1', b2t: 'hub', b2h: '5', b2v: '1', frames: 'P->Q@1\nR->S@2\nQ->P@3\nS->R@4' } }
+      ];
+      var f = S[0].v;
+      function ta(n, label, val, rows) { return '<label class="f" for="lab-' + n + '">' + label + '</label><textarea id="lab-' + n + '" name="' + n + '" rows="' + rows + '">' + esc(val) + '</textarea>'; }
+      el.innerHTML = shell(
+        '<h3>Topology calculator</h3>' + input('n', 'Number of nodes n (≥ 2)', f.n, 'number') +
+        '<h3>Encapsulation overhead</h3>' + input('payload', 'Application payload (bytes)', f.payload, 'number') + input('h4', 'Transport header (bytes, e.g. TCP 20 or UDP 8)', f.h4, 'number') + input('h3', 'Network header (bytes, e.g. IPv4 20)', f.h3, 'number') + input('h2', 'Data link header + trailer (bytes, e.g. Ethernet 18)', f.h2, 'number') + input('mss', 'Max payload per frame / MSS (0 = single frame)', f.mss, 'number') +
+        '<h3>Collision & broadcast domains (2-port router)</h3>' +
+        select('b1t', 'Router interface 1 connected to', [['host', 'Single host'], ['hub', 'Hub'], ['switch', 'L2 Switch'], ['vlan-switch', 'VLAN Switch']], f.b1t) + input('b1h', 'Hosts on branch 1', f.b1h, 'number') + input('b1v', 'VLANs on branch 1 (if VLAN switch)', f.b1v, 'number') +
+        select('b2t', 'Router interface 2 connected to', [['host', 'Single host'], ['hub', 'Hub'], ['switch', 'L2 Switch'], ['vlan-switch', 'VLAN Switch']], f.b2t) + input('b2h', 'Hosts on branch 2', f.b2h, 'number') + input('b2v', 'VLANs on branch 2 (if VLAN switch)', f.b2v, 'number') +
+        '<h3>Layer-2 switch MAC learning</h3>' + ta('frames', 'Frames (one per line as SRC->DST@PORT; use BCAST for broadcast)', f.frames, 5), S,
+        'Full mesh links = n(n − 1)/2, ports per node = n − 1. Star = n links (plus central hub/switch). Tree = n − 1 links. Efficiency = payload ÷ (payload + headers). Every switch port is a separate collision domain; every router interface (or VLAN) is a separate broadcast domain. A switch learns source MACs and floods unknown or broadcast destinations.');
+      wire(el, function () {
+        var out = '', num = function (name) { var x = +v(el, name); if (v(el, name) === '' || isNaN(x)) throw new Error('"' + name + '" needs a number.'); return x; };
+        try {
+          var n = num('n');
+          var rows = ['mesh', 'star', 'bus', 'ring', 'dual-ring', 'tree'].map(function (tp) {
+            var r = E.topology(tp, n);
+            return [tp, r.links, r.portsPerNode == null ? 'varies' : r.portsPerNode, r.spof ? 'Yes' : 'No'];
+          });
+          out += '<h3>Topologies for n = ' + n + ' nodes</h3>' + table(['Topology', 'Links', 'Ports / node', 'Single point of failure?'], rows);
+        } catch (e) { out += '<h3>Topologies</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var enc = E.encap(num('payload'), [num('h4'), num('h3'), num('h2')], num('mss') || 0);
+          out += '<h3>Encapsulation</h3>' + table(['Metric', 'Value'], [['Payload', enc.payload + ' B'], ['Frames sent', enc.frames], ['Header + trailer per frame', enc.headerPerFrame + ' B'], ['Total overhead', enc.totalOverhead + ' B'], ['Total bytes on wire', enc.totalBytes + ' B'], ['Overhead %', enc.overheadPct + ' %'], ['Efficiency (goodput)', '<strong>' + enc.efficiencyPct + ' %</strong>']]);
+        } catch (e) { out += '<h3>Encapsulation</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var dom = E.domains({ routerBranches: [{ type: v(el, 'b1t'), hosts: num('b1h'), vlans: num('b1v') }, { type: v(el, 'b2t'), hosts: num('b2h'), vlans: num('b2v') }] });
+          out += '<h3>Collision & broadcast domains</h3><p>Collision domains: <strong>' + dom.collisionDomains + '</strong> · Broadcast domains: <strong>' + dom.broadcastDomains + '</strong></p>';
+        } catch (e) { out += '<h3>Domains</h3><p>' + esc(e.message) + '</p>'; }
+        try {
+          var lines = v(el, 'frames').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+          var sw = E.switchTable(lines);
+          out += '<h3>Switch MAC learning trace</h3>' + table(['Frame', 'In port', 'Learned?', 'Action', 'Out port(s)'], sw.steps.map(function (s) { return [esc(s.src + ' → ' + s.dst), s.inPort, s.learned ? 'Yes (' + esc(s.src) + '→' + s.inPort + ')' : 'Already known', esc(s.action), esc(s.outPort)]; }));
+          out += '<p>Totals: <strong>' + sw.floods + '</strong> flood, <strong>' + sw.forwards + '</strong> forward, <strong>' + sw.filters + '</strong> filter. Final MAC table: <code>' + esc(Object.keys(sw.table).map(function (k) { return k + ':P' + sw.table[k]; }).join(', ')) + '</code></p>';
+        } catch (e) { out += '<h3>Switch MAC learning</h3><p>' + esc(e.message) + '</p>'; }
+        return out;
+      }, S);
+    } });
+
   /* ---------- 10. Subnetting ---------- */
   lab({ id: 'subnet', name: 'Subnetting & CIDR calculator', group: 'Computer networks', exams: ['STET', 'TRE'], desc: 'Network, broadcast, host range, mask, and how many bits to borrow for N subnets — in binary.',
     render: function (el) {

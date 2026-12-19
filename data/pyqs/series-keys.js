@@ -1,0 +1,39 @@
+// BPSC answer letters in printed question order, 1–150. A dash means deleted.
+BEA.reg.data('series-keys', {
+  "65th CCE Prelims": {
+    "series": "C",
+    "answers": "ECACEADCBEABBCABAADEBDECCCABAAEABCCCAABBCDACBCADABDBABBDBBCDECBCBBACBDCCBCBEAACDDBBCBDACBCADCDBCCADBCADCDDBDACBBDBACAAABABACBABDACCCBACACBBDACBDCADDCB",
+    "type": "Provisional",
+    "url": "https://bpsc.bihar.gov.in/Archive/2019/65CCE-%28Pre%29-Answer-Key-GS-For-Invitation-of-Objection.pdf"
+  },
+  "66th CCE Prelims": {
+    "series": "A",
+    "answers": "ADBDCCABBDCACBDDACDCDAACCBAABDBABADBCBACCCCBCADCBCADBACDBBCDACCDBBABCBCDADBCDECABADCCCDACEDCBADCDBECCACADBDBCDDBACCACDBDEAEDDAEDCECBCBABCAABCBCABCBBAA",
+    "type": "Final",
+    "url": "https://bpsc.bihar.gov.in/Archive/2021/NB-2021-03-24-02.pdf"
+  },
+  "67th CCE Prelims (Re-exam)": {
+    "series": "B",
+    "answers": "BAAADBDBCDDBADADCDCDCDADAACACDBADABCBABBDADBBBBEBABBADBDABBDBCABACACBDBBCABBDCBBBCDDCBCDCCDBBDEBCDDBCABDCDDCCDAAACCDBAACBDCDDBECABAEEDEBDABABCABACBBAA",
+    "type": "Final",
+    "url": "https://bpsc.bihar.gov.in/Archive/2022/NB-2022-11-17-02.pdf"
+  },
+  "69th CCE Prelims": {
+    "series": "A",
+    "answers": "DACCDDCCBCDCDABADADACCCCABBBDBAB-CABDDCADBCDCAAAAABCCCBCCBB-CCCCBCCDACACCADDBABADDAADADCDCAAAABCCBCADCDBCACBACDDCDCADBADD-ACACBCBDABCBCACCBCCDBDBBDACA",
+    "type": "Final",
+    "url": "https://bpsc.bihar.gov.in/Archive/2023/NB-2023-10-28-03.pdf"
+  },
+  "70th CCE Prelims": {
+    "series": "E",
+    "answers": "DBBABACBABBBCCACACDCCBCBCCACCCDDDDDADBBADABABADBBADCDBDBC-CDBBBBCBACBACAABACADAADCAABCCACBBCDDBABBDC-CACCCABCDAAD-CD-AAACABCBBBBABCDCCBACCCACDDDDDCDCA",
+    "type": "Final",
+    "url": "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/NB-2025-01-17-02.pdf"
+  },
+  "71st CCE Prelims": {
+    "series": "E",
+    "answers": "CADABDADBD-CDCBACBBCDDCCBABBCDDDBBAACCBDBABABCACBACCDABDBACCBAACDDCD-CBCCD-CDBBCBABDDBBACACAABD-BBBDBABBABCDDDACBABDA-BABDCABCDBCAAAAABDCCDDCAACAACBAD",
+    "type": "Final",
+    "url": "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/31-10-25-3-Final-Answer-Key-71st-CCE-Pre_BPSC-20251031-bmkwic.pdf"
+  }
+});

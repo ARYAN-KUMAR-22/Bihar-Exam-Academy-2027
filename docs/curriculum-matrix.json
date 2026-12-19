@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T06:20:28.511Z",
+ "generated": "2026-12-19T03:55:33.507Z",
  "researched": "2026-12-17",
  "rubric": "automated proxy, see docs/CONTENT_QUALITY_STANDARD.md",
  "papers": [
@@ -24,9 +24,9 @@
       },
       {
        "id": "DL.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DL.3",
@@ -42,15 +42,15 @@
       },
       {
        "id": "DL.5",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.3",
-       "kind": "quick",
-       "score": 51,
-       "band": "Weak"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "cs-dl-converters",
@@ -59,7 +59,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 77
+     "avgScore": 97
     },
     {
      "n": 2,
@@ -69,15 +69,15 @@
      "chapters": [
       {
        "id": "COA.1",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.3",
@@ -87,9 +87,9 @@
       },
       {
        "id": "COA.4",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.5",
@@ -99,9 +99,9 @@
       },
       {
        "id": "DL.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-coa-alu-mcu",
@@ -110,7 +110,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 74
+     "avgScore": 99
     },
     {
      "n": 3,
@@ -120,39 +120,39 @@
      "chapters": [
       {
        "id": "C.1",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.3",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.5",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.6",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DS.1",
@@ -180,15 +180,15 @@
       },
       {
        "id": "DS.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DS.6",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.2",
@@ -198,42 +198,42 @@
       },
       {
        "id": "ALG.3",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.3",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "PY.4",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "PY.5",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 69
+     "avgScore": 100
     },
     {
      "n": 4,
@@ -255,18 +255,18 @@
       },
       {
        "id": "ALG.3",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.4",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 77
+     "avgScore": 100
     },
     {
      "n": 5,
@@ -276,9 +276,9 @@
      "chapters": [
       {
        "id": "OS.1",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OS.2",
@@ -300,9 +300,9 @@
       },
       {
        "id": "OS.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-os-protection",
@@ -311,7 +311,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 84
+     "avgScore": 98
     },
     {
      "n": 6,
@@ -357,12 +357,12 @@
       },
       {
        "id": "DB.7",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 94
+     "avgScore": 99
     },
     {
      "n": 7,
@@ -378,9 +378,9 @@
       },
       {
        "id": "CN.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "CN.3",
@@ -396,12 +396,12 @@
       },
       {
        "id": "CN.5",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 83
+     "avgScore": 99
     },
     {
      "n": 8,
@@ -411,36 +411,36 @@
      "chapters": [
       {
        "id": "SE.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.3",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 56
+     "avgScore": 100
     },
     {
      "n": 9,
@@ -450,30 +450,30 @@
      "chapters": [
       {
        "id": "OOP.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.2",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.3",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.4",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 62
+     "avgScore": 100
     },
     {
      "n": 10,
@@ -483,21 +483,21 @@
      "chapters": [
       {
        "id": "WEB.1",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "WEB.2",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "WEB.3",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-web-server-tools",
@@ -518,7 +518,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 81
+     "avgScore": 100
     },
     {
      "n": 11,
@@ -528,15 +528,15 @@
      "chapters": [
       {
        "id": "TOC.1",
-       "kind": "quick",
-       "score": 54,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "TOC.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-toc-cfg-tm",
@@ -545,7 +545,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 69
+     "avgScore": 100
     },
     {
      "n": 12,
@@ -555,9 +555,9 @@
      "chapters": [
       {
        "id": "EMG.2",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-iot",
@@ -566,7 +566,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 79
+     "avgScore": 98
     },
     {
      "n": 13,
@@ -576,15 +576,15 @@
      "chapters": [
       {
        "id": "EMG.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DM.2",
-       "kind": "quick",
-       "score": 51,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-ai-search",
@@ -593,7 +593,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 71
+     "avgScore": 100
     },
     {
      "n": 14,
@@ -603,27 +603,27 @@
      "chapters": [
       {
        "id": "WEB.1",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.3",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DB.7",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-ecommerce",
@@ -632,7 +632,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 68
+     "avgScore": 100
     },
     {
      "n": 15,
@@ -642,9 +642,9 @@
      "chapters": [
       {
        "id": "EMG.3",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-multimedia",
@@ -653,7 +653,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 76
+     "avgScore": 100
     }
    ]
   },
@@ -669,73 +669,73 @@
      "name": "Teaching art and skills (pedagogy)",
      "coverage": "partial",
      "gaps": [
-      "Only quick notes exist; no full pedagogy chapter yet"
+      "Teaching methods, planning and assessment are included. Confirm the Part B distribution against the next bulletin."
      ],
      "chapters": [
       {
        "id": "PED.1",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PED.2",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PED.3",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 64
+     "avgScore": 100
     },
     {
      "n": 2,
      "name": "General awareness, environment, maths, reasoning (one reported version only)",
      "coverage": "partial",
      "gaps": [
-      "Light coverage only; depends on which split the next bulletin confirms"
+      "Confirm the Part B split against the next bulletin."
      ],
      "chapters": [
       {
        "id": "GS.1",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "GS.2",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "QA.1",
-       "kind": "quick",
-       "score": 51,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "QA.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "RE.1",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "RE.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "env-ecology",
@@ -744,7 +744,7 @@
        "band": "Usable, needs work"
       }
      ],
-     "avgScore": 58
+     "avgScore": 96
     }
    ]
   },
@@ -765,39 +765,39 @@
      "chapters": [
       {
        "id": "FUN.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.3",
-       "kind": "quick",
-       "score": 51,
-       "band": "Weak"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.4",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.5",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "FUN.6",
-       "kind": "quick",
-       "score": 51,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DL.1",
@@ -807,9 +807,9 @@
       },
       {
        "id": "DL.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DL.3",
@@ -825,9 +825,9 @@
       },
       {
        "id": "DL.5",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-dl-converters",
@@ -837,15 +837,15 @@
       },
       {
        "id": "COA.1",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.2",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.3",
@@ -855,9 +855,9 @@
       },
       {
        "id": "COA.4",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "COA.5",
@@ -873,93 +873,93 @@
       },
       {
        "id": "C.1",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.3",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.5",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "C.6",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.2",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.3",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OOP.4",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "PY.3",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "PY.4",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "PY.5",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 97,
+       "band": "Exceptional"
       },
       {
        "id": "DS.1",
@@ -987,15 +987,15 @@
       },
       {
        "id": "DS.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "DS.6",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.1",
@@ -1011,21 +1011,21 @@
       },
       {
        "id": "ALG.3",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "ALG.4",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OS.1",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "OS.2",
@@ -1047,9 +1047,9 @@
       },
       {
        "id": "OS.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-os-protection",
@@ -1095,9 +1095,9 @@
       },
       {
        "id": "DB.7",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "CN.1",
@@ -1107,9 +1107,9 @@
       },
       {
        "id": "CN.2",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "CN.3",
@@ -1125,27 +1125,27 @@
       },
       {
        "id": "CN.5",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "WEB.1",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "WEB.2",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "WEB.3",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-web-server-tools",
@@ -1161,63 +1161,63 @@
       },
       {
        "id": "SE.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.3",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.4",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SE.5",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.2",
-       "kind": "quick",
-       "score": 53,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.3",
-       "kind": "quick",
-       "score": 60,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "SEC.4",
-       "kind": "quick",
-       "score": 63,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "EMG.1",
-       "kind": "quick",
-       "score": 61,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-ai-search",
@@ -1227,9 +1227,9 @@
       },
       {
        "id": "EMG.2",
-       "kind": "quick",
-       "score": 62,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-iot",
@@ -1239,9 +1239,9 @@
       },
       {
        "id": "EMG.3",
-       "kind": "quick",
-       "score": 52,
-       "band": "Weak"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "cs-multimedia",
@@ -1250,7 +1250,7 @@
        "band": "Exceptional"
       }
      ],
-     "avgScore": 73
+     "avgScore": 99
     },
     {
      "n": 2,
@@ -1260,15 +1260,15 @@
      "chapters": [
       {
        "id": "GS.1",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "GS.2",
-       "kind": "quick",
-       "score": 64,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       },
       {
        "id": "bih-history",
@@ -1565,24 +1565,24 @@
        "band": "Usable, needs work"
       }
      ],
-     "avgScore": 72
+     "avgScore": 73
     },
     {
      "n": 3,
      "name": "Language part (qualifying)",
      "coverage": "partial",
      "gaps": [
-      "Only one quick-notes chapter"
+      "One combined Hindi and English lesson. Check additional language requirements in the recruitment notice."
      ],
      "chapters": [
       {
        "id": "LANG.1",
-       "kind": "quick",
-       "score": 66,
-       "band": "Usable, needs work"
+       "kind": "full",
+       "score": 100,
+       "band": "Exceptional"
       }
      ],
-     "avgScore": 66
+     "avgScore": 100
     }
    ]
   },
@@ -1591,7 +1591,7 @@
    "exam": "CCE",
    "name": "BPSC CCE Preliminary — General Studies",
    "sourceStatus": "documented",
-   "source": "Seven syllabus areas from the BPSC notification, recorded by the earlier BPSC-Saral project (sources/bpsc-saral/PROJECT_STATE.md, session 45).",
+   "source": "BPSC Combined Competitive Examination syllabus, General Studies, page 55. Check the applicable notification for examination rules. https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Misc/Syllabus-CC-Exam-Updated.pdf#page=55",
    "units": [
     {
      "n": 1,
@@ -2709,7 +2709,7 @@
      "name": "Optional subject (qualifying, 100 MCQ)",
      "coverage": "missing",
      "gaps": [
-      "No optional-subject content; outside this project unless Aryan names one"
+      "Choose a subject using the Mains selection guide. Subject-specific coursework is pending."
      ],
      "chapters": [],
      "avgScore": null
@@ -2726,19 +2726,19 @@
     {
      "n": 1,
      "name": "Personality test",
-     "coverage": "missing",
+     "coverage": "partial",
      "gaps": [
-      "No interview-preparation chapter yet (Phase 7)"
+      "Five rehearsal cases. Prepare a personal district brief and update current affairs separately."
      ],
      "chapters": [
       {
-       "id": "exam-pattern",
-       "kind": "imported",
-       "score": 73,
+       "id": "cce-interview",
+       "kind": "full",
+       "score": 65,
        "band": "Usable, needs work"
       }
      ],
-     "avgScore": 73
+     "avgScore": 65
     }
    ]
   }
@@ -2749,68 +2749,68 @@
    "title": "Introduction to computers",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 5,
-   "words": 992,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 25,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12732,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.6,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "FUN.2",
    "title": "Hardware and peripherals",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 826,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12732,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -2819,33 +2819,33 @@
    "title": "Memory and storage",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 778,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12732,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 51,
-   "band": "Weak",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.5,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -2854,103 +2854,103 @@
    "title": "Software",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 5,
-   "words": 872,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 25,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13617,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 5.8,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "FUN.5",
    "title": "Office tools and IT applications",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 909,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13617,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.6,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "FUN.6",
    "title": "Problem solving and computational thinking (NCERT Class 11)",
    "academy": "cs",
    "subject": "Computer Fundamentals and IT",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 574,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13617,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 51,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -2994,33 +2994,33 @@
    "title": "Codes",
    "academy": "cs",
    "subject": "Digital Logic and Number Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 638,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11753,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.1,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -3099,33 +3099,33 @@
    "title": "Sequential circuits",
    "academy": "cs",
    "subject": "Digital Logic and Number Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 887,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11753,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -3134,68 +3134,68 @@
    "title": "Basic structure and CPU",
    "academy": "cs",
    "subject": "Computer Organization and Architecture",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 5,
-   "words": 902,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 25,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 13110,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "COA.2",
    "title": "Instructions and addressing",
    "academy": "cs",
    "subject": "Computer Organization and Architecture",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 814,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 13110,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.8,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -3239,35 +3239,35 @@
    "title": "Input/output organization",
    "academy": "cs",
    "subject": "Computer Organization and Architecture",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 664,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 13110,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.4,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "COA.5",
@@ -3309,33 +3309,33 @@
    "title": "Basics of C",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 5,
-   "words": 1030,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 25,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11044,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 34,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -3344,103 +3344,103 @@
    "title": "Control structures",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 620,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11044,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 34,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "C.3",
    "title": "Functions and storage classes",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 790,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11102,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.6,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "C.4",
    "title": "Arrays and strings",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 624,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11102,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -3449,385 +3449,385 @@
    "title": "Pointers",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 870,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 10347,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.3,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "C.6",
    "title": "Structures, unions and files",
    "academy": "cs",
    "subject": "Programming in C",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 837,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 10347,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "OOP.1",
    "title": "OOP concepts",
    "academy": "cs",
    "subject": "Object-Oriented Programming with C++ and Java",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 830,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 9946,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "OOP.2",
    "title": "C++ essentials",
    "academy": "cs",
    "subject": "Object-Oriented Programming with C++ and Java",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 6,
-   "words": 1498,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 30,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 9946,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 63,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.3,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "OOP.3",
    "title": "Java basics",
    "academy": "cs",
    "subject": "Object-Oriented Programming with C++ and Java",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 960,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11285,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "OOP.4",
    "title": "Java advanced",
    "academy": "cs",
    "subject": "Object-Oriented Programming with C++ and Java",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 5,
-   "words": 1326,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 25,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11285,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 63,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.8,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "PY.1",
    "title": "Python basics",
    "academy": "cs",
    "subject": "Python and Data Handling",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 812,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 9339,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.8,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "PY.2",
    "title": "Strings, lists, tuples, dictionaries",
    "academy": "cs",
    "subject": "Python and Data Handling",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 784,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 9339,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "PY.3",
    "title": "Functions, modules and exceptions",
    "academy": "cs",
    "subject": "Python and Data Handling",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 824,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 10904,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "PY.4",
    "title": "Data handling with pandas and plotting",
    "academy": "cs",
    "subject": "Python and Data Handling",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 783,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 10904,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "PY.5",
    "title": "Python with SQL and data structures",
    "academy": "cs",
    "subject": "Python and Data Handling",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 450,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 10904,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 97,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 7,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "DS.1",
@@ -3974,33 +3974,33 @@
    "title": "Graphs",
    "academy": "cs",
    "subject": "Data Structures",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 747,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12908,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.3,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4009,33 +4009,33 @@
    "title": "Hashing",
    "academy": "cs",
    "subject": "Data Structures",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 472,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12908,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4114,33 +4114,33 @@
    "title": "Design techniques",
    "academy": "cs",
    "subject": "Algorithms",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 964,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11994,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4149,33 +4149,33 @@
    "title": "Graph algorithms",
    "academy": "cs",
    "subject": "Algorithms",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 711,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11994,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4184,35 +4184,35 @@
    "title": "Introduction",
    "academy": "cs",
    "subject": "Operating Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 713,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11258,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.9,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "OS.2",
@@ -4324,33 +4324,33 @@
    "title": "Storage and files",
    "academy": "cs",
    "subject": "Operating Systems",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 911,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11258,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.6,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4569,35 +4569,35 @@
    "title": "Storage, indexing and advanced topics",
    "academy": "cs",
    "subject": "Database Management Systems and SQL",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 736,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11305,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 63,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.2,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "CN.1",
@@ -4639,35 +4639,35 @@
    "title": "Network basics and models",
    "academy": "cs",
    "subject": "Computer Networks and Data Communication",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 802,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 7675,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.7,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "CN.3",
@@ -4744,208 +4744,208 @@
    "title": "Transport and application layers",
    "academy": "cs",
    "subject": "Computer Networks and Data Communication",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 824,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11897,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 34,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.9,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "WEB.1",
    "title": "Internet basics",
    "academy": "cs",
    "subject": "Internet and Web Technologies",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 699,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11054,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.8,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "WEB.2",
    "title": "HTML and CSS",
    "academy": "cs",
    "subject": "Internet and Web Technologies",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 560,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11054,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.2,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "WEB.3",
    "title": "JavaScript and dynamic web",
    "academy": "cs",
    "subject": "Internet and Web Technologies",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 902,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11054,
+   "examples": 17,
+   "workedWithSteps": 17,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "SE.1",
    "title": "Software process",
    "academy": "cs",
    "subject": "Software Engineering and System Analysis",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 511,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12951,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 41,
+   "flashcards": 21,
+   "diagrams": 5,
+   "hinglish": 13,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "SE.2",
    "title": "Requirements and system analysis",
    "academy": "cs",
    "subject": "Software Engineering and System Analysis",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 694,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12951,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 41,
+   "flashcards": 21,
+   "diagrams": 5,
+   "hinglish": 13,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.7,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -4954,68 +4954,68 @@
    "title": "Design",
    "academy": "cs",
    "subject": "Software Engineering and System Analysis",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 445,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12951,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 41,
+   "flashcards": 21,
+   "diagrams": 5,
+   "hinglish": 13,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.4,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "SE.4",
    "title": "Testing and maintenance",
    "academy": "cs",
    "subject": "Software Engineering and System Analysis",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 899,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12917,
+   "examples": 21,
+   "workedWithSteps": 21,
+   "practice": 40,
+   "flashcards": 20,
+   "diagrams": 5,
+   "hinglish": 12,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.5,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5024,33 +5024,33 @@
    "title": "Project management and quality",
    "academy": "cs",
    "subject": "Software Engineering and System Analysis",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 760,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12917,
+   "examples": 21,
+   "workedWithSteps": 21,
+   "practice": 40,
+   "flashcards": 20,
+   "diagrams": 5,
+   "hinglish": 12,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5059,68 +5059,68 @@
    "title": "Security basics and threats",
    "academy": "cs",
    "subject": "Cyber Security, Cryptography and Society",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 607,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11569,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.7,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "SEC.2",
    "title": "Cryptography",
    "academy": "cs",
    "subject": "Cyber Security, Cryptography and Society",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 750,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 11569,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.3,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5129,103 +5129,103 @@
    "title": "Network security",
    "academy": "cs",
    "subject": "Cyber Security, Cryptography and Society",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 419,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11669,
+   "examples": 13,
+   "workedWithSteps": 13,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 60,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "SEC.4",
    "title": "Cyber law and ethics",
    "academy": "cs",
    "subject": "Cyber Security, Cryptography and Society",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 993,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11669,
+   "examples": 13,
+   "workedWithSteps": 13,
+   "practice": 36,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 63,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.3,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "TOC.1",
    "title": "Automata and languages",
    "academy": "cs",
    "subject": "Theory of Computation",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 770,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12397,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 54,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.6,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5234,33 +5234,33 @@
    "title": "Grammars and machines",
    "academy": "cs",
    "subject": "Theory of Computation",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 531,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12397,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5269,32 +5269,32 @@
    "title": "Compiler basics",
    "academy": "cs",
    "subject": "Compiler Design",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET"
    ],
-   "topics": 4,
-   "words": 1005,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12397,
+   "examples": 19,
+   "workedWithSteps": 19,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5303,32 +5303,32 @@
    "title": "Sets, relations and functions",
    "academy": "cs",
    "subject": "Discrete Mathematics",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET"
    ],
-   "topics": 2,
-   "words": 507,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12894,
+   "examples": 22,
+   "workedWithSteps": 22,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.5,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5337,32 +5337,32 @@
    "title": "Logic and counting",
    "academy": "cs",
    "subject": "Discrete Mathematics",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET"
    ],
-   "topics": 2,
-   "words": 457,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12894,
+   "examples": 22,
+   "workedWithSteps": 22,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 51,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.6,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5371,32 +5371,32 @@
    "title": "Graph theory basics",
    "academy": "cs",
    "subject": "Discrete Mathematics",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET"
    ],
-   "topics": 1,
-   "words": 271,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 5,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12894,
+   "examples": 22,
+   "workedWithSteps": 22,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 51,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 5.3,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5405,103 +5405,103 @@
    "title": "AI and machine learning",
    "academy": "cs",
    "subject": "Emerging Technologies and Societal Impact",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 626,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12086,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 61,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "EMG.2",
    "title": "Cloud, data and IoT",
    "academy": "cs",
    "subject": "Emerging Technologies and Societal Impact",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 904,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12086,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 62,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.5,
-    "beginner": 2,
-    "numerical": "n/a",
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
-   "numerical": false
+   "numerical": true
   },
   {
    "id": "EMG.3",
    "title": "Computer graphics and multimedia",
    "academy": "cs",
    "subject": "Emerging Technologies and Societal Impact",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 653,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 12086,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.3,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5510,33 +5510,33 @@
    "title": "Child development and learning",
    "academy": "ped",
    "subject": "Teaching Aptitude and Pedagogy",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 794,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12368,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 63,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8.8,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -5545,33 +5545,33 @@
    "title": "Teaching methods and planning",
    "academy": "ped",
    "subject": "Teaching Aptitude and Pedagogy",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 1086,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12368,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 64,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.1,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -5580,33 +5580,33 @@
    "title": "Classroom, assessment and inclusion",
    "academy": "ped",
    "subject": "Teaching Aptitude and Pedagogy",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 4,
-   "words": 1134,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 20,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 11,
+   "words": 12368,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 11,
    "pyqIds": 0,
    "plus": false,
-   "score": 64,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.5,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -5615,33 +5615,33 @@
    "title": "Bihar special",
    "academy": "gs",
    "subject": "Quick GS notes for STET/TRE",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 864,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13487,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 40,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 64,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.6,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -5650,33 +5650,33 @@
    "title": "India general studies",
    "academy": "gs",
    "subject": "Quick GS notes for STET/TRE",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 6,
-   "words": 1706,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 30,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13487,
+   "examples": 18,
+   "workedWithSteps": 18,
+   "practice": 40,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 64,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.5,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -5685,33 +5685,33 @@
    "title": "Arithmetic basics",
    "academy": "math",
    "subject": "Maths Aptitude (light)",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 444,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 10796,
+   "examples": 20,
+   "workedWithSteps": 20,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 51,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 7.4,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5720,33 +5720,33 @@
    "title": "Everyday arithmetic",
    "academy": "math",
    "subject": "Maths Aptitude (light)",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 609,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 10796,
+   "examples": 20,
+   "workedWithSteps": 20,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 52,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 6.8,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5755,33 +5755,33 @@
    "title": "Verbal reasoning",
    "academy": "math",
    "subject": "Reasoning (light)",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 3,
-   "words": 718,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 15,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11240,
+   "examples": 21,
+   "workedWithSteps": 21,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 8,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 8,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5790,33 +5790,33 @@
    "title": "Non-verbal and analytical",
    "academy": "math",
    "subject": "Reasoning (light)",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "STET",
     "TRE"
    ],
-   "topics": 2,
-   "words": 544,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 11240,
+   "examples": 21,
+   "workedWithSteps": 21,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 6,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 53,
-   "band": "Weak",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 9.1,
-    "beginner": 2,
-    "numerical": 0,
+    "theory": 20,
+    "beginner": 10,
+    "numerical": 15,
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": true
   },
@@ -5825,32 +5825,32 @@
    "title": "Hindi and English basics",
    "academy": "lang",
    "subject": "TRE Language Paper (qualifying)",
-   "kind": "quick",
+   "kind": "full",
    "exams": [
     "TRE"
    ],
-   "topics": 2,
-   "words": 764,
-   "examples": 0,
-   "workedWithSteps": 0,
-   "practice": 10,
-   "flashcards": 0,
-   "diagrams": 0,
-   "hinglish": 0,
+   "topics": 10,
+   "words": 13223,
+   "examples": 16,
+   "workedWithSteps": 16,
+   "practice": 38,
+   "flashcards": 18,
+   "diagrams": 5,
+   "hinglish": 10,
    "pyqIds": 0,
    "plus": false,
-   "score": 66,
-   "band": "Usable, needs work",
+   "score": 100,
+   "band": "Exceptional",
    "parts": {
     "syllabus": 20,
-    "theory": 12.7,
-    "beginner": 2,
+    "theory": 20,
+    "beginner": 10,
     "numerical": "n/a",
     "examples": 10,
-    "practice": 6.7,
+    "practice": 10,
     "accuracy": 5,
-    "diagrams": 0,
-    "revision": 0
+    "diagrams": 5,
+    "revision": 5
    },
    "numerical": false
   },
@@ -8876,6 +8876,40 @@
    "numerical": false
   },
   {
+   "id": "cce-interview",
+   "title": "Bihar CCE interview practice",
+   "academy": "mains",
+   "subject": "Interview preparation",
+   "kind": "full",
+   "exams": [
+    "CCE"
+   ],
+   "topics": 5,
+   "words": 696,
+   "examples": 5,
+   "workedWithSteps": 5,
+   "practice": 5,
+   "flashcards": 5,
+   "diagrams": 0,
+   "hinglish": 5,
+   "pyqIds": 0,
+   "plus": false,
+   "score": 65,
+   "band": "Usable, needs work",
+   "parts": {
+    "syllabus": 20,
+    "theory": 4.6,
+    "beginner": 7,
+    "numerical": "n/a",
+    "examples": 10,
+    "practice": 5.3,
+    "accuracy": 5,
+    "diagrams": 0,
+    "revision": 3
+   },
+   "numerical": false
+  },
+  {
    "id": "cs-ai-search",
    "title": "Artificial Intelligence: Search, Game Playing, Knowledge, Reasoning, Planning and Expert Systems",
    "academy": "cs",
@@ -9696,6 +9730,11 @@
   {
    "sev": "info",
    "ch": "mains-hindi",
+   "msg": "No linked PYQs (PYQ tab will be empty)"
+  },
+  {
+   "sev": "info",
+   "ch": "cce-interview",
    "msg": "No linked PYQs (PYQ tab will be empty)"
   },
   {
