@@ -41,7 +41,8 @@
       var tries = 0;
       (function attempt() {
         var s = document.createElement('script');
-        s.src = tries ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + tries : src; s.async = true;
+        var url = window.academyRelease ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + window.academyRelease : src;
+        s.src = tries ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'retry=' + tries : url; s.async = true;
         s.onload = function () { res(); };
         s.onerror = function () {
           s.parentNode && s.parentNode.removeChild(s);
